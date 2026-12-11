@@ -10,10 +10,27 @@
 ## ② 测试环境
 
 - `realtime-drilling-engineering-system`验收实例、Chromium可见页面：完成正式提交、保存、历史查询与导出，不直接调用算法模块。
-- Calc：打开50例输入与共用`test_data/results/验收记录.xlsx`；Network及Performance记录本次请求、计时与错误。
+- WPS表格：打开50例输入与共用`test_data/results/验收记录.xlsx`；Network及Performance记录本次请求、计时与错误。
 - AC01相同恒定协方差、k1、长半轴及三项扫描配置。运行配置从“工程参数管理→系统运行配置”回读并记录，不修改隐藏环境参数。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| PL01-1 | `/drilling/basic/catalog`；`/drilling/tasks/replanning` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/versions；GET /api/drilling/well-groups/{G}/registry/versions/{V}；GET /api/drilling/well-groups/{G}/registry/versions/{V}/source-export（下载）；GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING/{recordKey}；recordKey为REPLANNING:{P}且URL编码 |
+| PL01-2 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL01-3 | `/drilling/tasks/replanning` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING/{recordKey}；recordKey为REPLANNING:{P}且URL编码 |
+| PL01-4 | `/drilling/basic/config` | GET /api/drilling/engineering-config/current；POST /api/drilling/engineering-config；PUT /api/drilling/engineering-config/{version}/activate；GET /api/drilling/engineering-config/current（回读） |
+| PL01-5 | `/drilling/tasks/replanning` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING/{recordKey}；recordKey为REPLANNING:{P}且URL编码 |
+| PL01-6 | `/drilling/tasks/anticollision` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/neighbors；PUT /api/drilling/well-groups/{G}/registry/wellbores/{B}/neighbors；PUT /api/drilling/well-groups/{G}/registry/workspace/anticollision |
+| PL01-7 | `/drilling/tasks/replanning` | POST /api/algorithm/trajectory-plan/solve；GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING |
+| PL01-8 | `/drilling/tasks/replanning` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING/{recordKey}；recordKey为REPLANNING:{P}且URL编码；PUT /api/drilling/well-groups/{G}/registry/workspace/replanning；GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING |
+| PL01-9 | `/drilling/tasks/replanning` | POST /api/algorithm/survey/export（CSV/WITSML）；POST /api/algorithm/report/export（XLSX/PDF） |
+| PL01-10 | `/drilling/realtime?tab=alerts → /drilling/tasks/replanning` | GET /api/drilling/centers/alerts/processing?wellGroupId={G}&wellboreId={B}；排队运行阻止生成时无新增solve请求 |
+| PL01-11 | `/drilling/realtime?tab=alerts → /drilling/tasks/replanning` | GET /api/drilling/centers/alerts/processing?wellGroupId={G}&wellboreId={B}；排队运行阻止生成时无新增solve请求 |
+
 
 **PL01 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -25,7 +42,7 @@
 | 导出对应本方案 | 选All，CSV/WITSML筛POST `/api/algorithm/survey/export`，工程报告筛POST `/api/algorithm/report/export`。 | Payload stations与本例trajectory首末一致，format对应；有历史选择时以选中P为准。 | 响应为二进制/文件，Headers+实际下载文件；没有独立文件GET不代表失败，浏览器blob下载可能只显示前一POST。 |
 
 1. 未建本次工程时只执行AC01一次。进入“任务中心→轨迹再规划”，井眼选W000主井眼，核对实钻版本为MD2000基线、原始设计至MD2600。展开“规划起点”，选“最新测点（正钻井）”，确认起点坐标、井斜、方位与CSV相同；不选择井口起算代替当前钻进再规划。
-2. 在Calc打开cases50.csv，以case_id升序执行。每行开始前在PL01表登记用例编号、输入行、实钻/设计版本、邻井版本及“首次提交”标志，实际结果留空。
+2. 在WPS表格打开cases50.csv，以case_id升序执行。每行开始前在PL01表登记用例编号、输入行、实钻/设计版本、邻井版本及“首次提交”标志，实际结果留空。
 3. BUILD、DROP、TURN、HOLD选择页面“再规划场景→偏离”，OBSTACLE选“防碰”。这两个是系统运行原因；五类验收场景由目标与生成轨迹的增斜、降斜、扭方位、微调及绕障行为判定，不要求页面存在五个同名下拉选项。
 4. 展开“算法配置”：求解器全部并行、轨迹段组合直线起始交替、轨迹段数5、圆弧段计算模型最小曲率平面圆弧、最大迭代500。到“工程参数管理→轨迹再规划”分别核对偏离/防碰场景最长等待时间和全部求解参数，记录当前值；等待上限即使30 s也不放宽PL02的10 s要求。
 5. “目标点约束”输入本行target_north/east/tvd，目标容差0.5 m，勾选约束终端井斜角与方位角，填写本行终端姿态。“其他工程约束”选择全局段约束，段长3～600 m，狗腿上限6；启用最大井斜角及方位角变化率，各6°/30m。“滑动/复合钻进”固定K滑动10、K复合1°/30m，并在记录中保留。
@@ -37,6 +54,13 @@
 11. 自动触发入口使用AC12已有事件，核对该事件的场景结果、条件值和关联任务直接复用；等待阶段不能重新进行无必要的场景识别。人工五类规划与自动触发验证分别记录，不能把手动选原因当自动识别通过。
 
 ## ④ 结果展示
+
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“PL01”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
 
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
@@ -61,9 +85,20 @@
 ## ② 测试环境
 
 - ChromiumNetwork/Performance：记录点击至页面结果、HTTP请求与排队信息。
-- 系统结果中的算法执行耗时、网关总耗时及任务时间；Calc计算各层时差、最大值与P95。
+- 系统结果中的算法执行耗时、网关总耗时及任务时间；WPS表格计算各层时差、最大值与P95。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| PL02-1 | `当前业务页面→开发者工具Network/Performance` | 不额外发送请求；筛选本章定位表中的既有请求，截图/保存HAR或性能记录 |
+| PL02-2 | `当前业务页面→开发者工具Network/Performance` | 不额外发送请求；筛选本章定位表中的既有请求，截图/保存HAR或性能记录 |
+| PL02-3 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL02-4 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL02-5 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+
 
 **PL02 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -76,9 +111,16 @@
 2. 从同一作业记录五个时点：点击提交、服务器接收、数值开始、最终工程核算结束、页面结果可见。页面有“算法执行耗时”“网关总耗时”“点击到结果返回”时原样登记，同时保留响应中的计时范围。
 3. 规划计算耗时采用数值启动至最终约束复核结束；排队时间单列。若只有算法优化内核耗时，无法证明最终核算包含其中，则标记计算耗时证据不足，不当成完整耗时。
 4. 从Performance核对点击至可见耗时，从Network核对请求及响应时刻；与系统时点对齐。后台自动作业使用事件关联任务的同样口径，单列触发至开始等待，不把通知点击时间当计算起点。
-5. PL02表对50例分别计算`计算秒数、排队秒数、网关秒数、用户等待秒数`。按计算耗时排序，P95取第`CEILING(0.95×50;1)=48`个值；同时保留最大值和超10 s个数。超时但缺完整结束核算的例仍记录时效失败，不能记0。
+5. PL02表对50例分别计算`计算秒数、排队秒数、网关秒数、用户等待秒数`。按计算耗时排序，P95取第`CEILING(0.95×50,1)=48`个值；同时保留最大值和超10 s个数。超时但缺完整结束核算的例仍记录时效失败，不能记0。
 
 ## ④ 结果展示
+
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL02/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL02/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL02/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL02/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL02/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“PL02”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
 
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
@@ -102,9 +144,22 @@
 ## ② 测试环境
 
 - Chromium：轨道表、结果审计、防碰设计、历史及无解说明。
-- Calc：独立复核测点区间狗腿、角变化率及段长；使用系统导出全部精度值和单位。
+- WPS表格：独立复核测点区间狗腿、角变化率及段长；使用系统导出全部精度值和单位。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| PL03-1 | `/drilling/tasks/replanning` | POST /api/algorithm/survey/export（CSV/WITSML）；POST /api/algorithm/report/export（XLSX/PDF） |
+| PL03-2 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL03-3 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL03-4 | `/drilling/tasks/replanning` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING/{recordKey}；recordKey为REPLANNING:{P}且URL编码 |
+| PL03-5 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL03-6 | `/drilling/tasks/replanning` | POST /api/algorithm/trajectory-plan/solve；GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING |
+| PL03-7 | `/drilling/tasks/replanning` | PUT /api/drilling/well-groups/{G}/registry/workspace/replanning；GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING |
+
 
 **PL03 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -114,8 +169,8 @@
 | 无解与输入拒绝 | NO-SOLUTION单独清空后筛POST `/trajectory-plan/solve`，核对目标10000/10000/10000及本负例约束；倒置输入查看是否根本未发送。 | 保留首次负例Payload及HTTP错误/业务终态，不以其他成功P代替；401/403/网络失败不当无解。 | `status/feasible_solution/stop_reason/constraint_violations/constraint_audit`；备选轨迹只按实际输出保存。reversed_length截图显示前端拒绝时索引写“无请求”，不杜撰校验接口。 |
 
 1. 打开PL01保存的每个可行结果，确认本次输入版本与50邻井未变。下载完整轨道和分段表；若轨迹没有覆盖各段端点或缺分段参数，先记录缺失，不能凭屏幕平滑曲线判约束满足。
-2. Calc中按MD排序，逐相邻点计算`L=MD2−MD1`；井斜/方位转弧度后计算`β=acos(MAX(−1;MIN(1;cosI1 cosI2+sinI1 sinI2 cos(A2−A1))))`，`DLS=DEGREES(β)×30/L`；接近共线时用方向向量的叉积/点积atan2等价计算避免舍入失真。L≤0直接记失败。
-3. 同区间计算`Build=(I2−I1)×30/L`、`Turn=(MOD(A2−A1+180;360)−180)×30/L`，检查绝对值，不把降斜的负号放过。逐段累计进尺与导出段长相符，段长处于3～600 m。
+2. WPS表格中按MD排序，逐相邻点计算`L=MD2−MD1`；井斜/方位转弧度后计算`β=acos(MAX(−1,MIN(1,cosI1 cosI2+sinI1 sinI2 cos(A2−A1))))`，`DLS=DEGREES(β)×30/L`；接近共线时用方向向量的叉积/点积atan2等价计算避免舍入失真。L≤0直接记失败。
+3. 同区间计算`Build=(I2−I1)×30/L`、`Turn=(MOD(A2−A1+180,360)−180)×30/L`，检查绝对值，不把降斜的负号放过。逐段累计进尺与导出段长相符，段长处于3～600 m。
 4. 打开本例“防碰设计”，对全部50邻井检查三项扫描、版本、最小SF与最小中心距及对应MD，核对规划起点以后的有效井段。用AC06公式按同位置D和半径复核最不利值；任何未完成/缺井不得当安全。
 5. 对狗腿、Build、Turn、段长、50邻井SF及中心距分别填写通过/不通过。工具面约束若启用，核对其实际变化上限；最小曲率圆弧中的工具面可变化，不能要求整圆弧恒定。
 6. 在同一W000页面输入NO-SOLUTION负例，保留所有防碰约束，只改目标、段数和最大段长，提交一次。记录无解原因、违反项、最接近可行备选及未满足量；备选不能显示为满足约束。再尝试601/600段长倒置，确认提交前拒绝。附加任务另列。
@@ -123,9 +178,16 @@
 
 ## ④ 结果展示
 
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“PL03”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
+
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
-| 区间及分段约束审计表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL03主表、PL03区间表、PL03段表 | 区间表每case相邻测点一行：起止MD、L(m)、起止I/A(°)、β(rad)、DLS/Build/Turn(°/30m)、各限值及超限标记；段表为段号/段型/累计长度(m)、长度上下限、是否通过 | 用Calc从PL01各例trajectory.csv取相邻点，按③节第2～3步公式下拉；段端点从design.xlsx/结果响应取。分别MAX/COUNTIF求各项最大/超限数，不以画面曲线判断。 |
+| 区间及分段约束审计表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL03主表、PL03区间表、PL03段表 | 区间表每case相邻测点一行：起止MD、L(m)、起止I/A(°)、β(rad)、DLS/Build/Turn(°/30m)、各限值及超限标记；段表为段号/段型/累计长度(m)、长度上下限、是否通过 | 用WPS表格从PL01各例trajectory.csv取相邻点，按③节第2～3步公式下拉；段端点从design.xlsx/结果响应取。分别MAX/COUNTIF求各项最大/超限数，不以画面曲线判断。 |
 | 全邻井约束对照表及响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL03邻井表；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/BUILD-01_collision.json` | 每case每邻井每方法一行：版本、方法状态、最小SF/双MD、最小D(m)/双MD、限值1.5/5 m、是否缺算/超限；D和SF位置分列 | 按③打开同P历史详情并读取record.result_json中的collision_evaluation；它包含全井汇总，本地分页不另发扫描请求，文件前缀按实际case_id替换；展开50井三方法录入表。用AC06同位置数据复算最不利SF，主表汇总每例所有约束是否全部通过。 |
 | 无解/倒置负例原始输出 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_input.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_candidate.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/reversed_length.png` | 输入保留全部约束；输出含真实停止原因、违反项及残余量/单位；candidate仅表示有导出的备选轨迹，不代表可行 | 第6步复制实际请求及终态响应；系统确实给出备选且可下载时才保存candidate，否则在主表写无备选输出；段长601/600被拒时截图。 |
 
@@ -146,9 +208,21 @@
 ## ② 测试环境
 
 - Chromium：结果终端误差、靶区配置及概率输出。
-- Calc：独立最小曲率累计、欧氏距离及边界核验。概率复核使用系统本次误差模型给出的终点协方差和模型说明，不自行假设误差分布。
+- WPS表格：独立最小曲率累计、欧氏距离及边界核验。概率复核使用系统本次误差模型给出的终点协方差和模型说明，不自行假设误差分布。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| PL04-1 | `/drilling/tasks/replanning` | POST /api/algorithm/survey/export（CSV/WITSML）；POST /api/algorithm/report/export（XLSX/PDF） |
+| PL04-2 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL04-3 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL04-4 | `/drilling/basic/catalog` | POST /api/drilling/well-groups/{G}/library/wellbores/{B}/targets；GET /api/drilling/well-groups/{G}/library/wellbores/{B}/targets |
+| PL04-5 | `/drilling/tasks/replanning` | POST /api/algorithm/trajectory-plan/solve；GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING |
+| PL04-6 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+
 
 **PL04 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -162,15 +236,22 @@
 3. 在PL04表临时输入三个边界距离，确认0.4999和0.5通过、0.5001不通过；单独标为判定公式核对，实际结果仍取第1～2步。
 4. 在工程项目管理W000的靶区新增BOX-01，形状盒体，按extra_cases填写靶心、三轴容差和纵轴方位。回再规划选择该目标或保存的关联目标，确认任务输入快照实际带有盒体类型、方向和容差；只有坐标没有靶盒信息时登记传递缺失，不当点靶测试继续。
 5. 提交BOX-01一次，查看结果/报告是否输出中靶概率、概率方法、终点协方差、误差分布和置信参数。记录数值范围与适用目标区域。没有概率输出时记功能缺失，不用“终点在盒内”代替概率。
-6. 按系统声明的概率方法，用独立表格复核一个简单可解析情形：若盒体主轴协方差对角且各轴独立，先将名义终点偏移转到盒体坐标，用每轴`NORM.DIST(上界;均值;σ;TRUE)−NORM.DIST(下界;均值;σ;TRUE)`相乘。存在相关项时不能套独立乘积，应保存模型说明并要求提供可复算的联合分布数值；参考缺失时概率准确性记证据不足。附件未给概率误差阈值，不自造百分比门槛。
+6. 按系统声明的概率方法，用独立表格复核一个简单可解析情形：若盒体主轴协方差对角且各轴独立，先将名义终点偏移转到盒体坐标，用每轴`NORM.DIST(上界,均值,σ,TRUE)−NORM.DIST(下界,均值,σ,TRUE)`相乘。存在相关项时不能套独立乘积，应保存模型说明并要求提供可复算的联合分布数值；参考缺失时概率准确性记证据不足。附件未给概率误差阈值，不自造百分比门槛。
 
 ## ④ 结果展示
+
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“PL04”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
 
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
 | 点靶逐例误差及独立积分表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL04主表、PL04点靶表、PL04积分表 | 点靶表每case：靶N/E/TVD、系统终点、独立终点(m)、系统终点到靶误差、独立终点到靶误差、独立对系统终点差(m)、系统报告误差及≤0.5 m判定；积分表保留每区间β/RF/ΔN/E/TVD | 取PL01 input.json靶点及trajectory.csv末行；从独立MD2000坐标按第2步逐区间累加，分别用SQRT三坐标差平方和计算。主表列最大实际误差及超0.5 m数；公式边界0.4999/0.5/0.5001另列“判定公式核对”，不计入50例结果。 |
 | 靶盒实际输入/输出及报告 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/BOX-01_input.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/BOX-01_result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/BOX-01_design.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/BOX-01_probability.png` | 输入为盒体类型、中心、三轴容差/方位；输出应有终点协方差(m²)、分布、概率方法/置信参数、中靶概率及适用区域 | 第4～5步Network复制实际请求/终态响应；结果导出工程设计Excel，概率详情截图。字段未提供时在主表逐项标缺失，不新增一个人工概率字段冒充系统输出。 |
-| 靶盒概率独立复核表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL04概率表 | 盒体局部轴均值/上下界/σ(m)、协方差相关项、各轴区间概率、联合概率、系统概率、绝对差；概率取0～1无量纲，显示百分数须标明 | 满足对角独立条件时按第6步在Calc计算三轴CDF差并相乘；有相关项则保存提供方联合分布复算依据至同目录BOX-01_probability_reference.txt。概率原始字段或独立依据缺失时不填0差。 |
+| 靶盒概率独立复核表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL04概率表 | 盒体局部轴均值/上下界/σ(m)、协方差相关项、各轴区间概率、联合概率、系统概率、绝对差；概率取0～1无量纲，显示百分数须标明 | 满足对角独立条件时按第6步在WPS表格计算三轴CDF差并相乘；有相关项则保存提供方联合分布复算依据至同目录BOX-01_probability_reference.txt。概率原始字段或独立依据缺失时不填0差。 |
 
 ## ⑤ 结果分析
 
@@ -186,10 +267,21 @@
 
 ## ② 测试环境
 
-- Calc：连接PL01任务记录、PL03约束核验、PL04中靶结果。
+- WPS表格：连接PL01任务记录、PL03约束核验、PL04中靶结果。
 - Chromium历史：复核每例首次作业及输入快照，防止以重试结果覆盖首次。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| PL05-1 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL05-2 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL05-3 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL05-4 | `/drilling/tasks/replanning` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING/{recordKey}；recordKey为REPLANNING:{P}且URL编码 |
+| PL05-5 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+
 
 **PL05 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -204,6 +296,13 @@
 5. 保存每类及整体分子/分母、比例与判定。PL02时效另列，不以成功率掩盖10 s超时，也不把求解器内部多个候选当多个用例。
 
 ## ④ 结果展示
+
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL05/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL05/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL05/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL05/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL05/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“PL05”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
 
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
@@ -225,10 +324,22 @@
 
 ## ② 测试环境
 
-- Chromium：正式导出与重新读取历史；Calc和PDF查看器：核对文件内容。
+- Chromium：正式导出与重新读取历史；WPS表格和PDF查看器：核对文件内容。
 - 接收侧使用本系统独立核对井眼完成公开CSV/WITSML导入。外部设计软件互操作通过参考数据提供方的实际导入回执核对，不要求执行人员购买软件。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| PL06-1 | `/drilling/tasks/replanning` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/task-history/REPLANNING/{recordKey}；recordKey为REPLANNING:{P}且URL编码 |
+| PL06-2 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL06-3 | `/drilling/tasks/replanning` | POST /api/algorithm/survey/export（CSV/WITSML）；POST /api/algorithm/report/export（XLSX/PDF） |
+| PL06-4 | `/drilling/basic/catalog` | GET /api/drilling/library/tree；POST /api/drilling/blocks；POST /api/drilling/well-groups；POST /api/drilling/well-groups/{G}/library/nodes；PUT /api/drilling/well-groups/{G}/library/nodes/{nodeId}；POST /api/drilling/well-groups/{G}/registry/sources（单文件）或POST /api/drilling/well-groups/{G}/registry/sources/batch（多文件）；GET /api/drilling/well-groups/{G}/registry/sources/{S}/cleaned-data；GET /api/drilling/well-groups/{G}/registry/sources/{S}/extractions；POST /api/drilling/well-groups/{G}/registry/extractions/{E}/preview；只预览时不发commit；POST /api/drilling/well-groups/{G}/registry/extractions/{E}/commit；GET /api/drilling/well-groups/{G}/registry/versions/{V} |
+| PL06-5 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| PL06-6 | `本机终端/文件管理器` | 无业务HTTP请求；运行本步给出的本地命令或保存文件 |
+
 
 **PL06 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -246,11 +357,18 @@
 
 ## ④ 结果展示
 
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“PL06”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
+
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
-| 分段参数及比例复核表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL06主表及PL06分段表 | 每case/段一行：段型、MD起止/长度(m)、端点I/A(°)、DLS(°/30m)、工具面定义/值(°)、滑动/复合比例(0～1)、两类进尺(m)、比例和/长度差、回读差 | 从五类首个成功例的结果方案与design.xlsx取值，Calc计算比例和、两进尺之和减段长，并按第2步独立复核混合比例；起始工具面与沿段变化角分列。主表给出缺字段数、最大长度/比例差、回读点数及末点差。 |
+| 分段参数及比例复核表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL06主表及PL06分段表 | 每case/段一行：段型、MD起止/长度(m)、端点I/A(°)、DLS(°/30m)、工具面定义/值(°)、滑动/复合比例(0～1)、两类进尺(m)、比例和/长度差、回读差 | 从五类首个成功例的结果方案与design.xlsx取值，WPS表格计算比例和、两进尺之和减段长，并按第2步独立复核混合比例；起始工具面与沿段变化角分列。主表给出缺字段数、最大长度/比例差、回读点数及末点差。 |
 | 系统交换原件及PDF报告 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trajectory.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trajectory.witsml`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/design.xlsx`；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_design.pdf` | 轨迹含单位/北向、版本与分段参数；每类用其实际首个成功case_id替换BUILD-01 | 已有三种文件引用PL01原件，不重复导出；若页面提供工程设计PDF，下载命名如左；无入口则记录PDF导出缺失，不把打印网页称原生设计报告。 |
-| 本系统回读证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_readback.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_readback.png` | 交换核对井眼的设计版本、完整点数、末点、单位/北向及映射 | 在交换核对井眼导入CSV、预览WITSML，从Network保存返回并截图；Calc按MD将回读值与原CSV相减，最大差填PL06分段表/主表。每类例使用自己的文件名前缀。 |
+| 本系统回读证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_readback.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_readback.png` | 交换核对井眼的设计版本、完整点数、末点、单位/北向及映射 | 在交换核对井眼导入CSV、预览WITSML，从Network保存返回并截图；WPS表格按MD将回读值与原CSV相减，最大差填PL06分段表/主表。每类例使用自己的文件名前缀。 |
 | 外部设计软件导入回执 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_external_receipt.pdf`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_external_import.png` | 软件名/版本、执行人/时间、导入文件名/SHA-256、单位/北向、点数、末点N/E/TVD、错误全文/警告 | 由提供方在现有软件真实导入后交回其签认回执及结果截图，实际为TXT/XLSX时保留原格式并在主表登记路径；本系统导出/回读不能生成这份回执，未收到即外部互操作证据不足。 |
 
 ## ⑤ 结果分析

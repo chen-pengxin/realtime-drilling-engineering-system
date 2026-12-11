@@ -9,12 +9,27 @@
 
 ## ② 测试环境
 
-- `realtime-drilling-engineering-system`验收实例、Chromium可见页面与Network：正式配置连接器、读取、查看版本及日志。
-- Python 3及标准库：建立本机TCP、HTTP文件源、SQLite和源账本；所有发送时刻取执行当前UTC，静态协议文件中的日期不作为实时到达时间。Excel连续源使用免费openpyxl；物理串口发送使用免费pyserial。它们只生成/发送源数据，不调用系统内部解析、计算或测试函数。
-- LibreOffice Community Calc：CSV转Excel、字段对账；SQLite标准库：独立工作源。SQLite工作源目录须在独立验收实例允许的`DRILLING_SQLITE_ROOT`范围内，固定为本项目`test_root/test_data/results/IO/`；目录不获准时记环境未具备，不放宽正式实例访问权限。
-- SQL Server Developer/Express测试实例、Microsoft免费ODBC Driver及pyodbc：数据库直连；使用专用测试库和测试账号。物理串口需两端设备或USB串口环回，9600 baud、8N1、无流控；伪串口不替代物理证据。
+- realtime-drilling-engineering-system已交付实例、Chromium、WPS表格及WPS文字。
+- 模拟钻头现有`.venv`与客户端；TCP、SOAP、ETP、CSV/XLSX、SQLite由预设直接发布，不再自建源脚本环境。
+- 串口预设是PTY，SQLite需本章第5步的独立实例启动参数。真实SQL Server、物理串口不能由软件预设伪造，其未具备项按第9步明确留证。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| IO01-1 | `/drilling/basic/realtime-data?tab=connectors` | POST /api/drilling/centers/connectors?wellGroupId={G}（新增/修改）；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO01-2 | `/drilling/basic/catalog` | GET /api/drilling/library/tree；POST /api/drilling/blocks；POST /api/drilling/well-groups；POST /api/drilling/well-groups/{G}/library/nodes；PUT /api/drilling/well-groups/{G}/library/nodes/{nodeId}；POST /api/drilling/well-groups/{G}/registry/sources（单文件）或POST /api/drilling/well-groups/{G}/registry/sources/batch（多文件）；GET /api/drilling/well-groups/{G}/registry/sources/{S}/cleaned-data；GET /api/drilling/well-groups/{G}/registry/sources/{S}/extractions；POST /api/drilling/well-groups/{G}/registry/extractions/{E}/commit；GET /api/drilling/well-groups/{G}/registry/versions/{V} |
+| IO01-3 | `本机终端/文件管理器`；`http://127.0.0.1:18800/acceptance` | 无业务HTTP请求；运行本步给出的本地命令或保存文件；GET /api/acceptance/presets；POST /api/acceptance/prepare；均在模拟器18800服务 |
+| IO01-4 | `http://127.0.0.1:18800/acceptance`；`/drilling/basic/realtime-data?tab=connectors` | POST /api/bits/{bit_id}/actions（action见步骤）；GET /api/acceptance/presets；均在模拟器18800服务；POST /api/drilling/centers/connectors?wellGroupId={G}（新增/修改）；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO01-5 | `本机终端/文件管理器` | 无业务HTTP请求；运行本步给出的本地命令或保存文件 |
+| IO01-6 | `http://127.0.0.1:18800/acceptance`；`/drilling/basic/realtime-data?tab=connectors` | POST /api/bits/{bit_id}/actions（action见步骤）；GET /api/acceptance/presets；均在模拟器18800服务；POST /api/drilling/centers/connectors/state?wellGroupId={G}，Payload ids=[C]及action=enable/disable |
+| IO01-7 | `/drilling/basic/realtime-data?tab=connectors`；`/drilling/basic/catalog`；`WPS表格/文字（本地文件）` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G}；GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/versions；GET /api/drilling/well-groups/{G}/registry/versions/{V}；GET /api/drilling/well-groups/{G}/registry/versions/{V}/source-export（下载）；无业务HTTP请求；本地核对、计算、截图与保存 |
+| IO01-8 | `http://127.0.0.1:18800/acceptance` | GET /api/acceptance/ledger/{bit_id}（JSONL）或同路径?format=csv（WPS源表）；GET /api/acceptance/presets；下载源账本/配置，无系统业务写入 |
+| IO01-9 | `http://127.0.0.1:18800/acceptance` | GET /api/acceptance/presets；POST /api/acceptance/prepare；均在模拟器18800服务 |
+| IO01-10 | `/drilling/basic/realtime-data?tab=connectors`；`http://127.0.0.1:18800/acceptance` | POST /api/drilling/centers/connectors/state?wellGroupId={G}，Payload ids=[C]及action=enable/disable；POST /api/bits/{bit_id}/actions（action见步骤）；GET /api/acceptance/presets；均在模拟器18800服务 |
+
 
 **IO01 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -24,121 +39,63 @@
 | 接收/解析/隔离/正式版本分页 | 点详情打开运行日志，过滤`method:GET /connectors/C/runs`；当前TCP等实际C分别替换，不输入C字母。 | Headers URL G/C与Payload pageNum/pageSize相符，逐页留存，查看本轮create_time/run_id范围。自动接入是后台工作，浏览器不会逐帧出现TCP/SQLite请求。 | 根rows[k]按run_id定位，读received_count/parsed_count/duplicate_count/isolated_count/record_count/acknowledged_count/survey_version_id/outcome/message/timings_json；正式V再GET `/registry/versions/V`的stations。根total为运行记录数，不是测点数。 |
 | 手动读取与源端区分 | 仅③节确实点“读取”才出现POST `/connectors/poll`，体ids包含C；启停为POST `/connectors/state`，体action/ids。 | 不能为补日志反复点poll导致额外读取；源发送日志独立取得。 | poll响应results[k].id/outcome/count/timings，与runs持久记录按C和时间关联。源端真正报文/ACK不在该浏览器HAR中，按源账本与正式数据对账。 |
 
-1. 先完成AC01一次并沿用工程。若只执行接口模块，在同一工程建立W000及其基线即可，50邻井在需要防碰时再用已给井网建档。进入“基础功能→实时数据接入”，应只有“连接器配置”“数据异常日志”两个页签。
-2. 在W000下为TCP、串口、WITSML141、WITSML20、CSV、Excel、SQLite、SQLServer分别新建一个独立接入井眼，状态正钻；各用W000_initial.csv导入一次MD0，来源单位m/deg、网格北、收敛角0、井口0/0/0、MSL。基线相同，井眼隔离仅用于分开统计协议，不在各章重建。
-3. 在项目根目录建立独立源端工具环境，不安装到算法服务环境；以下为执行指南时的准备命令：
+1. 先完成AC01的工程和W000建档。进入“基础功能→实时数据接入”，只有连接器配置、数据异常日志两个页签。以下源端和系统接收端都运行在本机，地址中的127.0.0.1不适用于跨机器部署。
+2. 在W000下新建“接入-TCP、接入-虚拟串口、接入-WITSML141、接入-WITSML20、接入-CSV、接入-EXCEL、接入-SQLITE”七个正钻井眼，各导入W000_initial.csv一次，m/deg、网格北、收敛角0、井口0/0/0、MSL。主井眼只供AC/PL，不混写。SQL Server和物理串口不作为本机预设的已覆盖项目。
+3. 在“模拟钻头”项目终端运行下面两行，使用程序已有虚拟环境，不新建source-venv、不安装ODBC、不要求填写数据库连接串。若原模拟器已运行，直接点客户端“接口接入预设”，不要重复启动管理端。
 
    ```bash
-   python3 -m venv test_root/test_data/results/IO/source-venv
-   test_root/test_data/results/IO/source-venv/bin/python -m pip install psutil openpyxl pyserial pyodbc
+   cd '/Users/ermoon/study/bupt/项目/模拟钻头'
+   .venv/bin/python launch.py
    ```
 
-   连接器“新增”统一填：名称`本次工程-协议`、所属井W000、接入井眼对应协议、轮询间隔1 s、读取超时5 s、每次读取500条、乱序窗口0 m、单位m/deg、方位网格北。保存为停用，记录连接器ID、井眼ID和参数回读；先建源，再启用。
-4. TCP基线源在项目根目录新终端运行以下命令，监听127.0.0.1:19070。脚本等待本次连接器后按每点0.02 s发送2001点，记录发送及时间，不解释为业务确认：
+   客户端点“接口接入预设”，浏览器打开`http://127.0.0.1:18800/acceptance`。选择“IO01 基线”，点“建立/切换预设”。七行都应为STOPPED；只建立配置，不自动发送。再次选择IO01基线会重建独立IO源快照，先下载上轮证据；切IO02连续保留SQLite基线，不改系统正式轨迹。端口冲突会给出错误，保留错误截图，不停止其他井钻头抢占端口。预设源为`/Users/ermoon/study/bupt/项目/模拟钻头/data/acceptance/baseline.csv`，与W000.csv逐字段相同。
+4. 在模拟器网页逐行点“启动并暂停”，产生监听或源文件，但不推进测点；串口是PTY软件链路，不能替代物理串口证据。在系统“连接器配置→新增”逐个填写下表；每个对应第2步同名井眼，名称`IO01-类型`。共用项：轮询1秒、超时5秒、每次500条、乱序窗口0、长度m、角度deg、**方位基准真北**（模拟器发布前已归算）、WITS项码0708/0713/0715。凭据与凭据引用均留空，保存为停用。页面字段只填写所属类型显示的项目，其他字段不需要额外猜填。
+
+   | 系统连接器类型 | 完整连接地址或文件URL | 其他必填项 |
+   | --- | --- | --- |
+   | WITS TCP | `tcp://127.0.0.1:19070` | WITS Level 0 |
+   | 串口 | `/Users/ermoon/study/bupt/项目/模拟钻头/.local-runtime/published/serial/io-serial` | 9600、8N1、无流控、WITS Level 1；PTY虚拟串口 |
+   | WITSML 1.4.1 | `http://127.0.0.1:19072/store` | Store SOAP（轮询）；井W000、井眼W000-MAIN、轨迹W000-TRACK |
+   | WITSML 2.0 | `ws://127.0.0.1:19073/etp` | ETP 1.2 Store（轮询）；对象URI `eml:///witsml20.Trajectory(00000000-0000-4000-8000-000000000001)` |
+   | CSV | `http://127.0.0.1:18800/published/io-csv.csv` | HTTP(S)文件列表，UTF-8 BOM，字段md/inclination/azimuth |
+   | EXCEL | `http://127.0.0.1:18800/published/io-excel.xlsx` | HTTP(S)文件列表，工作表`Survey`（区分大小写） |
+   | SQLite | `sqlite:///Users/ermoon/study/bupt/项目/模拟钻头/.local-runtime/published/io-sqlite.sqlite` | 表survey，测深md、井斜inclination、方位azimuth、时间timestamp，勾选按时间补拉 |
+
+   上述HTTP端口是管理服务默认18800；若启动时改端口，以预设网页每行显示地址为准。配置及状态可用网页“下载配置及状态”取得，不包含系统G/B/C，井眼仍由第2步选择，其业务ID按N4记录。
+5. SQLite接收端需要明确的授权目录。在**独立验收实例**尚未启动时，用下列命令启动；密码提示处输入本机数据库既有密码。本步骤不修改正式实例的授权范围，不对运行中的正式实例执行restart。若当前5173/8080/8000已被正式实例占用，保留现用地址，SQLite项目登记“独立实例未具备”，不能为测试重启正式业务。所有非SQLite预设照常使用。
 
    ```bash
    cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
-   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
-   import csv,json,socket,time
-   from pathlib import Path
-   root=Path('test_root/test_data');out=root/'results/IO/IO01';out.mkdir(parents=True,exist_ok=True)
-   rows=list(csv.DictReader((root/'network/W000.csv').open(encoding='utf-8-sig')))
-   with socket.socket() as server,(out/'tcp_baseline.jsonl').open('x') as log:
-       server.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
-       server.bind(('127.0.0.1',19070));server.listen(1);print('等待连接 19070',flush=True)
-       conn,_=server.accept()
-       with conn:
-           for seq,r in enumerate(rows):
-               frame=('&&\r\n0708'+r['md']+'\r\n0713'+r['inclination']+'\r\n0715'+r['azimuth']+'\r\n!!\r\n').encode('ascii')
-               t=time.time_ns()//1000000;conn.sendall(frame)
-               log.write(json.dumps(dict(sequence=seq,md=r['md'],send_epoch_ms=t,bytes=len(frame)))+'\n');log.flush();time.sleep(.02)
-   PY
+   DRILLING_SQLITE_ROOT='/Users/ermoon/study/bupt/项目/模拟钻头/.local-runtime/published' ./deploy/local.sh start
    ```
 
-   页面类型WITS TCP，地址`tcp://127.0.0.1:19070`，项码0708/0713/0715、网格北。启用后看持续心跳及正式测点。MD0已有，2001帧应有1重复、2000新增，终态仍2001点；源端结束导致连接关闭应如实有连接状态记录。
-5. 串口基线：连接两端物理设备，记录发送/接收设备路径，在发送端设置环境变量`TEST_SERIAL_PORT`为其实际路径后运行：
-
-   ```bash
-   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
-   import os,serial,struct,time
-   from datetime import datetime,timezone
-   from pathlib import Path
-   data=bytearray(Path('test_root/test_data/exchange/W000.lis').read_bytes());cursor=0;now=datetime.now(timezone.utc)
-   while cursor<len(data):
-       size,flags=struct.unpack_from('>HH',data,cursor)
-       struct.pack_into('>ii',data,cursor+30,int(now.strftime('%y%m%d')),int(now.strftime('%H%M%S')))
-       cursor+=size
-   with serial.Serial(os.environ['TEST_SERIAL_PORT'],9600,bytesize=8,parity='N',stopbits=1,timeout=1) as port:
-       for i in range(0,len(data),128):port.write(data[i:i+128]);port.flush();time.sleep(.02)
-   print('源端已发送字节数',len(data),'不代表系统已入库')
-   PY
-   ```
-
-   页面选串口、接收设备实际路径、9600、WITS Level 1、m/deg、网格北；先启用再发送。核对2001点及float32量化差，记录实际硬件与分包。无物理设备时登记未执行，不运行伪串口后填物理通过。
-6. CSV/Excel批量文件：AC01的同一W000.xlsx与W000.csv已完成导入，在本章引用其文件ID和正式版本，不再导入。持续文件接入另建源：复制W000.csv到`test_data/results/IO/live/CSV/survey.csv`；用Calc将该CSV另存`live/EXCEL/survey.xlsx`，工作表survey。将两份WITSML复制到同目录下`live/`，保持原文件名。运行：
-
-   ```bash
-   test_root/test_data/results/IO/source-venv/bin/python -m http.server 19071 --bind 127.0.0.1 --directory test_root/test_data/results/IO/live
-   ```
-
-   CSV/Excel分别选HTTP(S)文件列表，URL填`http://127.0.0.1:19071/CSV/survey.csv`、`http://127.0.0.1:19071/EXCEL/survey.xlsx`，Excel工作表survey；启用对应接入井眼，确认各2001点。稳定源文件连续两次读取应无重复新增。
-7. WITSML分别新增类型1.4.1与2.0，连接协议选HTTP/XML（轮询），地址对应第6步两份XML的实际URL；1.4.1井/井眼/轨迹标识为W000、W000-MAIN、W000-TRACK，2.0对象UUID为`00000000-0000-4000-8000-000000000001`。源声明网格北，保存并启用，检查2001点。若验收现场使用SOAP/ETP，选择实际Store/ETP协议，填源服务提供的endpoint、UID/URI和测试凭据，再执行同样对账；XML轮询结果不能登记为SOAP/ETP通过。
-8. SQLite工作源在本项目内创建；命令只建独立源数据库，不写系统业务库：
-
-   ```bash
-   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
-   import csv,sqlite3
-   from pathlib import Path
-   from datetime import datetime,timezone
-   root=Path('test_root/test_data');p=root/'results/IO/source.sqlite';p.parent.mkdir(parents=True,exist_ok=True)
-   assert not p.exists(),'本轮工作源已存在，禁止覆盖'
-   now=datetime.now(timezone.utc).isoformat();rows=list(csv.DictReader((root/'network/W000.csv').open(encoding='utf-8-sig')))
-   with sqlite3.connect(p) as db:
-       db.execute('CREATE TABLE survey(event_id TEXT PRIMARY KEY,observed_at TEXT,md REAL UNIQUE,inclination REAL,azimuth REAL)')
-       db.executemany('INSERT INTO survey VALUES(?,?,?,?,?)',[(f'BASE-{i}',now,float(r['md']),float(r['inclination']),float(r['azimuth'])) for i,r in enumerate(rows)])
-   print(p.resolve())
-   PY
-   ```
-
-   页面选SQLite，连接地址`sqlite://`加命令打印的绝对路径，表survey，字段md/inclination/azimuth，时间字段observed_at，启用按时间补拉。读取完应2001点；多次读取无重复新增。记录源端COUNT和系统点数，不以连接成功代替数据成功。
-9. SQL Server用授权的专用空测试库，不能连接业务库。先设置`TEST_SQLSERVER_CONNECTION`为该源库实际ODBC连接串，包含驱动、主机、库名、账号、口令与加密参数，不将连接串写进证据文件。运行同源装载命令；目标表已存在则先中止，禁止覆盖：
-
-   ```bash
-   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
-   import csv,os,pyodbc
-   from pathlib import Path
-   from datetime import datetime,timezone
-   rows=list(csv.DictReader(Path('test_root/test_data/network/W000.csv').open(encoding='utf-8-sig')))
-   db=pyodbc.connect(os.environ['TEST_SQLSERVER_CONNECTION'],autocommit=False)
-   try:
-       cur=db.cursor();assert cur.execute("SELECT OBJECT_ID('dbo.survey','U')").fetchone()[0] is None,'源表已存在，禁止覆盖'
-       cur.execute('CREATE TABLE dbo.survey(event_id varchar(120) PRIMARY KEY,observed_at datetime2,md float UNIQUE,inclination float,azimuth float)')
-       now=datetime.now(timezone.utc).replace(tzinfo=None)
-       cur.executemany('INSERT INTO dbo.survey VALUES(?,?,?,?,?)',[(f'BASE-{i}',now,float(r['md']),float(r['inclination']),float(r['azimuth'])) for i,r in enumerate(rows)])
-       db.commit();print(tuple(cur.execute('SELECT COUNT(*),MIN(md),MAX(md) FROM dbo.survey').fetchone()))
-   except Exception:
-       db.rollback();raise
-   finally:db.close()
-   PY
-   ```
-
-   应输出2001、0、2000。在页面SQLServer凭据栏填同一专用测试源连接串，数据表dbo.survey、字段md/inclination/azimuth、时间observed_at，勾选补拉，保存并启用后实际接入2001点。没有源实例时记未执行，不用SQLite代替。
-10. 逐连接器“详情→运行日志”检查接收、解析、重复、隔离、新增及版本；将正式轨道导出，与W000.csv按MD逐行核对。重复1条是本次已有MD0，不算丢失；LIS单精度角度误差独立标注。再查数据异常日志，接口关闭/错误归连接器异常，数据问题归数据异常。
-11. 保留上述连接器和井眼，供IO02～IO07复用。源端口、文件和数据库均只用于本次工程；结束全套验收后按AC01统一停用、清理，不每章重新导入基线。
+   不需要人工建表，模拟器SQLite启动时自动建立survey。若系统报告“文件必须位于授权目录”，保存错误并核对本步骤是否在该接收实例生效，不通过放宽到整个磁盘解决。
+6. 系统启用一个连接器后，回模拟器该行点“单步”，刷新状态，应cursor=1、末MD0。系统正式MD0原已存在，应识别重复。再点该行“继续”，待cursor=2001后点“暂停”，系统各独立井眼终态应2001点（1重复、2000新增）。源端发布计数不是正式接收计数；逐一完成七个类型，每个源与对应C/B单独核对。XLSX累计写入可能比设定0.02秒慢，基线完整性不据计划发送间隔判断性能。
+7. 系统打开连接器详情→运行日志，按Network定位表读取全页并保存；从对应正式版本下载完整轨道。用WPS表格以MD对齐W000.csv与正式下载数据，分别比较MD/I/A和正式点数。读完后再读一次不应新增重复测点。LIS的float32角度量化差单列，SOAP与ETP必须按各自真实协议登记。
+8. 模拟器逐行点“下载源账本”和“下载源表CSV”，将下载的`io-类型.jsonl`移到本章目录（类型实际名称见预设bit_id）。点“下载配置及状态”，保存connector-presets.json。账本是追加记录：sequence为该源序号，mode为ONCE或CONTINUOUS，published含发布的MD/I/A，source_delivered_epoch_ms是源端发布完成时间，不是系统到达/入库/ACK。按照本轮开始结束时间筛选分析，保留原件。
+9. SQL Server的真实接入依赖SQL Server服务及TDS/ODBC协议。修改普通模拟器不能把SQLite/HTTP变成SQL Server。当前本机没有可调用的SQL Server实例，预设明确标“未覆盖”；**本指南不再要求操作者安装Developer/Express、ODBC、pyodbc或猜填连接串**。SQL Server、物理串口这两项在主表记录“未执行—缺少真实环境”，附预设能力截图；不得登记全接口验收通过。已有SQL Server发布功能保留，未替换协议。
+10. 保留本轮工程及连接器，供后续章节复用。暂不使用的源在模拟器点“停止”，系统连接器停用。停止不是删除；全部取证后按AC01本轮ID清单物理清理新增业务数据。正式工程数据不修改。
 
 ## ④ 结果展示
 
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“IO01”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
+
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
-| 各协议接入汇总及字段对账 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO01主表及IO01对账表 | 每协议：连接器/井眼ID、实际传输方式/端点或设备、源点数、received/parsed/duplicate/isolated/record_count、正式点数/版本、MD范围；逐MD为源/正式I/A及差。record_count解释为本记录新增数，不能等同当前总点数 | 连接器详情→运行日志逐页取计数；正式实钻版本下载后Calc按MD对齐W000.csv逐行相减。主表填每接口正式点数、最大字段差、重复/隔离/新增计数及实际设备；计数若后端字段含义不同，登记原字段映射，不直接套名。 |
-| TCP源账本及其他源确认 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/tcp_baseline.jsonl`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/serial_sender.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/sqlite_count.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/sqlserver_count.txt` | JSONL每帧sequence、md、send_epoch_ms、bytes；TXT为实际发送字节或源表COUNT/MIN/MAX及采集时刻，不是业务ACK | TCP由第4步脚本自动写入；串口发送终端完整输出复制为serial_sender；源库COUNT/MIN/MAX查询文本与返回复制成两个count文件，先确认只查本次源库。 |
-| 系统正式轨道与分页日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_formal.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_runs_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_config.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP.har` | 正式MD/I/A及版本；日志含接收/解析/新增/去重/隔离、时间、错误；配置图含协议及字段映射，凭据遮盖 | 逐连接器在详情查看全部运行页，Network复制每页响应并递增页码；正式井眼下载完整轨道；配置刷新回读截图，HAR脱敏保存。其他协议把TCP替换为SERIAL、CSV、EXCEL、WITSML141、WITSML20、SQLITE、SQLSERVER。 |
+| 各协议接入汇总及字段对账 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO01主表及IO01对账表 | 每协议：连接器/井眼ID、实际传输方式/端点或设备、源点数、received/parsed/duplicate/isolated/record_count、正式点数/版本、MD范围；逐MD为源/正式I/A及差。record_count解释为本记录新增数，不能等同当前总点数 | 连接器详情→运行日志逐页取计数；正式实钻版本下载后WPS表格按MD对齐W000.csv逐行相减。主表填每接口正式点数、最大字段差、重复/隔离/新增计数及实际设备；计数若后端字段含义不同，登记原字段映射，不直接套名。 |
+| 各接口源账本及预设快照 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/io-wits-tcp.jsonl`（其余为io-serial、io-witsml-1-4-1、io-witsml-2-0、io-csv、io-excel、io-sqlite）、同目录`connector-presets.json`及`simulator.png` | sequence、mode、transport、source_delivered_epoch_ms、invalid_kind、published；快照含端点、映射、状态、计数及能力限制 | 第8步下载后移动到该目录，模拟器显示类型/端点/点数后截图。源账本时间不是业务ACK；同一行“下载源表CSV”将账本展开为sequence、mode、transport、source_delivered_epoch_ms、md、inclination、azimuth、invalid_kind，保存同名.csv后可由WPS直接打开。SQL Server和物理串口记录未执行。 |
+| 系统正式轨道与分页日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_formal.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_runs_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_config.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP.har` | 正式MD/I/A及版本；日志含接收/解析/新增/去重/隔离、时间、错误；配置图含协议及字段映射，凭据遮盖 | 逐连接器在详情查看全部运行页，Network复制每页响应并递增页码；正式井眼下载完整轨道；配置刷新回读截图，HAR脱敏保存。其他已执行预设把TCP替换为SERIAL、CSV、EXCEL、WITSML141、WITSML20、SQLITE；SQLSERVER未执行不生成虚假证据。 |
 
-`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/live/CSV/survey.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/live/EXCEL/survey.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/source.sqlite`是源端工作数据，可持续变化；报告应引用上表冻结的账本/下载/对账值，不把工作源当自动生成的验收结论。
+源端运行文件位于模拟钻头的`.local-runtime/published/`；它们会继续变化，报告使用本章冻结的下载原件及截图。
 
 ## ⑤ 结果分析
 
-- WITS TCP、物理Level 1串口、WITSML两版本、CSV/Excel批量、SQLServer/SQLite分别真实进入正式业务轨迹、各2001点且字段一致，才通过相应类型。
+- 每种已执行类型真实进入正式轨迹、各2001点且字段一致，才通过该类型。PTY串口不代表物理串口；SQL Server和物理设备未具备时明确未执行，不能给全接口通过结论。
 - 发送字节成功、HTTP可访问、SQL可连接只证明源或链路状态，必须同时有系统解析、入库及版本证据。只有文件导出不证明数据已送达另一个系统。
 - 错井、漏点、重复写入、格式误映射或把某协议替代另一协议均不通过。
 
@@ -151,11 +108,25 @@
 
 ## ② 测试环境
 
-- IO01同一验收实例及各实际源；免费Python、psutil、openpyxl/pyserial/pyodbc按接口用途使用，系统活动监视器或任务管理器确认PID。
+- IO01同一验收实例及各实际源；模拟钻头预设；资源采样使用系统算法服务已有Python和psutil，系统活动监视器或任务管理器确认PID。
 - 源端、业务端和浏览器时钟同步UTC；电脑接电、关闭自动睡眠。浏览器常开且声音许可已启用，50邻井、三项扫描和自动化保持生效。
 - 本机受管服务PID从`.local-runtime/services.json`读取；浏览器页面渲染PID从Chromium任务管理器取得。记录进程创建时间，防止PID复用误当连续运行。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| IO02-1 | `/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO02-2 | `http://127.0.0.1:18800/acceptance` | GET /api/acceptance/presets；POST /api/acceptance/prepare；均在模拟器18800服务 |
+| IO02-3 | `http://127.0.0.1:18800/acceptance`；`/drilling/basic/realtime-data?tab=connectors` | POST /api/bits/{bit_id}/actions（action见步骤）；GET /api/acceptance/presets；均在模拟器18800服务；POST /api/drilling/centers/connectors/state?wellGroupId={G}，Payload ids=[C]及action=enable/disable |
+| IO02-4 | `http://127.0.0.1:18800/acceptance` | GET /api/acceptance/ledger/{bit_id}（JSONL）或同路径?format=csv（WPS源表）；GET /api/acceptance/presets；下载源账本/配置，无系统业务写入 |
+| IO02-5 | `本机终端/文件管理器` | 无业务HTTP请求；运行本步给出的本地命令或保存文件 |
+| IO02-6 | `/drilling/basic/realtime-data?tab=connectors`；`/drilling/basic/realtime-data?tab=quality`；`/drilling/tasks/anticollision` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G}；GET /api/drilling/centers/quality?wellGroupId={G}；POST /api/drilling/centers/quality/resolve?wellGroupId={G}（确认已阅）；GET /api/drilling/well-groups/{G}/automation/collision-profile（新井对明细）；旋转/缩放/平移/图例通常在浏览器完成，不一定有新请求 |
+| IO02-7 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| IO02-8 | `/drilling/basic/realtime-data?tab=connectors`；`http://127.0.0.1:18800/acceptance` | POST /api/drilling/centers/connectors/state?wellGroupId={G}，Payload ids=[C]及action=enable/disable；POST /api/bits/{bit_id}/actions（action见步骤）；GET /api/acceptance/presets；均在模拟器18800服务；GET /api/acceptance/ledger/{bit_id}（JSONL）或同路径?format=csv（WPS源表）；GET /api/acceptance/presets；下载源账本/配置，无系统业务写入 |
+
 
 **IO02 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -165,107 +136,16 @@
 | 小时心跳与自动计算 | 配置回读GET `/connectors/C`取status/last_heartbeat/cursor/config；自动结果GET `/automation/latest?wellboreId=B`。 | 同G/C/B与小时记录窗口；latest确认covered_survey_version_id为该新版本。 | latest.network.task_id/covered_through_md/timing及jobs；RSS与source JSONL由指南脚本产生，不通过Network下载。服务活着、HTTP200或详情success都不代表已经连续72 h。 |
 
 1. 保存IO01连接器配置及主井当前MD。在IO02登记本轮运行号、每接口目标井眼、起始MD、50邻井版本、所有轮询/并发/刷新参数和机器配置。启动源前确认每种接口已具备IO01真实接入证据；未具备的接口单列未执行。
-2. 停止IO01已经结束的源端进程，保留HTTP服务器和工作文件。各目标井眼应已到MD2000。将`TEST_INTERFACES`设置为本轮实际具备的协议，允许值为`TCP,SERIAL,CSV,EXCEL,WITSML141,WITSML20,SQLITE,SQLSERVER`，逗号分隔；缺任何协议的结果单列未执行。`TEST_START_MD`填所有目标井眼已用MD的最大值（未推进时2000），`TEST_RUN`填本轮唯一名称。串口另填`TEST_SERIAL_PORT`，SQLServer另填仅指向专用测试源库的`TEST_SQLSERVER_CONNECTION`。默认全接口命令如下，不具备设备时先修改协议名单，不能填虚构端点：
+2. 在模拟器七行依次点“停止”，确认均STOPPED；先下载IO01源账本冻结基线证据。模式选“IO02 连续”，点“建立/切换预设”。预设自动改为`increment.csv`的MD2001～28100、10秒/点、CONTINUOUS，不需填写TEST_INTERFACES或连接串。不点复位，不重新导入基线。**要求各独立接入井眼当前恰为MD2000**；超过2000的井眼不用于这轮预设，使用第IO01步已建且尚未推进的独立井眼，不向已推进井眼回灌旧点。AC11用主井眼，与此隔离。
+3. 逐行“启动并暂停”，保留IO01系统连接器的相同端点、表名与井眼。系统启用后逐行点“继续”，每10秒发布一个新测点。CSV/XLSX本次快照从2001开始，正式基线仍在系统；SQLite保留原2001点再累积新点，SOAP/ETP保留本轮新增历史。各类均用网页“下载源账本”取证。未具备SQL Server和物理串口的行继续未执行，不伪造源名单。
+4. 每接口预热180条，分别记其第181条源记录为正式起始事件，同时记接收侧实际时间t0；正式25920条至少259200秒。源账本mode=CONTINUOUS，按sequence与本轮时间筛选，预热不计入正式分母。电脑接电、系统设置关闭睡眠；手工停止或进程重启均记录中断，不拼接成72小时。预设不会自动判通过，也不会自动重启。
+5. 浏览器按Shift+Esc打开任务管理器，右键列头勾选“进程ID”，找标题为本次钻井系统的页面行，抄该行进程ID（不是浏览器主进程或GPU行）。另开本项目终端，运行下方read时输入这个数字并回车，再执行分钟级资源采样。脚本只读取当前项目服务与指定页面，不检查其他工程：
 
    ```bash
    cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
-   export TEST_INTERFACES='TCP,SERIAL,CSV,EXCEL,WITSML141,WITSML20,SQLITE,SQLSERVER'
-   export TEST_START_MD='2000'
-   export TEST_RUN='SOAK_本次实际日期时间'
-   ```
-
-   在同一终端运行统一源端。它读取同一份增量CSV并向所选实际接口发布；不调用待测系统接口，不生成通过判定。TCP先监听19070，由系统连接；串口和SQLServer先按IO01配置。所有源保留累计数据，HTTP地址沿用IO01：
-
-   ```bash
-   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
-   import copy,csv,json,math,os,socket,sqlite3,struct,time
-   from datetime import datetime,timezone
-   from pathlib import Path
-   from xml.etree import ElementTree as ET
-   root=Path('test_root/test_data');live=root/'results/IO/live';out=root/'results/IO/IO02';out.mkdir(parents=True,exist_ok=True)
-   protocols=set(os.environ['TEST_INTERFACES'].split(','));allowed={'TCP','SERIAL','CSV','EXCEL','WITSML141','WITSML20','SQLITE','SQLSERVER'}
-   assert protocols and protocols<=allowed
-   start_md=float(os.environ['TEST_START_MD']);assert start_md>=2000
-   run=os.environ['TEST_RUN'];assert run and '/' not in run and '\\' not in run
-   baseline=list(csv.DictReader((root/'network/W000.csv').open(encoding='utf-8-sig')))
-   increments=list(csv.DictReader((root/'stream/increment26100.csv').open(encoding='utf-8-sig')))
-   reference=list(csv.DictReader((root/'reference/W000_positions.csv').open(encoding='utf-8-sig')))[-1]
-   rows=[{'event_id':f'BASE-{i}','observed_at':'','md':float(r['md']),'inclination':float(r['inclination']),'azimuth':float(r['azimuth'])} for i,r in enumerate(baseline)]
-   def atomic(path,write):
-       path.parent.mkdir(parents=True,exist_ok=True);pending=path.with_name(path.name+'.pending');write(pending);os.replace(pending,path)
-   def csv_write(path):
-       with path.open('w',encoding='utf-8-sig',newline='') as f:
-           w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
-   if 'EXCEL' in protocols:import openpyxl
-   def excel_write(path):
-       book=openpyxl.Workbook();sheet=book.active;sheet.title='survey';sheet.append(list(rows[0]))
-       for r in rows:sheet.append(list(r.values()))
-       book.save(path);book.close()
-   trees={}
-   for protocol,name in [('WITSML141','W000_witsml141.xml'),('WITSML20','W000_witsml20.xml')]:
-       if protocol in protocols:
-           tree=ET.parse(root/'exchange'/name);first=next(e for e in tree.iter() if e.tag.split('}')[-1].lower()=='trajectorystation')
-           parent=next(e for e in tree.iter() if first in list(e));trees[protocol]=(tree,parent,copy.deepcopy(first),name)
-   server=client=serial_port=sqlserver=None
-   if 'TCP' in protocols:
-       server=socket.socket();server.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);server.bind(('127.0.0.1',19070));server.listen(1);server.settimeout(.05);print('TCP源已监听19070，等待连接器',flush=True)
-   if 'SERIAL' in protocols:
-       import serial
-       serial_port=serial.Serial(os.environ['TEST_SERIAL_PORT'],9600,bytesize=8,parity='N',stopbits=1,timeout=1)
-   if 'SQLSERVER' in protocols:
-       import pyodbc
-       sqlserver=pyodbc.connect(os.environ['TEST_SQLSERVER_CONNECTION'],autocommit=True)
-   lis_record=struct.Struct('>16shhiiihffhf8s14f')
-   def lis_frame(r,sequence,now):
-       m=-999.25;values=[b'W000'.ljust(16,b' '),0,157,sequence,int(now.strftime('%y%m%d')),int(now.strftime('%H%M%S')),0,r['md'],m,1,r['md'],b'MWD     ',r['inclination'],r['azimuth'],r['azimuth'],m,m,m,m,m,m,*([m]*5)]
-       body=bytes([157,0])+lis_record.pack(*values);return struct.pack('>HH',len(body)+4,0)+body
-   def append_xml(protocol,r):
-       tree,parent,template,name=trees[protocol];station=copy.deepcopy(template);station.set('uid',r['event_id'])
-       distance=r['md']-2000;i,a=map(math.radians,[60,3])
-       values={'md':r['md'],'incl':60.,'azi':3.,'tvd':float(reference['tvd'])+distance*math.cos(i),'dispns':float(reference['north'])+distance*math.sin(i)*math.cos(a),'dispew':float(reference['east'])+distance*math.sin(i)*math.sin(a)}
-       for e in station.iter():
-           key=e.tag.split('}')[-1].lower()
-           if key in values:e.text=format(values[key],'.15g')
-       parent.append(station);atomic(live/name,lambda path:tree.write(path,encoding='utf-8',xml_declaration=True))
-   try:
-       with (out/f'{run}_source.jsonl').open('x') as log:
-           origin=time.monotonic()
-           for index,item in enumerate(increments):
-               time.sleep(max(0,origin+index*10-time.monotonic()))
-               now=datetime.now(timezone.utc);r={'event_id':f'{run}-{index:06d}','observed_at':now.isoformat(),'md':start_md+index+1,'inclination':float(item['inclination']),'azimuth':float(item['azimuth'])};rows.append(r)
-               for protocol in sorted(protocols):
-                   began=time.time_ns()//1000000;error='';delivered=False
-                   try:
-                       if protocol=='SQLITE':
-                           with sqlite3.connect(root/'results/IO/source.sqlite') as db:db.execute('INSERT INTO survey VALUES(?,?,?,?,?)',tuple(r.values()))
-                       elif protocol=='SQLSERVER':
-                           sqlserver.execute('INSERT INTO dbo.survey(event_id,observed_at,md,inclination,azimuth) VALUES(?,?,?,?,?)',r['event_id'],now.replace(tzinfo=None),r['md'],r['inclination'],r['azimuth'])
-                       elif protocol=='CSV':atomic(live/'CSV/survey.csv',csv_write)
-                       elif protocol=='EXCEL':atomic(live/'EXCEL/survey.xlsx',excel_write)
-                       elif protocol in trees:append_xml(protocol,r)
-                       elif protocol=='SERIAL':serial_port.write(lis_frame(r,index+1,now));serial_port.flush()
-                       elif protocol=='TCP':
-                           if client is None:client,_=server.accept();client.settimeout(2)
-                           frame=('&&\r\n0708'+str(r['md'])+'\r\n0713'+str(r['inclination'])+'\r\n0715'+str(r['azimuth'])+'\r\n!!\r\n').encode('ascii');client.sendall(frame)
-                       delivered=True
-                   except Exception as e:
-                       error=type(e).__name__
-                       if protocol=='TCP' and client is not None:client.close();client=None
-                   log.write(json.dumps(dict(protocol=protocol,event_id=r['event_id'],md=r['md'],phase='warmup' if index<180 else 'measured',source_started_epoch_ms=began,source_finished_epoch_ms=time.time_ns()//1000000,source_delivered=delivered,error=error))+'\n');log.flush()
-               print(index+1,r['md'],flush=True)
-           time.sleep(10)
-   finally:
-       for resource in [client,server,serial_port,sqlserver]:
-           if resource is not None:resource.close()
-   PY
-   ```
-
-3. 先启动统一源直至19070监听就绪，再启用对应本次连接器，确认源名单、地址及各自井眼一致。运行源后核对每协议每10 s收到新点，SQLServer/SQLite源表、文件及XML持续累计，TCP/串口为实际字节传输。源账本的`source_delivered`只表示源端发送或提交完成，系统落库与任务须另外取证。出现源构造/设备错误保留error，不能把没有真正发布的协议判连续接入成功。
-4. 每种接口完成源端预热180条后标记自己的正式t0；正式计时≥259200 s。前后源文件/表保持累计记录以支持断线补拉，不只保留最后一条。每个原生源的发送/提交计数、MD和时间写入同一运行号账本。
-5. 设置`TEST_BROWSER_PID`为本次页面渲染PID，另开终端执行分钟级资源采样。脚本只读取当前项目服务与指定页面，不检查其他工程：
-
-   ```bash
-   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
+   read TEST_BROWSER_PID
+   export TEST_BROWSER_PID
+   algorithm-server/.venv/bin/python - <<'PY'
    import csv,json,os,time,psutil
    from pathlib import Path
    state=json.loads(Path('.local-runtime/services.json').read_text());ids={k:v['pid'] for k,v in state.items()}
@@ -285,18 +165,25 @@
    ```
 
 6. 资源采样覆盖预热加72 h。每小时操作连接器详情、数据异常日志、实时大屏、防碰详情和导出，记录最新源MD、正式MD、自动任务、页面/音频状态。每接口检查心跳与实际新点，源端计划10 s间隔不算断线，超出发送计划且没有新点或处理记录才登记中断。
-7. 用Calc按组件、PID和时间排序，正式t0后的各24 h窗口计算`增长率=末RSS/首RSS−1`，先核对0～24、24～48、48～72 h，再按分钟滑动窗口查最大增长；首末采样时间差必须达到24 h，跨组件总和先按同一时刻去重PID后求和，不能把重叠进程树重复累计。
+7. 用WPS表格按组件、PID和时间排序，正式t0后的各24 h窗口计算`增长率=末RSS/首RSS−1`，先核对0～24、24～48、48～72 h，再按分钟滑动窗口查最大增长；首末采样时间差必须达到24 h，跨组件总和先按同一时刻去重PID后求和，不能把重叠进程树重复累计。
 8. 正式满72 h后停用连接器和源端，保存所有源账本、正式轨道、运行日志分页及资源CSV。重启、中断、功能失效必须保留，不拼接短测；本章不在中途自动重启以掩盖内存增长。全部模块结束按AC01统一清理。
 
 ## ④ 结果展示
 
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“IO02”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
+
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
-| 自动源端JSONL日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/SOAK_本次实际日期时间_source.jsonl` | 每协议/事件一行：protocol；event_id；md；phase=warmup/measured；source_started/finished_epoch_ms=源端尝试起止UTC ms；source_delivered=源端完成布尔；error=源错误类，不等于系统ACK | 第2步统一源脚本自动写；将文件名中的SOAK_本次实际日期时间替换为TEST_RUN实际值，例如SOAK_20261211_090000。源停止后在文本编辑器或Calc打开，筛phase=measured，按协议计数；原始失败行也保留。 |
-| 自动资源采样CSV | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/resources.csv` | utc_epoch_ms=UTC采样时刻；elapsed_s=脚本运行秒；component=组件；pid/birth=进程号/出生epoch秒；alive=身份仍有效；rss_bytes=本进程树RSS；error=退出/身份异常。不同组件进程树重叠时不能直接求和 | 第5步自动每60 s追加；运行前核对浏览器PID，结束后用Calc打开。断PID/birth、alive=0、空RSS必须保留并标中断；总RSS仅在有独立PID去重依据时统计，否则总增长证据不足。 |
+| 各源端连续JSONL账本 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/io-wits-tcp.jsonl`；其他类型沿用IO01对应bit_id文件名 | sequence=本源序号；mode=CONTINUOUS；transport=协议；published=实际MD/I/A；source_delivered_epoch_ms=发布完成UTC毫秒；invalid_kind=注入类型。账本只记实际发布，不等同系统ACK；错误见源状态及事件 | 结束后在模拟器各行“下载源账本”，移动到该目录。按mode及本轮时间取本轮连续段，sequence1～180为预热，其后为正式样本；原件不删预热。源错误和未发送的计划点结合increment.csv与状态登记，不从完整率分母剔除。 |
+| 自动资源采样CSV | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/resources.csv` | utc_epoch_ms=UTC采样时刻；elapsed_s=脚本运行秒；component=组件；pid/birth=进程号/出生epoch秒；alive=身份仍有效；rss_bytes=本进程树RSS；error=退出/身份异常。不同组件进程树重叠时不能直接求和 | 第5步自动每60 s追加；运行前核对浏览器PID，结束后用WPS表格打开。断PID/birth、alive=0、空RSS必须保留并标中断；总RSS仅在有独立PID去重依据时统计，否则总增长证据不足。 |
 | 分页运行日志及正式下载 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_runs_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_final.csv` | 全量日志为接入/错误/版本/任务链；final为结束时正式MD/I/A | 连接器详情每页100条，逐页Network复制响应至末页，文件页码递增；正式实钻下载完整版本。其他协议把TCP替换为实际协议名，与源日志protocol一致。 |
 | 分段浏览器请求HAR | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_h00.har`至`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_h72.har`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_final_pages.har` | 每小时检查窗口内实际浏览器请求URL/方法/输入/响应/状态/时间；final_pages为结束后全量运行日志分页，不能声称覆盖72 h所有后台报文 | 按共用N2只在每小时检查窗口开录制，检查后暂停→按N9保存；h00～h72对应真实检查小时，其他协议替换TCP前缀，没执行的窗口不造空HAR。结束分页前新开一个捕获窗口，逐页读取后导出final_pages；原JSON仍逐页保存。AC14引用本轮同一原件。 |
-| 运行、小时心跳及内存分析表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO02主表、IO02小时表、IO02内存表 | 主表每协议：运行号、正式t0/t1 UTC、时长(h)、源/正式数、断流/重连/崩溃/功能失败；小时表含h0～h72的MD/版本/任务及操作结果；内存表每组件/窗口含PID/birth、首末时刻/RSS、覆盖秒数、增长率及最大滑动值 | 每小时页面检查后填心跳；Calc筛资源到正式t0以后，按组件及同PID/birth匹配至少相隔86400 s的首末采样，算末RSS/首RSS−1，逐分钟滚动。正式时长=(t1−t0)/3600000；主表引用0～24/24～48/48～72 h及最大滑动24 h值，列缺采样/中断数。源/正式数由IO03对账回填。 |
+| 运行、小时心跳及内存分析表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO02主表、IO02小时表、IO02内存表 | 主表每协议：运行号、正式t0/t1 UTC、时长(h)、源/正式数、断流/重连/崩溃/功能失败；小时表含h0～h72的MD/版本/任务及操作结果；内存表每组件/窗口含PID/birth、首末时刻/RSS、覆盖秒数、增长率及最大滑动值 | 每小时页面检查后填心跳；WPS表格筛资源到正式t0以后，按组件及同PID/birth匹配至少相隔86400 s的首末采样，算末RSS/首RSS−1，逐分钟滚动。正式时长=(t1−t0)/3600000；主表引用0～24/24～48/48～72 h及最大滑动24 h值，列缺采样/中断数。源/正式数由IO03对账回填。 |
 
 上述文件供AC14复用；源账本和资源数据不重跑、不重复复制。结果报告必须能从主表读取每协议实际持续小时数、每组件最大24 h增长百分比及功能失败数。
 
@@ -314,10 +201,22 @@
 
 ## ② 测试环境
 
-- 源数据库/发送账本、Chromium连接器日志、正式轨道导出及Calc。
+- 源数据库/发送账本、Chromium连接器日志、正式轨道导出及WPS表格。
 - 源端记录承诺发送/提交与接收端业务确认分离；没有业务ACK时用正式落库版本与MD全量对账，不把socket写出当ACK。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| IO03-1 | `http://127.0.0.1:18800/acceptance` | GET /api/acceptance/ledger/{bit_id}（JSONL）或同路径?format=csv（WPS源表）；GET /api/acceptance/presets；下载源账本/配置，无系统业务写入 |
+| IO03-2 | `/drilling/basic/catalog`；`/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/versions；GET /api/drilling/well-groups/{G}/registry/versions/{V}；GET /api/drilling/well-groups/{G}/registry/versions/{V}/source-export（下载）；GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO03-3 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| IO03-4 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| IO03-5 | `/drilling/basic/realtime-data?tab=connectors` | POST /api/drilling/centers/connectors?wellGroupId={G}（新增/修改）；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO03-6 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+
 
 **IO03 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -326,19 +225,26 @@
 | 同轮对账所需字段 | 复用IO02各页JSON，需补读仅GET `/connectors/C/runs`及GET `/registry/versions/V`；不再POST ingest/poll。 | run.create_time落本轮，正式V的wellbore_id为本协议B；按来源event_id或已记录MD范围关联。 | runs rows[].received_count/parsed_count/record_count/duplicate_count/isolated_count/acknowledged_count；版本stations[].md/inclination/azimuth/raw_json。raw_json为字符串时按N7读取实际保留的来源时间/ID，缺来源键如实记缺失。 |
 | 发送方向/远端ACK（确实执行才取） | 连接器有真实发送业务时，点击发送对应POST `/api/drilling/centers/connectors/send`；不能用下载或received_count代替远端ACK。 | 发送Payload需核对C、正式版本和目标；远端ACK由源/对端服务真实日志提供。 | 系统运行记录sent_count/acknowledged_count及timings_json中的方向与发送/确认信息以实际返回为准。当前接收运行也可能填sent_count，必须核对direction，不能据列名直接判双向通过。 |
 
-1. 从IO02按每接口正式t0～t1筛出合法唯一源事件，记录应到数N、event_id、MD、三字段及发送/提交时间，排除预热但保留发送失败事件。
+1. 从IO02按每接口正式t0～t1及mode=CONTINUOUS、sequence>180筛出合法唯一源事件，记录应到数N、源序号sequence、MD、三字段及source_delivered_epoch_ms，排除预热但保留发送失败事件。
 2. 从该井眼下载完整正式轨道，以本轮MD范围筛选；连接器日志按页取全，汇总received_count、parsed_count、isolated_count、duplicate_count、record_count及业务版本。批次计数仅作核对，分母以源账本唯一事件为准。
-3. 在Calc以MD及来源关联键匹配源和接收表，逐行检查MD/I/A及时间；对缺失、重复、值不一致分别标记。即使系统日志完整率100%，仍需独立逐行对账。
+3. 在WPS表格以MD及来源类型匹配源和接收表，逐行检查MD/I/A及时间；对缺失、重复、值不一致分别标记。即使系统日志完整率100%，仍需独立逐行对账。
 4. 计算`完整率=正式有效落库且字段一致的唯一事件数/N`。解析率按“合法源报文成功解析数/已到达的合法源报文数”计算；丢失未到达记录不能同时从完整率分母剔除。报文含多点时先登记报文—测点映射，不混用报文数与点数。
 5. 若接口有系统向源端发送和ACK功能，按同一事件核对发送、远端收到、远端提交/ACK三层计数；界面未提供发送功能时登记方向未具备，不用下载CSV当作远端接收。
 6. 在IO03记录每接口独立分子、分母、失败原因和比例，再给总体。禁止以大流量接口的平均比例掩盖另一接口不达标。
 
 ## ④ 结果展示
 
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO03/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO03/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO03/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO03/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO03/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“IO03”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
+
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
-| 逐事件源—正式对账表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO03主表、IO03事件表、IO03报文表 | 事件表：协议/运行号/event_id/MD、源I/A/时间、正式I/A/时间/版本、来源关联、缺失/重复/错误值/一致标记；报文表：报文ID、关联测点数、到达合法、解析成功，区分报文和点两个口径 | Calc导入IO02账本筛measured，按源ID+MD关联完整正式下载；源账本未存I/A时按序号关联increment26100.csv，并用实际TEST_START_MD恢复MD。逐行比值与来源，1/0标记；缺少event_id时用已登记MD及来源键，不编造ID。 |
-| 原始证据引用 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/SOAK_本次实际日期时间_source.jsonl`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_final.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_runs_page001.json` | 分别证明应到事件、正式落库值及合法报文接收/解析；运行号及协议替换为实际值，分页须取全 | 直接使用同一轮IO02原件，在事件/报文表写文件路径和行号或日志ID。需要双向ACK时另保存真实远端接收响应为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO03/TCP_remote_ack.json`；未提供发送/ACK功能则不生成该文件。 |
+| 逐事件源—正式对账表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO03主表、IO03事件表、IO03报文表 | 事件表：协议/运行号/event_id/MD、源I/A/时间、正式I/A/时间/版本、来源关联、缺失/重复/错误值/一致标记；报文表：报文ID、关联测点数、到达合法、解析成功，区分报文和点两个口径 | 模拟器下载同一源的“源表CSV”，用WPS打开.csv（UTF-8、逗号、首行字段）；筛mode=CONTINUOUS和sequence>180，再按md列关联完整正式下载；源I/A直接取CSV的inclination/azimuth，也可按sequence核对increment26100.csv。没有phase/measured、event_id或TEST_START_MD字段，不要求操作者补造。逐行比值与来源，1/0标记；缺少event_id时用已登记MD及来源键，不编造ID。 |
+| 原始证据引用 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/io-wits-tcp.jsonl`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_final.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_runs_page001.json` | 分别证明应到事件、正式落库值及合法报文接收/解析；运行号及协议替换为实际值，分页须取全 | 直接使用同一轮IO02原件，在事件/报文表写文件路径和行号或日志ID。需要双向ACK时另保存真实远端接收响应为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO03/TCP_remote_ack.json`；未提供发送/ACK功能则不生成该文件。 |
 
 IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成功合法报文数、正式字段一致唯一事件数、缺失/重复/错误数。用COUNTIF汇总标记列；完整率=一致唯一事件/N，解析率=成功合法报文/到达合法报文，设置百分数至少3位小数。分子/分母同时保留；合法到达报文的独立证据缺失时不能只用点数推解析率，填证据不足。
 
@@ -357,9 +263,20 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 ## ② 测试环境
 
 - Chromium连接器详情、Network与自动任务记录；源端UTC账本和系统接收/提交计时。
-- Calc：逐事件耗时、nearest-rank P95与阈值计数。跨主机先记录时钟偏差，精度不足以判秒级时登记证据不足。
+- WPS表格：逐事件耗时、nearest-rank P95与阈值计数。跨主机先记录时钟偏差，精度不足以判秒级时登记证据不足。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| IO04-1 | `/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO04-2 | `/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO04-3 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+| IO04-4 | `/drilling/basic/catalog`；`/drilling/tasks/anticollision` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/versions；GET /api/drilling/well-groups/{G}/registry/versions/{V}；GET /api/drilling/well-groups/{G}/registry/versions/{V}/source-export（下载）；POST /api/algorithm/anti-collision/network-scan；GET /api/drilling/well-groups/{G}/automation/collision-profile；GET /api/drilling/well-groups/{G}/automation/latest |
+| IO04-5 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+
 
 **IO04 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -372,14 +289,21 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 2. 从运行日志详情及脱敏响应获取逐记录计时、`持久化及计算完成时间戳`、版本和自动任务关联；记录字段代表的范围。日志只有批次P95时还需原始样本或明确样本分母，不据此假设每条都有完整证据。
 3. 对每条计算`入库秒=(t1−t0)/1000`、`触发秒=(t2−t0)/1000`，主指标取二者较大值。若系统给出包含实际计算完成的更长完整时间，单列其范围；计算完成时间不代替“已触发”状态证明。
 4. 对照正式测点和任务清单检查“触发”确实存在，不只是写了消息文本。无t0/t1/t2的条目记计时缺失；负耗时先检查时钟，不改成0。
-5. 按接口排序有效样本，P95为第`CEILING(0.95×n;1)`个值，同时记录最大值、超2 s数、超5 s数和缺时点数。保留完整样本，再与页面统计核对。
+5. 按接口排序有效样本，P95为第`CEILING(0.95×n,1)`个值，同时记录最大值、超2 s数、超5 s数和缺时点数。保留完整样本，再与页面统计核对。
 
 ## ④ 结果展示
+
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“IO04”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
 
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
 | 逐事件原始计时及任务关联 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/TCP_timing_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/TCP_tasks_page001.json` | 计时原字段及单位/范围；如persisted_and_calculated_at_epoch_ms、record_latency_p50_ms/p95、acceptance_evidence_complete均原样保留，不假设语义；任务响应为实际关联任务/入队时间 | 按③定位IO02同轮GET connectors/C/runs的timings_json；自动任务按版本→record_key→历史详情关联。当前仅有汇总计时的部分标记证据不足，不能当逐记录时点。协议名和页码按实际替换；没有逐记录计时输出记缺失，不据批次P95生成逐条样本。 |
-| 入库/触发逐记录及统计表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO04主表及IO04时序表 | 协议/事件/MD、接入记录/版本/任务；t0接收、t1事务提交、t2触发或入队(UTC ms)、字段来源/计时范围/时钟偏差；入库秒、触发秒、主耗时=max两段、完整标记 | 从原JSON实际字段映射t0/t1/t2，Calc分别算(t1−t0)/1000、(t2−t0)/1000及MAX；时点缺失留空。原“持久化及计算完成”字段若不能区分提交与触发，单列更长范围，不擅自拆时点。 |
+| 入库/触发逐记录及统计表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO04主表及IO04时序表 | 协议/事件/MD、接入记录/版本/任务；t0接收、t1事务提交、t2触发或入队(UTC ms)、字段来源/计时范围/时钟偏差；入库秒、触发秒、主耗时=max两段、完整标记 | 从原JSON实际字段映射t0/t1/t2，WPS表格分别算(t1−t0)/1000、(t2−t0)/1000及MAX；时点缺失留空。原“持久化及计算完成”字段若不能区分提交与触发，单列更长范围，不擅自拆时点。 |
 
 按协议汇总总事件数、有效计时数、缺时点数、最大主耗时、P95、超2 s/超5 s数；有效耗时升序后P95取第CEILING(0.95×n;1)项。报告中给出这些数值及缺失范围，源端发送UTC只引用IO02作传输参考，不替代t0。
 
@@ -402,6 +326,18 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 
 ## ③ 实操方法
 
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| IO05-1 | `/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO05-2 | `http://127.0.0.1:18800/acceptance` | POST /api/bits/{bit_id}/actions（action见步骤）；GET /api/acceptance/presets；均在模拟器18800服务 |
+| IO05-3 | `/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO05-4 | `/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO05-5 | `/drilling/basic/catalog` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/versions；GET /api/drilling/well-groups/{G}/registry/versions/{V}；GET /api/drilling/well-groups/{G}/registry/versions/{V}/source-export（下载） |
+| IO05-6 | `/drilling/basic/realtime-data?tab=quality`；`/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/quality?wellGroupId={G}；POST /api/drilling/centers/quality/resolve?wellGroupId={G}（确认已阅）；GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+
+
 **IO05 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
 | 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
@@ -410,18 +346,25 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 | 补拉前后正式轨迹 | 故障前后下载及GET `/registry/versions/V`读取对应正式V。 | 分别记录前V/后V、run_id、源端缺失event_id/MD；核对B无串井。 | stations完整MD/I/A及raw_json来源、runs backfill_count；3条缺失是否真正落库靠逐事件对账，不能凭cursor.backfill对象存在认定补拉成功。 |
 
 1. 记录正常CONNECTED/心跳、源游标、最后MD和时间字段配置。SQLite/SQLServer勾选“按时间字段补拉缺失时段”，源表保留全部行；先确认正常增量可用。
-2. TCP源仅断开本次已连接socket但继续监听，记录t断，源账本继续记录后续点；30 s内保留监听可接受新连接。记录系统发现断链、每次重连尝试及成功时刻t连。若关闭监听30 s，另记恢复可达时刻t恢复，不能把不可达时间隐藏到重连指标之外。
-3. 串口断开本次测试接收链路后恢复，数据库停止本次源服务/撤销测试连接再恢复，HTTP关闭本次源端19071监听后恢复。每种故障记录实际断开/恢复的对象和时间；不得用点击连接器停用/启用冒充自动重连。
+2. 在模拟器IO-WITS_TCP行点“断链一次”（POST /api/bits/io-wits-tcp/actions，action=disconnect）。保留源端事件时间、断链计数和接收端重连日志。默认断链1秒且TCP保持监听，恢复后保留游标；本测试是1秒主动断开连接，不声称断30秒或已有3条待补拉。源端暂停发点不算接收端数据库不可达。另一正常IO源继续运行。
+3. SOAP/XML的断链窗口由发布端返回503；ETP窗口拒绝会话，按实际日志记录。CSV/XLSX和SQLite的现有“断链一次”仅暂停发布或重连源端写连接，**不能证明接收端HTTP/数据库断链**。这三类真实故障、物理串口断线、SQL Server停服在本机预设未覆盖，主表逐项填未执行并截图能力限制，不要求操作者另外安装服务或改业务库权限。
 4. 每种接口做3次，记录从链路断开到重连成功，以及源恢复可达后到成功两种时长。自动重连若超过10 s按原指标登记不通过，不能只报告第二段来掩盖第一段。
-5. 对支持补拉的源，核对30 s缺失的3条事件最终均只写入一次、时间/MD正确、补拉计数与源账本一致。普通无历史TCP/串口若未提供回放协议，补拉记不适用并说明协议能力，不判已实现补拉。
+5. 对本轮实际产生待补拉事件的源，核对缺失期间的真实条数最终均只写入一次、时间/MD正确、补拉计数与源账本一致；本机1秒TCP断链不构造30秒3条待补拉，无待补拉事件时本项未覆盖。普通无历史TCP/串口若未提供回放协议，补拉记不适用并说明协议能力，不判已实现补拉。
 6. 断线期间检查另一正常接口持续接入；连接器异常写入数据异常日志且有系统处理措施，恢复后状态与心跳继续，告警记录不混入连接器故障。
 
 ## ④ 结果展示
 
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“IO05”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
+
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
 | 故障源记录与重连原始证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_fault.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_runs.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_reconnect.mp4` | fault为源操作命令/对象、断开/恢复UTC ms、缺失事件ID/MD；runs为发现/尝试/连接成功及系统措施；视频含连接器状态与UTC时钟 | 源端停止/恢复实际链路时将操作终端输出和时间复制TXT；Network复制故障至恢复全部运行记录；录屏覆盖正常→故障→恢复后新点。每协议r1/r2/r3分别保存，协议用IO01实际名。 |
-| 补拉前后正式数据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_before.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_after.csv` | 同井眼故障前后MD/I/A、版本；只在支持历史回放时判补拉 | 故障前下载正式轨道，恢复且接入稳定后再次下载；对账源缺失区间3个事件，Calc按MD检查存在次数与值，TCP无历史能力时在表写不适用，不虚构补拉。 |
+| 补拉前后正式数据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_before.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_after.csv` | 同井眼故障前后MD/I/A、版本；只在支持历史回放时判补拉 | 故障前下载正式轨道，恢复且接入稳定后再次下载；对账源缺失区间3个事件，WPS表格按MD检查存在次数与值，TCP无历史能力时在表写不适用，不虚构补拉。 |
 | 3轮重连/补拉对照表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO05主表及IO05故障表 | 每协议/轮次：断开对象、t断/t恢复/t发现/各重试/t连(UTC ms)、断开至连/恢复至连(s)、缺失ID、应补/实补数、重复/丢失数、其他接口新MD及时间 | 从TXT与系统JSON映射时间，统一时钟后算(t连−t断)/1000及(t连−t恢复)/1000；将恢复后首次正常点关联任务。主表汇总每协议3次最大重连秒、超10 s次数、缺失/重复数及其他接口中断数。 |
 
 ## ⑤ 结果分析
@@ -438,10 +381,23 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 
 ## ② 测试环境
 
-- IO01可控WITS TCP源、两个本次连接器、Chromium数据异常日志与正式轨道；Calc核对原始/归一时间。
+- IO01可控WITS TCP源、两个本次连接器、Chromium数据异常日志与正式轨道；WPS表格核对原始/归一时间。
 - 源帧直接按异常字段发送，不能先通过会拒绝非法值的系统编码器，否则数据未到系统就丢失。
 
 ## ③ 实操方法
+
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| IO06-1 | `/drilling/basic/catalog` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/versions；GET /api/drilling/well-groups/{G}/registry/versions/{V}；GET /api/drilling/well-groups/{G}/registry/versions/{V}/source-export（下载） |
+| IO06-2 | `本机终端/文件管理器`；`/drilling/basic/realtime-data?tab=connectors` | 无业务HTTP请求；运行本步给出的本地命令或保存文件；POST /api/drilling/centers/connectors/state?wellGroupId={G}，Payload ids=[C]及action=enable/disable |
+| IO06-3 | `/drilling/basic/realtime-data?tab=quality` | GET /api/drilling/centers/quality?wellGroupId={G}；POST /api/drilling/centers/quality/resolve?wellGroupId={G}（确认已阅） |
+| IO06-4 | `/drilling/basic/catalog` | GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/versions；GET /api/drilling/well-groups/{G}/registry/versions/{V}；GET /api/drilling/well-groups/{G}/registry/versions/{V}/source-export（下载） |
+| IO06-5 | `/drilling/basic/realtime-data?tab=quality` | GET /api/drilling/centers/quality?wellGroupId={G}；POST /api/drilling/centers/quality/resolve?wellGroupId={G}（确认已阅） |
+| IO06-6 | `http://127.0.0.1:18800/acceptance`；`/drilling/basic/catalog`；`/drilling/basic/realtime-data?tab=connectors` | POST http://127.0.0.1:18800/api/acceptance/alignment；POST /api/drilling/centers/connectors?wellGroupId={G}； GET /api/drilling/well-groups/{G}/registry/wellbores/{B}/versions；GET /api/drilling/well-groups/{G}/registry/versions/{V}；GET /api/drilling/well-groups/{G}/registry/versions/{V}/source-export（下载）；GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO06-7 | `WPS表格/文字（本地文件）` | 无业务HTTP请求；本地核对、计算、截图与保存 |
+
 
 **IO06 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
@@ -452,10 +408,13 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 | 多源归一时间 | 筛GET `/connectors/C/runs`，分别定位A/B两个连接器运行记录；正式时间若保留在轨迹则再GET `/registry/versions/V`。 | 用同源事件ID或MD关联；不能把run.create_time或HTTP startedDateTime当来源observed_at。 | timings_json.timestamp_alignment_samples是有效对齐样本数（整数），不是逐条时间列表；外层source_time_skew_ms为汇总偏差；stations[].raw_json内实际observed_at/timestamp。若未返回逐事件归一UTC，time_normalized.json保存含现有字段的原响应并标缺字段，不从汇总偏差倒造四组逐条归一结果。 |
 
 1. 为隔离用例使用IO01已建但尚未推进的接入井眼；若已有增量，复用同一异常序列的相对位置，令2000替换为该井眼当前MD，后续偏移+1、+2、+1.5、+3、+4、+5，记录基准，不重导旧基线。
-2. 停止IO02连续源，保留系统服务；将本次异常连接器暂时停用。设置`TEST_QUALITY_BASE_MD`为接收井眼当前MD，运行以下源端，再在页面启用该连接器。源端按文件顺序每2 s发送原始字段，缺项时直接省略项码，不经待测编码器：
+2. 在模拟器停止IO02的io-wits-tcp（释放19070），其他源按需保留；保留系统服务，将本次异常连接器暂时停用。从该井眼正式轨道末行读取MD，运行下方命令时在read行输入这个数并回车，再启动源端，再在页面启用该连接器。源端按文件顺序每2 s发送原始字段，缺项时直接省略项码，不经待测编码器：
 
    ```bash
-   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
+   cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
+   read TEST_QUALITY_BASE_MD
+   export TEST_QUALITY_BASE_MD
+   algorithm-server/.venv/bin/python - <<'PY'
    import csv,json,os,socket,time
    from pathlib import Path
    root=Path('test_root/test_data');rows=list(csv.DictReader((root/'stream/quality7.csv').open(encoding='utf-8-sig')))
@@ -476,17 +435,24 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 3. 打开“实时数据接入→数据异常日志”，筛选本次连接器与井眼，分别查看重复、乱序、缺项、非法值记录。核对异常内容、井眼层级、类型、具体内容、系统处理措施、状态和时间；原始值及隔离标注应可查。
 4. 下载正式轨道，在本轮范围只应有3个合法新增点，4条异常不得进入轨迹、预测或防碰正式输入。发送最后正常点2005后检查接入和计算继续，不能因一条非法数据中断。
 5. 点击异常“确认已阅”并刷新，核对阅读状态更新但原始值、隔离原因和系统措施不变；操作不得要求人工填写系统处理措施，也不得把确认等同于释放异常入正式轨迹。再查告警记录，四条数据异常不应成为防碰告警。
-6. 时间对齐在支持时间字段的SQLite/SQLServer源中执行：两源用同一事件MD/I/A，一源写UTC，一源写等价的+08:00时间；先差0，再注入0.5、1、1.001 s的可核验差值。记录系统归一UTC、来源时间偏差与处理动作，不能只比服务器接收时刻。
-7. 在Calc按同一event_id或已记录MD关联，计算`ABS(归一UTC_A−归一UTC_B)`。等价时区应归一至相同瞬间；1.001 s为超界样本，应被检测/标注而非显示对齐达标。源没有时间字段的协议单列，不用接收时间代替源时间证明对齐。
+6. 时间对齐使用模拟器网页“建立时间对齐样本”按钮（POST `http://127.0.0.1:18800/api/acceptance/alignment`，空JSON体），不需要手工写SQL。页面“最新操作响应”给出两源地址及四行数据：`sqlite:///Users/ermoon/study/bupt/项目/模拟钻头/.local-runtime/published/io-alignment-a.sqlite`、同目录`io-alignment-b.sqlite`。A源UTC、B源+08:00；event_id依次ALIGN-1～4，MD2001～2004，井斜60、方位3，时间差0/500/1000/1001毫秒。按钮重复点会拒绝覆盖，沿用本轮原件。按IO01第2步另建“接入-对齐A、接入-对齐B”，各导入MD0基线；各新增SQLite连接器，地址分别为上述两源，表survey，字段md/inclination/azimuth，时间timestamp，真北、m/deg、轮询1秒、补拉勾选。需IO01第5步同一SQLite授权目录。两个连接器启用后保存运行日志和正式版本，核对归一UTC及处理动作；未提供逐事件归一字段时按定位表记录证据不足，不用HTTP时间代替。
+7. 在WPS表格按同一event_id或已记录MD关联，计算`ABS(归一UTC_A−归一UTC_B)`。等价时区应归一至相同瞬间；1.001 s为超界样本，应被检测/标注而非显示对齐达标。源没有时间字段的协议单列，不用接收时间代替源时间证明对齐。
 
 ## ④ 结果展示
+
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“IO06”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
 
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
 | 源端原帧日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/quality_source.jsonl` | sequence=输入顺序；md=相对实际基准换算MD；expected=预期正常/异常类型；send_epoch_ms=发送UTC ms；raw=实际发送原文，包括缺项 | 第2步脚本自动写入，停止后直接打开原件；在IO06主表登记实际基准MD，不把文件预设2000当所有轮次当前值。 |
 | 四类隔离及已阅原始证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/duplicate.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/out_of_order.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/missing_field.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/invalid_value.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/before_read.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/after_read.png` | JSON为原始值、异常类型、井眼层级、隔离标记、系统措施、状态/时间；PNG为确认前后阅读状态 | 按③筛GET centers/quality，在rows内匹配connector_id/record_id后保存整页原响应；详情只展示本地行，不会发单条详情请求；确认前后及刷新后截图（刷新图加_after_refresh）。异常只有列表无原值/措施时如实记录缺字段。 |
 | 正式轨道及隔离对账表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/formal_after_quality.csv`；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的IO06主表及IO06隔离表 | 7行记录：源序号/字段、预期/实际分类、隔离ID/标记/措施、正式出现次数、后续计算任务、确认前后状态 | 井眼下载正式轨道，按本轮7个MD及来源与源日志对账；重复事件以基线已有记录和来源ID区分，不能要求原合法2002消失。汇总3条合法新增、4条隔离、异常误入正式数、后续正常计算是否继续。 |
-| 多源时间原始响应与对齐表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_source_A.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_source_B.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_normalized.json`；工作簿IO06时间表 | 每同一事件：A/B原始时间及时区、归一UTC ms、系统时间偏差/措施、独立偏差(s)、预期边界、实际标注；0/0.5/1/1.001 s分组 | 在实际源端查询/日志复制两源查询文本、返回时间及其时区到TXT，系统详情Network取归一结果JSON；将毫秒epoch填Calc算ABS(A−B)/1000，与系统标注逐行比。仅有接收时间无法取得源时间时填证据不足，报告列错归一/漏标超界数。 |
+| 多源时间原始响应与对齐表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_source_A.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_source_B.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_normalized.json`；工作簿IO06时间表 | 每同一事件：A/B原始时间及时区、归一UTC ms、系统时间偏差/措施、独立偏差(s)、预期边界、实际标注；0/0.5/1/1.001 s分组 | 在实际源端查询/日志复制两源查询文本、返回时间及其时区到TXT，系统详情Network取归一结果JSON；将毫秒epoch填WPS表格算ABS(A−B)/1000，与系统标注逐行比。仅有接收时间无法取得源时间时填证据不足，报告列错归一/漏标超界数。 |
 
 ## ⑤ 结果分析
 
@@ -507,6 +473,19 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 
 ## ③ 实操方法
 
+**逐步页面路由与接口（G/B/V等按N4取得；接口前缀不含浏览器的/dev-api代理前缀）**
+
+| 步骤 | 页面路由/操作位置 | 本步对应接口 |
+| --- | --- | --- |
+| IO07-1 | `/drilling/basic/catalog`；`/drilling/basic/realtime-data?tab=connectors` | 源端GET http://127.0.0.1:18800/credential/trajectory.xml（后台发出，不在业务浏览器Network出现）； POST /api/drilling/centers/connectors?wellGroupId={G}（新增/修改）；GET /api/drilling/centers/connectors/{C}?wellGroupId={G}；POST /api/drilling/centers/connectors/state?wellGroupId={G}，Payload ids=[C]及action=enable/disable |
+| IO07-2 | `本机终端/文件管理器` | 无业务HTTP请求；运行本步给出的本地命令或保存文件 |
+| IO07-3 | `/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO07-4 | `/drilling/basic/realtime-data?tab=connectors` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G} |
+| IO07-5 | `/drilling/basic/config` | GET /api/drilling/runtime-config；PUT /api/drilling/runtime-config；GET /api/drilling/runtime-config（回读） |
+| IO07-6 | `本机终端/文件管理器` | 无业务HTTP请求；运行本步给出的本地命令或保存文件 |
+| IO07-7 | `/drilling/basic/realtime-data?tab=connectors`；`本机终端/文件管理器` | GET /api/drilling/centers/connectors/{C}/runs?wellGroupId={G}&pageNum={页码}&pageSize=100；GET /api/drilling/centers/connectors/{C}?wellGroupId={G}；POST /api/drilling/centers/connectors/state?wellGroupId={G}，Payload ids=[C]及action=enable/disable；无业务HTTP请求；运行本步给出的本地命令或保存文件 |
+
+
 **IO07 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
 
 | 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
@@ -515,7 +494,7 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 | 全量分页与源事件追溯 | GET `/connectors/C/runs?pageNum=1&pageSize=100`再pageNum=2及后续；正式版本GET `/registry/versions/V`，任务按AC11链定位。 | 每页G/C相同，按run_id去重并对应源事件/版本；详情自带runs只有最近100条，不能用于125条分页验收。 | rows/total及run_id/create_time/计数/survey_version_id/timings_json；源键若未保留则追溯缺环，不能靠计数相等补关联。 |
 | 留存配置/清理证据 | 系统运行配置筛GET `/api/drilling/runtime-config`，查schema标签和相同key的values；普通设置页若实际请求 `/system/config/list`则保留该GET。 | 只把明确作用于运行日志的参数当日志留存；drilling.maintenance.retentionDays仅清临时导出文件，不能冒充日志90天策略。 | runs rows[].retention_until/create_time仅为每条记录字段，不证明清理作业已经执行。当前无可确认的浏览器“执行日志清理并输出结果”接口；retention_job.txt及前后查询由管理员实际作业提供，无则未执行，不杜撰URL/响应字段。 |
 
-1. 在停用的本次连接器“修改”输入测试口令并保存。详情应只显示已配置，Network列表和详情响应不返回明文或完整密文。实际启用连接成功后停用，证明配置可使用，不只看掩码。
+1. 使用模拟器自带的需要鉴权的XML源：`http://127.0.0.1:18800/credential/trajectory.xml`，测试凭据固定为`Bearer IO07-20261211`（含空格），只用于本地验收。在W000下新建“接入-凭据”正钻井眼，导入W000_initial.csv。新增WITSML 1.4.1连接器，协议HTTP/XML（轮询），URL为上述地址，轨迹W000-TRACK，真北、m/deg、轮询1秒、每次500条、超时5秒、乱序0。先填错误测试凭据`Bearer IO07-wrong`保存启用，运行日志应出现401；停用后修改为正确测试凭据保存，再启用，应实际接入2001点。详情只显示已配置，回读不得有明文或完整密文。保存POST含本地测试口令，不放进报告原件；归档去凭据回读及401→成功的运行日志。此源检查真实Authorization，不能用不鉴权的普通SOAP源“连得通”代替口令已正确使用。
 2. 在MySQL客户端用授权只读账号，仅查本次connector_id：
 
    ```sql
@@ -535,10 +514,17 @@ IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成
 
 ## ④ 结果展示
 
+**本章可插入DOCX的证据。** 本章表格在WPS表格填写后，选中本章主表和关键明细，调整列宽至不截断ID/数值，用系统区域截图保存为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/summary.png`；多屏按summary_02.png递增，截图须含工作表名、列头、用例ID与实测值。不是把表格重新画成图片。
+
+本章涉及Network时，对定位表选中的同一请求分三张截图：Headers展开General（完整URL、Method、Status）保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/network_headers.png`；Payload展开本次井眼/版本/页码输入保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/network_payload.png`（GET只展示Query，无请求体时不伪造）；Response或Preview展开表内指定ID及字段保存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/network_response.png`。多请求/多页加_002等序号。页面实际结果另存`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/result_ui.png`。无网络动作的公式/文件核对章引用本章已有HAR索引和来源截图，不为截图重发业务POST。
+
+在WPS文字打开或新建`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收报告.docx`，新增“IO07”段落，复制本章汇总表→选择性粘贴为可编辑表格，再“插入→图片→本地图片”插入summary.png、result_ui.png及本章原始Network/文件截图；图片布局选嵌入型，保留比例，宽度不超过页内宽度。每张图下写用例ID、G/B/V/T/P/C中适用的实际编号、采集时间、原文件相对路径及请求索引号；长图分多页，不缩到字不可辨。JSON/HAR/CSV与原始导出文件保留为附件，不能仅凭汇总表或整理后的文字判通过。文档保存后关闭重开，核对图、表、编号、附件路径可读。该DOCX与截图在实际执行时产生，本指南不预填测试结论。
+
+
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
 | 密文特征只读查询及脱敏响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/credential_check.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/connector_redacted.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/credential_connection.png` | TXT仅connector_id、encrypted_prefix(1/0)、stored_length、两次密文是否不同(布尔)及查询时间；JSON为页面配置回读的脱敏副本；PNG为实际连接成功 | 第2步在授权MySQL客户端执行限定ID查询，复制SQL及这3列返回至TXT；管理员比较两次密文只回报布尔。Network回读去凭据后另存JSON，实际连接成功截图。不得保存完整密文/口令/连接串/密钥。 |
-| 125条以上分页日志及追溯链 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/runs_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/runs_page002.json`；工作簿IO07追溯表 | JSON含真实页码/总数/记录；追溯表每源事件一行：源账本行、日志ID、连接器/井眼、计数、正式版本、计算任务/终态；成功/失败各5条 | 详情每页100条，Network复制第1、第2页，超过200继续递增；Calc合并并去重日志ID核对总数，随机源事件逐一反查填链，缺环留空登记。 |
+| 125条以上分页日志及追溯链 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/runs_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/runs_page002.json`；工作簿IO07追溯表 | JSON含真实页码/总数/记录；追溯表每源事件一行：源账本行、日志ID、连接器/井眼、计数、正式版本、计算任务/终态；成功/失败各5条 | 详情每页100条，Network复制第1、第2页，超过200继续递增；WPS表格合并并去重日志ID核对总数，随机源事件逐一反查填链，缺环留空登记。 |
 | 90天策略/清理作业原件 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/retention_policy.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/retention_before.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/retention_job.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/retention_after.txt` | policy为配置值/有效天数；before/after为限定本轮记录ID、created_time、距固定t0天数、是否存在；job为实际系统作业名/版本、执行时钟、起止/状态/删除数 | 配置保存并刷新后复制回读；验收库管理员按③节在独立副本运行同一清理作业，交付前后查询文本/返回及作业真实日志。配置90与1分两轮时文件名前加days90_、days1_。无实际作业输出则未执行，不能自编DELETE。 |
 | 加密、日志及留存核对表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO07主表及IO07留存表 | 凭据方式、特征/可用/泄露检查；分页总数/链完整数/越权数；每轮t0 UTC、配置/有效天数、89/精确90/91天记录ID、前后存在(1/0)、观察时长/副本模拟标记 | 从上面原件填表；主表给泄露命中数、追溯缺环数、边界保留不一致数及实际观察天数。实际保存90天与日期边界策略试验分别判定；未具备记录不写90天通过。 |
 
