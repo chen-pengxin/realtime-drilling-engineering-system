@@ -1,578 +1,474 @@
-# 邻井批量导入、坐标归一与轨迹版本管理
+# AC01 邻井建档、批量导入与格式兼容
 
 ## ① 测试数据
 
-- `test_data/formats/`：同一条31测点轨迹的CSV、Excel、制表符TXT、WITSML 1.4.1.1/2.0、LAS、WITS Level 0、Level 1 LIS文件；MD为0～300 m，井斜0～30°，方位10～25°。`COMPASS.csv`、`WELLPLAN.csv`、`LANDMARK.csv`、`DRILLPLAN.csv`为字段预设样例，不能代替厂商专有二进制格式验证。
-- `test_data/coordinates/{grid,magnetic,true,feet_rad}.csv`：每份2点，长度100 m，井斜90°。磁北方位90°、磁偏角5°、收敛角2°，归一后的网格北方位93°；真北方位95°、收敛角2°，也归一为93°。英尺/弧度样例与米/度样例等价。
-- `test_data/coordinates/settings.json`：米制井口N=1000、E=2000、TVD=0及预期末点。
-- `test_data/versions/revision.csv`：31点，只有MD=100 m处井斜由10°改为11°；用于复测替换及下游重新归算。
-- 负例：复用真北样例，清空收敛角及投影参考；使用`test_data/transport/quality7.json`的重复、乱序、缺项、181°井斜作为异常输入。不得将这些负例确认成正式轨迹。
+- 全套共用`test_data/network/wellheads.csv`与`W000.csv`～`W100.csv`。W000为正钻井，W001～W100为邻井。W000及W002～W100各2001点，MD为0～2000 m、间隔1 m；W001为3001点、MD为0～3000 m的垂直障碍井。井口坐标逐井取井口表，不把相同测斜数值误认为空间重合。
+- W000为渐增井斜轨迹，井斜0～60°、网格方位359°跨0°至3°；W002～W088为其平移邻井。W089、W100为异深正交水平井；W090～W099为垂直参考井及等级边界邻井。全部在首次建档时导入，后续按章节切换引用。
+- `test_data/exchange/W000.txt`、`W000_mwd.csv`、`W000.wits`、`W000.lis`、`W000_witsml141.xml`、`W000_witsml20.xml`均表达W000同一组2001测点，只用于格式核对。Excel文件在第5步由W000.csv另存产生，不另造轨迹。
+- `test_data/network/W000_design.csv`为W000相同基线延伸至MD2600的2601点设计轨迹；`W000_revision.csv`仅将MD1000井斜30°改为30.01°。这两份在后续指定步骤使用，不覆盖基线文件。
 
 ## ② 测试环境
 
-- 本项目`realtime-drilling-engineering-system`：待测Vue前端、Java业务服务、Python算法服务。
-- Python 3.12及项目`algorithm-server/.venv`：读取CSV、Excel、XML和运行现有pytest；依赖使用`algorithm-server/requirements-dev.txt`。
-- OpenJDK 17、Maven、Node.js 22、npm：构建本项目现有服务；MySQL Community Server 8：保存独立测试工程。
-- Chromium及内置开发者工具：可见页面操作、Network响应保存、Console错误核对、截图。LibreOffice Community：查看导出的Excel。
-- 所有命令的起始工作目录固定为项目根目录，测试过程中不得操作其他项目。测试工程统一命名`TEST_GUIDE_20261211`，使用其独立井组和井眼；不得编辑Volve、鄂尔多斯及已有实验井。
+- `realtime-drilling-engineering-system`已交付实例及授权测试账号：完成页面建档、导入、计算、下载。测试工程与Volve、鄂尔多斯等实验工程分离。
+- 免费Chromium浏览器：操作页面，开发者工具Network保存业务请求、响应与错误，截图留证。
+- LibreOffice Community Calc：查看输入CSV、另存Excel、建立验收记录。所有章节共用一份运行期记录文件，不为每章新建报告模板。
+- 项目已有启动程序`deploy/local.sh`：只在需要启动独立验收实例时使用。本指南不以开发测试程序作为验收入口。
 
 ## ③ 实操方法
 
-1. 在终端进入项目并创建统一输出目录：
+1. 首次执行时进入项目根目录，准备运行期证据目录并检查实例状态：
 
    ```bash
    cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
-   mkdir -p test_root/test_data/results/{collision,planning,transport}
+   mkdir -p test_root/test_data/results/{AC,PL,IO}
    ./deploy/local.sh status
    ```
 
-2. 三服务均显示`RUNNING`时保留现有实例；出现`STOPPED`时先检查`.local-runtime/{algorithm,java,frontend}.log`。全部停止的环境以`./deploy/local.sh start`启动；缺少构建产物时执行`./deploy/local.sh start --build`。启动时交互输入数据库密码，禁止重新初始化现有`ry`库，禁止使用`--seed-test-cases`。
-3. 打开`http://127.0.0.1:5173`，使用现有管理员账号登录，人工读取并输入页面当前验证码。进入“基础功能→工程项目管理”，新建测试区块、同名井组、井和主井眼。记录各层ID到`test_data/results/collision/test_ids.csv`，字段为`node_type,id,parent_id,name`。若该名字已存在，核对归属后换为本次时间戳后缀，不复用他人测试工程。
-4. 为格式样例分别新建井眼，选择“测斜数据→导入”或“文件→导入文件”，按文件名选择`formats`中的文件；用途选实钻测斜，单位选m/deg，坐标选局部东—北—垂向，网格北，井口(0,0,0)、收敛角0°。预览31行后确认。批量导入时在同一对话框多选CSV、XLSX、TXT、两种XML；逐个核对预览、所属井眼及正式版本，不能只看上传成功提示。
-5. 在四个独立井眼导入`coordinates`样例。井口统一按米制(1000,2000,0)保存；`feet_rad`在源文件单位栏选择ft/rad，若导入表单的井口栏随源单位切换，则分别输入1000/0.3048、2000/0.3048、0。磁北填磁偏角5°、收敛角2°；真北填收敛角2°；网格北不重复加角度。导出归算CSV，检查四份末点相同且方位93°。
-6. 在负例井眼导入真北数据，清空收敛角及可归算坐标；记录明确拒绝原因，确认没有生成`READY`版本。随后填写收敛角2°再次预览，应得到有效结果。
-7. 在格式CSV井眼导入`versions/revision.csv`，选择复测/修订方式并输入“MD100测点复测”作为文件修订原因。核对新版本MD100井斜11°、旧版本10°；比较MD100及之后坐标，MD90及以前不得变化。切换回旧版本再返回新版本，确认版本来源、修订原因及指针均正确。
-8. 打开浏览器Network，保存导入、确认、版本详情响应；导出新旧CSV到本章结果目录。完成本模块全部测试后停用本次连接器，删除本次任务、文件和工程节点，按井眼→井→井组→区块顺序执行；删除前核对本次ID。通过只读数据库查询确认对应ID及其版本、测点、来源关联记录为0，不以隐藏或归档算清理完成；被业务依赖阻止时先删除明确列出的本次依赖，禁止关闭外键约束。
+   三服务均为RUNNING时使用当前验收实例。独立验收实例全部停止时运行`./deploy/local.sh start`；缺少构建产物时由交付人员按交付安装步骤准备，不重新初始化已有业务库。
+2. 打开`http://127.0.0.1:5173`，以授权账号登录，人工填写验证码。进入“基础功能→工程项目管理”，新建区块`YS_执行日期时间`，省份选“陕西省”、授权用户选本次操作者、是否启用选“是”；在区块下新建同名井组。三个模块沿用本次区块和井组；已有本次记录时直接使用，不再次建档。
+3. 用Calc打开井口表，逐行在井组下新增W000～W100及对应主井眼。W000选“正钻井”，邻井选已完成钻井状态。编辑各井基础资料，坐标系用局部东—北—垂向，井口纵坐标、横坐标、垂深按表填写，磁偏角和收敛角均0°。记录实际区块、井组、井、井眼ID。
+4. 进入“工程参数管理→防碰评价与误差模型”，先保存现用配置到证据目录。仅在独立验收实例设：简化类别、恒定协方差模型、协方差矩阵`diag(9,9,9) m²`、误差椭球长半轴、半径直接求和、k=1、两井井径及附加余量0、三项扫描、步长1 m、手动初筛范围5000 m。保存后回读。工程默认配置影响同实例的新任务，执行期间不得让该实例同时承载正式实验作业。
+5. 用Calc打开W000.csv，字符集UTF-8、分隔符逗号、首行列名，核对2001数据行，另存为`test_data/results/AC/W000.xlsx`，工作表名`survey`。不添加标题行或合并单元格。
+6. 在测试井组点击“导入文件→选择文件”，一次多选W000.csv～W100.csv，不选井口表、设计表、复测表或初始点子集。逐文件核对工程层级与同名井眼，文件用途选实钻测斜。通过“解析内容”查看MD、井斜、方位映射，确认总数。自动层级匹配缺失时在该行确认页面选择已建的对应井眼，不能默认全部落到W000。
+7. 确认每份文件时核对来源：m、deg、网格北、CRS为本实例局部坐标标识、深度基准MSL、高程0、首测点坐标等于井口表，测斜工具填`验收模拟测斜工具`，本版本误差参数沿用第4步。点击“预览差异→确定导入”，记录正式版本号、点数和质量状态；预览前500行不等于只导入500行。
+8. 选择W000，在同一个导入窗口多选第5步Excel及`exchange`的TXT、MWD列名CSV、两种WITSML、WITS、LIS，逐一查看2001点及映射。只需确认一份同源数据以检查去重，其余核对解析预览后取消业务确认，保留原基线版本；重复上传不能产生重复测点。WITS/LIS方位按网格北解释，本文件收敛角为0°。没有某格式入口、解析拒绝或字段错位时登记对应格式失败，不改用内部解析函数。
+9. 在W000导入W000_design.csv，用途选设计轨迹，确认2601点，记录设计版本。进入再规划“原始方案”，检查分页前后MD连续，页码切换确实改变行。完成规划模块首次50例提交后，再执行会增长实测轨迹的接入章节。
+10. 在Calc新建`test_data/results/验收记录.xlsx`。每章使用其编号命名工作表；各表前10列固定为：`需求编号、用例编号、工程路径、输入文件及版本、配置版本、预期结果、实际结果、判定、证据相对路径、缺陷编号`，后续追加本章测量字段。实际结果只在执行后填写；判定用通过、不通过、未执行、证据不足。Network按本次请求筛选，保存脱敏HAR，删除Cookie、令牌和口令。
+11. 三个模块共用本次工程至全部取证结束，不在各章之间删除再导入。结束时停用本次连接器，导出记录；按本次ID清理新增任务、告警、异常、文件及工程层级。当前“删除工程节点”提示为隐藏/归档，不能据此认定物理清理完成；由验收库管理员按本次ID清单物理清理关联记录并返回零残留查询结果，禁止删除其他工程数据。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/import.csv`：`format,file,wellbore_id,source_file_id,survey_version_id,row_count,unit,north_reference,end_north,end_east,end_tvd,status,error`。从预览、正式表格和下载CSV逐项填写。
-- `test_data/results/collision/coordinates.csv`：四种基准的归一末点、方位及相对`settings.json`的三维差值。
-- `test_data/results/collision/versions.csv`：`md,old_inc,new_inc,old_north,new_north,old_east,new_east,old_tvd,new_tvd`。
-- 页面截图及Network导出的HAR放入`test_data/results/collision/import/`；HAR导出前删除Cookie、Authorization和口令字段。清理记录保存为`test_data/results/collision/cleanup.csv`，包含对象类型、本次ID、删除后计数。
+- `test_data/results/验收记录.xlsx`的AC01表逐文件登记：格式、井眼ID、文件ID、版本ID、输入点数、正式点数、MD范围、三列一致性、归属、重复后点数及判定。ID清单保存在同一表，不另建说明文档。
+- `test_data/results/AC/AC01/`保存批量导入列表、解析预览、正式版本及分页证据。每份证据文件名带井名和版本号；HAR从Network的“保存全部为HAR”取得。
+- 原始文件与正式测点分别通过“文件”和“实钻测斜”页面查询；清理完成后在AC01记录本次各类对象删除前后数量及管理员查询证据。
 
 ## ⑤ 结果分析
 
-- 各格式必须得到31个正确测点；每一行MD、井斜、方位与CSV一致，不能仅比较行数。电子多点/MWD字段预设通过只证明对应列映射，未提供的厂商原生格式记“未验证”。
-- 四份坐标样例末点差≤0.01 m、归一方位差≤10⁻⁶°；不能重复应用磁偏角或收敛角。非网格北缺少归算条件时必须明确拒绝，不能以0°默认补齐。
-- 复测必须形成新版本、保留旧版本及来源；修改点前的结果保持，修改点及下游重新计算。原始上传文件不得被新版本覆盖。
-- 异常预览不应形成正式有效点；原实验工程的数据和指针不得改变。新增记录未物理删除时，本章清理项不合格。
+- 101份轨迹逐井正确归属，W001有3001点，其余各2001点；MD、井斜、方位逐列一致，质量可用，才通过批量导入项。仅上传成功、只看预览或行数一致不构成通过。
+- Excel、CSV、TXT、WITSML两版本、MWD列名CSV及WITS/LIS分别判定；列名样例只证明该公开字段布局，不代表所有厂商专有文件均通过。
+- 同源重复不新增测点、不错误建立新当前版本；设计和实钻用途分离。任一串井、单位错位、漏行或把实验井改为测试井均不通过。
 
-# 最小曲率轨迹计算精度
+# AC02 井口、方位基准和单位的坐标归一
 
 ## ① 测试数据
 
-- `test_data/geometry/{curved,vertical,wrap}.csv`各2001点，MD=0～2000 m、1 m间隔；分别覆盖渐增井斜、垂直井和359°跨0°方位边界。
-- 同目录`*_reference.csv`为独立双精度三角公式逐段积分结果，含`md,inclination,azimuth,north,east,tvd`；未调用系统数值核。
-- `test_data/reference/commercial_positions.csv`只有表头，当前未提供商业软件参考值。实测对标前填入同一输入、同一最小曲率插值下的导出坐标，并在`comparison_settings.json`记录软件、版本、输入哈希、坐标原点、方位基准与单位。禁止用系统导出回填为商业参考。
+- 沿用AC01的W000、原基线版本及`test_data/reference/W000_positions.csv`，不重导井网。
+- `test_data/exchange/W000_true.csv`为同2001点，源方位=网格方位+2°；`W000_magnetic.csv`为网格方位−3°；`W000_feet_rad.csv`为同一网格轨迹的ft/rad表达。磁偏角5°、收敛角2°，四份归一后应完全一致。
+- 负例复用真北文件，在预览中清空收敛角及可归算投影信息，不新增负例文件。
 
 ## ② 测试环境
 
-- 本项目Python虚拟环境：计算当前代码结果并做逐点差值。
-- Chromium：核对正式页面导入及下载的轨迹坐标。
-- Python标准库`csv,math`：双精度差值与三维欧氏距离；无需商业软件许可证执行比较脚本，商业参考由具备合法使用条件的数据提供方导出。
+- 同一验收实例、Chromium：核对来源配置、归算预览及业务导出。
+- Calc：按MD对齐坐标，计算三维差和方位环绕差，不调用系统坐标归算程序制作参考答案。
 
 ## ③ 实操方法
 
-1. 执行上一章启动和测试工程准备步骤；本章命令均在项目根目录。
-2. 运行当前最小曲率实现与独立参考逐点比较：
-
-   ```bash
-   PYTHONPATH=algorithm-server algorithm-server/.venv/bin/python - <<'PY'
-   import csv, math
-   from pathlib import Path
-   from app.shared.trajectory.min_curvature import compute_minimum_curvature
-   root=Path('test_root/test_data'); out=root/'results/collision/trajectory_precision.csv'
-   out.parent.mkdir(parents=True,exist_ok=True)
-   with out.open('w',newline='',encoding='utf-8-sig') as f:
-       w=csv.writer(f);w.writerow(['case_id','md','dn','de','dtvd','position_error_m'])
-       for name in ['curved','vertical','wrap']:
-           rows=list(csv.DictReader((root/f'geometry/{name}.csv').open(encoding='utf-8-sig')))
-           refs=list(csv.DictReader((root/f'geometry/{name}_reference.csv').open(encoding='utf-8-sig')))
-           got=compute_minimum_curvature(rows);assert len(got)==len(refs)==2001
-           for s,r in zip(got,refs):
-               assert abs(s.md-float(r['md']))<1e-9
-               d=[getattr(s,k)-float(r[k]) for k in ['north','east','tvd']]
-               w.writerow([name,s.md,*d,math.sqrt(sum(x*x for x in d))])
-   print(out)
-   PY
-   ```
-
-3. 将三份CSV分别导入独立测试井眼，方法选“最小曲率”，原点(0,0,0)、网格北、m/deg。导出每份归算CSV，与上一步结果逐点比较；不使用页面显示的四舍五入值，核对全部6003行数值，缺行或MD错配直接失败。
-4. 对标数据提供方用相同三份输入、相同基准、相同插值导出商业坐标，填写`reference/commercial_positions.csv`；`case_id`必须为`curved/vertical/wrap`，每组2001点。运行以下逐点对照；空参考直接显示未验证，不产生0误差：
-
-   ```bash
-   PYTHONPATH=algorithm-server algorithm-server/.venv/bin/python - <<'PY'
-   import csv,math
-   from pathlib import Path
-   from app.shared.trajectory.min_curvature import compute_minimum_curvature
-   root=Path('test_root/test_data');out=root/'results/collision';out.mkdir(parents=True,exist_ok=True)
-   refs=list(csv.DictReader((root/'reference/commercial_positions.csv').open(encoding='utf-8-sig')))
-   if not refs:
-       print('未验证：商业坐标参考为空')
-   else:
-       expected={}
-       for name in ['curved','vertical','wrap']:
-           rows=list(csv.DictReader((root/f'geometry/{name}.csv').open(encoding='utf-8-sig')))
-           for p in compute_minimum_curvature(rows):expected[name,p.md]=p
-       lookup={(r['case_id'],float(r['md'])):r for r in refs}
-       assert len(refs)==len(lookup)==len(expected)==6003,'参考存在缺行或重复键'
-       assert lookup.keys()==expected.keys(),'参考与系统MD集合不一致'
-       with (out/'commercial_position_diff.csv').open('w',encoding='utf-8-sig',newline='') as f:
-           w=csv.writer(f);w.writerow(['case_id','md','system_n','system_e','system_tvd','reference_n','reference_e','reference_tvd','error_m'])
-           for key,p in expected.items():
-               ref=[float(lookup[key][k]) for k in ['north','east','tvd']];got=[p.north,p.east,p.tvd]
-               assert all(math.isfinite(v) for v in ref+got)
-               w.writerow([*key,*got,*ref,math.dist(got,ref)])
-       print(out/'commercial_position_diff.csv')
-   PY
-   ```
-5. 保存页面配置截图、原始导出CSV及参考提供信息；按首章清理本次新增井眼及版本。
+1. 在AC01同一W000井眼打开测斜导入，选择真北文件，导入方式完整导入，来源指北方向真北、单位m/deg、收敛角2°、井口0/0/0、MSL和高程0。点击“预览差异”，保存归一测点响应后取消确认，保持基线不变。
+2. 在同一井眼预览磁北文件，填磁北、磁偏角5°、收敛角2°；再预览英尺/弧度文件，填网格北、ft/rad。三次都只预览，不反复切换正式版本。
+3. 从Network保存三份预览返回的归算数值，按响应中的MD、井斜、方位、N/E/TVD列复制到AC02工作表，与独立坐标参考按MD匹配。若预览不提供完整坐标，使用本次W000下专用核对井眼确认这三份数据，各建一次；完成后保留至统一清理，不覆盖主井眼。
+4. 在表中计算：位置差`SQRT((N实−N参)^2+(E实−E参)^2+(TVD实−TVD参)^2)`；角差`ABS(MOD(A实−A参+180;360)−180)`。换算后MD须覆盖0～2000 m且仍有2001点。
+5. 预览真北负例，清空收敛角且不提供投影坐标。记录拒绝信息与确认按钮状态；恢复2°后同一文件应可正常预览。禁止手填0°把缺失条件变成合法输入。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/trajectory_precision.csv`：6003条逐点结果，`dn/de/dtvd`为系统减独立参考，单位m，`position_error_m`为三维差值。
-- `test_data/results/collision/commercial_position_diff.csv`：`case_id,md,system_n,system_e,system_tvd,reference_n,reference_e,reference_tvd,error_m`。
-- 在同目录保存页面导出及`precision_summary.csv`，字段为`comparison,points,max_error_m,limit_m,missing_keys,verdict`。
+- AC02工作表保存每个MD的来源基准、源单位、归一方位、归一坐标、参考坐标、位置差、角差及最大值。
+- `test_data/results/AC/AC02/`保存三组来源表单、归算输出、缺条件拒绝和恢复后预览证据；明确记录是否形成辅助版本。
 
 ## ⑤ 结果分析
 
-- 与独立双精度参考的所有点位置偏差≤0.01 m才通过；单点超限即不合格，不用平均误差代替最大误差。
-- 商业参考有效且基准一致时，所有对标点偏差≤0.1 m才通过商业对标项。表头空文件、不同插值、缺单位或缺原点均记“未验证”，不得填写0误差或通过。
-- 垂直段必须N=E=0、TVD=MD；跨0°方位不得产生方向突跳。代码结果通过而页面导出不一致时，轨迹链路不合格。
+- 三种来源表达与网格北基线2001点一一匹配、位置差≤0.01 m、方位环绕差≤10⁻⁶°，且源单位保留可追溯，才通过。
+- 磁北采用`A网格=A磁+5−2`，真北采用`A网格=A真−2`。重复加角、英尺坐标当米、缺归算条件仍保存为有效数据均不通过。
 
-# 三项防碰扫描、最近距离精度与扫描步长
+# AC03 最小曲率轨迹计算精度
 
 ## ① 测试数据
 
-- `test_data/scans/analytic.json`含2个可解析几何算例：正交水平直线垂向间隔3 m，最近点本井MD37 m/邻井MD42 m；平行垂直井间隔10 m，最近点非唯一。
-- `test_data/network/W000.csv`及`W001.csv`：各2001点，用于1、0.5、2 m扫描步长切换。
-- `test_data/reference/commercial_distances.csv`为待填商业参考表，字段包含扫描方法及两井MD。负例为正交不同垂深轨迹无水平面交点，不得生成虚假交点。
+- 使用AC01已保存的W000基线2001点及`test_data/reference/W000_positions.csv`；该参考以独立双精度三角公式积分，包含跨0°方位和近垂直段。
+- `test_data/reference/commercial_positions.csv`仅有表头，等待同一W000数据、同插值和同坐标基准的外部参考，不能用系统自身导出回填。
 
 ## ② 测试环境
 
-- 本项目Python虚拟环境及`scan_pair`：运行三个扫描方法和汇总。
-- Chromium：防碰评价、再规划防碰设计中的二维扫描图和绕行圆柱图；开发者工具保存请求、响应。
-- Python标准库：按相同方法比较商业参考。
+- Chromium：从系统取得正式轨迹坐标及版本信息。
+- Calc：逐点对齐和差值统计。商业对标使用由参考数据提供方交付的CSV，执行人员不需要购置软件。
 
 ## ③ 实操方法
 
-1. 启动本项目并准备独立测试工程；运行解析几何复核：
-
-   ```bash
-   PYTHONPATH=algorithm-server algorithm-server/.venv/bin/python - <<'PY'
-   import json,os
-   from pathlib import Path
-   from app.shared.trajectory.min_curvature import compute_minimum_curvature
-   from app.tasks.anticollision.evaluation import scan_pair,ErrorModelConfig
-   root=Path('test_root/test_data');out=root/'results/collision';out.mkdir(parents=True,exist_ok=True)
-   os.environ['DRILLING_SCAN_CACHE']=str(out/'analytic-cache.sqlite')
-   results=[]
-   for c in json.loads((root/'scans/analytic.json').read_text()):
-       a=compute_minimum_curvature(c['reference'],c['reference_origin'])
-       b=compute_minimum_curvature(c['neighbor'],c['neighbor_origin'])
-       for step in [1,.5,2]:
-           r=scan_pair(a,b,step=step,error_model=ErrorModelConfig(distance_method='all')).to_dict()
-           results.append({'case_id':c['case_id'],'step_m':step,'expected':c,'result':r})
-   (out/'analytic_scans.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
-   print(out/'analytic_scans.json')
-   PY
-   ```
-
-2. 在“任务中心→防碰评价”选择本次正钻井及全部本次邻井，打开“扫描设置”。首次未修改时记录默认最大扫描点间距和扫描方法，应为1 m与“三项扫描”。保存任务配置并执行扫描。
-3. 分别将扫描方法设为最近距离、法面、水平面，执行并保存结果；再设“三项扫描”执行。按同一邻井、同一本井MD核对三方法明细、方法状态和汇总，不能用最小SF所在MD代替最近距离所在MD。
-4. 切换步长0.5、2 m各执行一次，刷新页面验证保存值。检查实际计算配置与明细间距，不能只检查输入框。
-5. 将解析几何对应轨迹通过测斜导入到新井眼，井口用JSON中的原点，比较页面最近点和导出值。平行井最近点不唯一时检查距离与几何位置，不强制相同MD。
-6. 在“防碰详情”和再规划结果“防碰设计”打开绕行圆柱图，检查同一图中所有邻井轨迹、深度、角度/径向刻度、风险标识与图例。点击图例隐藏及恢复邻井，图中其他邻井必须保留。无需抽屉选择单口井才能查看。
-7. 商业软件参考使用同一插值及1 m步长，逐方法导出最近距离及两井MD到`reference/commercial_distances.csv`；`method`固定`closest/normal_plane/horizontal_plane`。无交点方法不填距离，另记录其无交点状态；有效方法使用以下命令比对：
-
-   ```bash
-   algorithm-server/.venv/bin/python - <<'PY'
-   import csv,json,math
-   from pathlib import Path
-   root=Path('test_root/test_data');out=root/'results/collision'
-   refs=list(csv.DictReader((root/'reference/commercial_distances.csv').open(encoding='utf-8-sig')))
-   if not refs:
-       print('未验证：商业扫描参考为空')
-   else:
-       actual={}
-       for r in json.loads((out/'analytic_scans.json').read_text()):
-           if r['step_m']!=1:continue
-           for m in r['result']['scan_methods']:
-               if m['status']=='COMPLETED':actual[r['case_id'],m['method']]=m
-       lookup={(r['case_id'],r['method']):r for r in refs if r['min_distance_m'].strip()}
-       assert len(lookup)==sum(bool(r['min_distance_m'].strip()) for r in refs),'商业参考重复键'
-       assert lookup.keys()==actual.keys(),'有效井对/扫描方法缺失或不一致'
-       with (out/'scan_comparison.csv').open('w',encoding='utf-8-sig',newline='') as f:
-           w=csv.writer(f);w.writerow(['case_id','method','step_m','min_distance_m','reference_distance_m','error_m','reference_md','neighbor_md','status'])
-           for key,m in actual.items():
-               ref=float(lookup[key]['min_distance_m']);assert math.isfinite(ref)
-               w.writerow([*key,1,m['min_distance'],ref,abs(m['min_distance']-ref),m['reference_md'],m['neighbor_md'],m['status']])
-       print(out/'scan_comparison.csv')
-   PY
-   ```
-
-   对正交井核对两井MD37/42；平行井最近点不唯一，距离通过后检查两点几何，不强制MD相同。
-8. 保存记录并按首章清理本次业务数据；仅删除`analytic-cache.sqlite`及其同名-wal/-shm缓存文件，不删除其他扫描缓存。
+1. 在“工程项目管理”选W000主井眼，打开AC01记录的基线版本，确认最小曲率、网格北、m/deg、原点0/0/0及MSL。下载该版本完整轨道表，存为`test_data/results/AC/AC03/W000_system.csv`。
+2. 用Calc打开系统表和独立参考，按MD升序；各应2001行、无重复键。将系统N/E/TVD置于B～D列，参考置于E～G列，A列为共同MD，H2输入`=SQRT((B2-E2)^2+(C2-F2)^2+(D2-G2)^2)`并填充至H2002。用`=MAX(H2:H2002)`取得最大误差，筛选H>0.01取得超限点。
+3. 抽核MD0、1、1000、2000及网格方位跨0°前后点，确认没有方向跳变。按独立公式复算一个区间：`β=acos(cosI1 cosI2+sinI1 sinI2 cos(A2−A1))`，输入三角函数前转弧度；`RF=2 tan(β/2)/β`，β趋0时RF=1；三个增量分别为`ΔMD/2×RF×(sinI1 cosA1+sinI2 cosA2)`、对应sinA项、对应cosI项。比较的是完整精度导出值。
+4. 从参考提供方取得W000逐点商业参考，同时取得软件版本、插值方法、单位、井口、深度基准、北向及源输入校验和；写入AC03表的参考信息区。导入商业参考CSV，重复第2步，以0.1 m作限值。参考为空或基准不一致时登记证据不足，不填0误差。
+5. 将逐点比较表和最大误差保存到AC03，引用下载文件及两个参考来源。无需再次导入原始测斜。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/analytic_scans.json`：每算例每步长的`min_distance,reference_md,neighbor_md,scan_methods,profile`完整数值。
-- `test_data/results/collision/scan_comparison.csv`：`case_id,method,step_m,min_distance_m,reference_distance_m,error_m,reference_md,neighbor_md,status`。
-- `test_data/results/collision/cylinder/`：防碰详情、再规划防碰设计、图例隐藏及恢复截图；HAR中的请求配置和返回方法状态同时保留。
+- AC03表保存`MD、系统N/E/TVD、参考N/E/TVD、位置差、参考类型、限值、是否超限`；表头记录井眼、版本和计算方法。
+- `test_data/results/AC/AC03/`保存系统原始导出、商业参考原件和来源信息、参数页面证据；最大误差可回溯到具体MD。
 
 ## ⑤ 结果分析
 
-- 正交算例最近距离为3 m、两井最近MD为37/42 m，误差≤0.01 m；无水平面交点必须明确标记无交点，不能填写0距离或安全结果。
-- 三项扫描均执行；综合最近距离取已完成方法中的最小距离，SF取对应评价范围的最不利值，并分别保留其MD。三方法的平面约束不同，不要求每种距离相等。
-- 商业参考每一有效井对、每方法距离偏差≤0.1 m才通过该对标项；未提供商业数据记“未验证”。
-- 默认1 m且用户修改后实际生效；图例须能控制同图全部邻井。任一方法被静默跳过、步长只改显示或绕行圆柱缺邻井时不合格。
+- 独立双精度参考全部点位置差≤0.01 m；商业同插值参考全部点≤0.1 m，分别判定。平均误差不能抵消单点超限。
+- 缺点、重复MD、对齐错误或参考来自同一待测实现时，比较证据无效；没有商业参考不能判商业对标通过。
 
-# 分离系数公式与误差模型配置
+# AC04 复测替换与多版本轨迹
 
 ## ① 测试数据
 
-- `test_data/scans/sf_boundaries.csv`共9条：D=5～30 m，r1=r2=3 m，k=1，包含SF恰为1、1.5、2.5及各阈值上方10⁻⁶边界。
-- `test_data/scans/analytic.json`平行井10 m算例，用于固定协方差半径和ISCWSA配置切换。
-- 异常配置k=0、负半径、NaN、红橙黄阈值倒置；只在本次独立配置中提交。
+- 沿用W000基线；`test_data/network/W000_revision.csv`仍为2001点，仅MD1000井斜30°改30.01°，不改变其他源测点。
+- 后续规划及连续接入仍以AC01基线为起始版本；本章复测在W000专用“复测核对”井眼进行一次，避免改动主井眼的固定输入。
 
 ## ② 测试环境
 
-- 本项目Python虚拟环境：`test_collision_policy.py`、`test_iscwsa_model.py`及标准库公式计算。
-- Chromium：“工程参数管理”、防碰评价任务配置、测斜版本误差参数详情。
+- Chromium：建立核对井眼、复测预览、版本比较、切换与下载。
+- Calc：比较两版源测点和归算坐标；使用AC01相同字段与误差配置。
 
 ## ③ 实操方法
 
-1. 在独立测试井组记录原配置，检查默认k=1及误差模型、半径算法、SF公式。保存完整配置截图和参数响应，不能只抄下拉标签。
-2. 运行公式及模型回归：
-
-   ```bash
-   cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
-   (cd algorithm-server && .venv/bin/python -m pytest tests/test_collision_policy.py tests/test_iscwsa_model.py -q --junitxml=../test_root/test_data/results/collision/sf-junit.xml)
-   ```
-
-3. 逐条复算边界CSV并生成公式对照：
-
-   ```bash
-   algorithm-server/.venv/bin/python - <<'PY'
-   import csv
-   from pathlib import Path
-   root=Path('test_root/test_data');out=root/'results/collision/sf_formula.csv';out.parent.mkdir(parents=True,exist_ok=True)
-   rows=list(csv.DictReader((root/'scans/sf_boundaries.csv').open(encoding='utf-8-sig')))
-   with out.open('w',encoding='utf-8-sig',newline='') as f:
-       w=csv.writer(f);w.writerow(['D','r1','r2','k','expected_sf','actual_sf','absolute_error','formula','model_version'])
-       for r in rows:
-           d,r1,r2,k=[float(r[n]) for n in ['distance_m','reference_radius_m','neighbor_radius_m','k']]
-           assert k>0 and r1+r2>0
-           actual=d/(k*(r1+r2));expected=float(r['expected_sf'])
-           w.writerow([d,r1,r2,k,expected,actual,abs(actual-expected),'D/[k*(r1+r2)]','fixed-radius'])
-           assert abs(actual-expected)<=1e-9
-   print(out)
-   PY
-   ```
-
-   此脚本核对固定半径基准公式，系统实现由第2步测试及第4步页面结果另行核对。固定协方差测试设`cov_nev_m2=diag(9,9,9)`、半径算法为主轴和、井径及附加余量均为0；禁止拿扣除井径后的净间距冒充本章D。
-4. 在页面保存本次k=2配置后重新扫描平行井；同一D、r1、r2下SF应为k=1的一半。刷新页面并重新打开任务，核对配置与结果快照一致。
-5. 切换ISCWSA与系统可选经验误差模型，核对实际请求及结果中的模型名称、半径来源、单位、测量工具参数。若使用方向半径或额外余量，另列其公式与结果，不混入本章基准公式。
-6. 提交k=0、负半径及非有限值，记录拒绝响应，确认未覆盖有效配置。完成后恢复本次配置并清理测试记录。
+1. 在W000下仅新建一次“复测核对”井眼，用W000.csv建立基线；这是隔离版本替换的副本，其他章节不新增同用途井眼。
+2. 在该井眼导入W000_revision.csv，方式选“复测修订”，父版本选刚建的基线，起止测深均1000 m，修订说明填“MD1000模拟复测，井斜增加0.01°”。点“预览差异”，应仅列一处源测量修订，并列明下游重算范围。
+3. 点“确定导入”，记录新版本和父版本。下载两版轨道表，确认MD≤999的坐标与源测量不变，MD1000及之后按新测量重新归算；新版本仍2001点。
+4. 在版本列表分别打开父版和新版，核对测斜工具、来源文件、修订说明、版本关系及表格值。刷新页面再次读取，不以未保存预览代替持久版本。
+5. 在新版再次预览相同复测文件，记录无变化复用行为；取消后回到主井眼核对基线版本号和末点MD2000未变。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/sf_formula.csv`：`D,r1,r2,k,expected_sf,actual_sf,absolute_error,formula,model_version`。
-- `sf-junit.xml`：逐用例通过、失败、跳过；配置截图和已脱敏响应存入`test_data/results/collision/sf/`。
+- AC04表记录`父版、新版、变化MD、原井斜、新井斜、总点数、重算起止MD、旧版仍可读、刷新一致、主井眼未变`。
+- `test_data/results/AC/AC04/`保留差异预览、两版导出及版本来源页面；MD999、1000、1001、2000的对照列置于AC04表。
 
 ## ⑤ 结果分析
 
-- 基准公式必须为`SF=D/[k×(r1+r2)]`，数值差≤10⁻⁹；分子、两半径、k须来自同一个测深位置和同一公式，不能把全轨迹最小距离与另一位置半径拼接。
-- ISCWSA或经验模型必须实际参与半径计算；配置改变应导致相应输出变化且保留任务快照。仅界面标签变化不合格。
-- 非法参数被拒绝且旧有效配置可继续计算。模型缺测量历史时明确提示，不把未知半径当0。
+- 仅指定测量被替换、下游归算更新、父版本可读、修订来源完整、主井眼固定输入未变才通过。
+- 覆盖原文件、改写旧版、漏重算下游、无变化重复增版或数据串到主井眼均不通过。
 
-# 四级风险划分与自定义阈值
+# AC05 三项防碰扫描、绕行圆柱和最近距离精度
 
 ## ① 测试数据
 
-- `test_data/scans/sf_boundaries.csv`9个边界算例，D≤5 m优先红色。
-- 自定义阈值使用红SF=1.2、橙SF=1.8、黄SF=3.0、绝对中心距=7 m；负例红SF=2、橙SF=1。
+- 常规使用W000与W001～W050的已有版本；几何对照使用同一井网中W089与W100：异深3 m、正交水平轨迹，最近距离3 m，本井MD37 m、邻井MD42 m；水平面无交点。
+- W090与W099为平行垂直井，距离30 m，最近点不唯一。两组均已在AC01导入，不新增文件。
+- `test_data/reference/commercial_distances.csv`为外部同插值、同扫描方法与步长的参考输入，当前只有表头。
 
 ## ② 测试环境
 
-- 本项目Python`risk_level`函数及Chromium工程参数、防碰页面。
-- Python标准库CSV：保存预期与实际等级对照。
+- Chromium：任务中心防碰评价、三方法明细、图例、图形导出和Network。
+- Calc：距离及MD对照，独立几何计算和参考数据差值。
 
 ## ③ 实操方法
 
-1. 进入本项目独立测试工程，记录默认阈值后执行：
-
-   ```bash
-   PYTHONPATH=algorithm-server algorithm-server/.venv/bin/python - <<'PY'
-   import csv
-   from pathlib import Path
-   from app.tasks.anticollision.evaluation import risk_level,CollisionThresholds
-   root=Path('test_root/test_data');out=root/'results/collision/grades.csv'
-   out.parent.mkdir(parents=True,exist_ok=True)
-   with out.open('w',newline='',encoding='utf-8-sig') as f:
-       w=csv.writer(f);w.writerow(['D','SF','expected','actual'])
-       for r in csv.DictReader((root/'scans/sf_boundaries.csv').open(encoding='utf-8-sig')):
-           d=float(r['distance_m']);sf=float(r['expected_sf'])
-           w.writerow([d,sf,r['expected_level'],risk_level(d,sf,CollisionThresholds())])
-   print(out)
-   PY
-   ```
-
-2. 页面核对SF≤1红、(1,1.5]橙、(1.5,2.5]黄、>2.5蓝；中心距≤5 m直接红。核对井对表、风险井段、图例颜色及告警等级一致。
-3. 保存自定义阈值1.2/1.8/3.0/7，刷新后扫描相同输入，记录实际请求阈值和改变后的等级；再换回默认阈值并重复扫描。
-4. 提交倒置阈值，应出现明确校验错误；检查保存前配置不变。关闭并重开当前页面，验证最后有效配置恢复。
-5. 导出对照表，清理独立测试配置及其任务。
+1. 进入“任务中心→防碰评价”，选W000主井眼，在“参与扫描的邻井”选择W001～W050，点“保存邻井关系”。“扫描设置”选三项扫描、最大扫描点间距1 m，保存任务配置，点“执行防碰扫描”。
+2. 打开“防碰详情”，检查50井各三方法的状态，共150条方法记录。分页查看全部，不只看最危险井。分别记录各方法最近距离、本井MD、邻井MD及最小SF；距离最小与SF最小的位置分别保存。
+3. 在同一页面依次选最近距离、法面、水平面各执行一次，再恢复三项扫描，核对同一井对结果对应；步长改0.5、2 m各保存并执行，刷新确认值生效，最终恢复1 m。每次结果以任务号区分，沿用相同输入版本。
+4. 打开绕行圆柱图，核对50邻井同图、角度与径向刻度、测深标记、风险标识；逐个点W001和W002图例隐藏及恢复，其他井保留。点击一个扫描位置，记录两井MD后在3D查看对应连线；不把包络外壳当绕行圆柱图。
+5. 切W089为参考井，仅选W100，按相同设置扫描。最近距离及法面应3 m、MD37/42；水平面应明确无交点。再切W090与W099，距离应30 m；最近点非唯一时不要求固定MD，但两点距离及平行几何须成立。结束后切回W000及50邻井。
+6. 在第5步几何井对上取得外部参考，填入商业距离CSV：方法用`closest/normal_plane/horizontal_plane`，步长1 m，附两井版本和插值信息。无交点不填0。按井对+方法+步长一一对应，在AC05计算`ABS(系统距离−参考距离)`。缺参考或有效方法缺行时保留证据不足。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/grades.csv`：9条默认等级对照。
-- `test_data/results/collision/custom_grades.csv`：`task_id,D,SF,red_sf,orange_sf,yellow_sf,red_distance,expected,actual`；配置保存与拒绝响应、风险颜色截图放入`grades/`。
+- AC05表保存`任务号、参考/邻井版本、方法、步长、状态、最近距离、两井MD、最小SF及其MD、参考距离、误差、判定`。
+- `test_data/results/AC/AC05/`保存方法明细响应、150条方法核对记录、几何算例输出和圆柱图PNG。图形由页面“导出当前图形PNG”或图内下载按钮取得；无按钮时用浏览器截图并登记导出入口缺失。
 
 ## ⑤ 结果分析
 
-- 全部边界与预期相符且不少于四级；恰等于阈值时归入风险较高一级，中心距优先规则有效。
-- 所有阈值可保存并进入后端计算，不得只改变图例。无效配置不得保存。默认及自定义任一边界错误即不合格。
+- 三项均实际执行，综合最近距取有效方法的最小值；方法平面约束不同，不要求三种距离相等。无交点应单列，不能伪造距离或安全结论。
+- 几何算例偏差≤0.01 m；外部同插值参考每有效方法偏差≤0.1 m。三个步长实际生效且默认1 m。
+- 圆柱图同图图例可控制全部邻井；缺井、静默漏算、双井MD颠倒或用最小SF位置冒充最近距位置均不通过。
 
-# 井组三维呈现、二维扫描与栏目内联动
+# AC06 分离系数公式和不确定性模型配置
 
 ## ① 测试数据
 
-- `test_data/network/W000.csv`为正钻井，`W001.csv`～`W050.csv`为50口邻井，各2001点；井口见`network/wellheads.csv`，全部在500 m范围内。
-- `test_data/scans/analytic.json`包含3 m危险距离用于检查风险着色与最近点连线。
-- `test_data/planning/cases50.json`的`BUILD-01`和`OBSTACLE-01`用于规划结果联动；预测页使用独立测试井眼的已登记真实模型结果，无模型时记相应测试未执行。
+- 沿用W090与W099，平行距离30 m；各版本恒定协方差`diag(9,9,9)`，长半轴半径各3 m，k=1时SF=5，k=2时SF=2.5。
+- 同一W000与W002用于切换ISCWSA及简化模型。负例为k=0、负误差幅值、非有限值，只在配置输入中尝试，不另造轨迹文件。
 
 ## ② 测试环境
 
-- Chromium可见窗口、内置截图及Console；本项目实时大屏、防碰、预测、再规划四个栏目。
-- 本项目Plotly轨迹图与系统“保存视图/恢复视图”，不安装额外绘图工具。
+- Chromium：工程参数管理、测斜版本误差参数、任务输入与结果。
+- Calc：核对同位置D、r1、r2、k及公式；独立计算不调用算法服务。
 
 ## ③ 实操方法
 
-1. 按首章导入方式建立本次51口井，逐井填写`wellheads.csv`坐标，W000设为正钻，其余为已完井；只在该测试井组配置全部50口邻井并保存。执行三项扫描形成结果。
-2. 在防碰页面打开3D轨迹、2D投影、防碰详情，逐一检查本井/邻井轨迹、风险井段、最近距离连线、两井MD、SF随深度曲线、绕行圆柱图。移动鼠标到最近点，核对图中坐标与井对表对应同一井眼/版本。
-3. 在一个栏目内依次完成：3D水平旋转90°、缩放到约2倍、平移一个视窗宽度的1/4；切到2D观察投影方位、范围和中心。再从2D缩放、平移，切回3D核对对应中心与范围。二维没有独立的空间俯仰角，核对其由三维方位驱动的投影，不要求二维模拟不存在的维度。
-4. 点击W010图例隐藏，再显示；双击W020图例聚焦后恢复全部。检查该栏目各视图的隐藏集合和聚焦井眼同步，不能只同步按钮而图中仍显示。
-5. 点击二维扫描井段或SF点，观察三维聚焦点、最近连线与深度标记；从三维点击测点再检查二维选择。切换参考井眼后旧选择应清除。
-6. 对实时大屏、预测展示、再规划各重复步骤3～5。在不同栏目分别选择不同井眼并设置不同隐藏集合；返回前一栏目，确认后一个栏目的操作未覆盖前一个栏目设置。
-7. 在1920×1080、1366×768及1280×720窗口检查图例、刻度、井名、悬浮提示；滚动及缩放后不得出现持续遮挡。导出图像再检查导出尺寸下的文字重叠。
-8. 每个操作前后截图，记录未加载模型、缺规划结果等前置不足；清理本次工程。
+1. 打开AC01保存的基线配置，确认半径方法为误差椭球长半轴、SF组合为半径直接相加、k1、井径和余量0；打开W090/W099正式版本，确认协方差参数一致。
+2. 在防碰评价选择这两井，三项扫描1 m，保存并执行。Network响应按同一profile位置取得D、两井半径和SF；AC06列B～E依次填D、r1、r2、k，F2输入`=B2/(E2*(C2+D2))`，G列填系统SF，H2输入`=ABS(F2-G2)`。
+3. 将k改2保存，回读配置、重新扫描同一井对，检查D与半径未变、SF减半。不能拿上一次缓存结果当本次结果。恢复k1。
+4. 保存W000与W002当前版本参数。在工具参数核对页面选择ISCWSA工具误差模型，使用界面提供的完整默认误差项，记录每项幅值和单位；形成独立参数版本后重新扫描。再用简化模型相同轨迹扫描。比较两次实际模型标识、半径和SF，不预设两种模型结果应相等。页面不能形成或选择不同参数版本时登记配置链路缺失，不改数据库绕过。
+5. 在输入框尝试k0、负误差幅值及NaN，记录输入阻止或保存拒绝；刷新确认原有效参数未被覆盖。恢复AC01验收配置，记录恢复后的配置版本；不向界面备注写测试过程。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/linkage.csv`：`module,source_view,operation,wellbore_id,expected_target,observed_target,visibility_match,focus_match,pass,error`。
-- 操作前后截图放入`test_data/results/collision/linkage/`；各栏目Console错误另存文本，同一次操作用相同编号关联。
+- AC06表记录`井对、轨迹版本、误差模型、半径算法、位置MD、D、r1、r2、k、公式值、系统值、差值、配置版本`。
+- `test_data/results/AC/AC06/`保存参数回读、三次有效扫描、模型版本及非法参数拒绝证据；原始profile供公式回溯。
 
 ## ⑤ 结果分析
 
-- 四个栏目分别满足旋转对应投影、缩放、平移、显隐和聚焦联动；栏目之间设置互不覆盖。任何一个栏目未测均不能声称全部联动通过。
-- 最近点、风险段及SF点必须对应同一井眼、版本和MD；无数据或无模型导致无法执行记“未验证”，不能用空图通过。
-- 图例一次操作控制同图轨迹，全部邻井可同图查看。文字持续重叠、风险色与数值不一致、错误井眼聚焦或新Console异常均不合格。
+- 基准公式`SF=D/[k×(r1+r2)]`在同位置数值差≤10⁻⁹，30 m算例SF分别5和2.5；配置修改持久生效才通过。
+- ISCWSA或经验模型实际参与不确定半径计算，模型、参数、单位及版本可追溯；只更换页面名称不通过。
+- 非法配置未覆盖旧配置。缺半径、缺测量历史或分子分母取自不同MD时不判公式通过。
 
-# 防碰状态报表、日报与图形导出
+# AC07 四级风险边界与自定义阈值
 
 ## ① 测试数据
 
-- 本次51井网络及解析几何危险井对；报告应包含安全与危险样例。
-- 日报日期选本次实际触发告警的Asia/Shanghai日期，并在同一测试工程增加另一日期的记录用于日期隔离；不得改现有告警时间。
+- 沿用W090作参考、W091～W099作邻井；距离依次5、5.001、6、6.000006、9、9.000006、15、15.000006、30 m，均为已导入的平行垂直井。
+- `test_data/reference/sf_boundaries.csv`列明r1=r2=3、k1的SF和预期等级，覆盖等号及阈值上方10⁻⁶。
 
 ## ② 测试环境
 
-- Chromium：实际业务页面下载；LibreOffice Community：Excel逐表查看；Chromium PDF查看器：逐页检查PDF；Python`openpyxl`：核对数值和行数。
+- Chromium：参数保存、逐井评价及颜色核对。
+- Calc：按SF边界表逐行比对；使用导出完整值，避免页面三位小数掩盖边界。
 
 ## ③ 实操方法
 
-1. 打开本项目防碰任务，核对井组、参考井眼、版本、邻井数量和任务ID后，导出防碰状态报表Excel/PDF。
-2. 打开实时大屏“告警记录”，按本次井组、井眼和测试日期筛选；使用日报导出入口选择相同日期，分别下载Excel/PDF。若当前页面没有所需格式入口，记录为缺失，不用手工转换冒充系统输出。
-3. 在3D、两张2D投影、SF曲线、绕行圆柱图分别导出图形。保留图例、轴名、单位、风险颜色、完整井名。
-4. 打开每个Excel工作表和每一页PDF，逐井对照页面D、SF、风险等级、最近点两井MD、版本及时间。检查日报只含目标日期及目标工程数据。
-5. 记录文件大小、页数、工作表名、明细行数。重新下载同一任务，数值应一致；测试后删除本次业务报告关联，保留本地测试输出。
+1. 确认AC06已恢复基准模型和k1；风险阈值红1、橙1.5、黄2.5、中心距红线5 m。保存并刷新回读。
+2. W090选择W091～W099全部9邻井，三项扫描1 m，执行并记录每井方法明细、D、SF、最终等级和两指标等级。与边界表逐行对应。
+3. 中心距独立门槛：保持W090/W091，先保留k1和协方差，记录D5直接红；再将红色SF阈值降低到0.1、橙0.2、黄0.3，D5仍应红。将中心距门槛改4.9重新扫描，该井对按SF划分应蓝；恢复中心距5。
+4. 自定义SF门槛设红0.8、橙1.2、黄2.0，重新扫描9井，按新值逐行复算等级并刷新回读；再尝试红2、橙1的倒置输入，记录拒绝。恢复默认1/1.5/2.5及中心距5。
+5. 切回W000和50邻井，确认后续任务采用恢复配置；本章不重新上传边界井。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/exports/`保存系统直接下载的`.xlsx/.pdf/.png/.svg`，文件名包含任务ID和日期。
-- `exports.csv`：`task_id,report_type,format,path,bytes,pages_or_sheets,expected_pairs,actual_pairs,value_match,date_scope_match,layout_pass`。
+- AC07表保存`邻井、D、SF、红/橙/黄阈值、中心距门槛、SF等级、距离等级、系统最终等级、预期等级、配置版本`。
+- `test_data/results/AC/AC07/`保存9井结果、配置修改前后回读及倒置输入拒绝证据。
 
 ## ⑤ 结果分析
 
-- 状态报表和日报均须提供要求的Excel/PDF，图形可导出且能正常打开；缺格式、空白页或文件损坏不合格。
-- 井对数、D、SF、等级、两井MD及时间与同一保存任务一致，不能从另一个当前任务拼接。PDF无缺字/截断/重叠；日报不混入其他工程或其他日期。
+- 默认SF≤1红，(1,1.5]橙，(1.5,2.5]黄，>2.5蓝；D≤5直接红，两指标取更危险等级，全部9井正确才通过。
+- 自定义门槛实际改变结果、刷新后持久有效、非法顺序拒绝；边界值显示四舍五入但后台判定正确不算缺陷，须依据完整导出值核查。
 
-# 50口邻井评价规模与100口压力上限
+# AC08 三维风险呈现与栏目内二维联动
 
 ## ① 测试数据
 
-- `test_data/network/W000.csv`加`W001.csv`～`W100.csv`：1口正钻井、100口邻井，每口2001测点，MD0～2000 m、1 m间隔，井斜0～60°、方位跨0°，全部井口偏移≤70 m。
-- 阶段一使用W001～W050；阶段二使用W001～W100，不得用50次重复同一邻井ID替代50口井。
+- 复用W000及50邻井、AC05已完成结果，包含轨迹、最近井对、SF曲线；使用AC07边界井结果补充红橙黄蓝显示，不新增图形专用数据。
+- 规划栏目引用PL01保存的结果；预测与实时大屏引用同一W000接入后的结果。缺少结果时先完成对应业务步骤，不填写模拟通过记录。
 
 ## ② 测试环境
 
-- 当前本项目三服务、MySQL、Chromium；Python`psutil`及浏览器任务管理器记录资源。
-- 使用目标办公电脑时记录CPU完整型号、内存、显卡、OS、浏览器版本；其他硬件结果单独标注，不代替指定办公电脑结论。
+- Chromium可见窗口、鼠标、屏幕截图/系统录屏：检查操作响应及文字布局。
+- 同一实例的防碰、再规划、预测、实时大屏页面；不跨栏目共享相机状态作为合格要求。
 
 ## ③ 实操方法
 
-1. 按首章在独立工程导入101条轨迹及井口坐标。导出轨迹数量核对表，确认每版本2001点；保存正钻井和邻井ID映射。
-2. 防碰页面选择W000，保存W001～W050为全部参与邻井；默认三项扫描、1 m步长，不取消误差传播、中心距、SF或业务校验。执行一次冷扫描，再执行三次重复扫描。
-3. 保存每次任务响应，检查`neighbor_count`、实际井对列表、失败井对及粗筛数量。50口应全部被考虑；被粗筛的井对必须有可靠下界及原因，不能静默消失。
-4. 增加W051～W100，重复一次冷扫描和三次热扫描。每次期间浏览器执行切换井对、滚动、打开详情；记录HTTP失败、超时、Console和服务日志。
-5. 记录三服务及子进程峰值RSS、CPU、结果字节数和耗时。保存100口井图形供帧率章节复用。
-6. 停止本次任务，按首章清理全部新增业务记录；核对无孤立测点或任务关联。
+1. 防碰页打开3D轨迹，核对主井及邻井数量、风险井段着色、最近距离连线与详情值；在SF随井深曲线上点选一处，记录井对及MD，切3D检查标记、聚焦和连线是否落在相应两点。
+2. 在3D拖动水平旋转90°，滚轮放大两档，选择平移工具将轨迹移至视窗右侧；切2D投影，检查中心、尺度及剖面方向对应。二维只检查其投影可表达的平移、缩放与剖面方位，不要求产生空间俯仰角。
+3. 在2D平移、缩放并选一个测点，切回3D核对选择位置与局部聚焦。点W001图例隐藏，再切2D，确认同一轨迹隐藏；恢复图例后两视图恢复。点“聚焦局部”“复位视图”，检查选中井段和全井网范围。
+4. 在防碰详情的SF图、水平投影图与绕行圆柱图重复选点和图例操作，核对同一栏目下的井对、MD和可见性。图中全部邻井可通过图例操作，不使用额外单井抽屉替代全井网。
+5. 对再规划、预测、实时大屏各重复第2～3步，分别记录。再返回防碰页，确认其他栏目操作未覆盖防碰自己的视角、选择和显示状态。
+6. 在1366×768与1920×1080、浏览器100%缩放下检查标题、轴标、图例、悬浮信息，滚动图例查看全部井名。导出当前图再检查文字边界，不能只看屏幕缩略图。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/scale.csv`：`neighbors,stations_per_well,run,cold_or_warm,considered_pairs,scanned_pairs,screened_pairs,failed_pairs,status,elapsed_s,peak_rss_bytes,http_error`。
-- 每次完整响应和资源采样放入`scale/`，不得只保存页面汇总截图。
+- AC08表按栏目记录`操作、起始选择、结束选择、两井MD、隐藏井、联动视图、预期响应、实际响应、文字重叠位置、判定`。
+- `test_data/results/AC/AC08/`保存每栏目操作前后证据及导出PNG，文件名注明栏目、分辨率、操作序号；缺结果或缺入口单列。
 
 ## ⑤ 结果分析
 
-- 50口和100口都以互异井眼/版本参与，每口≥2000点；所有应评价井对完成或提供有效保守排除依据，失败井对=0。不能减少采样、关闭方法或跳过约束换取通过。
-- 50口规模为必达，100口为压力上限验证。两种规模分别判定；本章记录耗时，实时性依下一章完整链路判定。
+- 各栏目内部旋转/投影方向、缩放、平移、隐藏、聚焦和扫描选点保持一致，风险颜色、最近连线及SF位置一致；栏目间状态独立。
+- 文字被轴线、图例或其他文字遮挡，选错井对、MD跳错、隐藏失步、图例遗漏或导出布局损坏均不通过。截图存在不能代替操作联动证据。
 
-# 新测点至全井网与单邻井刷新的实时性
+# AC09 防碰状态报表、日报与图形导出
 
 ## ① 测试数据
 
-- 本次51井网络，50口邻井各2001点；`test_data/network/increment.csv`60个连续新点，MD2001～2060 m。
-- 单邻井阶段只选W001；全网阶段选W001～W050，每阶段10次有效新测点，不能重放同一MD命中去重作为刷新性能。
+- 复用AC05 W000的50邻井结果及AC07风险边界结果。日期取实际执行日，时区Asia/Shanghai，不伪造历史任务日期。
+- 状态报表取单次任务；日报取当天本测试工程全部有效评价，任务ID从已有历史取得。
 
 ## ② 测试环境
 
-- 本项目实时连接器、自动防碰、Chromium Performance/Network、系统已保存的端到端计时。
-- Python单调时钟与浏览器`performance.now()`用于各自进程内计时；跨进程使用已同步的UTC时间并记录偏差，不能直接相减两个独立单调时钟。
+- Chromium：业务导出与PDF查看；Calc：Excel逐表检查；系统图片查看器：PNG检查。
 
 ## ③ 实操方法
 
-1. 使用接口模块“接口类型与双向读写”章节的文件增量源，连接器只绑定本次W000；1 s轮询、每批500条、网格北、m/deg。打开后台实钻防碰、自动更新；保留三项扫描、1 m及全部50口邻井。
-2. Chromium开发者工具开启Preserve log；录制Performance，记录事件接收、新版本提交、后台扫描完成、页面结果更新及实际绘制。先预热一次，不计入10次样本。
-3. 每隔10 s向本次源文件追加一个`increment.csv`测点。记录`source_event_id`、接收时间`received_at`、版本ID、任务ID与页面可见完成时间。上一点未完成时仍保留其等待和超时，不删除慢样本。
-4. 以系统接收数据时刻为起点、全部50口邻井的当前有效状态及图表可见刷新为终点。系统“结果提交”计时另外记录，不能冒充已完成绘制。若事件源时间未可靠同步，端到端时间标记不可用。
-5. 改为单邻井配置并用后续10个新点重复；完成后恢复本次50口配置。记录冷启动、热缓存、后台同时运行规划三种负载分别结果，不能合并平均掩盖慢样本。
-6. 导出Performance记录、HAR及服务计时。关闭本次源、停用连接器并清理业务记录。
+1. 在W000已完成防碰结果记录任务号、版本、最小距离、最小SF、对应两井MD及50邻井。
+2. 点“导出→防碰状态报表Excel”，再导出同任务PDF。分别打开，核对工程路径、时间、单位、方法、阈值、各邻井数值与页面相同，分页末尾没有漏井。
+3. 点“当日防碰日报Excel/PDF”，记录报告实际覆盖范围。将其中本测试工程任务与历史列表按当天时间范围逐一对账；若报告包含其他工程，停止分发并登记范围缺陷。
+4. 切3D、SF曲线、二维扫描及绕行圆柱，逐图用页面或图内下载入口导出PNG。核对井名、坐标单位、风险图例、文字完整及当前可见性。
+5. 将AC07边界风险结果导出一次，检查不同颜色与报警级别没有在报告中全部变为安全。将下载原件保存，不通过人工改表修复系统输出。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/refresh.csv`：`run,event_id,neighbor_count,load,received_at,committed_at,scan_completed_at,visible_at,backend_s,receive_to_visible_s,timing_valid,task_id,version_id`。
-- `refresh/`保存Performance JSON、脱敏HAR及页面计时截图；统计每组`count,p50,p95,max,over_limit_count`。
+- `test_data/results/AC/AC09/`保存状态Excel/PDF、日报Excel/PDF及四类图形原件。
+- AC09表列`任务、文件、格式、页/表数、邻井数、关键字段、页面值、导出值、差异、是否漏行/重叠、判定`；通过下载记录追溯导出时间。
 
 ## ⑤ 结果分析
 
-- 50口邻井每次接收至全网状态刷新≤5 s；单邻井每次≤1 s。每组10次全部满足，超限次数0才通过；平均值达标不能抵消单次超限。
-- 新版本须对应本次新点且全部参与邻井完成评价；`INCOMPLETE/LAGGING`、历史结果或只更新汇总数字不算完成。
-- 缺可对齐起止时间、仅算法耗时或替身计时不能证明本项，记“未验证”。
+- 两种报表各支持Excel/PDF，数值与对应任务/日期范围一致，50邻井完整、版本与来源可追溯、图形可辨读才通过。
+- 缺导出入口、空文件、报错、漏井、日期错、跨工程泄露或只有截图没有要求的原生报表均不通过。
 
-# 等级跃变报警、声音与多井告警追溯
+# AC10 50邻井评价与100邻井压力规模
 
 ## ① 测试数据
 
-- `test_data/scans/sf_boundaries.csv`覆盖蓝→黄→橙→红及解除边界；在独立测试工程建立两个井组，每组两口正钻井和各自邻井，数据来源限定本次合成轨迹。
-- `test_data/planning/cases50.json`的绕障及偏离场景用来触发预测防碰、实钻防碰、偏离再规划三种告警；缺模型时预测告警单独记未验证。
+- 沿用首次导入的W000及W001～W100，每井≥2000测点。基础工况50邻井，压力工况100邻井，分别对应总井数51和101。
+- AC13三维性能用总井数100，即W000加W001～W099；不把100口总井数误称100邻井。
 
 ## ② 测试环境
 
-- Chromium可见页面、音频输出设备、内置Performance及系统录屏，音量固定50%，首次点击页面启用声音。
-- 本项目SSE通知、告警记录及自动化处理；MySQL只读核对告警和关联任务ID。
+- Chromium及Network：选择完整井网并记录请求/返回；操作系统任务管理器或活动监视器：记录CPU、内存和进程身份。
+- Calc：按邻井ID和版本对账。两工况使用同一电脑、三项扫描1 m、相同误差配置。
 
 ## ③ 实操方法
 
-1. 为本次工程开启弹窗、声音和自动再规划，记录触发等级和偏离阈值。禁止修改正式工程参数；本章只改变测试配置或测试轨迹。
-2. 一边录制Performance和系统音频，一边按边界由安全向危险注入新测点。以等级在后台有效提交的时间为起点，记录弹窗实际出现与声音实际开始时间。每种跃变重复10次，保存告警ID、井组和井眼ID。
-3. 两井组四口井交错触发，随后在1 s内同时触发两井。页面不必切到对应井眼，逐条核对各井告警均弹窗、响铃并保存，不能只通知当前所选井眼。
-4. 检查告警记录的内容、井眼、类型、等级、触发动作、来源、实际条件、通知状态、时间和操作；条件及处理措施应由系统产生。点击弹窗“已阅”，确认对应通知状态变为确认，其他告警保持原状态。
-5. 触发自动再规划后检查处理状态待处理→正在处理→已处理，记录结果任务及完成时间。排队和运行期间同一井眼再次生成规划应被阻止；其他井眼仍可提交。已完成或未处理时允许新提交。
-6. 点击待处理“去处理”进入对应再规划输入页面；已处理“去查看”进入对应结果方案。确认新结果审查与旧告警正确关联。注入恢复安全的数据，核对解除记录和原报警仍可追溯。
-7. 导出告警及处理记录，清理本次井组、任务、告警和来源关联。
+1. 在AC01记录中确认101井版本及点数；防碰页参考W000，手动范围5000 m，选择W001～W050并保存邻井关系。
+2. 点执行防碰扫描，保持其他约束。记录任务起止、请求中的50邻井ID、方法完成/无交点/失败状态及页面可操作性；检查50井是否均有三方法记录。
+3. 只扩展邻井选择至W001～W100，保存并执行。记录100井、每井点数及300条方法状态；自动初筛可减少数值候选段，但必须保留每口井的处理依据，不将过滤井记为扫描完成。
+4. 压力计算期间操作表格分页、查看详情及切换2D/3D；记录卡死、请求错误、缺井、内存与恢复情况。完成后回到50邻井设置，核对已有结果仍可读取。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/alarms.csv`：`alarm_id,group_id,wellbore_id,type,old_level,new_level,triggered_at,popup_at,sound_at,popup_ms,sound_ms,notification_status,processing_status,plan_id,resolved_at`。
-- `alarms/`保存实际弹窗、已阅前后、处理跳转、录屏与音轨、脱敏通知事件和任务响应。
+- AC10表列`工况、总井数、邻井数、最低单井点数、提交井数、返回井数、三方法状态数、耗时、峰值内存、错误数、判定`。
+- `test_data/results/AC/AC10/`保存邻井选择、请求响应、任务历史及资源记录；本章不额外执行算法脚本。
 
 ## ⑤ 结果分析
 
-- 每次等级跃变至实际提示≤1000 ms；弹窗和声音均存在且可追溯，不用服务端发事件耗时替代实际提示耗时。
-- 多井跨场景不漏报、不串井、不重复处理同一运行作业；“已阅”只确认对应通知，不代表风险解决或自动任务完成。
-- 系统生成实际触发条件与处理信息；手工填写、缺告警记录、运行中重复提交成功、已完成仍被旧锁阻止均不合格。
+- 50邻井全部纳入评价且每井≥2000点满足基础规模；100邻井压力结果、失败及资源情况单列，不用50井结果替代。
+- 静默截断井数或测点、关闭某扫描/约束后才完成、界面失效均不通过。明确无交点是方法结果，服务失败不是。
 
-# 100口井三维操作帧率、剖视与视图保存
+# AC11 新数据至防碰状态刷新的时效
 
 ## ① 测试数据
 
-- `test_data/network/W000.csv`加W001～W099，共100口可见轨迹、每口2001点；评价规模100邻井阶段为101口图形，帧率章节固定选择100口并记录实际数量。
-- 保留风险着色、图例、测点及最近距离连线，不关闭这些功能来提高帧率。
+- 沿用W000与50邻井，数据源为`test_data/stream/increment26100.csv`前60条，MD2001～2060、井斜60°、方位3°，通过IO01连接器接入。
+- 50邻井取前30事件，单邻井取后30事件。只在PL01固定基线首次50例完成后推进主井实测；不重导主井来重置时钟。
 
 ## ② 测试环境
 
-- i5级CPU、16 GB内存、核显办公电脑；记录完整CPU型号、核显型号、驱动、显示分辨率与浏览器版本。
-- Chromium Performance Frames轨道、浏览器任务管理器；1920×1080、缩放100%，硬件加速状态记录。
-- 本项目“2D投影/视图设置/保存视图/恢复视图”。
+- 同一实例、ChromiumNetwork/Performance与操作系统含音频录屏；IO01可控源提供接收事件序号和时间。
+- Calc：对齐事件与结果版本。所有跨进程时间用同步UTC毫秒；同一浏览器间隔用Performance，不相减不同进程的单调时钟。
 
 ## ③ 实操方法
 
-1. 在指定电脑启动本项目，加载100口轨迹后等待30 s，确认数据全部绘制、无后台下载未完成。
-2. Performance开启截图和Frames，录制连续旋转30 s，再录制缩放30 s、平移30 s。每种操作重复3轮，固定相同窗口、图例和轨迹数量；导出全部记录。
-3. 对每轮每个连续1 s窗口统计呈现帧数，输出最小值及平均值；排除录制前后空闲，只保留操作窗口，不删掉中间停顿。同步核对Console错误及WebGL context lost。
-4. 切到2D投影，在视图设置中更改剖面方位0°、45°、90°，核对对应剖面坐标。若需求中的剖视指空间裁切剖切，另外检查是否有实际裁切入口；仅投影不能冒充空间裁切。
-5. 设置三维相机、二维范围、隐藏W010，点击保存视图；改变视角、显隐及范围，刷新页面后点击恢复视图。对照保存前后相机、范围、隐藏集合以及图形下载。
-6. 导出图片并检查井名/刻度/图例无重叠，完成后清理本次业务记录。
+1. 按IO01建立W000增量连接器，先暂停源。防碰页选择50邻井、三项扫描1 m，保存；启用工程自动化总控及防碰阶段，记录轮询、刷新和运行并发配置，不降低业务约束。
+2. 开始Performance记录与屏幕录制，源每10 s发送一条，发前30条。每次从连接器运行记录取得实际到达时间t0；从自动防碰结果取得提交时间t1，画面首次显示该版本/MD的时刻t2。两者分别计算，不能用按钮点击时间代替到达时间。
+3. 若系统提供`DATA_RECEIVED_TO_RESULT_COMMIT`计时，核对其起点、终点、完整标志及关联事件；无起点或只有算法耗时时记录缺失，不自行填全网刷新耗时。
+4. 停源，只将邻井选择改为W002并保存，继续后30条。保持配置，按同一口径记录。源事件间隔10 s保证前一轮能够单独对应，不把未完成事件覆盖当成功。
+5. 分别统计每组30次从数据到达到结果提交、到页面可见的最大值、P50/P95、超限数及无对应结果数。结束后停源，恢复50邻井；保存此时主井MD2060，后续接入从下一有效MD继续。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/fps.csv`：`run,operation,window_start_s,window_end_s,presented_frames,fps,visible_wells,webgl_error`。
-- `fps/`保存9份Performance记录、硬件信息、保存/恢复视图截图；`view_restore.csv`记录相机、轴范围和隐藏集合。
+- AC11表列`事件序号、MD、接入记录、输入版本、任务号、邻井数、t0、t1、t2、到提交秒、到可见秒、限值、计时完整、判定`。
+- `test_data/results/AC/AC11/`保存源账本、自动任务计时、Performance与录屏；每个时间点均有可追溯来源。
 
 ## ⑤ 结果分析
 
-- 指定办公电脑、100口井、每种操作每个有效1 s窗口≥20 fps；最低帧率不足或持续卡死不合格，平均值不能代替下限。
-- 投影剖面方位与结果一致、视图保存后可恢复。若无空间剖切而验收要求空间裁切，应明确记缺失，不以投影通过代替。
-- 在其他硬件测得的帧率只对该硬件有效；未运行指定电脑测试记“未验证”。
+- 新点到50邻井全井网状态刷新≤5 s，单邻井≤1 s，逐事件核对；最终以实际状态可见为界，同时单列后台提交耗时。
+- 平均值达标不能抵消单次超限。缺事件、缺时点、显示旧版本或只计算算法耗时均不能判本项通过。
 
-# 连续72小时运行与24小时内存增长
+# AC12 等级跃变报警、声音与多井追溯
 
 ## ① 测试数据
 
-- 使用接口模块“连续72小时运行”章节的数据流和全部资源采样，两个模块共用一次实际72 h运行；输入为`test_data/transport/valid10000.jsonl`循环生成带新事件ID、新MD和当前时间的记录。
-- 防碰固定50口邻井、每井至少2001点，1 m三项扫描；稳定阶段每10 s一个新测点，连续25920次，保留所有功能校验。
+- 使用已建W090与9边界邻井，默认等级见`test_data/reference/sf_boundaries.csv`；使用W000主井和IO01的独立接入井眼验证多井事件。
+- 通过本测试实例阈值副本、正常新测点或复用已有边界井产生蓝→黄→橙→红及恢复事件，不修改现有实验工程，不新增人工告警冒充系统触发。
 
 ## ② 测试环境
 
-- 本项目所有服务、Chromium长开页面、MySQL、Python`psutil`；对应监测命令和采集字段见接口模块同名章节。
-- 关闭系统自动睡眠，保留服务运行日志，不通过定时重启降低内存增长。
+- Chromium、系统扬声器和含系统音频的录屏：验证弹窗与声音。
+- “工程参数管理→实时自动化”、实时大屏、告警记录和再规划页面；Calc用于时差及状态核对。
 
 ## ③ 实操方法
 
-1. 按接口模块“连续72小时运行”建立统一运行记录，先预热30 min，再同时记录防碰与接入基线；记录防碰参与井数量和真实扫描配置。
-2. 每10 s送入一个新测点；自动防碰开启，页面自动刷新开启。每小时在页面依次执行查看井对、打开SF曲线、切换2D/3D、图例隐藏恢复、导出当前报表并记心跳。
-3. 每分钟采样进程树RSS、CPU、数据库连接、页面JS堆及WebGL状态；每小时检查最新事件是否有对应当前扫描结果及完成状态。出现失败立即保留日志，测试继续记录但本轮判失败，不用重启后接续时间凑72 h。
-4. 分别核对0～24、24～48、48～72 h端点RSS，并检查每个滑动24 h窗口；后台子进程用全部当前子进程RSS求和，不只看主进程。
-5. 72 h结束停止数据源、停用本次连接器，导出防碰任务和异常信息；关闭服务前完成物理清理及零残留核对。
+1. 在独立验收配置开启自动报警，实钻/预测防碰位置对应等级启用弹窗、声音；偏离再规划按其触发条件配置。点大屏“启用声音报警”及参数“试听”，确认系统音量及浏览器音频许可。
+2. 对W090的指定边界邻井保存蓝级结果。逐步改变本次阈值使同一实际SF跨至黄、橙、红，每次保存并产生新的有效评价；从评价提交或等级事件取得t级变，录屏取得首次弹窗t窗与首次发声t声，记录事件ID和配置版本。不能以点击保存时刻代表等级判定完成。
+3. 使用IO01已建的两个独立接入井眼，各配置一条读取同一工作SQLite源的连接器，绑定各自井眼；先停用这些井眼原有的其他来源，避免混写。两井都启用自动防碰、相同风险阈值与报警动作，点击批量启用。按IO02源发布下一条共同测点，记录两井是否在同一秒形成风险事件；不是同秒的轮次仍保留，另以同一源下一事件取证。轮流切换当前选井，检查两井均弹窗、发声、入记录。扩至3、5井时复用IO01其他独立井眼，各连接器读同一源；每井分别对账。结束后停用临时连接器、恢复各井原协议配置，不重新导入测点。
+4. 点击弹窗“已阅”，在告警记录检查“通知状态”变为确认，刷新后保持；自动化“处理状态”应独立保留。类型分别核对预测轨迹防碰、实钻轨迹防碰、偏离再规划；不把乱序等数据异常放入告警记录。
+5. 对已启用自动再规划的触发检查：待处理“去处理”进入再规划；排队/运行中显示等待且不能重复生成；完成后“去查看”进入左侧结果方案，并有处理结果与解决完成时间。场景依据应来自触发事件，记录其ID与条件值。
+6. 将风险降级和恢复，检查记录更新规则及是否重复轰炸。保存后恢复本测试配置，停用触发源。
 
 ## ④ 结果展示
 
-- 共用`test_data/results/transport/soak_resources.csv`和`soak_events.csv`；本模块输出`test_data/results/collision/soak_checks.csv`，字段`time,event_id,version_id,collision_task_id,neighbor_count,status,ui_action,ui_pass,error`。
-- `soak_summary.csv`列`component,start,end,duration_h,rss_start,rss_end,growth_24h_pct,crashes,function_failures,verdict`。
+- AC12表逐事件记录`井眼、来源、类型、前后等级、触发条件实际值/阈值、事件ID、t级变、t窗、t声、延迟、通知状态、处理状态、任务号、解决时间`。
+- `test_data/results/AC/AC12/`保存含声音录屏、事件响应、已阅前后、自动处理跳转证据。没有音频只能判弹窗，不能判声音通过。
 
 ## ⑤ 结果分析
 
-- 实际持续≥72 h、无崩溃和功能失效；每个组件和合计RSS的24 h增长率`(end-start)/start×100%≤5%`。不以一次短测线性外推。
-- 进程重启、功能心跳失败、扫描漏更新或任一24 h窗口超限均不合格。采样缺失或运行不足72 h记“未完成”，不能引用历史短测为本次通过。
+- 每次防碰等级跃变到弹窗、声音均≤1 s，记录可追溯，所有本次并发井事件无丢失才通过；新数据到等级计算的耗时按AC11另判。
+- 实际触发条件与处理措施由系统生成；通知确认不等于工程处理完成。只对当前选井提示、已阅无持久变化、数据异常混入报警或重复提交同井未结束任务均不通过。
 
-# 浏览器软件形态与交付物完整性
+# AC13 100口井三维帧率、剖视与视图保存
 
 ## ① 测试数据
 
-- 本项目当前源码、实际构建产物、部署文件和用户手册；`test_data/network/W000.csv`用于安装后最小业务操作。
-- 待核文件：`ruoyi-java/ruoyi-admin/target/ruoyi-admin.jar`、`ruoyi-vue3/dist/`、`algorithm-server/vendor/`、`deploy/`、`README.md`及实际交付用户手册。未提供的交付文件不得登记为存在。
+- 复用W000与W001～W099，总计100口井、每井≥2000点；沿用完整轨迹、风险段、最近连线与图例。
+- 本章只改变邻井选择、视角及剖面方位，不再次导入数据。
 
 ## ② 测试环境
 
-- OpenJDK 17、Maven、Node.js/npm、Python、MySQL Community、Chromium；Python`hashlib`核验交付校验和。
-- 只在本项目内构建，安装验证使用本项目明确的测试配置，不操作其他项目。
+- i5级CPU、16 GB内存、核显办公电脑；记录CPU完整型号、GPU、系统、浏览器版本及硬件加速状态。其他硬件结果单列，不能冒充指定平台。
+- Chromium Performance帧轨、屏幕录制；Calc统计帧耗时。窗口1920×1080、缩放100%，关闭无关标签与其他压测。
 
 ## ③ 实操方法
 
-1. 对当前本项目源码执行`git status --short`，记录待交付版本及未提交变更；不把本地运行目录或凭据纳入交付。
-2. 运行`(cd ruoyi-vue3 && npm run build:prod)`及`(cd ruoyi-java && mvn -pl ruoyi-admin -am package -DskipTests=false)`；算法侧执行`algorithm-server/.venv/bin/python -m compileall -q algorithm-server/app`。保存命令退出码及日志。
-3. 检查JAR、前端静态文件、固定数值wheel、数据库初始化文件、安装/启动脚本、用户手册是否实际可打开；逐项计算SHA-256并登记。
-4. 按用户手册在测试配置启动浏览器客户端和服务器，完成登录→导入W000→查看轨迹→一次防碰→导出。检查手册中的菜单及命令与当前版本相符。
-5. 附件“浏览器系统（C/S架构）”按浏览器客户端与服务端实际部署核对，登记实际为B/S的技术形态；不能仅因文字命名差异省略源码、可执行程序、安装包或用户手册审查。
+1. W000选择99邻井并完成扫描，3D等待首次渲染结束。记录实际可见井数、点数及显示简化配置；保留交互所需完整业务数据与风险标记。
+2. 打开Performance开始记录，依次连续旋转20 s、滚轮往返缩放20 s、平移20 s；每种操作独立保存轨迹，重复3轮。记录掉帧和空白，不把静止时帧率纳入平均。
+3. 在Performance帧轨选择各20 s活动区间，导出或抄录逐帧时长，计算`fps=1000/帧耗时ms`，统计均值、P95帧耗时、最长连续卡顿及低于20 fps的持续段；50 ms是20 fps的帧预算。操作系统录屏只辅助确认操作区间，不能用视频文件标称帧率代替渲染帧率。
+4. 在“视图设置”将垂直剖面方位依次设0°、45°、90°，核对剖面轨迹；再查空间剖切入口。需求中的空间剖视若没有实现，单独登记缺失，不以投影图替代。
+5. 设置一个特定视角、缩放和隐藏W001，点“保存”，退出再打开同一任务并刷新，检查视角、显示和剖面设置是否恢复。若保存只保存任务参数，记录视图保存未实现，不凭按钮名称判通过。
 
 ## ④ 结果展示
 
-- `test_data/results/collision/delivery.csv`：`requirement,item,path,exists,sha256,build_exit,install_step,result`。
-- `delivery/`保存构建日志、安装启动日志、最小业务操作截图与用户手册核对结果。
+- AC13表列`硬件、井数、操作、轮次、持续秒、帧数、平均fps、P95帧耗时、卡顿区间、剖视、视图恢复、判定`。
+- `test_data/results/AC/AC13/`保存3轮Performance原件及保存前后证据；每份记录注明操作区间。
 
 ## ⑤ 结果分析
 
-- 源码、可执行程序、安装包、用户手册四类均实际存在、可用且相互对应才通过；脚本存在不自动等于安装包已交付。
-- 浏览器可完成真实业务链，构建成功但不能登录、计算或导出不合格。任何交付物未提供记缺失；架构实况如实登记，不改写附件要求。
+- 指定硬件100口井旋转、缩放、平移各有效区间帧率≥20 fps；持续低于20 fps或操作失效不通过，平均值不能掩盖连续卡顿。
+- 剖视与视图持久保存分别判定；缺入口、刷新丢视角或通过隐藏大部分井才达帧率不能判通过。
+
+# AC14 连续72小时运行与内存增长
+
+## ① 测试数据
+
+- 复用W000与50邻井、`test_data/stream/increment26100.csv`；10 s一个新点，180点预热30 min，余25920点覆盖正式72 h。
+- 与接口模块IO02共用同一次连续运行、源账本和资源采样；防碰额外核对全井网结果、报警及导出功能，不另起一轮72 h测试。
+
+## ② 测试环境
+
+- 同一验收实例、浏览器常开防碰/实时大屏、系统供电并关闭自动睡眠；IO02规定的资源监测工具与时钟同步。
+- 记录算法、Java、前端及本页面渲染进程身份与RSS；72 h期间不部署、重启或改约束。
+
+## ③ 实操方法
+
+1. 按IO02建立连续源和资源记录，主井使用尚未接入过的下一条MD；开始时记录50邻井版本、三项扫描1 m和所有生效配置。
+2. 预热30 min后在同一记录内标记正式t0。每小时查防碰最新任务，确认源端新点、正式版本、50井结果及页面MD持续推进；记录无交点、失败和计时，不只看进程存活。
+3. 每6 h在不停止接入的条件下操作3D旋转、2D选点、图例、历史和报表下载各一次。每个24 h边界记录RSS及资源身份，按IO02的同一规则计算滑动24 h和三个整段增长率。
+4. 正式满72 h后，导出全部自动任务清单和测试工程当日日报，按源事件、版本、任务完成对账；检查掉线、异常隔离和报警是否造成防碰调度停滞。
+5. 停用源并导出证据，按AC01本次ID清单统一物理清理测试记录，恢复验收实例配置。中途重启则本轮中断，重新开始时使用新运行编号，不能拼接时长。
+
+## ④ 结果展示
+
+- AC14表引用IO02资源原件，追加`小时序号、最新源MD、正式MD、防碰任务、50井完成数、页面可见、交互/导出状态、错误、时间`。
+- `test_data/results/AC/AC14/`保存每小时功能记录与72 h对账结果；资源采样和源账本只保留IO02原件，使用相对路径引用。
+
+## ⑤ 结果分析
+
+- 实际连续≥72 h、无崩溃与功能失效、各组件及总RSS每24 h增长≤5%，且50邻井自动计算和交互持续有效才通过。
+- 短测外推、进程重启、仅RSS达标但任务停滞、缺资源或功能采样均不能判通过。
+
+# AC15 浏览器软件形态与交付物完整性
+
+## ① 测试数据
+
+- 复用本次W000任务和已导出报表；交付方提供的源码、可执行程序、安装包、用户手册作为审查对象，原件只读。
+- 安装验证使用独立空验收实例及同一W000数据子集，不对现有实验库执行初始化。
+
+## ② 测试环境
+
+- Chromium、免费OpenJDK/Node.js/Python运行时、MySQL Community，版本按交付手册；系统文件管理器和命令行核对文件与校验和。
+- 不要求执行人员运行源码单元测试来证明交付可用。
+
+## ③ 实操方法
+
+1. 在AC15登记四类交付物的实际文件名、路径、版本、文件大小、提供者和校验和；缺任何一类先记录缺失，不用现有开发目录代替安装包。
+2. 在独立验收环境按手册逐步安装，记录依赖版本、配置入口、启动/停止命令和浏览器地址。手册要求的数据库初始化只对该空库执行。
+3. 用浏览器登录，按AC01操作导入W000及W002，执行一次三项防碰，打开结果并导出Excel/PDF；记录手册步骤是否能完成、报错位置及安装产物版本。
+4. 验证浏览器与业务/计算服务的部署关系，登记实际访问地址和端口、是否需要额外桌面客户端。附件“浏览器系统（C/S）”按实际浏览器访问形态记录，不自行将未交付的桌面客户端写为已具备。
+5. 按手册停止并再次启动该独立实例，检查保存的任务和数据可读；结束后销毁本次独立验收实例及空库中的测试记录，不影响原服务。
+
+## ④ 结果展示
+
+- AC15表列`交付物类别、实际文件、版本、校验和、安装步骤、预期、实际、缺失/报错、证据路径、判定`。
+- `test_data/results/AC/AC15/`保存交付清单记录、独立安装命令输出、浏览器业务结果及报表。交付原件不复制到其他项目。
+
+## ⑤ 结果分析
+
+- 四类交付物完整，手册在独立环境可完成安装、启动、登录、导入、扫描、导出与重启读取，才通过交付审查。
+- 仅开发机能运行、缺安装包或手册步骤不可复现均不通过；未进行独立安装时记未执行。

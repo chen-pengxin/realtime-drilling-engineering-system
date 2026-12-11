@@ -1,386 +1,468 @@
-# 接口类型、接收、发送与增量读取
+# IO01 接口配置、真实接入与收发核对
 
 ## ① 测试数据
 
-- `test_data/formats/survey_wits0.wits`：31点WITS Level 0；`test_data/formats/survey_level1.lis`：同31点Level 1二进制记录。MD0～300 m，井斜0～30°、方位10～25°，m/deg、网格北且收敛角0°。
-- `test_data/formats/survey_witsml141.xml`、`survey_witsml20.xml`：同轨迹WITSML XML。轨迹UID为TEST-TRACK，井UID为TEST-WELL，井眼UID为TEST-BORE，2.0 UUID为00000000-0000-4000-8000-000000000001。
-- `test_data/transport/{baseline,stage1,stage2,stage3}.{csv,xlsx}`：分别1、2、3、4点，逐步增加MD100、110、120 m；工作表名survey。`source.sqlite`含100条，MD100～199 m，字段`event_id,observed_at,md,inclination,azimuth`。
-- `test_data/transport/valid10000.jsonl`含10000条互异事件，MD100～10099 m、井斜10°、方位20°；固定时间仅用于离线数据核对，实时回放必须改为发送时当前UTC，不能因旧时间触发质量隔离。
-- 负例：错误端口、关闭的串口、错误WITSML UID、不存在的数据表及损坏XML，均只使用本次测试连接器。
+- 统一基线`test_data/network/W000.csv`，2001点、MD0～2000 m、井斜0～60°、网格方位359°跨0°至3°；`W000_initial.csv`仅含相同数据的MD0，用于接收端起点。
+- 同源文件`test_data/exchange/W000.wits`、`W000.lis`、`W000_witsml141.xml`、`W000_witsml20.xml`分别为WITS Level 0、Level 1与两种WITSML；TXT/MWD与Excel批量解析已在AC01核对，不再重导到主井。
+- 连续增量统一用`test_data/stream/increment26100.csv`，26100行、MD2001～28100 m、井斜60°、方位3°；四类异常用`quality7.csv`，各章节按范围引用，不另换一组测点。
+- 各协议使用W000下的独立“接入-协议名”井眼隔离来源，全部属于同一测试工程、同一测点基线。主井眼留给AC11自动防碰；不能把多个源同时写入同一井眼后将去重当丢数。
 
 ## ② 测试环境
 
-- 待测项目`realtime-drilling-engineering-system`三服务、MySQL Community、Chromium可见页面及Network。
-- Python虚拟环境及现有pytest：TCP socket、POSIX伪串口、SOAP、ETP、SQLite、文件轮询读写；不另存测试脚本。
-- 物理串口收发需一对串口或USB串口环回，8N1、9600 baud、无流控；伪串口通过不替代物理串口结果。
-- SQL Server Developer Edition用于非生产测试，Express也可用于其许可范围；ODBC Driver 18及`pyodbc`用于直连。MySQL不是SQL Server替代品。
-- WITSML现场验证使用已授权测试Store/ETP服务及测试账号；若没有该端点，本地SOAP/ETP协议测试单列，现场连接项记未验证。
+- `realtime-drilling-engineering-system`验收实例、Chromium可见页面与Network：正式配置连接器、读取、查看版本及日志。
+- Python 3及标准库：建立本机TCP、HTTP文件源、SQLite和源账本；所有发送时刻取执行当前UTC，静态协议文件中的日期不作为实时到达时间。Excel连续源使用免费openpyxl；物理串口发送使用免费pyserial。它们只生成/发送源数据，不调用系统内部解析、计算或测试函数。
+- LibreOffice Community Calc：CSV转Excel、字段对账；SQLite标准库：独立工作源。SQLite工作源目录须在独立验收实例允许的`DRILLING_SQLITE_ROOT`范围内，固定为本项目`test_root/test_data/results/IO/`；目录不获准时记环境未具备，不放宽正式实例访问权限。
+- SQL Server Developer/Express测试实例、Microsoft免费ODBC Driver及pyodbc：数据库直连；使用专用测试库和测试账号。物理串口需两端设备或USB串口环回，9600 baud、8N1、无流控；伪串口不替代物理证据。
 
 ## ③ 实操方法
 
-1. 所有命令从本项目根目录执行，先运行`./deploy/local.sh status`；三服务未运行时按防碰模块首章启动，禁止重新初始化非空库。浏览器新建独立工程`TEST_GUIDE_IO_20261211`，创建本次接入井及主井眼，以baseline文件建立初始实钻版本，保存工程/井/井眼ID。
-2. “基础功能→实时数据接入”应只有“连接器配置”“数据异常日志”两个页签。连接器新增时名称加本次前缀，所属井和井眼仅选本次对象；默认m/deg、网格北、轮询1 s、读取超时5 s、每批500条、乱序窗口0 m。记录初始DISABLED状态后启用。
-3. 先执行本地协议与数据库读写回归，所有源为测试临时文件/表：
+1. 先完成AC01一次并沿用工程。若只执行接口模块，在同一工程建立W000及其基线即可，50邻井在需要防碰时再用已给井网建档。进入“基础功能→实时数据接入”，应只有“连接器配置”“数据异常日志”两个页签。
+2. 在W000下为TCP、串口、WITSML141、WITSML20、CSV、Excel、SQLite、SQLServer分别新建一个独立接入井眼，状态正钻；各用W000_initial.csv导入一次MD0，来源单位m/deg、网格北、收敛角0、井口0/0/0、MSL。基线相同，井眼隔离仅用于分开统计协议，不在各章重建。
+3. 在项目根目录建立独立源端工具环境，不安装到算法服务环境；以下为执行指南时的准备命令：
+
+   ```bash
+   python3 -m venv test_root/test_data/results/IO/source-venv
+   test_root/test_data/results/IO/source-venv/bin/python -m pip install psutil openpyxl pyserial pyodbc
+   ```
+
+   连接器“新增”统一填：名称`本次工程-协议`、所属井W000、接入井眼对应协议、轮询间隔1 s、读取超时5 s、每次读取500条、乱序窗口0 m、单位m/deg、方位网格北。保存为停用，记录连接器ID、井眼ID和参数回读；先建源，再启用。
+4. TCP基线源在项目根目录新终端运行以下命令，监听127.0.0.1:19070。脚本等待本次连接器后按每点0.02 s发送2001点，记录发送及时间，不解释为业务确认：
 
    ```bash
    cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
-   mkdir -p test_root/test_data/results/transport
-   (cd algorithm-server && .venv/bin/python -m pytest tests/test_connector_pull.py tests/test_connector_push.py tests/test_connector_stream.py tests/test_wits_lis.py tests/test_witsml_store.py tests/test_witsml_etp.py tests/test_connector_file_polling.py tests/test_connector_acceptance_synthetic.py -q -o junit_family=xunit1 --junitxml=../test_root/test_data/results/transport/protocol-junit.xml)
-   ```
-
-4. TCP可见页面验证：新终端运行以下源端，监听127.0.0.1:19070，等待本次连接器连接，再按1 s间隔发送31个WITS帧；不接收正式设备数据。
-
-   ```bash
-   PYTHONPATH=algorithm-server algorithm-server/.venv/bin/python - <<'PY'
+   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
    import csv,json,socket,time
-   from datetime import datetime,timezone
    from pathlib import Path
-   from app.adapters.wits_ascii import encode
-   root=Path('test_root/test_data');rows=list(csv.DictReader((root/'formats/survey_csv.csv').open(encoding='utf-8-sig')))
-   log=root/'results/transport/tcp_source.jsonl'
-   with socket.socket() as server,log.open('w') as f:
+   root=Path('test_root/test_data');out=root/'results/IO/IO01';out.mkdir(parents=True,exist_ok=True)
+   rows=list(csv.DictReader((root/'network/W000.csv').open(encoding='utf-8-sig')))
+   with socket.socket() as server,(out/'tcp_baseline.jsonl').open('x') as log:
        server.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
-       server.bind(('127.0.0.1',19070));server.listen(1);print('listening 19070',flush=True)
+       server.bind(('127.0.0.1',19070));server.listen(1);print('等待连接 19070',flush=True)
        conn,_=server.accept()
        with conn:
-           for i,r in enumerate(rows):
-               point={k:float(r[k]) for k in ['md','inclination','azimuth']}
-               raw=encode([point],{})
-               started=time.perf_counter();conn.sendall(raw)
-               f.write(json.dumps(dict(seq=i,md=point['md'],sent_at=datetime.now(timezone.utc).isoformat(),bytes=len(raw),sendall_s=time.perf_counter()-started))+'\n');f.flush();time.sleep(1)
-       print('source sent 31; this is not a business ACK')
+           for seq,r in enumerate(rows):
+               frame=('&&\r\n0708'+r['md']+'\r\n0713'+r['inclination']+'\r\n0715'+r['azimuth']+'\r\n!!\r\n').encode('ascii')
+               t=time.time_ns()//1000000;conn.sendall(frame)
+               log.write(json.dumps(dict(sequence=seq,md=r['md'],send_epoch_ms=t,bytes=len(frame)))+'\n');log.flush();time.sleep(.02)
    PY
    ```
 
-   页面新增WITS TCP，地址`tcp://127.0.0.1:19070`，项码0708/0713/0715。因输出WITS校正方位需按源端定义配置，本样例收敛角为0°，设真北并在本次井元数据填收敛角0°。启用后检查真实心跳、每轮运行日志及正式测点；已有baseline的MD0应去重1条，本次新增30条，最终轨迹共31点。源端`sendall`成功只证明本机链路写出，不等于系统提交。
-5. 串口：源端连接对应发送串口，以9600/8N1发送`formats/survey_level1.lis`；页面新增“串口”，填算法服务可访问的接收设备路径，线格式WITS1。检查31点、单位、井眼映射及分包读取。没有物理设备时保留第3步伪串口结果，物理项记未验证。
-6. 文件轮询：在本项目`test_root/test_data/results/transport/live_files/`复制stage1文件。终端执行`algorithm-server/.venv/bin/python -m http.server 19071 --bind 127.0.0.1 --directory test_root/test_data/results/transport/live_files`。页面CSV/Excel选择HTTP文件列表，分别填写`http://127.0.0.1:19071/survey.csv`、`http://127.0.0.1:19071/survey.xlsx`，每个连接器绑定不同测试井眼。先读取stage1，再用stage2、stage3的内容原子替换live文件，每次等待版本更新，不能同时启用两个源写同井眼后将去重误判漏数。静态批量文件另在工程项目管理多选导入，不能把目录轮询与批量上传混为一项。
-7. WITSML XML轮询：同一HTTP源目录放两份XML，页面分别新增1.4.1/2.0、协议XML_HTTP、填对应URL及UID；检查31点。现场Store 1.4.1选择SOAP并填测试井/井眼/轨迹UID；2.0选择ETP12并填测试对象完整URI。保存源方提供的endpoint、UID、URI及版本于脱敏参数表，再启用并核对源端/系统测点。XML_HTTP成功不等于SOAP或ETP成功。
-8. SQLite：把`source.sqlite`复制为本次可变工作源，不修改静态原件。源必须位于算法服务授权的`DRILLING_SQLITE_ROOT`或其当前配置允许目录；若该根不含本项目测试目录，先在独立测试启动配置将根设为本项目`test_root/test_data/results/transport/`，不放宽正式实例目录权限。页面地址填`sqlite://`加绝对工作源路径、表survey、MD字段md、井斜inclination、方位azimuth、时间observed_at；分批读取100条后再次读取，检查无新增重复点。
-9. SQL Server：在已授权的免费测试实例建立专用数据库，使用环境变量提供完整ODBC连接串。执行现有验证工具，该工具随机建表并在finally删除：
+   页面类型WITS TCP，地址`tcp://127.0.0.1:19070`，项码0708/0713/0715、网格北。启用后看持续心跳及正式测点。MD0已有，2001帧应有1重复、2000新增，终态仍2001点；源端结束导致连接关闭应如实有连接状态记录。
+5. 串口基线：连接两端物理设备，记录发送/接收设备路径，在发送端设置环境变量`TEST_SERIAL_PORT`为其实际路径后运行：
 
    ```bash
-   (cd algorithm-server && .venv/bin/python tools/verification/verify_sql_server_connector.py)
+   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
+   import os,serial,struct,time
+   from datetime import datetime,timezone
+   from pathlib import Path
+   data=bytearray(Path('test_root/test_data/exchange/W000.lis').read_bytes());cursor=0;now=datetime.now(timezone.utc)
+   while cursor<len(data):
+       size,flags=struct.unpack_from('>HH',data,cursor)
+       struct.pack_into('>ii',data,cursor+30,int(now.strftime('%y%m%d')),int(now.strftime('%H%M%S')))
+       cursor+=size
+   with serial.Serial(os.environ['TEST_SERIAL_PORT'],9600,bytesize=8,parity='N',stopbits=1,timeout=1) as port:
+       for i in range(0,len(data),128):port.write(data[i:i+128]);port.flush();time.sleep(.02)
+   print('源端已发送字节数',len(data),'不代表系统已入库')
+   PY
    ```
 
-   命令启动前在当前终端设置`DRILLING_SQLSERVER_TEST_CONNECTION`，包含`DRIVER={ODBC Driver 18 for SQL Server};SERVER=已核验测试主机;DATABASE=独立测试库;UID=测试账号;PWD=测试口令;Encrypt=yes;`；主机、证书和凭据从测试实例连接信息复制，不填写占位符执行。浏览器新增SQL Server，填同一测试连接、字段映射，确认真实接入。无实例记未验证。
-10. 双向核对：本地`test_connector_push.py`验证各受支持方向的源端接收与写回；SQLite/SQL Server要求COMMITTED且源表读回一致；TCP/串口要求对端抓到字节并解码一致，有业务ACK时另计ACK；CSV/Excel反向为生成交换文件，不能算远端送达。页面当前若无发送入口，记录界面发送功能未提供，不编造“点击发送”步骤。
-11. 每种负例使用本次独立连接器，触发一次读取后核对异常内容及恢复；停止源端、停用本次连接器。先删除本次任务、异常、运行日志与文件关联，再按本次ID删除井眼/井/井组/区块；核对关联记录为0。SQL Server临时表、工作SQLite文件及源端进程也必须清理，保留本地结果文件。
+   页面选串口、接收设备实际路径、9600、WITS Level 1、m/deg、网格北；先启用再发送。核对2001点及float32量化差，记录实际硬件与分包。无物理设备时登记未执行，不运行伪串口后填物理通过。
+6. CSV/Excel批量文件：AC01的同一W000.xlsx与W000.csv已完成导入，在本章引用其文件ID和正式版本，不再导入。持续文件接入另建源：复制W000.csv到`test_data/results/IO/live/CSV/survey.csv`；用Calc将该CSV另存`live/EXCEL/survey.xlsx`，工作表survey。将两份WITSML复制到同目录下`live/`，保持原文件名。运行：
+
+   ```bash
+   test_root/test_data/results/IO/source-venv/bin/python -m http.server 19071 --bind 127.0.0.1 --directory test_root/test_data/results/IO/live
+   ```
+
+   CSV/Excel分别选HTTP(S)文件列表，URL填`http://127.0.0.1:19071/CSV/survey.csv`、`http://127.0.0.1:19071/EXCEL/survey.xlsx`，Excel工作表survey；启用对应接入井眼，确认各2001点。稳定源文件连续两次读取应无重复新增。
+7. WITSML分别新增类型1.4.1与2.0，连接协议选HTTP/XML（轮询），地址对应第6步两份XML的实际URL；1.4.1井/井眼/轨迹标识为W000、W000-MAIN、W000-TRACK，2.0对象UUID为`00000000-0000-4000-8000-000000000001`。源声明网格北，保存并启用，检查2001点。若验收现场使用SOAP/ETP，选择实际Store/ETP协议，填源服务提供的endpoint、UID/URI和测试凭据，再执行同样对账；XML轮询结果不能登记为SOAP/ETP通过。
+8. SQLite工作源在本项目内创建；命令只建独立源数据库，不写系统业务库：
+
+   ```bash
+   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
+   import csv,sqlite3
+   from pathlib import Path
+   from datetime import datetime,timezone
+   root=Path('test_root/test_data');p=root/'results/IO/source.sqlite';p.parent.mkdir(parents=True,exist_ok=True)
+   assert not p.exists(),'本轮工作源已存在，禁止覆盖'
+   now=datetime.now(timezone.utc).isoformat();rows=list(csv.DictReader((root/'network/W000.csv').open(encoding='utf-8-sig')))
+   with sqlite3.connect(p) as db:
+       db.execute('CREATE TABLE survey(event_id TEXT PRIMARY KEY,observed_at TEXT,md REAL UNIQUE,inclination REAL,azimuth REAL)')
+       db.executemany('INSERT INTO survey VALUES(?,?,?,?,?)',[(f'BASE-{i}',now,float(r['md']),float(r['inclination']),float(r['azimuth'])) for i,r in enumerate(rows)])
+   print(p.resolve())
+   PY
+   ```
+
+   页面选SQLite，连接地址`sqlite://`加命令打印的绝对路径，表survey，字段md/inclination/azimuth，时间字段observed_at，启用按时间补拉。读取完应2001点；多次读取无重复新增。记录源端COUNT和系统点数，不以连接成功代替数据成功。
+9. SQL Server用授权的专用空测试库，不能连接业务库。先设置`TEST_SQLSERVER_CONNECTION`为该源库实际ODBC连接串，包含驱动、主机、库名、账号、口令与加密参数，不将连接串写进证据文件。运行同源装载命令；目标表已存在则先中止，禁止覆盖：
+
+   ```bash
+   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
+   import csv,os,pyodbc
+   from pathlib import Path
+   from datetime import datetime,timezone
+   rows=list(csv.DictReader(Path('test_root/test_data/network/W000.csv').open(encoding='utf-8-sig')))
+   db=pyodbc.connect(os.environ['TEST_SQLSERVER_CONNECTION'],autocommit=False)
+   try:
+       cur=db.cursor();assert cur.execute("SELECT OBJECT_ID('dbo.survey','U')").fetchone()[0] is None,'源表已存在，禁止覆盖'
+       cur.execute('CREATE TABLE dbo.survey(event_id varchar(120) PRIMARY KEY,observed_at datetime2,md float UNIQUE,inclination float,azimuth float)')
+       now=datetime.now(timezone.utc).replace(tzinfo=None)
+       cur.executemany('INSERT INTO dbo.survey VALUES(?,?,?,?,?)',[(f'BASE-{i}',now,float(r['md']),float(r['inclination']),float(r['azimuth'])) for i,r in enumerate(rows)])
+       db.commit();print(tuple(cur.execute('SELECT COUNT(*),MIN(md),MAX(md) FROM dbo.survey').fetchone()))
+   except Exception:
+       db.rollback();raise
+   finally:db.close()
+   PY
+   ```
+
+   应输出2001、0、2000。在页面SQLServer凭据栏填同一专用测试源连接串，数据表dbo.survey、字段md/inclination/azimuth、时间observed_at，勾选补拉，保存并启用后实际接入2001点。没有源实例时记未执行，不用SQLite代替。
+10. 逐连接器“详情→运行日志”检查接收、解析、重复、隔离、新增及版本；将正式轨道导出，与W000.csv按MD逐行核对。重复1条是本次已有MD0，不算丢失；LIS单精度角度误差独立标注。再查数据异常日志，接口关闭/错误归连接器异常，数据问题归数据异常。
+11. 保留上述连接器和井眼，供IO02～IO07复用。源端口、文件和数据库均只用于本次工程；结束全套验收后按AC01统一停用、清理，不每章重新导入基线。
 
 ## ④ 结果展示
 
-- `test_data/results/transport/protocol-junit.xml`：协议测试逐项PASS/FAIL/SKIP和实测属性；不把SKIP计通过。
-- `interfaces.csv`：`type,protocol,endpoint_without_secret,connector_id,wellbore_id,source_records,received,parsed,committed,sent,remote_received,acknowledged,delivery,version_id,physical_device,pass`。
-- `tcp_source.jsonl`、源端读回记录、系统下载CSV、脱敏HAR及连接器详情截图放入同目录`interfaces/`；SQL Server日志包含`cleanup=PASS`才结束该次验证。
+- IO01表按接口列`连接器/井眼ID、协议、源文件、源点数、接收、解析、重复、隔离、新增、正式点数、MD范围、字段差、版本、心跳、物理设备/实际端点、判定`。
+- `test_data/results/IO/IO01/`保存配置回读、源账本/源表COUNT、正式轨道下载、运行日志及脱敏HAR；文件源工作副本位于`results/IO/live/`，SQLite位于`results/IO/source.sqlite`。
+- 无现场端点、无硬件或无对应入口逐项填未执行/不通过；不产生“全接口通过”占位结论。
 
 ## ⑤ 结果分析
 
-- WITS Level 0 TCP、Level 1串口、WITSML 1.4.1/2.0、CSV/Excel、SQL Server/SQLite逐类真实读写成功，记录数及全部字段一致。不得以协议单元测试替代现场连接或物理设备验证。
-- 重放不新增重复测点；每连接器只能向指定井眼写入，不串井、不混合文件轨迹。无效地址或格式明确失败，其他源继续运行。
-- GENERATED、TRANSPORT_SENT、远端COMMITTED、业务ACK分别记录；不能把生成文件或TCP发送成功算收发对账完成。任一未验证类型使“全部接口类型完成”不成立。
+- WITS TCP、物理Level 1串口、WITSML两版本、CSV/Excel批量、SQLServer/SQLite分别真实进入正式业务轨迹、各2001点且字段一致，才通过相应类型。
+- 发送字节成功、HTTP可访问、SQL可连接只证明源或链路状态，必须同时有系统解析、入库及版本证据。只有文件导出不证明数据已送达另一个系统。
+- 错井、漏点、重复写入、格式误映射或把某协议替代另一协议均不通过。
 
-# 连续72小时运行与内存增长
+# IO02 连续72小时运行与每24小时内存增长
 
 ## ① 测试数据
 
-- `test_data/transport/valid10000.jsonl`作为字段模板，不原样重复事件。用当前UTC、新事件ID和严格递增MD生成72 h连续流，10 s一条，共25920条；额外30 min预热180条不计正式时长。
-- 防碰模块共用`test_data/network/W000.csv`及W001～W050，51口井、各2001点；持续输入MD从2001开始，井斜60°、方位3°，不得把MD100的模板直接追加在MD2000之后。
-- 各接口分别连续运行72 h；用多口独立测试井承载，不能共用同井眼造成来源冲突。数据库/文件源各自保留完整源账本。
+- 复用IO01各接口2001点基线与`test_data/stream/increment26100.csv`，10 s一条，预热180条30 min，正式25920条72 h。各接口目标井眼独立；不混写、不在72 h内重导基线。
+- 防碰AC14共用同一轮记录。主井W000若已执行AC11前60条，连续源从下一未使用MD开始，仍需完整180+25920条；不足部分按同一60°/3°规则继续生成并在源账本登记，不覆盖旧事件。
 
 ## ② 测试环境
 
-- 当前本项目三服务、MySQL、Chromium、Python`psutil`；免费SQLite作可持久回放源，其他接口使用首章已验证的测试源。
-- 电脑接电、关闭系统自动睡眠，禁止定时重启服务；所有时间戳UTC记录，报告展示Asia/Shanghai。
-- 资源采样覆盖算法/Java/前端进程树及当前浏览器渲染进程；从`.local-runtime/services.json`读取受管进程PID，不采集其他项目进程。
+- IO01同一验收实例及各实际源；免费Python、psutil、openpyxl/pyserial/pyodbc按接口用途使用，系统活动监视器或任务管理器确认PID。
+- 源端、业务端和浏览器时钟同步UTC；电脑接电、关闭自动睡眠。浏览器常开且声音许可已启用，50邻井、三项扫描和自动化保持生效。
+- 本机受管服务PID从`.local-runtime/services.json`读取；浏览器页面渲染PID从Chromium任务管理器取得。记录进程创建时间，防止PID复用误当连续运行。
 
 ## ③ 实操方法
 
-1. 新建本次SQLite源并装入W000的2001点，命令拒绝覆盖已有工作源：
+1. 保存IO01连接器配置及主井当前MD。在IO02登记本轮运行号、每接口目标井眼、起始MD、50邻井版本、所有轮询/并发/刷新参数和机器配置。启动源前确认每种接口已具备IO01真实接入证据；未具备的接口单列未执行。
+2. 停止IO01已经结束的源端进程，保留HTTP服务器和工作文件。各目标井眼应已到MD2000。将`TEST_INTERFACES`设置为本轮实际具备的协议，允许值为`TCP,SERIAL,CSV,EXCEL,WITSML141,WITSML20,SQLITE,SQLSERVER`，逗号分隔；缺任何协议的结果单列未执行。`TEST_START_MD`填所有目标井眼已用MD的最大值（未推进时2000），`TEST_RUN`填本轮唯一名称。串口另填`TEST_SERIAL_PORT`，SQLServer另填仅指向专用测试源库的`TEST_SQLSERVER_CONNECTION`。默认全接口命令如下，不具备设备时先修改协议名单，不能填虚构端点：
 
    ```bash
-   algorithm-server/.venv/bin/python - <<'PYINIT'
-   import csv,hashlib,sqlite3
-   from pathlib import Path
-   from datetime import datetime,timezone
-   root=Path('test_root/test_data');out=root/'results/transport';out.mkdir(parents=True,exist_ok=True)
-   source=out/'soak.sqlite';assert not source.exists(),'工作源已存在，使用独立轮次，禁止覆盖'
-   baseline=root/'network/W000.csv'
-   rows=list(csv.DictReader(baseline.open(encoding='utf-8-sig')));assert len(rows)==2001
-   now=datetime.now(timezone.utc).isoformat()
-   with sqlite3.connect(source) as db:
-       db.execute('CREATE TABLE survey(event_id TEXT PRIMARY KEY,observed_at TEXT,md REAL UNIQUE,inclination REAL,azimuth REAL)')
-       db.executemany('INSERT INTO survey VALUES(?,?,?,?,?)',[(f'BASE-{i:04d}',now,*[float(r[k]) for k in ['md','inclination','azimuth']]) for i,r in enumerate(rows)])
-   print('source',source.resolve(),'baseline_sha256',hashlib.sha256(baseline.read_bytes()).hexdigest())
-   PYINIT
+   cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
+   export TEST_INTERFACES='TCP,SERIAL,CSV,EXCEL,WITSML141,WITSML20,SQLITE,SQLSERVER'
+   export TEST_START_MD='2000'
+   export TEST_RUN='SOAK_本次实际日期时间'
    ```
 
-   将`TEST_SOURCE_SQLITE`设置为命令输出的绝对路径；其目录须满足首章SQLite授权要求。在可见页面绑定本次独立井眼，首次读取2001点，确认正式轨迹末点MD2000，再开始追加。记录来源哈希、起点版本及连接器ID。自动防碰、弹窗、声音、50邻井与三项扫描保持开启。
-2. 新终端运行以下源端追加器；先将`TEST_SOURCE_SQLITE`设置为首章授权的工作源绝对路径，指向本项目`test_root/test_data/results/transport/`下新建副本。脚本拒绝项目外路径，按10 s持续新增26100条，前180条为预热：
+   在同一终端运行统一源端。它读取同一份增量CSV并向所选实际接口发布；不调用待测系统接口，不生成通过判定。TCP先监听19070，由系统连接；串口和SQLServer先按IO01配置。所有源保留累计数据，HTTP地址沿用IO01：
 
    ```bash
-   algorithm-server/.venv/bin/python - <<'PY'
-   import json,os,sqlite3,time
-   from pathlib import Path
+   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
+   import copy,csv,json,math,os,socket,sqlite3,struct,time
    from datetime import datetime,timezone
-   root=Path('test_root/test_data/results/transport').resolve()
-   source=Path(os.environ['TEST_SOURCE_SQLITE']).resolve();assert source.is_relative_to(root)
-   with sqlite3.connect(source) as db:
-       db.execute('CREATE TABLE IF NOT EXISTS survey(event_id TEXT PRIMARY KEY,observed_at TEXT,md REAL UNIQUE,inclination REAL,azimuth REAL)')
-       last=db.execute('SELECT MAX(md) FROM survey').fetchone()[0];start=max(2000,float(last or 0))
-   with (root/'soak_source.jsonl').open('x') as log:
-       origin=time.monotonic()
-       for i in range(26100):
-           due=origin+i*10;time.sleep(max(0,due-time.monotonic()))
-           now=datetime.now(timezone.utc).isoformat();eid=f'SOAK-{i:06d}';md=start+i+1
-           with sqlite3.connect(source) as db:db.execute('INSERT INTO survey VALUES(?,?,?,?,?)',(eid,now,md,60.,3.))
-           log.write(json.dumps(dict(event_id=eid,source_committed_at=now,md=md,phase='warmup' if i<180 else 'measured'))+'\n');log.flush()
-       # Last input also receives a complete ten-second observation window.
-       time.sleep(10)
+   from pathlib import Path
+   from xml.etree import ElementTree as ET
+   root=Path('test_root/test_data');live=root/'results/IO/live';out=root/'results/IO/IO02';out.mkdir(parents=True,exist_ok=True)
+   protocols=set(os.environ['TEST_INTERFACES'].split(','));allowed={'TCP','SERIAL','CSV','EXCEL','WITSML141','WITSML20','SQLITE','SQLSERVER'}
+   assert protocols and protocols<=allowed
+   start_md=float(os.environ['TEST_START_MD']);assert start_md>=2000
+   run=os.environ['TEST_RUN'];assert run and '/' not in run and '\\' not in run
+   baseline=list(csv.DictReader((root/'network/W000.csv').open(encoding='utf-8-sig')))
+   increments=list(csv.DictReader((root/'stream/increment26100.csv').open(encoding='utf-8-sig')))
+   reference=list(csv.DictReader((root/'reference/W000_positions.csv').open(encoding='utf-8-sig')))[-1]
+   rows=[{'event_id':f'BASE-{i}','observed_at':'','md':float(r['md']),'inclination':float(r['inclination']),'azimuth':float(r['azimuth'])} for i,r in enumerate(baseline)]
+   def atomic(path,write):
+       path.parent.mkdir(parents=True,exist_ok=True);pending=path.with_name(path.name+'.pending');write(pending);os.replace(pending,path)
+   def csv_write(path):
+       with path.open('w',encoding='utf-8-sig',newline='') as f:
+           w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+   if 'EXCEL' in protocols:import openpyxl
+   def excel_write(path):
+       book=openpyxl.Workbook();sheet=book.active;sheet.title='survey';sheet.append(list(rows[0]))
+       for r in rows:sheet.append(list(r.values()))
+       book.save(path);book.close()
+   trees={}
+   for protocol,name in [('WITSML141','W000_witsml141.xml'),('WITSML20','W000_witsml20.xml')]:
+       if protocol in protocols:
+           tree=ET.parse(root/'exchange'/name);first=next(e for e in tree.iter() if e.tag.split('}')[-1].lower()=='trajectorystation')
+           parent=next(e for e in tree.iter() if first in list(e));trees[protocol]=(tree,parent,copy.deepcopy(first),name)
+   server=client=serial_port=sqlserver=None
+   if 'TCP' in protocols:
+       server=socket.socket();server.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);server.bind(('127.0.0.1',19070));server.listen(1);server.settimeout(.05);print('TCP源已监听19070，等待连接器',flush=True)
+   if 'SERIAL' in protocols:
+       import serial
+       serial_port=serial.Serial(os.environ['TEST_SERIAL_PORT'],9600,bytesize=8,parity='N',stopbits=1,timeout=1)
+   if 'SQLSERVER' in protocols:
+       import pyodbc
+       sqlserver=pyodbc.connect(os.environ['TEST_SQLSERVER_CONNECTION'],autocommit=True)
+   lis_record=struct.Struct('>16shhiiihffhf8s14f')
+   def lis_frame(r,sequence,now):
+       m=-999.25;values=[b'W000'.ljust(16,b' '),0,157,sequence,int(now.strftime('%y%m%d')),int(now.strftime('%H%M%S')),0,r['md'],m,1,r['md'],b'MWD     ',r['inclination'],r['azimuth'],r['azimuth'],m,m,m,m,m,m,*([m]*5)]
+       body=bytes([157,0])+lis_record.pack(*values);return struct.pack('>HH',len(body)+4,0)+body
+   def append_xml(protocol,r):
+       tree,parent,template,name=trees[protocol];station=copy.deepcopy(template);station.set('uid',r['event_id'])
+       distance=r['md']-2000;i,a=map(math.radians,[60,3])
+       values={'md':r['md'],'incl':60.,'azi':3.,'tvd':float(reference['tvd'])+distance*math.cos(i),'dispns':float(reference['north'])+distance*math.sin(i)*math.cos(a),'dispew':float(reference['east'])+distance*math.sin(i)*math.sin(a)}
+       for e in station.iter():
+           key=e.tag.split('}')[-1].lower()
+           if key in values:e.text=format(values[key],'.15g')
+       parent.append(station);atomic(live/name,lambda path:tree.write(path,encoding='utf-8',xml_declaration=True))
+   try:
+       with (out/f'{run}_source.jsonl').open('x') as log:
+           origin=time.monotonic()
+           for index,item in enumerate(increments):
+               time.sleep(max(0,origin+index*10-time.monotonic()))
+               now=datetime.now(timezone.utc);r={'event_id':f'{run}-{index:06d}','observed_at':now.isoformat(),'md':start_md+index+1,'inclination':float(item['inclination']),'azimuth':float(item['azimuth'])};rows.append(r)
+               for protocol in sorted(protocols):
+                   began=time.time_ns()//1000000;error='';delivered=False
+                   try:
+                       if protocol=='SQLITE':
+                           with sqlite3.connect(root/'results/IO/source.sqlite') as db:db.execute('INSERT INTO survey VALUES(?,?,?,?,?)',tuple(r.values()))
+                       elif protocol=='SQLSERVER':
+                           sqlserver.execute('INSERT INTO dbo.survey(event_id,observed_at,md,inclination,azimuth) VALUES(?,?,?,?,?)',r['event_id'],now.replace(tzinfo=None),r['md'],r['inclination'],r['azimuth'])
+                       elif protocol=='CSV':atomic(live/'CSV/survey.csv',csv_write)
+                       elif protocol=='EXCEL':atomic(live/'EXCEL/survey.xlsx',excel_write)
+                       elif protocol in trees:append_xml(protocol,r)
+                       elif protocol=='SERIAL':serial_port.write(lis_frame(r,index+1,now));serial_port.flush()
+                       elif protocol=='TCP':
+                           if client is None:client,_=server.accept();client.settimeout(2)
+                           frame=('&&\r\n0708'+str(r['md'])+'\r\n0713'+str(r['inclination'])+'\r\n0715'+str(r['azimuth'])+'\r\n!!\r\n').encode('ascii');client.sendall(frame)
+                       delivered=True
+                   except Exception as e:
+                       error=type(e).__name__
+                       if protocol=='TCP' and client is not None:client.close();client=None
+                   log.write(json.dumps(dict(protocol=protocol,event_id=r['event_id'],md=r['md'],phase='warmup' if index<180 else 'measured',source_started_epoch_ms=began,source_finished_epoch_ms=time.time_ns()//1000000,source_delivered=delivered,error=error))+'\n');log.flush()
+               print(index+1,r['md'],flush=True)
+           time.sleep(10)
+   finally:
+       for resource in [client,server,serial_port,sqlserver]:
+           if resource is not None:resource.close()
    PY
    ```
 
-3. 另开终端执行72.5 h资源采集。浏览器PID在Chromium任务管理器显示的本次页面进程号中读取，设置`TEST_BROWSER_PID`后运行；不以整个桌面浏览器所有标签的合计内存代替本页：
+3. 先启动统一源直至19070监听就绪，再启用对应本次连接器，确认源名单、地址及各自井眼一致。运行源后核对每协议每10 s收到新点，SQLServer/SQLite源表、文件及XML持续累计，TCP/串口为实际字节传输。源账本的`source_delivered`只表示源端发送或提交完成，系统落库与任务须另外取证。出现源构造/设备错误保留error，不能把没有真正发布的协议判连续接入成功。
+4. 每种接口完成源端预热180条后标记自己的正式t0；正式计时≥259200 s。前后源文件/表保持累计记录以支持断线补拉，不只保留最后一条。每个原生源的发送/提交计数、MD和时间写入同一运行号账本。
+5. 设置`TEST_BROWSER_PID`为本次页面渲染PID，另开终端执行分钟级资源采样。脚本只读取当前项目服务与指定页面，不检查其他工程：
 
    ```bash
-   algorithm-server/.venv/bin/python - <<'PY'
+   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
    import csv,json,os,time,psutil
    from pathlib import Path
-   from datetime import datetime,timezone
-   root=Path('test_root/test_data/results/transport');state=json.loads(Path('.local-runtime/services.json').read_text())
-   ids={k:v['pid'] for k,v in state.items()};ids['browser']=int(os.environ['TEST_BROWSER_PID'])
-   identities={k:psutil.Process(pid).create_time() for k,pid in ids.items()}
-   with (root/'soak_resources.csv').open('x',newline='') as f:
-       w=csv.writer(f);w.writerow(['utc','elapsed_s','component','pid','alive','rss_tree_bytes','child_count','error'])
-       start=time.monotonic()
+   state=json.loads(Path('.local-runtime/services.json').read_text());ids={k:v['pid'] for k,v in state.items()}
+   ids['browser']=int(os.environ['TEST_BROWSER_PID']);birth={k:psutil.Process(v).create_time() for k,v in ids.items()}
+   out=Path('test_root/test_data/results/IO/IO02');out.mkdir(parents=True,exist_ok=True)
+   with (out/'resources.csv').open('x',newline='') as f:
+       w=csv.writer(f);w.writerow(['utc_epoch_ms','elapsed_s','component','pid','birth','alive','rss_bytes','error']);start=time.monotonic()
        while time.monotonic()-start<=261060:
-           now=datetime.now(timezone.utc).isoformat()
            for name,pid in ids.items():
                try:
-                   p=psutil.Process(pid);assert p.create_time()==identities[name],'PID reused'
-                   processes=[p,*p.children(recursive=True)];rss=sum(x.memory_info().rss for x in processes if x.is_running())
-                   w.writerow([now,time.monotonic()-start,name,pid,True,rss,len(processes)-1,''])
-               except (psutil.Error,AssertionError) as e:w.writerow([now,time.monotonic()-start,name,pid,False,'','',type(e).__name__])
+                   p=psutil.Process(pid);assert p.create_time()==birth[name]
+                   procs={x.pid:x for x in [p,*p.children(recursive=True)]};rss=sum(x.memory_info().rss for x in procs.values())
+                   w.writerow([time.time_ns()//1000000,time.monotonic()-start,name,pid,birth[name],1,rss,''])
+               except (psutil.Error,AssertionError) as e:w.writerow([time.time_ns()//1000000,time.monotonic()-start,name,pid,birth[name],0,'',type(e).__name__])
            f.flush();time.sleep(60)
    PY
    ```
 
-4. 首1800 s预热后记录正式开始时刻，持续≥259200 s。每小时页面执行连接器详情→数据异常日志→实时大屏→防碰井对→导出，检查最新事件确实入库且触发计算。记录功能心跳，不能只用进程存活代替功能正常。
-5. 每次事件通过连接器日志、源账本、正式测点和防碰任务对账，按本次ID导出全部运行日志分页，单页100条直到最后一页。不要用现有5 min临时Console观察器承担72 h留存。
-6. 计算24 h增长：对各组件从正式起点起的每个滑动24 h窗口取首尾RSS，`growth=(end/start−1)×100%`；也检查0～24、24～48、48～72 h三个完整区间，分别报告主进程树、浏览器页和组件总和。
-7. 达72 h后停用测试连接器、停止源追加与采样，导出所有结果，再删除本次业务对象、源副本及运行期临时文件。记录每种接口实际时长；未实际长跑的协议单列未完成。
+6. 资源采样覆盖预热加72 h。每小时操作连接器详情、数据异常日志、实时大屏、防碰详情和导出，记录最新源MD、正式MD、自动任务、页面/音频状态。每接口检查心跳与实际新点，源端计划10 s间隔不算断线，超出发送计划且没有新点或处理记录才登记中断。
+7. 用Calc按组件、PID和时间排序，正式t0后的各24 h窗口计算`增长率=末RSS/首RSS−1`，先核对0～24、24～48、48～72 h，再按分钟滑动窗口查最大增长；首末采样时间差必须达到24 h，跨组件总和先按同一时刻去重PID后求和，不能把重叠进程树重复累计。
+8. 正式满72 h后停用连接器和源端，保存所有源账本、正式轨道、运行日志分页及资源CSV。重启、中断、功能失效必须保留，不拼接短测；本章不在中途自动重启以掩盖内存增长。全部模块结束按AC01统一清理。
 
 ## ④ 结果展示
 
-- `test_data/results/transport/soak_source.jsonl`：源端逐条事件、MD、提交时间及预热/正式阶段。
-- `soak_resources.csv`：每分钟进程身份、存活、进程树RSS和子进程数；`soak_events.csv`：`event_id,connector_id,received_at,version_id,computation_task_id,status`。
-- `soak_checks.csv`：每小时功能操作及实际结果；`soak_summary.csv`：每接口运行时长、断流、崩溃、功能失败、各24 h内存增长、完整率和解析率。
+- IO02表按接口记录`运行号、起止UTC、预热、正式时长、源条数、正式条数、断流、重连、崩溃、功能失败、24h增长率、最大滑动增长、判定`。
+- `test_data/results/IO/IO02/`保存`本轮运行号_source.jsonl`、`resources.csv`及其他协议原始源账本；每小时功能检查在IO02工作表中逐项登记，AC14引用同一原件。
+- 日志从各连接器详情按100条一页读取至末页，记录分页总数、首末时间和连续事件范围，不只保存最后一屏。
 
 ## ⑤ 结果分析
 
-- 每个要求接口实际连续≥72 h、无中断/崩溃/功能失效，进程身份未替换；每组件及总和每个24 h窗口RSS增长≤5%。浏览器JS堆与系统RSS分别记录，不混算。
-- 源空闲10 s是预定发送间隔，超出发送计划而无数据/处理记录才记断流；漏采样或事件缺对账记证据不足，不能默认通过。
-- 重启后重新计时，不能拼接多次短测；短测外推、仅一类接口长跑、只检查主进程内存均不能证明全部接口稳定性达标。
+- 每个要求接口真实连续≥72 h无中断/崩溃/功能失效，各组件及总RSS每24 h增长≤5%，并有新数据业务落库和自动计算证据，才通过该接口稳定性。
+- 单接口长跑、短测外推、进程重启、缺资源采样、源数据停止但进程存活均不能证明全部接口达标。
 
-# 收发对账完整率与解析成功率
+# IO03 收发对账完整率和解析成功率
 
 ## ① 测试数据
 
-- `test_data/transport/valid10000.jsonl`10000条唯一合法源事件；正常集全部合法，异常集使用`quality7.json`并单列，不能把主动注入非法记录混入正常解析率分母。
-- `test_data/transport/source.sqlite`前100条用于小批量预核对；边界包括每批1、500、2000条和两批之间重复回放。
-- 数据重复以本次源事件ID/源主键和MD、字段摘要识别；不同有效来源同MD冲突必须单列，不当作成功去重。
+- 复用IO02同一轮源账本及增量数据，不为完整率再导入数据。每接口正式阶段25920条合法唯一事件；需要预先核对时取`increment26100.csv`前10000行，使用尚未接入的独立轮次与MD范围。
+- 异常容错集quality7.csv单独统计，不混入合法报文解析率分母。已有MD0重复在IO01已解释，不算正式连续阶段漏数。
 
 ## ② 测试环境
 
-- 首章已验证各接口源、Chromium运行日志和正式测点下载；Python标准库CSV/JSON与SQLite。
-- 本项目Java日志分页接口、接入提交记录和源端接收确认；只读MySQL查询核对版本ID和测点数量。
+- 源数据库/发送账本、Chromium连接器日志、正式轨道导出及Calc。
+- 源端记录承诺发送/提交与接收端业务确认分离；没有业务ACK时用正式落库版本与MD全量对账，不把socket写出当ACK。
 
 ## ③ 实操方法
 
-1. 为每种接口固定一口独立测试井眼，发送10000条当前时间有效事件；源端保存`source_event_id,source_md,payload_sha256,sent_at`。记录服务接收报文数及合法记录数，不将“报文数”和“测点数”互换。
-2. 分别用批量1、500、2000读取配置；每批都记录源端条数、系统接收、解析、提交及业务ACK。再次发送100条已提交事件，检查重复统计增加、正式轨迹不增加重复点。
-3. 下载最终正式轨迹，按事件ID或源端主键映射的MD集合对账；检查每条井斜、方位、单位转换和井眼归属。保存缺失、额外、字段不一致的完整列表，不只比较总数。
-4. 逐页导出本次连接器运行日志，`pageNum`由1递增、`pageSize=100`直至获取`total`全部记录；请求地址从浏览器Network当前运行日志GET复制，保留`wellGroupId`。日志分页失败必须记录，不能把第一页当全部。
-5. 计算正常集：`完整率=正确提交的唯一合法源事件数/源端应送达唯一合法事件数×100%`；`报文解析成功率=可成功完整解析的合法报文数/收到的合法报文数×100%`。多测点报文同时保存记录级解析率，不能只报更高的一项。
-6. 对反向传输，对端读回并匹配源端payload；无业务ACK时通过对端持久化记录证明送达，只有TRANSPORT_SENT时完整率项记未验证。异常集另列隔离正确率，不纳入正常解析率稀释失败。
-7. 保存收发差异，停用本次源并物理删除新增业务关联。
+1. 从IO02按每接口正式t0～t1筛出合法唯一源事件，记录应到数N、event_id、MD、三字段及发送/提交时间，排除预热但保留发送失败事件。
+2. 从该井眼下载完整正式轨道，以本轮MD范围筛选；连接器日志按页取全，汇总received_count、parsed_count、isolated_count、duplicate_count、record_count及业务版本。批次计数仅作核对，分母以源账本唯一事件为准。
+3. 在Calc以MD及来源关联键匹配源和接收表，逐行检查MD/I/A及时间；对缺失、重复、值不一致分别标记。即使系统日志完整率100%，仍需独立逐行对账。
+4. 计算`完整率=正式有效落库且字段一致的唯一事件数/N`。解析率按“合法源报文成功解析数/已到达的合法源报文数”计算；丢失未到达记录不能同时从完整率分母剔除。报文含多点时先登记报文—测点映射，不混用报文数与点数。
+5. 若接口有系统向源端发送和ACK功能，按同一事件核对发送、远端收到、远端提交/ACK三层计数；界面未提供发送功能时登记方向未具备，不用下载CSV当作远端接收。
+6. 在IO03记录每接口独立分子、分母、失败原因和比例，再给总体。禁止以大流量接口的平均比例掩盖另一接口不达标。
 
 ## ④ 结果展示
 
-- `test_data/results/transport/reconciliation.csv`：`protocol,source_event_id,md,sent,received,parsed,committed,remote_committed,values_match,duplicate,missing,extra`。
-- `completeness.csv`：`protocol,unique_expected,unique_correct,completeness_pct,valid_frames_received,valid_frames_parsed,parse_success_pct,duplicates,isolated,unknown_delivery,pass`。
-- `reconciliation/`保存源账本、系统导出、对端读回及脱敏日志分页响应。
+- IO03表列`协议、运行号、源合法报文数、源唯一点数、到达合法报文、解析成功报文、正式一致事件、缺失、重复、错误值、完整率、解析率、判定`；异常行记录event_id/MD及证据位置。
+- `test_data/results/IO/IO03/`保存源—正式数据对账表和接收原始下载；连续运行原账本引用IO02，不重跑数据替代。
 
 ## ⑤ 结果分析
 
-- 完整率≥99.5%、合法报文解析率≥99.9%；10000个唯一应送事件至少正确提交9950条。解析率分母按实际合法报文数计算，不强行按10000测点计算。
-- 同时要求记录字段、单位及归属正确；数量相同但值错、串井或多一条少一条抵消均不合格。
-- 未知送达、日志不全、异常未分组或没有源端账本时不得判通过。达到容许损失率仍须逐项列出所有丢失记录。
+- 每接口收发对账完整率≥99.5%、合法报文解析成功率≥99.9%，两项同时满足。25920合法单点事件中，完整落库至少25791条、解析成功至少25895条；解析分母不同则按实际合法到达报文重新计算。
+- 零分母、未知分母、只看接收计数、以重复条数充成功或将异常注入算合法解析失败均不作有效通过证据。
 
-# 数据到达到入库并触发计算的传输实时性
+# IO04 到达至入库并触发计算的实时性
 
 ## ① 测试数据
 
-- `test_data/transport/valid10000.jsonl`正常回放集，发送时更新当前时间、事件ID，单井MD递增；测试井眼基线MD不得大于待回放起点，使用新井眼避免全部被判乱序。
-- 稳态测试至少1000个合法事件，1 s间隔；批量压力500/2000条另列。与防碰全网5 s指标分别计时。
+- 复用IO02正式连续阶段同一批源事件及IO03对账，不另换格式或测点。各接口分别统计；主井W000事件关联AC11/AC14防碰任务。
+- 记录低负载与实际并发负载标签，不删除失败、重试及高延迟样本。
 
 ## ② 测试环境
 
-- 本项目连接器、业务事务及自动化事件/作业；Chromium运行日志、Network；Python统计分位数。
-- 系统UTC时钟同步；进程内时间用单调时钟，跨主机记录实际时钟误差。
+- Chromium连接器详情、Network与自动任务记录；源端UTC账本和系统接收/提交计时。
+- Calc：逐事件耗时、nearest-rank P95与阈值计数。跨主机先记录时钟偏差，精度不足以判秒级时登记证据不足。
 
 ## ③ 实操方法
 
-1. 本次连接器开启1 s轮询、500条批次，后台自动防碰开启；记录系统实际接收时间字段，不把源端生成时间当“到达系统”。
-2. 发送1000个合法新事件，对每条捕获`received_at`、正式版本事务提交时间、自动化事件提交时间、计算作业创建/唤醒时间及算法开始时间。关联键为事件/版本/任务ID，禁止靠最接近时间猜配。
-3. `传输链路耗时=max(正式提交时刻,计算触发提交时刻)−received_at`；另报接收到算法开始、接收到最终状态可见耗时。事务回滚及未触发任务标失败，不填0。
-4. 保存原始日志后用Python排序合法有效耗时，P95采用nearest-rank，索引`ceil(0.95*n)−1`；同时计算最大值、超过2 s数、超过5 s数及计时缺失数。批量压力和后台规划并发各重复，单独分组。
-5. 页面打开本次连接器详情，核对显示的平均、P50/P95与同一统计口径；若页面只有批次聚合，报告保留逐事件外部账本，不能由平均值恢复不存在的尾延迟。
-6. 导出结果，停用源及连接器并清理新增事件与作业关联。
+1. 确定三个系统时点：t0为数据实际到达接收端，t1为正式版本事务提交完成，t2为关联计算已触发/入队。源端发送时间仅作传输段参考，不当到达时间。
+2. 从运行日志详情及脱敏响应获取逐记录计时、`持久化及计算完成时间戳`、版本和自动任务关联；记录字段代表的范围。日志只有批次P95时还需原始样本或明确样本分母，不据此假设每条都有完整证据。
+3. 对每条计算`入库秒=(t1−t0)/1000`、`触发秒=(t2−t0)/1000`，主指标取二者较大值。若系统给出包含实际计算完成的更长完整时间，单列其范围；计算完成时间不代替“已触发”状态证明。
+4. 对照正式测点和任务清单检查“触发”确实存在，不只是写了消息文本。无t0/t1/t2的条目记计时缺失；负耗时先检查时钟，不改成0。
+5. 按接口排序有效样本，P95为第`CEILING(0.95×n;1)`个值，同时记录最大值、超2 s数、超5 s数和缺时点数。保留完整样本，再与页面统计核对。
 
 ## ④ 结果展示
 
-- `test_data/results/transport/latency.csv`：`protocol,event_id,run_id,received_at,survey_committed_at,trigger_committed_at,algorithm_started_at,latency_ms,queue_ms,timing_valid,status`。
-- `latency_summary.csv`：`protocol,load,count,max_ms,p50_ms,p95_ms,over_2000,over_5000,missing_timing,pass`；原始日志放入`latency/`。
+- IO04表列`协议、event_id/MD、接入记录、版本、任务、t0/t1/t2、到入库秒、到触发秒、主耗时、时钟偏差、计时范围、是否完整`；统计区列N、最大、P95、超2/5秒与缺失数。
+- `test_data/results/IO/IO04/`保存逐事件原始计时与自动任务关联证据；源账本引用IO02。
 
 ## ⑤ 结果分析
 
-- 附件要求“到达至入库并触发计算≤2 s（P95≤5 s）”两条件分别报告：逐事件上限≤2000 ms且P95≤5000 ms。前者更严格，不能只满足P95就判整项通过。
-- 如验收方将2 s定义为其他统计量，必须先取得明确口径再按该口径重算；本指南不自行放宽。
-- 缺起点、跨主机未授时、只计解析耗时、仅入库而没有触发计算或计算失败均不满足完整链路验收。
+- 按附件分别核对“到达至入库并触发≤2 s”与“P95≤5 s”。逐条主耗时≤2 s且P95≤5 s才同时满足；不能把≤2 s偷换为平均≤2 s。
+- 缺时点、仅网络响应、只写库未触发、以发送时间混作到达或只给平均值均不能判本项通过。
 
-# 断线10秒内重连与缺失时段补拉
+# IO05 断线10秒重连与缺失时段补拉
 
 ## ① 测试数据
 
-- `test_data/transport/valid10000.jsonl`按顺序分为0～99、100～119、120～199三段；中间20条在链路断开期间生成。
-- 可补拉源：本次SQLite/SQL Server时间字段`observed_at`、WITSML保留历史快照；不可补拉对照：不提供重放的TCP源。两者分别判定。
-- 故障包括对端主动关闭、临时拒绝连接、数据停发而TCP未关、源进程重新启动；各10次。
+- 复用IO01已建连接器及同一increment26100.csv后续未用事件；每种接口安排3次故障，每次断30 s、源端按10 s继续提交3条。
+- SQLite/SQLServer累计表和累计文件保留缺失时段；普通不保留历史的TCP/串口流不能宣称支持补拉。故障样本不计入无中断72 h运行窗口，在IO02正式运行前或之后执行。
 
 ## ② 测试环境
 
-- 本项目连接器、Python源端socket/SQLite、Chromium详情和日志；现场测试源端管理员控制其独立测试端口。
-- 断线注入限定测试源，不停止正式数据库、不修改主机全局防火墙，不干扰其他工程。
+- Chromium连接器状态、日志、数据异常日志；源端管理员操作独立测试监听器/数据库/串口；系统UTC时间与录屏。
+- 所有故障仅针对本次源，不停系统业务服务、不禁用整个电脑网络。
 
 ## ③ 实操方法
 
-1. 在可见页面启用本次连接器，接收前100条并核对正式版本；保存当前游标、心跳、源端最后提交时间和系统最后接收时间。
-2. TCP对端调用关闭已建立连接，立即记录实际close时刻；其他协议停止本次源服务或测试端口。保持源数据生成，中断3 s后恢复同地址源服务。另测源服务连续可用而旧socket不再发数据的情形。
-3. 记录系统探测断链、开始重连、连接成功、收到首条新数据和再次正式提交的时刻；分离`断链到重连`与`源恢复可用到重连`，不能把源端恢复后耗时代替完整断链耗时。
-4. 对SQLite/SQL Server配置时间字段、开启断线补拉；WITSML保留轨迹对象历史/滚动快照。源恢复后保留中间20条，核对系统补回全部，重复回放不重复提交。
-5. 不提供重放的TCP源明确记录断线期间未到达20条不可补回；若需要该能力，源端实现重放/持久化确认后再验收，不能声称本机收件箱补回从未接收的帧。
-6. 各故障10次，记录最大值、重连次数与缺口；长离线超过10 s样例也保留，区分源不可用和系统未重试，但按附件全时限记录未达标。
-7. 导出源端账本及日志，恢复测试连接器有效配置，结束后停用并清理。
+1. 记录正常CONNECTED/心跳、源游标、最后MD和时间字段配置。SQLite/SQLServer勾选“按时间字段补拉缺失时段”，源表保留全部行；先确认正常增量可用。
+2. TCP源仅断开本次已连接socket但继续监听，记录t断，源账本继续记录后续点；30 s内保留监听可接受新连接。记录系统发现断链、每次重连尝试及成功时刻t连。若关闭监听30 s，另记恢复可达时刻t恢复，不能把不可达时间隐藏到重连指标之外。
+3. 串口断开本次测试接收链路后恢复，数据库停止本次源服务/撤销测试连接再恢复，HTTP关闭本次源端19071监听后恢复。每种故障记录实际断开/恢复的对象和时间；不得用点击连接器停用/启用冒充自动重连。
+4. 每种接口做3次，记录从链路断开到重连成功，以及源恢复可达后到成功两种时长。自动重连若超过10 s按原指标登记不通过，不能只报告第二段来掩盖第一段。
+5. 对支持补拉的源，核对30 s缺失的3条事件最终均只写入一次、时间/MD正确、补拉计数与源账本一致。普通无历史TCP/串口若未提供回放协议，补拉记不适用并说明协议能力，不判已实现补拉。
+6. 断线期间检查另一正常接口持续接入；连接器异常写入数据异常日志且有系统处理措施，恢复后状态与心跳继续，告警记录不混入连接器故障。
 
 ## ④ 结果展示
 
-- `test_data/results/transport/reconnect.csv`：`protocol,fault,run,disconnected_at,detected_at,source_available_at,reconnected_at,first_received_at,first_committed_at,total_reconnect_s,after_available_s,missing_expected,backfilled,duplicates,pass`。
-- `reconnect/`保存源端关闭/恢复日志、游标前后、补拉范围及缺口列表。
+- IO05表列`协议、故障轮次、断开对象、t断、t恢复、t发现、重试时点、t连、断开至重连秒、恢复至重连秒、缺失事件、补拉条数、重复/丢失、其他接口状态、判定`。
+- `test_data/results/IO/IO05/`保存源端故障日志、状态录屏、系统重连记录和补拉前后轨道对账。
 
 ## ⑤ 结果分析
 
-- 每次链路断开到自动重连≤10 s，逐次检查而非只看平均。未检测静默失联或重连后仍不能接收属于失败。
-- 源端支持历史查询/重放时缺失区间全部补回且去重正确；不支持时如实记能力限制，不把不可恢复数据算通过。
-- 主动close通过不能代替静默黑洞网络结果；各故障类型独立判定，未做现场网络故障记未验证。
+- 自动重连每次≤10 s，恢复后业务接入继续；源端支持历史读取时缺失时段完整补拉且不重复，分别判定。
+- 手动启用代替重连、只恢复心跳而无数据、支持补拉却漏数、故障使其他接口中断均不通过。受源不可达限制的耗时仍如实列出，不伪称满足10 s。
 
-# 四类数据异常自动隔离与多源时间戳对齐
+# IO06 四类异常自动隔离与多源时间对齐
 
 ## ① 测试数据
 
-- `test_data/transport/quality7.json`7条：合法MD100、110、140共3条；重复110、乱序105、缺方位120、非法井斜181°的130共4条异常。预期见`quality_expected.json`，异常数各1。
-- 时间边界500、1000、1001 ms，两个源同一井眼同一测点；1000 ms应允许，1001 ms应标记并隔离。真实发送使用同一采集事件基准时间，不把传输排队延迟混为授时误差。
-- 连接器异常另设关闭端口；与数据异常、三类工程告警分开，不混入防碰告警记录。
+- `test_data/stream/quality7.csv`为同一W000基线后的7次输入：正常2001、2002、2005；重复2002；乱序2001.5；缺方位2003；非法井斜181°的2004。预期3条正常、4条隔离，不能只检查乱序。
+- 多源时间对齐复用同一合法增量子集，在两个本次独立接入井眼/源分别写同一事件的UTC时间与等价时区表达；偏差0、0.5、1、1.001 s分组。它是同一事件的时间表达变化，不另换轨迹数据。
 
 ## ② 测试环境
 
-- 本项目Python质量服务、Java持久隔离及Chromium“数据异常日志”；现有`test_connector_acceptance_synthetic.py`、`RealtimeQuarantineTest`、`RealtimeTimestampAlignmentTest`。
-- 多源源端使用同一免费NTP/chrony或操作系统授时服务；测试机读取授时偏移，真实设备另取其授时日志。缺时间戳格式不能证明多源1 s对齐。
+- IO01可控WITS TCP源、两个本次连接器、Chromium数据异常日志与正式轨道；Calc核对原始/归一时间。
+- 源帧直接按异常字段发送，不能先通过会拒绝非法值的系统编码器，否则数据未到系统就丢失。
 
 ## ③ 实操方法
 
-1. 准备本次独立井眼并设乱序窗口0 m；逐条发送quality7，不在发送前排序或删除异常。异常后继续发送MD140，观察程序持续运行。
-2. 运行质量和时间边界本地回归：
+1. 为隔离用例使用IO01已建但尚未推进的接入井眼；若已有增量，复用同一异常序列的相对位置，令2000替换为该井眼当前MD，后续偏移+1、+2、+1.5、+3、+4、+5，记录基准，不重导旧基线。
+2. 停止IO02连续源，保留系统服务；将本次异常连接器暂时停用。设置`TEST_QUALITY_BASE_MD`为接收井眼当前MD，运行以下源端，再在页面启用该连接器。源端按文件顺序每2 s发送原始字段，缺项时直接省略项码，不经待测编码器：
 
    ```bash
-   cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
-   (cd algorithm-server && .venv/bin/python -m pytest tests/test_connector_acceptance_synthetic.py tests/test_connector_quality_metrics.py tests/test_database_invalid_row_cursor.py -q -o junit_family=xunit1 --junitxml=../test_root/test_data/results/transport/quality-junit.xml)
-   (cd ruoyi-java && mvn -pl ruoyi-admin -am test -Dtest=RealtimeQuarantineTest,RealtimeTimestampAlignmentTest -Dsurefire.failIfNoSpecifiedTests=false)
+   test_root/test_data/results/IO/source-venv/bin/python - <<'PY'
+   import csv,json,os,socket,time
+   from pathlib import Path
+   root=Path('test_root/test_data');rows=list(csv.DictReader((root/'stream/quality7.csv').open(encoding='utf-8-sig')))
+   base=float(os.environ['TEST_QUALITY_BASE_MD']);out=root/'results/IO/IO06';out.mkdir(parents=True,exist_ok=True)
+   with socket.socket() as server,(out/'quality_source.jsonl').open('x') as log:
+       server.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);server.bind(('127.0.0.1',19070));server.listen(1)
+       print('等待异常接入连接器',flush=True);conn,_=server.accept()
+       with conn:
+           for r in rows:
+               md=base+float(r['md'])-2000;lines=['&&','0708'+str(md),'0713'+r['inclination']]
+               if r['azimuth']!='':lines.append('0715'+r['azimuth'])
+               frame=('\r\n'.join(lines+['!!',''])).encode('ascii');sent=time.time_ns()//1000000;conn.sendall(frame)
+               log.write(json.dumps(dict(sequence=r['sequence'],md=md,expected=r['expected'],send_epoch_ms=sent,raw=frame.decode('ascii')))+'\n');log.flush();time.sleep(2)
+   PY
    ```
 
-3. 页面检查“数据异常日志”4条异常，逐条核对类型、井眼层级、原始内容、原因、自动处理措施、状态、时间。预期措施是隔离并阻止进入正式轨迹，重复注明去重；不能要求操作者手工补写处理措施。
-4. 下载正式轨迹核对仅MD100/110/140新点，缺项和非法值不能被自动补0，乱序不能被静默覆盖。原始异常保留在隔离记录；MD140已正常提交且能触发后续计算。
-5. 在两个本次时间源发送同一测点事件，分别设置源B相对源A偏移500/1000/1001 ms；每次新事件和独立流标识，确认前两次接受、第三次隔离并保留实测偏差。读取源端授时日志，比较相同事件，不比较不同采样时刻。
-6. 关闭测试端口产生连接器异常，确认其类型CONNECTOR，与数据异常DATA及工程告警记录分离。点击异常“确认已阅”，只改阅读状态，自动处理措施及隔离原件仍在。
-7. 保存质量响应、正式测点和隔离记录，清理新增测试数据及关联。
+   连接关闭后停用该异常源，保留后续正常点已入库证据。脚本运行编号目录已存在时另建本轮证据目录，不覆盖旧记录。
+3. 打开“实时数据接入→数据异常日志”，筛选本次连接器与井眼，分别查看重复、乱序、缺项、非法值记录。核对异常内容、井眼层级、类型、具体内容、系统处理措施、状态和时间；原始值及隔离标注应可查。
+4. 下载正式轨道，在本轮范围只应有3个合法新增点，4条异常不得进入轨迹、预测或防碰正式输入。发送最后正常点2005后检查接入和计算继续，不能因一条非法数据中断。
+5. 点击异常“确认已阅”并刷新，核对阅读状态更新但原始值、隔离原因和系统措施不变；操作不得要求人工填写系统处理措施，也不得把确认等同于释放异常入正式轨迹。再查告警记录，四条数据异常不应成为防碰告警。
+6. 时间对齐在支持时间字段的SQLite/SQLServer源中执行：两源用同一事件MD/I/A，一源写UTC，一源写等价的+08:00时间；先差0，再注入0.5、1、1.001 s的可核验差值。记录系统归一UTC、来源时间偏差与处理动作，不能只比服务器接收时刻。
+7. 在Calc按同一event_id或已记录MD关联，计算`ABS(归一UTC_A−归一UTC_B)`。等价时区应归一至相同瞬间；1.001 s为超界样本，应被检测/标注而非显示对齐达标。源没有时间字段的协议单列，不用接收时间代替源时间证明对齐。
 
 ## ④ 结果展示
 
-- `test_data/results/transport/quality.csv`：`source_row,md,expected_type,actual_type,raw_payload_present,processing_action,status,committed,wellbore_path`。
-- `alignment.csv`：`event_id,source_a_time,source_b_time,measured_skew_ms,expected_isolated,actual_isolated,clock_offset_ms,pass`。
-- `quality-junit.xml`及JavaSurefire报告副本、页面截图、正式轨迹下载放入`quality/`。
+- IO06表每条记录`序号、原字段、预期类型、实际类型、隔离标记、系统措施、正式是否存在、后续正常点、确认前后状态、证据路径`；时间表列`事件、两源原时间、归一时间、偏差秒、边界、处理动作`。
+- `test_data/results/IO/IO06/`保存源原帧、4类隔离详情、正式轨道和时间对齐响应；归一前的源时间必须保留。
 
 ## ⑤ 结果分析
 
-- 四类各1条自动标记与隔离、正式新增3条、异常后继续处理；任何异常污染正式轨迹、静默丢失原件、手工填写措施或导致进程中断均不合格。
-- 实测同事件多源对齐误差≤1 s；1001 ms的故障样例必须隔离并说明原因。合成时间边界通过只证明软件规则，真实设备授时仍须实测。
-- 连接器异常、数据异常与防碰/预测/偏离再规划告警分离，已阅不等于数据已修复或告警已解决。
+- 4类全部自动标记并隔离、正式仅3条正常新增、后续接入/计算不中断、处理措施由系统生成且可追溯才通过容错项。
+- 正常多源归一偏差≤1 s；1 s边界允许，1.001 s超界须如实识别。缺源时间、静默丢弃异常、人工填措施或已阅后异常进入正式轨迹均不通过。
 
-# 接口凭据加密与90天日志追溯
+# IO07 口令加密、运行日志和90天留存
 
 ## ① 测试数据
 
-- 本次独立连接器的测试口令`test-only-credential-20261211`，不使用真实设备凭据作为输出样例；同一口令保存两次用于随机nonce检查。
-- `test_data/transport/retention.csv`3个日期边界：89、90、91天；运行日志至少125条用于跨100条分页。
-- 日志事件覆盖成功接收、发送失败、断线重连、补拉、重复、乱序、缺项、非法值；不对现有日志改时间。
+- 复用IO01专用SQLServer或WITSML连接器，使用独立测试账号口令，不把真实设备凭据写入验收表。日志复用IO02长测及IO05/IO06的成功、失败、重连、补拉、4类隔离记录。
+- 至少125条本次运行记录用于100条分页。90天留存使用已有实际日期范围；历史不足时在独立空验收库以同一连接器产生89/90/91天边界记录，不能回填正式日志或把临时表规则检查当实际运行90天。
 
 ## ② 测试环境
 
-- 本项目Java凭据仓库、MySQL会话临时表、Chromium详情和运行日志、Maven/JUnit；免费MySQL客户端只读检查密文。
-- 现有`ConnectorCredentialVaultTest`、`ConnectorCredentialPersistenceTest`、`ConnectorSendLedgerTest`；实际MySQL测试通过环境变量显式启用，临时表随会话关闭删除。
+- Chromium：保存凭据、列表/详情/日志/导出；MySQL Community客户端：只读查询本次连接器密文特征与日志日期。
+- 验收库管理员：在独立副本安排日期边界与清理作业，记录固定UTC时钟及生效策略。不得更改用户电脑全局时钟或正式库日期。
 
 ## ③ 实操方法
 
-1. 页面给本次测试连接器填写测试口令并保存，详情只显示已配置，响应不得返回明文或密文；浏览器Network另核对列表和详情。
-2. 运行现有Java验证。需要真实MySQL临时表验收时先在终端设置`RDES_CREDENTIAL_TEST_JDBC`为本机授权库JDBC地址、`MYSQL_USER`与`MYSQL_PASSWORD`；凭据交互输入且不写文档或日志：
-
-   ```bash
-   cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
-   (cd ruoyi-java && mvn -pl ruoyi-admin -am test -Dtest=ConnectorCredentialVaultTest,ConnectorCredentialPersistenceTest,ConnectorSendLedgerTest -Dsurefire.failIfNoSpecifiedTests=false)
-   ```
-
-3. 只读查看本次连接器`credential_ref`，只登记是否以`enc:v1:`开头、是否等于口令、长度，不把完整密文或密钥导出。两次保存密文不同、正确密钥可解密；篡改密文应拒绝，缺密钥不得写明文回退。测试类提供随机nonce及篡改校验，不把页面掩码当加密证明。
-4. 在本次配置副本设置日志保留90天。用MySQL客户端连接授权的测试库，在同一会话执行以下SQL；仅创建`test_guide_retention`临时表，不更新业务表。固定时钟核对与服务相同的`create_time < TIMESTAMPADD(DAY,-days,now)`谓词：
+1. 在停用的本次连接器“修改”输入测试口令并保存。详情应只显示已配置，Network列表和详情响应不返回明文或完整密文。实际启用连接成功后停用，证明配置可使用，不只看掩码。
+2. 在MySQL客户端用授权只读账号，仅查本次connector_id：
 
    ```sql
-   SET time_zone = '+00:00';
-   SET @test_now = TIMESTAMP('2026-12-11 00:00:00');
-   SET @configured_days = 90;
-   SET @effective_days = GREATEST(90, @configured_days);
-   CREATE TEMPORARY TABLE test_guide_retention(age_days INT PRIMARY KEY, create_time DATETIME);
-   INSERT INTO test_guide_retention VALUES
-     (89, TIMESTAMPADD(DAY,-89,@test_now)),
-     (90, TIMESTAMPADD(DAY,-90,@test_now)),
-     (91, TIMESTAMPADD(DAY,-91,@test_now));
-   DELETE FROM test_guide_retention
-     WHERE create_time < TIMESTAMPADD(DAY,-@effective_days,@test_now);
-   SELECT age_days, create_time FROM test_guide_retention ORDER BY age_days;
-   SELECT COUNT(*)=2 AND SUM(age_days=89)=1 AND SUM(age_days=90)=1 AS boundary_pass
-     FROM test_guide_retention;
-   DROP TEMPORARY TABLE test_guide_retention;
+   SELECT connector_id,
+          credential_ref LIKE 'enc:v1:%' AS encrypted_prefix,
+          CHAR_LENGTH(credential_ref) AS stored_length
+   FROM drilling_realtime_connector
+   WHERE connector_id = 本次已登记的数值ID;
    ```
 
-   查询应仅有89、90天，`boundary_pass=1`。将`@configured_days`改为1，在新会话重跑，应仍保留89、90天。第2步真实MySQL测试还调用生产清理方法验证89/91天及最低90天策略；其被SKIP时不能用上述谓词实验代替生产方法验收。保存SQL输出，不修改正式日志日期。
-5. 生成125条本次运行记录并在页面翻到第二页，逐页核对总数、收发方向、源事件、连接器、井眼、状态、异常、处理、时间及版本/任务关联。跨井组查询不能返回其他工程日志。
-6. 对一次失败，从源账本→连接器运行→隔离→正式版本/任务或失败原因反查完整链；搜索本次服务日志和导出结果，测试明文口令不得出现。复制Surefire XML和已脱敏页面证据。
-7. 删除本次凭据、连接器、测试日志、事件及临时表/文件，核对零残留；不删除正式90天日志来完成测试。
+   执行前把最后的中文占位替换为IO01记录的实际数值。只把是否密文前缀和长度写入表，不导出完整字段、密钥或连接串。相同测试口令保存两次，由管理员在库内比较密文是否不同，只回报布尔结果。
+3. 检查本次列表、详情、导出报表与日志，搜索测试口令不得出现。对于直接录入口令与环境变量引用分别登记，不能用“只存变量名”证明直接录入口令加密。
+4. 从连接器详情运行日志将每页调100条，读第1、2页至全部；对本次至少125条记录核对总数、首末时间、连接器/井眼、源事件、接收/解析/隔离/补拉计数、版本与计算任务。源账本随机选成功和失败各5条，逐条反查完整链。
+5. 到系统运行配置检查日志留存天数及回读值；若前端缺入口，登记配置管理缺失，由管理员提供实际生效策略。低于90天的配置应拒绝或按最低90天生效，不能悄悄接受短保留。
+6. 有真实90天记录时，只读查询本次工程最早时间、89/90/91天分组及清理前后记录；无历史时使用独立验收库副本、固定UTC基准t0，建立本次边界记录，然后启动与正式相同的日志清理作业。分别以配置90和配置1运行独立副本，记录有效天数及哪些记录保留。清理谓词须严格“创建时间<t0−有效天数”，精确90天应保留。管理员提供作业名、配置、时钟、记录ID、清理前后查询；没有实际同一清理作业证据则本项未执行，不以自编DELETE替代系统功能。
+7. 查工程范围限制：以只授权本测试井组的账号查看连接器日志，不应返回其他工程。此处不修改现有用户授权，使用验收专用账号。结束后停用源和连接器，按AC01本次ID清单物理清理测试凭据、日志与副本，保留脱敏证据。
 
 ## ④ 结果展示
 
-- `test_data/results/transport/security.csv`：`connector_id,encrypted_prefix,equals_plaintext,nonce_distinct,detail_secret_present,tamper_rejected,missing_key_rejected,plaintext_found,pass`。
-- `retention.csv`：`age_days,configured_days,effective_days,expected_retained,actual_retained,cleanup_run_id`；`log_trace.csv`记录125条分页序号及完整追溯关联。
-- `security/`保存脱敏响应、Maven报告、日志边界核验，不保存真实口令、密钥或完整连接串。
+- IO07表记录`连接器、凭据方式、密文特征、两次密文是否不同、功能连接成功、页面/日志泄露、分页总数、追溯链、配置/有效留存天数、89/90/91天保留结果、实际观察时长、判定`。
+- `test_data/results/IO/IO07/`保存脱敏请求/响应、只读查询布尔结果、分页与清理作业证据，不保存真实口令、密钥、完整密文或包含凭据的HAR。
 
 ## ⑤ 结果分析
 
-- 数据库存为加密密文，列表/详情/报告/日志不泄露口令，随机nonce与认证校验有效；环境变量引用只证明引用管理，须与直接录入口令加密分别检查。
-- 日志保留不少于90天：89/90天保留、91天按清理策略删除；日期边界采用UTC固定基准和大于90天条件，不能因测试执行跨秒误删恰90天记录。
-- 125条完整可翻页、工程范围隔离、失败可追溯才通过。临时表模拟日期只能证明清理规则，不能冒充实际持续保存90天观测。
+- 直接口令加密存储且可用于连接、页面与日志不泄露、运行记录完整可追溯才通过对应安全项；掩码或enc前缀单独不能证明整个加密链路。
+- 生效保留≥90天，精确89/90天保留、91天按策略清理，低配置不低于90天。日期副本只能证明留存/清理策略，实际连续保存90天须有真实日期记录，两者分别判定。
+- 缺分页、源事件无法关联、跨工程可见、保留配置缺失或只用短测外推90天均不能判全部安全与日志要求通过。

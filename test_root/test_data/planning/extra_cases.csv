@@ -1,0 +1,3 @@
+﻿case_id,base_case,target_kind,target_north,target_east,target_tvd,longitudinal_m,lateral_m,vertical_m,axis_azimuth_deg,segments,max_segment_m
+BOX-01,BUILD-01,BOX,1405.918030297492,50.587629162700416,1864.8133193196895,5,5,3,3,5,600
+NO-SOLUTION,BUILD-01,POINT,10000,10000,10000,,,,3,1,10
