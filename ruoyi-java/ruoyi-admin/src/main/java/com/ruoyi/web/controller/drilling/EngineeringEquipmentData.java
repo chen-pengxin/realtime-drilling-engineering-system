@@ -37,11 +37,15 @@ final class EngineeringEquipmentData {
   }
   private static Double optional(Object value,String name){return value==null||value.toString().isBlank()?null:number(value,name);}
   static double number(Object value,String name){try{double x=Double.parseDouble(Objects.toString(value,""));if(Double.isFinite(x))return x;}catch(Exception ignored){}throw new IllegalArgumentException(name+"必须为有效数值");}
-  static Map<String,Object> effectivePrediction(Map<String,Object> settings,Map<String,Object> reference,double currentMd){
+  /** Resolves the sensor offset from the BHA runs kept in drilling_bha_run. */
+  static Map<String,Object> effectivePrediction(org.springframework.jdbc.core.JdbcTemplate db,Object bore,Map<String,Object> settings,double currentMd){
+    if("MANUAL".equals(settings.get("sensorOffsetSource")))return new LinkedHashMap<>(settings);
+    return effectivePrediction(settings,EngineeringBusinessStore.rows(db,bore,"bha_runs"),currentMd);
+  }
+  static Map<String,Object> effectivePrediction(Map<String,Object> settings,List<?> rows,double currentMd){
     var result=new LinkedHashMap<>(settings);
     if("MANUAL".equals(settings.get("sensorOffsetSource")))return result;
-    Object raw=SourceRegistryController.obj(reference.get("engineering_equipment")).get("bha_runs");
-    if(raw instanceof List<?> rows){
+    if(rows!=null){
       Map<String,Object> active=null;
       for(Object item:rows){var row=SourceRegistryController.obj(item);if(EngineeringEquipmentMerge.conflicted(row)||"DESIGN".equals(row.get("data_role"))||row.get("from_md")==null||row.get("to_md")==null)continue;double start=number(row.get("from_md"),"使用井段起点"),end=number(row.get("to_md"),"使用井段终点");if(!EngineeringEquipmentMerge.conflicted(row)&&currentMd>=start&&currentMd<=end&&(active==null||start>number(active.get("from_md"),"使用井段起点")))active=row;}
       if(active!=null&&active.get("sensor_offset_m")!=null){result.put("sensorOffsetM",number(active.get("sensor_offset_m"),"测斜传感器距钻头距离"));result.put("sensorOffsetBha",active.getOrDefault("combination_no",""));}

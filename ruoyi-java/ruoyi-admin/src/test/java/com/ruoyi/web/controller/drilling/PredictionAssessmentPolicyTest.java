@@ -14,6 +14,15 @@ class PredictionAssessmentPolicyTest {
   assertEquals(false,((Map<?,?>)ReplanningDeviationPolicy.planes(Map.of("deviation",SourceRegistryController.obj(prediction.get("trajectoryAssessment")))).get("normal")).get("enabled"));
   assertEquals(5.,((Map<?,?>)ReplanningDeviationPolicy.planes(Map.of()).get("normal")).get("threshold_m"));
  }
+ @Test void trend_defaults_to_28_metres_and_unitless_rod_settings_keep_their_length(){
+  assertEquals(List.of(0.,9.,18.,27.,28.),PredictionAssessmentPolicy.horizons(Map.of()));
+  for(var rods:List.of(Map.<String,Object>of("trendRods",5),Map.<String,Object>of("rodLengthM",9,"trendRods",5))){
+   assertEquals(45.,PredictionAssessmentPolicy.trendLength(Map.of("trajectoryAssessment",rods)));
+   var merged=DrillingAlgorithmDefaults.merged(Map.of("prediction",Map.of("trajectoryAssessment",rods)));
+   assertEquals(45.,PredictionAssessmentPolicy.trendLength(SourceRegistryController.obj(merged.get("prediction"))));
+  }
+  assertEquals(28.,PredictionAssessmentPolicy.trendLength(SourceRegistryController.obj(DrillingAlgorithmDefaults.merged(null).get("prediction"))));
+ }
  @Test void invalid_windows_and_thresholds_are_rejected_before_saving(){
   for(var settings:List.of(Map.of("controlRods",5,"trendRods",2),Map.of("rodLengthM",30,"trendRods",100),Map.of("planes",Map.of("normal",Map.of("thresholdM",0))),Map.of("planes",Map.of("horizontal",Map.of("enabled","false")))))
    assertThrows(IllegalArgumentException.class,()->{PredictionAssessmentPolicy.validate(Map.of("trajectoryAssessment",settings));ReplanningDeviationPolicy.planes(Map.of("deviation",settings));});

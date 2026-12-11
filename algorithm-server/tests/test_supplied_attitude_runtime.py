@@ -106,3 +106,70 @@ def test_parallel_wells_use_separate_models_and_match_serial_results(runtime,pay
   outputs=[f.result(timeout=25) for f in futures]
  assert all(out['predicted_stations']==original['predicted_stations'] for out in outputs)
  assert len(runtime.inference_pools)==1
+
+def design_stations(count=40):
+ return [s.to_dict() for s in compute_minimum_curvature([(i*30,10+i*.25,46+i*.1) for i in range(count)],(1000,2000,0))]
+
+class FakeModel:
+ """Records the wells each fit receives; scores and weights are irrelevant here."""
+ fits=[];scored=[];wells_tr=[];name='kf+xgb~des';hp={};mech_prm=None
+ def __init__(self,*args):pass
+ def fit(self,cases):FakeModel.fits.append(dict(cases.wells));return self
+ def predict(self,cases):FakeModel.scored.append(dict(cases.wells));return {'inc':cases.inc_t,'azi':cases.azi_t}
+ def save(self,path):open(path,'wb').write(b'weights')
+
+@pytest.fixture
+def fake_training(runtime,monkeypatch):
+ from types import SimpleNamespace
+ from app.tasks.prediction.attitude_v1 import runtime as module
+ FakeModel.fits=[];FakeModel.scored=[]
+ wells={n:module.D.Well(n,*zip(*[(i*30,10+i*.2,45+i*.1) for i in range(20)])) for n in ('甲','乙')}
+ parent=FakeModel();parent.wells_tr=list(wells)
+ monkeypatch.setattr(module.D,'load_wells64',lambda:dict(wells))
+ monkeypatch.setattr(module.P,'AttitudeModel',FakeModel)
+ monkeypatch.setattr(runtime,'model',lambda version:SimpleNamespace(m=parent))
+ return parent
+
+def test_scheduled_training_receives_the_design_used_for_prediction(runtime,payload):
+ calls=[]
+ class Pool:
+  def submit(self,fn,*args):calls.append(args);return Future()
+  def shutdown(self,**kw):pass
+ runtime.pool.shutdown(wait=True);runtime.pool=Pool()
+ payload.update(auto_incremental_training=True,training_policy={'minimumNewSamples':5,'intervalSeconds':0},design_stations=design_stations(),design_target_md=900)
+ runtime.infer(payload)
+ payload['stations']=[s.to_dict() for s in compute_minimum_curvature([(i*30,10+i*.2,45+i*.1) for i in range(35)],(1000,2000,0))]
+ runtime.infer(payload)
+ design=calls[0][-1]
+ assert len(design['rows'])==40 and design['target_md']==900
+
+def test_training_uses_and_keeps_the_design_for_later_rounds(runtime,payload,fake_training):
+ from app.tasks.prediction.attitude_v1.runtime import design_rows
+ rows=[s.to_dict() for s in compute_minimum_curvature([(i*30,10+i*.2,45+i*.1) for i in range(40)],(1000,2000,0))]
+ design={'rows':design_rows(design_stations()),'target_md':900}
+ job=runtime.train('101',rows,BASE_ID,{'autoActivate':False},design)
+ assert job['status']=='SUCCEEDED' and job['design_used'] is True
+ # Validation, the shadow fit and the published fit must all see the design.
+ assert len(FakeModel.fits)==2 and len(FakeModel.scored)==2
+ assert all(w['system-101'].plan.tgt==900 for w in FakeModel.fits+FakeModel.scored)
+ # A later well retrains on the first one, which must still carry its design.
+ fake_training.wells_tr=['甲','乙','system-101'];FakeModel.fits=[]
+ job=runtime.train('102',rows,BASE_ID,{'autoActivate':False},None)
+ assert job['status']=='SUCCEEDED' and job['design_used'] is False
+ for wells in FakeModel.fits:
+  assert wells['system-101'].plan.tgt==900 and len(wells['system-101'].plan.md)==40
+  assert wells['system-102'].plan is None
+
+def test_training_reads_station_files_saved_before_designs_were_kept(runtime,fake_training):
+ rows=[s.to_dict() for s in compute_minimum_curvature([(i*30,10+i*.2,45+i*.1) for i in range(40)],(1000,2000,0))]
+ (runtime.root/'training-data').mkdir(parents=True);(runtime.root/'training-data/old.json').write_text(json.dumps(rows))
+ manifest=runtime.manifest();manifest['training_wells']={'system-7':'training-data/old.json'};runtime.save(manifest)
+ fake_training.wells_tr=['甲','乙','system-7']
+ assert runtime.train('101',rows,BASE_ID,{'autoActivate':False},None)['status']=='SUCCEEDED'
+ assert FakeModel.fits[0]['system-7'].plan is None and len(FakeModel.fits[0]['system-7'].md)==40
+
+def test_design_with_fewer_than_three_depths_is_not_used(runtime,fake_training):
+ from app.tasks.prediction.attitude_v1.runtime import design_rows
+ rows=[s.to_dict() for s in compute_minimum_curvature([(i*30,10+i*.2,45+i*.1) for i in range(40)],(1000,2000,0))]
+ job=runtime.train('101',rows,BASE_ID,{'autoActivate':False},{'rows':design_rows(design_stations(2)),'target_md':None})
+ assert job['status']=='SUCCEEDED' and job['design_used'] is False

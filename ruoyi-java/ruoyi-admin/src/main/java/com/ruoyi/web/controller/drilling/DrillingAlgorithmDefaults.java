@@ -59,6 +59,10 @@ final class DrillingAlgorithmDefaults
         Map<String,Object> compatible=new LinkedHashMap<>();
         map.forEach((k,v)->compatible.put(String.valueOf(k),v));
         if (!(compatible.get("errorModel") instanceof Map<?,?> em) || !em.containsKey("settings")) compatible.remove("errorModel");
+        if(compatible.get("prediction") instanceof Map<?,?> stored&&stored.get("trajectoryAssessment") instanceof Map<?,?> saved){
+            var copy=new LinkedHashMap<String,Object>((Map<String,Object>)stored);
+            copy.put("trajectoryAssessment",PredictionAssessmentPolicy.overrides((Map<String,Object>)saved));compatible.put("prediction",copy);
+        }
         mergeMap(result, compatible);
         // Each uncertainty model has a distinct schema. Its settings are an
         // atomic profile, not a partial override of the Rev.0 source budget.

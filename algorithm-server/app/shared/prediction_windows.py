@@ -10,11 +10,20 @@ class PredictionWindows(BaseModel):
     control_rods: int = Field(default=1, ge=1, le=100)
     trend_rods: int = Field(default=3, ge=1, le=100)
     control_mode: Literal['RODS','METRES'] = 'RODS'
-    trend_mode: Literal['RODS','METRES'] = 'RODS'
+    trend_mode: Literal['RODS','METRES'] = 'METRES'
     control_length_m: float | None = Field(default=None, gt=0, le=1000)
-    trend_length_m: float | None = Field(default=None, gt=0, le=1000)
+    trend_length_m: float | None = Field(default=28, gt=0, le=1000)
     enabled_windows: list[Literal['ZERO','NC','NP']] = Field(default_factory=lambda:['ZERO','NC','NP'], min_length=1, max_length=3)
     display_windows: list[Literal['ZERO','NC','NP']] = Field(default_factory=lambda:['NP'], min_length=1, max_length=3)
+
+    @model_validator(mode='before')
+    @classmethod
+    def rods_without_unit(cls, values):
+        # 只给单根数或单根长度、没有写单位的输入，仍按单根数计算
+        if isinstance(values, dict) and values.get('trend_mode') is None and (
+                values.get('trend_rods') is not None or values.get('rod_length_m') is not None):
+            return {**values, 'trend_mode': 'RODS'}
+        return values
 
     @model_validator(mode='after')
     def ordered(self):

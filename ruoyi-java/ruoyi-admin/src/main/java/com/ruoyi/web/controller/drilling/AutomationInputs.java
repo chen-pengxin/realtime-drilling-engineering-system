@@ -140,27 +140,31 @@ public class AutomationInputs {
     return affected;
   }
 
+  /** BHA runs live in their own table; an edit changes the sensor offset and must invalidate sealed inputs. */
+  private List<Map<String,Object>> bhaSignatures(Long field){
+    return db.queryForList("SELECT r.wellbore_id,r.row_order,SHA2(CAST(r.record_json AS CHAR),256) AS run_sha256 FROM drilling_bha_run r JOIN drilling_well_group_wellbore x ON x.wellbore_id=r.wellbore_id WHERE x.well_group_id=? ORDER BY r.wellbore_id,r.row_order",field);
+  }
   String scopeHash(Long field){
-    var heads=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.engineering_equipment.bha_runs') AS CHAR),'[]'),256) AS bha_signature,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.trajectory_uncertainty') AS CHAR),'{}'),256) AS uncertainty_signature,w.status,h.trajectory_kind,h.survey_version_id,t.quality_status,f.status AS file_status "
+    var heads=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.trajectory_uncertainty') AS CHAR),'{}'),256) AS uncertainty_signature,w.status,h.trajectory_kind,h.survey_version_id,t.quality_status,f.status AS file_status "
       +"FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id "
       +"LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id "
       +"LEFT JOIN drilling_trajectory_version s ON s.survey_version_id=h.survey_version_id LEFT JOIN "+FileSql.FILES+" f ON f.file_id=s.source_file_id "
       +"WHERE x.well_group_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
     var selections=db.queryForList("SELECT reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE well_group_id=? ORDER BY reference_wellbore_id,neighbor_wellbore_id",field);
-    return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("heads",heads,"neighbors",selections)));
+    return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("heads",heads,"neighbors",selections,"bha_runs",bhaSignatures(field))));
   }
   String relationsHash(Long field){
     // Reference documents include every design station. Sort only their fixed
     // size digest, retaining change detection without MySQL filesort copying
     // megabytes of document JSON per wellbore into its sort buffer.
-    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.engineering_equipment.bha_runs') AS CHAR),'[]'),256) AS bha_signature,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.trajectory_uncertainty') AS CHAR),'{}'),256) AS uncertainty_signature,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,h.survey_version_id AS reference_version FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.well_group_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
+    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.trajectory_uncertainty') AS CHAR),'{}'),256) AS uncertainty_signature,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,h.survey_version_id AS reference_version FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.well_group_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
     for(var row:relationships){
       Object version=row.remove("reference_version");
       row.put("reference_sha256",version==null?null:referenceDigests.computeIfAbsent(id(version),key->db.queryForObject("SELECT SHA2(reference_json,256) FROM drilling_trajectory_version WHERE survey_version_id=?",String.class,key)));
     }
     // Neighbor choices publish their own reference-specific outbox event.
     // They must not produce a second event for every well in the field.
-    return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("relationships",relationships)));
+    return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("relationships",relationships,"bha_runs",bhaSignatures(field))));
   }
   String selectionHash(Long field,Long bore){
     return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(db.queryForList("SELECT neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE well_group_id=? AND reference_wellbore_id=? ORDER BY neighbor_wellbore_id",field,bore)));

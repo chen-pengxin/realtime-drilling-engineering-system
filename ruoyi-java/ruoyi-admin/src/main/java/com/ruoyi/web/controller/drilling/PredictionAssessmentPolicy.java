@@ -6,11 +6,17 @@ import java.util.*;
 final class PredictionAssessmentPolicy {
   static Map<String,Object> defaults(){
     var value=new LinkedHashMap<String,Object>();value.put("rodLengthM",9.);value.put("controlRods",1);value.put("trendRods",3);
-    value.put("controlMode","RODS");value.put("trendMode","RODS");
+    value.put("controlMode","RODS");value.put("trendMode","METRES");value.put("trendLengthM",28.);
     value.put("enabledWindows",List.of("ZERO","NC","NP"));value.put("displayWindows",List.of("NP"));return value;
   }
   static Map<String,Object> settings(Map<String,Object> prediction){
-    var result=defaults();ReplanningScenarios.merge(result,SourceRegistryController.obj(prediction.get("trajectoryAssessment")));return result;
+    var result=defaults();ReplanningScenarios.merge(result,overrides(SourceRegistryController.obj(prediction.get("trajectoryAssessment"))));return result;
+  }
+  /** Stored settings that give rods without a unit were written when rods were the default. */
+  static Map<String,Object> overrides(Map<String,Object> stored){
+    var result=new LinkedHashMap<String,Object>(stored);
+    if(result.get("trendMode")==null&&(result.get("trendRods")!=null||result.get("rodLengthM")!=null))result.put("trendMode","RODS");
+    return result;
   }
   static Map<String,Object> windows(Map<String,Object> prediction){
     var s=settings(prediction);double rod=number(s,"rodLengthM",0,30,false),nc=number(s,"controlRods",0,100,true),np=number(s,"trendRods",0,100,true);
