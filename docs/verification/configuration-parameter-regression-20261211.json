@@ -1,0 +1,183 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "java": {
+    "tests": 383,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 24
+  },
+  "frontend": {
+    "tests": 201,
+    "passed": 201
+  },
+  "python": {
+    "passed": 20,
+    "deselected": 12
+  },
+  "build": {
+    "java": "passed",
+    "frontend": "passed"
+  },
+  "isolated_browser": {
+    "diffs": [
+      {
+        "version": 50,
+        "changes": [
+          {
+            "path": ".errorModel.settings.uncertainty_model.parameters.sag_deg",
+            "before": 0.2,
+            "after": 0.21
+          }
+        ]
+      },
+      {
+        "version": 51,
+        "changes": [
+          {
+            "path": ".quantityUnits.fieldUnits.md",
+            "before": null,
+            "after": "ft"
+          }
+        ]
+      },
+      {
+        "version": 52,
+        "changes": [
+          {
+            "path": ".quantityUnits.fieldUnits.md",
+            "before": "ft",
+            "after": null
+          }
+        ]
+      },
+      {
+        "version": 53,
+        "changes": [
+          {
+            "path": ".visualization.styles.REFERENCE.ACTUAL",
+            "before": {
+              "dash": "solid",
+              "color": "#0057b8",
+              "width": 2.95,
+              "opacity": 1,
+              "nodeSize": 5
+            },
+            "after": null
+          }
+        ]
+      },
+      {
+        "version": 54,
+        "changes": [
+          {
+            "path": ".planning.scenarios.DEVIATION.target",
+            "before": null,
+            "after": {
+              "tvd": 0,
+              "east": 0,
+              "north": 0
+            }
+          }
+        ]
+      },
+      {
+        "version": 55,
+        "changes": [
+          {
+            "path": ".planning.scenarios.DEVIATION.target",
+            "before": {
+              "tvd": 0,
+              "east": 0,
+              "north": 0
+            },
+            "after": null
+          }
+        ]
+      },
+      {
+        "version": 56,
+        "changes": [
+          {
+            "path": ".visualization.styles.REFERENCE.ACTUAL",
+            "before": null,
+            "after": {
+              "dash": "solid",
+              "color": "#0057B8",
+              "width": 2.2,
+              "opacity": 1,
+              "nodeSize": 5
+            }
+          }
+        ]
+      },
+      {
+        "version": 57,
+        "changes": [
+          {
+            "path": ".visualization.styles.REFERENCE.ACTUAL.color",
+            "before": "#0057B8",
+            "after": "#123456"
+          }
+        ]
+      },
+      {
+        "version": 58,
+        "changes": [
+          {
+            "path": ".visualization.styles.REFERENCE.ACTUAL.color",
+            "before": "#123456",
+            "after": "#0057B8"
+          }
+        ]
+      }
+    ],
+    "calculation_jobs": 0,
+    "collision_tasks": 0,
+    "prediction_tasks": 0,
+    "configuration_events": 0,
+    "test_database_dropped": true,
+    "test_services_stopped": true,
+    "generated_test_data_removed": true
+  },
+  "services": [
+    {
+      "url": "http://127.0.0.1:8000/health",
+      "status": 200,
+      "jpeg": null
+    },
+    {
+      "url": "http://127.0.0.1:5173",
+      "status": 200,
+      "jpeg": null
+    },
+    {
+      "url": "http://127.0.0.1:8080/captcha/captchaImage?type=math",
+      "status": 200,
+      "jpeg": true
+    },
+    {
+      "url": "http://127.0.0.1:5173/dev-api/captcha/captchaImage?type=math",
+      "status": 200,
+      "jpeg": true
+    }
+  ],
+  "idle_observation": {
+    "seconds": 57.05,
+    "delta": {
+      "drilling_automation_event": 0,
+      "drilling_automation_job": 0,
+      "anti_collision_task": 0,
+      "prediction_task": 0,
+      "configuration_events": 0
+    },
+    "configuration_version_before": 49,
+    "configuration_version_after": 49
+  },
+  "limits": [
+    "98个运行参数未逐一进行在线热切换",
+    "62个工具的1675误差项未逐一做数值扰动",
+    "运行资源全量同步仍存在",
+    "SQLite扫描缓存未设自动容量/保留期上限",
+    "未进行长时间压力与全部业务页面端到端回归"
+  ]
+}

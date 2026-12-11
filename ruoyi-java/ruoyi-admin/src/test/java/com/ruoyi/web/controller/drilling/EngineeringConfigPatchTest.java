@@ -23,7 +23,27 @@ class EngineeringConfigPatchTest {
     assertNull(AutomationInputs.obj(after.get("prediction")).get("modelVersionId"));
     assertEquals("cpu",AutomationInputs.obj(after.get("prediction")).get("device"));
     var settings=EngineeringConfigPatch.apply("{\"errorModel\":{\"settings\":{\"oldSource\":1}}}","1",Map.of("errorModel",Map.of("settings",Map.of("newSource",2))));
-    assertEquals(Map.of("newSource",2),AutomationInputs.obj(settings.get("errorModel")).get("settings"));
+    assertEquals(Map.of("oldSource",1,"newSource",2),AutomationInputs.obj(settings.get("errorModel")).get("settings"));
+  }
+  @Test void deletionsAreScopedAndDistinctFromExplicitNullAndModelEditsPreserveSiblings(){
+    String original="{\"quantityUnits\":{\"fieldUnits\":{\"md\":\"ft\",\"tvd\":\"m\"}},\"planning\":{\"target\":{\"north\":1},\"maxIterations\":90},\"errorModel\":{\"settings\":{\"parameters\":{\"sag_deg\":0.1,\"gravity\":9.81}}}}";
+    var units=EngineeringConfigPatch.apply(original,"units",Map.of("$remove",List.of(List.of("quantityUnits","fieldUnits","md"))));
+    assertEquals(Map.of("tvd","m"),AutomationInputs.obj(AutomationInputs.obj(units.get("quantityUnits")).get("fieldUnits")));
+    var model=EngineeringConfigPatch.apply(original,"1",Map.of("errorModel",Map.of("settings",Map.of("parameters",Map.of("sag_deg",0.2)))));
+    var parameters=AutomationInputs.obj(AutomationInputs.obj(AutomationInputs.obj(model.get("errorModel")).get("settings")).get("parameters"));
+    assertEquals(0.2,((Number)parameters.get("sag_deg")).doubleValue());
+    assertEquals(9.81,((Number)parameters.get("gravity")).doubleValue());
+    var restored=EngineeringConfigPatch.apply(original,"planning",Map.of("$remove",List.of(List.of("planning")),"planning",Map.of("maxIterations",30)));
+    assertEquals(Map.of("maxIterations",30),restored.get("planning"));
+    assertEquals(units.get("errorModel"),restored.get("errorModel"));
+    assertThrows(IllegalArgumentException.class,()->EngineeringConfigPatch.apply(original,"units",Map.of("$remove",List.of(List.of("planning","target")))));
+    assertThrows(IllegalArgumentException.class,()->EngineeringConfigPatch.apply(original,"units",Map.of("$remove",List.of(List.of()))));
+    assertThrows(IllegalArgumentException.class,()->EngineeringConfigPatch.apply(original,"units",Map.of("$remove","quantityUnits")));
+    assertThrows(IllegalArgumentException.class,()->EngineeringConfigPatch.apply(original,"units",Map.of("$remove",List.of(List.of("quantityUnits",1)))));
+    var replaced=EngineeringConfigPatch.apply("{\"errorModel\":{\"settings\":{\"uncertainty_model\":{\"type\":\"iscwsa_rev0\",\"parameters\":{\"sag_deg\":0.1}},\"header\":{\"latitude\":35}}},\"planning\":{\"maxIterations\":9}}","1",Map.of("$remove",List.of(List.of("errorModel","settings","uncertainty_model","parameters"),List.of("errorModel","settings","header")),"errorModel",Map.of("settings",Map.of("uncertainty_model",Map.of("type","constant_isotropic","sigma_m",0.5)))));
+    assertFalse(AutomationInputs.obj(AutomationInputs.obj(replaced.get("errorModel")).get("settings")).containsKey("header"));
+    assertFalse(AutomationInputs.obj(AutomationInputs.obj(AutomationInputs.obj(replaced.get("errorModel")).get("settings")).get("uncertainty_model")).containsKey("parameters"));
+    assertEquals(Map.of("maxIterations",9),replaced.get("planning"));
   }
   @Test void patchDoesNotPublishEventsOrRewriteUnrelatedConfigurationAndRejectsStaleSaves(){
     var writes=new ArrayList<Object>();

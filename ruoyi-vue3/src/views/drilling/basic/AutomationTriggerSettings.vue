@@ -22,7 +22,7 @@
         <el-form-item label="最少新增进尺"><QuantityInput quantity="collisionMinimumAdvanceM" canonical-unit="m" v-model="policy.collisionMinimumAdvanceM" :min="0" :max="10000" :precision="2"/></el-form-item>
         <el-form-item label="最短防碰处理间隔"><QuantityInput quantity="collisionMinimumIntervalSeconds" canonical-unit="s" v-model="policy.collisionMinimumIntervalSeconds" :min="0" :max="3600" :precision="1"/></el-form-item>
       </div>
-      <p>新增测点、进尺和时间间隔同时满足后触发防碰处理；邻井变化及已启用的参数、关系变化单独触发。</p>
+      <p>新增测点、进尺和时间间隔同时满足后触发防碰处理；邻井数据和已启用的工程关系变化按对应事件处理。保存配置不触发历史重算。</p>
     </details>
 
     <details class="parameter-group" id="automationPrediction">

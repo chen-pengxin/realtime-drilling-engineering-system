@@ -91,6 +91,7 @@ public class EngineeringConfigController
         var keys=EngineeringConfigPatch.SECTIONS.get(section);
         if(keys==null)throw new IllegalArgumentException("未知配置栏目");
         var patch=new java.util.LinkedHashMap<String,Object>();
+        patch.put("$remove",keys.stream().map(java.util.List::of).toList());
         for(String key:keys)if(selected.containsKey(key))patch.put(key,selected.get(key));
         var defaults=DrillingAlgorithmDefaults.merged(EngineeringConfigPatch.apply(engineeringConfigs.current().get("algorithm_defaults_json"),section,patch));
         validateAlgorithmDefaults(defaults);validateComputationChange(defaults);
