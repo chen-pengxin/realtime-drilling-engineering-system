@@ -1,0 +1,388 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "python": {
+    "passed": 87,
+    "failed": 0,
+    "warnings": 5,
+    "log": "actual-delta-python-final.log"
+  },
+  "java": {
+    "tests": 154,
+    "passed": 149,
+    "failures": 0,
+    "skipped": 5,
+    "suites": [
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationTriggersTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionProfileHistoryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationSnapshotTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorCredentialVaultTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.TrajectoryReferenceFramesTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorCredentialPersistenceTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorReceiveRunTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.PredictionAssessmentPolicyTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionIncrementalRuntimeTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.PredictionAssessmentSupportTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionInputHistoryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationSubjectScopeTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorLatencyMetricsTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.SavedPlanCollisionReviewTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionSelectionScopeTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationNewNeighborTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionRefreshPerformanceTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationStreamSecurityContextTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.RealtimeConnectorPayloadTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionPriorityTransportTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorSendLedgerTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorReferenceTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationRelationFingerprintTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorRetryPolicyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationImpactSelectorTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorScheduledFailureTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationDispatchTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationRuntimeTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionTimingTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationLatestFallbackTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.centers.ConnectorScopeTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.PredictionModelResponseTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.DrillingTargetPolicyTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionAlarmPersistenceTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionResultStorageTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionTimingDatabaseTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionGeometryWireTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.ActualCollisionCoverageTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionHistoryMergeTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.AutomationPolicyTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.PredictionDeviationDispatchTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ruoyi.web.controller.drilling.CollisionGeometryRetryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "browser": {
+    "headed": true,
+    "completed": true,
+    "profile_history_count": 927,
+    "current_md": 306.2,
+    "interfaces": [
+      "latest",
+      "collision-profile",
+      "collision-rows",
+      "centers/history"
+    ]
+  },
+  "cleanup": {
+    "project": "realtime-drilling-engineering-system",
+    "fixture": {
+      "block": 40,
+      "field": 113,
+      "subjects": [
+        {
+          "well": 1077,
+          "bore": 1287,
+          "version": 3681,
+          "file": 3507,
+          "name": "增量回归主井"
+        },
+        {
+          "well": 1078,
+          "bore": 1288,
+          "version": 3682,
+          "file": 3508,
+          "name": "增量回归邻井"
+        }
+      ]
+    },
+    "physically_deleted": {
+      "anti_collision_result": 12,
+      "anti_collision_task": 12,
+      "anti_collision_task_well": 24,
+      "data_file": 2,
+      "drilling_alarm_reference_guard": 1,
+      "drilling_automation_event": 6,
+      "drilling_automation_job": 30,
+      "drilling_automation_scope": 1,
+      "drilling_automation_trigger_state": 2,
+      "drilling_block": 1,
+      "drilling_center_origin": 2,
+      "drilling_data_quality_issue": 2,
+      "drilling_incremental_learning": 1,
+      "drilling_mwd_measurement": 6,
+      "drilling_neighbor_selection": 1,
+      "drilling_operation_log": 7,
+      "drilling_realtime_event_identity": 6,
+      "drilling_realtime_ingest_event": 6,
+      "drilling_task_run": 18,
+      "drilling_trajectory_head": 2,
+      "drilling_trajectory_provenance": 5,
+      "drilling_trajectory_revision": 5,
+      "drilling_trajectory_station": 146,
+      "drilling_trajectory_version": 7,
+      "drilling_well": 2,
+      "drilling_well_group": 1,
+      "drilling_well_group_member": 1,
+      "drilling_well_group_organization": 1,
+      "drilling_well_group_wellbore": 2,
+      "drilling_wellbore": 2,
+      "prediction_task": 6
+    },
+    "profile_blocks_deleted": 14,
+    "remaining_fixture_rows": 0,
+    "disposable_sqlite_blocks_deleted": 14,
+    "fixture_csv_files_deleted": 2
+  },
+  "limits": [
+    "Only the pairwise geometric evaluation is restricted to appended MD; full measured history is retained for uncertainty propagation and provenance checks.",
+    "No long-duration multiwell load or physical power-loss injection was performed.",
+    "Five opt-in Java disposable-database suites were skipped; actual gateway, scheduler, MySQL result persistence and visible browser were verified with a standalone temporary fixture instead."
+  ]
+}

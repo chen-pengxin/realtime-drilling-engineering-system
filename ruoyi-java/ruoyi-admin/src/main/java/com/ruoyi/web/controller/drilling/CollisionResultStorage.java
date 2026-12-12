@@ -22,7 +22,7 @@ public final class CollisionResultStorage {
   private static Object withoutProfile(Object value) {
     if(!(value instanceof Map<?,?> row))return value;
     var out=new LinkedHashMap<String,Object>();
-    row.forEach((k,v)->{if(!"profile".equals(k))out.put(k.toString(),v);});
+    row.forEach((k,v)->{if(!Set.of("profile","evaluation_profile","profile_blocks","profile_boundary_keys").contains(k.toString()))out.put(k.toString(),v);});
     if(!row.containsKey("profile_count") && row.get("profile") instanceof List<?> profile)out.put("profile_count",profile.size());
     return out;
   }

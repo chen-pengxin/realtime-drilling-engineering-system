@@ -1,0 +1,242 @@
+{
+  "tasks": [
+    {
+      "task_id": 9570,
+      "trajectory_scope": "ACTUAL",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3681,
+      "coverage": null,
+      "stored_blocks": 3,
+      "parent_id": null,
+      "bit_rows": 3
+    },
+    {
+      "task_id": 9571,
+      "trajectory_scope": "PREDICTED",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3681,
+      "coverage": null,
+      "stored_blocks": 1,
+      "parent_id": null,
+      "bit_rows": 114
+    },
+    {
+      "task_id": 9572,
+      "trajectory_scope": "ACTUAL",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3684,
+      "coverage": {
+        "mode": "BASELINE",
+        "policy": "actual-md-coverage-v1",
+        "reason": "UNVERIFIED_BASELINE",
+        "from_md": 0.0,
+        "complete": true,
+        "through_md": 301.0,
+        "prefix_hash": "90356d8c02cb10afae03129a411518fb0d3ab7a0c92825fd1b8739164eb552e7",
+        "history_from_md": 0.0,
+        "reference_version": 3684,
+        "dependency_signature": "60343ea5e4a90bb82d8e744b1ae4c6a1eeef7ed9b2a49a6ea0da01f5a78a42a9"
+      },
+      "stored_blocks": 4,
+      "parent_id": null,
+      "bit_rows": 3
+    },
+    {
+      "task_id": 9573,
+      "trajectory_scope": "PREDICTED",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3684,
+      "coverage": null,
+      "stored_blocks": 1,
+      "parent_id": null,
+      "bit_rows": 114
+    },
+    {
+      "task_id": 9574,
+      "trajectory_scope": "ACTUAL",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3685,
+      "coverage": {
+        "mode": "DELTA",
+        "policy": "actual-md-coverage-v1",
+        "reason": "APPEND_ONLY",
+        "from_md": 301.0,
+        "complete": true,
+        "through_md": 304.6,
+        "prefix_hash": "8dfe896715a70afa807ad6a4118f4c82e61f391d56b9f132a1eb2d5325afb4a8",
+        "parent_task_id": 9572,
+        "history_from_md": 0.0,
+        "reference_version": 3685,
+        "dependency_signature": "60343ea5e4a90bb82d8e744b1ae4c6a1eeef7ed9b2a49a6ea0da01f5a78a42a9"
+      },
+      "stored_blocks": 5,
+      "parent_id": null,
+      "bit_rows": 3
+    },
+    {
+      "task_id": 9575,
+      "trajectory_scope": "PREDICTED",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3685,
+      "coverage": null,
+      "stored_blocks": 1,
+      "parent_id": null,
+      "bit_rows": 114
+    },
+    {
+      "task_id": 9576,
+      "trajectory_scope": "ACTUAL",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3686,
+      "coverage": {
+        "mode": "DELTA",
+        "policy": "actual-md-coverage-v1",
+        "reason": "APPEND_ONLY",
+        "from_md": 304.6,
+        "complete": true,
+        "through_md": 305.1,
+        "prefix_hash": "71e04be3f0d352cf966cd12b30d893339788964e8e73d16bd26cfb2395c075fb",
+        "parent_task_id": 9574,
+        "history_from_md": 0.0,
+        "reference_version": 3686,
+        "dependency_signature": "60343ea5e4a90bb82d8e744b1ae4c6a1eeef7ed9b2a49a6ea0da01f5a78a42a9"
+      },
+      "stored_blocks": 6,
+      "parent_id": null,
+      "bit_rows": 3
+    },
+    {
+      "task_id": 9577,
+      "trajectory_scope": "PREDICTED",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3686,
+      "coverage": null,
+      "stored_blocks": 1,
+      "parent_id": null,
+      "bit_rows": 114
+    },
+    {
+      "task_id": 9578,
+      "trajectory_scope": "ACTUAL",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3687,
+      "coverage": {
+        "mode": "DELTA",
+        "policy": "actual-md-coverage-v1",
+        "reason": "APPEND_ONLY",
+        "from_md": 305.1,
+        "complete": true,
+        "through_md": 305.6,
+        "prefix_hash": "063a0230d3ad28d7fec5e072da718a0c3e727b233c10eb2fb40ab978e69c3829",
+        "parent_task_id": 9576,
+        "history_from_md": 0.0,
+        "reference_version": 3687,
+        "dependency_signature": "60343ea5e4a90bb82d8e744b1ae4c6a1eeef7ed9b2a49a6ea0da01f5a78a42a9"
+      },
+      "stored_blocks": 1,
+      "parent_id": "240167",
+      "bit_rows": 3
+    },
+    {
+      "task_id": 9579,
+      "trajectory_scope": "PREDICTED",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3687,
+      "coverage": null,
+      "stored_blocks": 1,
+      "parent_id": null,
+      "bit_rows": 114
+    },
+    {
+      "task_id": 9580,
+      "trajectory_scope": "ACTUAL",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3688,
+      "coverage": {
+        "mode": "DELTA",
+        "policy": "actual-md-coverage-v1",
+        "reason": "APPEND_ONLY",
+        "from_md": 305.6,
+        "complete": true,
+        "through_md": 306.2,
+        "prefix_hash": "26254109909fda9fc5ba76875f2a3cbcc105ccdd4f072ec108dac10eb9facf60",
+        "parent_task_id": 9578,
+        "history_from_md": 0.0,
+        "reference_version": 3688,
+        "dependency_signature": "60343ea5e4a90bb82d8e744b1ae4c6a1eeef7ed9b2a49a6ea0da01f5a78a42a9"
+      },
+      "stored_blocks": 1,
+      "parent_id": "240169",
+      "bit_rows": 3
+    },
+    {
+      "task_id": 9581,
+      "trajectory_scope": "PREDICTED",
+      "status": "SUCCESS",
+      "reference_survey_version_id": 3688,
+      "coverage": null,
+      "stored_blocks": 1,
+      "parent_id": null,
+      "bit_rows": 114
+    }
+  ],
+  "blocks": [
+    {
+      "block_key": "0fba015949750e89e7a1bddc55a6d10ee81ad7820b675e0809ec1a0893ecf974",
+      "compressed_bytes": 15846
+    },
+    {
+      "block_key": "ab79e794ac2c82396760db6c32f74e731dd21a403c449b20c34b0ea819f357c2",
+      "compressed_bytes": 15307
+    },
+    {
+      "block_key": "f641a99d5a595e1b6b6b28af4099fa209542b799e392a1e2f28edbf706838ae2",
+      "compressed_bytes": 644
+    },
+    {
+      "block_key": "c1463bd1cf186459401295fe7472d04f35d8e27b7c7f534cc4d289d73e374fd3",
+      "compressed_bytes": 15733
+    },
+    {
+      "block_key": "a6bfb6f49904ae8e8560e4c103981c21b797eaf49efc8fb4cf7763485a5cb49e",
+      "compressed_bytes": 16504
+    },
+    {
+      "block_key": "920c0111ccb21d08e1621951dbdecb83ded289c4662a18a2b4e788da1a145de6",
+      "compressed_bytes": 645
+    },
+    {
+      "block_key": "1e76dff0d35eab04e2e3512c4e76315e3b451d1b35cab3c04a5e57d20ee68a7c",
+      "compressed_bytes": 16493
+    },
+    {
+      "block_key": "b4eb1e4f60efe024931d1abd79b11cccdcc9e174889e8d5858b07f98246c222d",
+      "compressed_bytes": 16637
+    },
+    {
+      "block_key": "904b85ae9b9c3fde31c0b0d85bc4fb0b0844e8d4460cfe6ecd3cf9a15294a076",
+      "compressed_bytes": 666
+    },
+    {
+      "block_key": "3648cc62201e513adad94a506a7e4b68652c92e83a29f760b7a4089103b83551",
+      "compressed_bytes": 16427
+    },
+    {
+      "block_key": "032bafdc6283326e5372dadfb14903799134dc3a3590b1f91539ec070fca429d",
+      "compressed_bytes": 16589
+    },
+    {
+      "block_key": "55d360879411f06592effe85de0a117256bb2273474f0f79be26956b32ff4661",
+      "compressed_bytes": 649
+    },
+    {
+      "block_key": "07038f499ce661da85d4fddc2a61d703f32a03f18d8e3ee725c8eb3ef81de7be",
+      "compressed_bytes": 1464
+    },
+    {
+      "block_key": "c5d0b38ba1a30d8860ccea632f1c7b940036a1c41130e31c19e6ca28a7a69749",
+      "compressed_bytes": 16480
+    }
+  ],
+  "completed_neighbor_subject_jobs": 0
+}

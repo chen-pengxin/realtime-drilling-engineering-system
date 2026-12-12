@@ -1,0 +1,262 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "fixture": {
+    "field": 113,
+    "referenceWell": 1077,
+    "referenceBore": 1287,
+    "neighborBore": 1288
+  },
+  "receipts": {
+    "baseline": {
+      "status": 200,
+      "body": {
+        "duplicates": 0,
+        "well_group_id": 113,
+        "timestamp_alignment_samples": 0,
+        "accepted": [],
+        "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+        "gateway_out_of_order_count": 0,
+        "flushed": [
+          {
+            "inclination": 20,
+            "sequence": "batch-301",
+            "md": 301,
+            "raw": {
+              "inclination": 20,
+              "sequence": "batch-301",
+              "md": 301,
+              "azimuth": 0,
+              "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+              "well_id": "1077"
+            },
+            "azimuth": 0,
+            "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+            "well_id": "1077"
+          }
+        ],
+        "duplicate_events": 0,
+        "out_of_order_events": [],
+        "out_of_order": 0,
+        "persisted_survey_version_id": 3684,
+        "persistence_status": "COMMITTED",
+        "gateway_invalid_count": 0,
+        "invalid": [],
+        "missing": [],
+        "timings": {
+          "normalization_roundtrip_ms": 6.189625,
+          "version_transaction_commit_ms": 27.398917,
+          "gateway_validation_and_inbox_ms": 4.466125,
+          "gateway_total_ms": 39.158542,
+          "deduplication_ms": 1.103833
+        },
+        "commit_required": true
+      }
+    },
+    "append": {
+      "status": 200,
+      "body": {
+        "duplicates": 0,
+        "well_group_id": 113,
+        "timestamp_alignment_samples": 0,
+        "accepted": [
+          {
+            "inclination": 20,
+            "sequence": "batch-301.6",
+            "md": 301.6,
+            "raw": {
+              "inclination": 20,
+              "sequence": "batch-301.6",
+              "md": 301.6,
+              "azimuth": 0,
+              "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+              "well_id": "1077"
+            },
+            "azimuth": 0,
+            "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+            "well_id": "1077"
+          }
+        ],
+        "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+        "gateway_out_of_order_count": 0,
+        "flushed": [
+          {
+            "inclination": 20,
+            "sequence": "batch-304.6",
+            "md": 304.6,
+            "raw": {
+              "inclination": 20,
+              "sequence": "batch-304.6",
+              "md": 304.6,
+              "azimuth": 0,
+              "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+              "well_id": "1077"
+            },
+            "azimuth": 0,
+            "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+            "well_id": "1077"
+          }
+        ],
+        "duplicate_events": 0,
+        "out_of_order_events": [],
+        "out_of_order": 0,
+        "persisted_survey_version_id": 3685,
+        "persistence_status": "COMMITTED",
+        "gateway_invalid_count": 0,
+        "invalid": [],
+        "missing": [],
+        "timings": {
+          "normalization_roundtrip_ms": 4.348833,
+          "version_transaction_commit_ms": 34.29525,
+          "gateway_validation_and_inbox_ms": 9.742042,
+          "gateway_total_ms": 50.528625,
+          "deduplication_ms": 2.142458
+        },
+        "commit_required": true
+      }
+    },
+    "duplicate": {
+      "status": 200,
+      "body": {
+        "duplicates": 0,
+        "well_group_id": 113,
+        "timestamp_alignment_samples": 0,
+        "accepted": [],
+        "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+        "gateway_out_of_order_count": 0,
+        "flushed": [],
+        "duplicate_events": 2,
+        "out_of_order_events": [],
+        "out_of_order": 0,
+        "persistence_status": "BUFFERED",
+        "gateway_invalid_count": 0,
+        "invalid": [],
+        "missing": [],
+        "timings": {
+          "normalization_roundtrip_ms": 29.949792,
+          "version_transaction_commit_ms": 0.005792,
+          "gateway_validation_and_inbox_ms": 81.636458,
+          "gateway_total_ms": 116.965041,
+          "deduplication_ms": 5.372916
+        },
+        "commit_required": false
+      }
+    },
+    "fractional": {
+      "status": 200,
+      "body": {
+        "duplicates": 0,
+        "well_group_id": 113,
+        "timestamp_alignment_samples": 0,
+        "accepted": [],
+        "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+        "gateway_out_of_order_count": 0,
+        "flushed": [
+          {
+            "inclination": 20,
+            "sequence": "batch-305.1",
+            "md": 305.1,
+            "raw": {
+              "inclination": 20,
+              "sequence": "batch-305.1",
+              "md": 305.1,
+              "azimuth": 0,
+              "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+              "well_id": "1077"
+            },
+            "azimuth": 0,
+            "source": "CONNECTOR:actual-delta-fixture-20261212:wellbore:1287",
+            "well_id": "1077"
+          }
+        ],
+        "duplicate_events": 0,
+        "out_of_order_events": [],
+        "out_of_order": 0,
+        "persisted_survey_version_id": 3686,
+        "persistence_status": "COMMITTED",
+        "gateway_invalid_count": 0,
+        "invalid": [],
+        "missing": [],
+        "timings": {
+          "normalization_roundtrip_ms": 125.192667,
+          "version_transaction_commit_ms": 207.256166,
+          "gateway_validation_and_inbox_ms": 58.484792,
+          "gateway_total_ms": 461.408459,
+          "deduplication_ms": 70.47425
+        },
+        "commit_required": true
+      }
+    }
+  },
+  "baseline": {
+    "coverage": {
+      "mode": "BASELINE",
+      "through_md": 301,
+      "reason": "UNVERIFIED_BASELINE",
+      "prefix_hash": "90356d8c02cb10afae03129a411518fb0d3ab7a0c92825fd1b8739164eb552e7",
+      "dependency_signature": "60343ea5e4a90bb82d8e744b1ae4c6a1eeef7ed9b2a49a6ea0da01f5a78a42a9",
+      "reference_version": 3684,
+      "complete": true,
+      "policy": "actual-md-coverage-v1",
+      "from_md": 0,
+      "history_from_md": 0
+    },
+    "task_id": 9572
+  },
+  "delta": {
+    "coverage": {
+      "mode": "DELTA",
+      "through_md": 304.6,
+      "reason": "APPEND_ONLY",
+      "prefix_hash": "8dfe896715a70afa807ad6a4118f4c82e61f391d56b9f132a1eb2d5325afb4a8",
+      "parent_task_id": 9572,
+      "dependency_signature": "60343ea5e4a90bb82d8e744b1ae4c6a1eeef7ed9b2a49a6ea0da01f5a78a42a9",
+      "reference_version": 3685,
+      "complete": true,
+      "policy": "actual-md-coverage-v1",
+      "from_md": 301,
+      "history_from_md": 0
+    },
+    "task_id": 9574,
+    "recomputed_md_ranges": [
+      {
+        "neighbor_well_id": 1078,
+        "neighbor_survey_version_id": 3682,
+        "to_md": 304.6,
+        "from_md": 301
+      }
+    ],
+    "reused_md_ranges": [],
+    "timing": {
+      "queue_and_upstream_seconds": 0.769,
+      "result_persistence_seconds": 0.076111417,
+      "algorithm_http_seconds": 0.032663583,
+      "origin": "GATEWAY_RECEIVE",
+      "algorithm_seconds": 0.029339250000703032,
+      "persistence_breakdown": {
+        "task_and_pairs_seconds": 0.012514,
+        "alarms_seconds": 0.000183458,
+        "profile_blocks_seconds": 0.010286916
+      },
+      "mode": "AUTOMATIC",
+      "trigger_to_result_seconds": 0.979,
+      "end_to_end_seconds": 1.017443375,
+      "input_preparation_seconds": 0.139668375,
+      "completed_at_epoch_ms": 1797066151884,
+      "job_execution_seconds": 0.248443375,
+      "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+      "started_at_epoch_ms": 1797066150867,
+      "job_started_at_epoch_ms": 1797066151636,
+      "complete": true,
+      "upstream_preparation_seconds": 0.040473959
+    },
+    "profiles": [
+      {
+        "neighbor": 3682,
+        "count": 918,
+        "stored_count": 918,
+        "from_md": 0,
+        "to_md": 304.6
+      }
+    ]
+  }
+}

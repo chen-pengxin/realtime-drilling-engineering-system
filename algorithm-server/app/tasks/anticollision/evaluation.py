@@ -539,6 +539,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         payload['profile_blocks']=[block['profile_block'] for block in blocks]
         boundaries=[tuple(key) for block in blocks for key in block.get('profile_boundaries',[])]
         payload['profile_count']=sum(block['profile_count'] for block in blocks)-(len(boundaries)-len(set(boundaries)))
+        payload['profile_boundary_keys']=[{'md':md,'distance_method':method} for md,method in sorted(set(boundaries)) if md in (float(amd[0]),float(amd[-1]))]
         payload['_new_profile_blocks']=[block['new_profile_block'] for block in blocks if 'new_profile_block' in block]
     payload.update(mode='BOTH',risk_level=level,operating_risk_level=level,operating_sf=ss['sf'],spacing_risk_level='RED' if ds['min_distance']<=th.red_distance else 'BLUE',separation_factor_risk_level=risk_level(math.inf,ss['sf'] if ss['sf'] is not None else math.inf,th),profile=profile,risk_segments=risks,error_model={**asdict(model),'engine':'wellpath-engine-1.0.0','native_model':au['model']},uncertainty_origin_md={'reference':au.get('uncertainty_origin_md'),'neighbor':bu.get('uncertainty_origin_md')},interpolation_method='wellpath-minimum-curvature',normal_distance=ds['normal_distance'],normal_distance_definition='连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离',horizontal_distance=float(np.linalg.norm(np.asarray(ds['reference_point'])[:2]-np.asarray(ds['neighbor_point'])[:2])),net_distance=ds.get('net_distance'),net_distance_ratio=None,incremental={'reused_ranges':reused,'recomputed_ranges':computed,'reused_blocks':len(reused),'recomputed_blocks':len(computed),'dependency':'geometry+propagated_covariance+neighbor+configuration','cache':'persistent-sqlite'},evaluations={'spacing':{'method':'SPACING','min_distance':ds['min_distance'],'reference_md':ds['reference_md'],'neighbor_md':ds['neighbor_md']},'separation_factor':{'method':'SEPARATION_FACTOR','sf':ss['sf'],'reference_md':ss['sf_reference_md'],'neighbor_md':ss['sf_neighbor_md']}},geometry_tolerance_m=model.curve_tolerance_m)
     if model.distance_method=='all':
@@ -583,6 +584,8 @@ def _merge_risk_segments(segments,step):
 
 def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,reference_topology=None,neighbor_topologies=None,evaluation_from_md=None,screening=None,evaluation_checkpoints_md=(),profile_mode='full',known_profile_blocks=(),profile_from_md=0.):
     t=time.perf_counter();pairs=[];failed=[];screened=[]
+    if evaluation_from_md is not None and len(reference)>=2 and float(evaluation_from_md)>=float(reference[-1].md)-1e-7:
+        raise ValueError('增量评价起点之后没有有效新增轨迹段')
     live=collision_priority.is_live()
     collision_priority.checkpoint(live)
     model=error_model or ErrorModelConfig(); th=thresholds or CollisionThresholds()
@@ -608,6 +611,18 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     reference_error=None
     try:
         rlo,rhi,rr,rprepared=bound(reference,reference_model)
+        if evaluation_from_md is not None:
+            # Propagate from the original tie-on, then restrict discovery to
+            # the new interval too. Include its exact start even off the grid.
+            rprepared=_checkpoint_arrays(rprepared,reference,[evaluation_from_md])
+            md,points,inc,azi,u=rprepared
+            ids=np.flatnonzero(md>=float(evaluation_from_md)-1e-7)
+            if len(ids)<2:raise ValueError('增量评价区间至少需要两个有效轨迹点')
+            discovery=(md[ids],points[ids],inc[ids],azi[ids],_slice(u,ids))
+            rlo=points[ids].min(axis=0)-model.curve_tolerance_m
+            rhi=points[ids].max(axis=0)+model.curve_tolerance_m
+            rr=float(np.max(np.asarray(discovery[4].get('radius_m',0),dtype=float)))
+        else:discovery=rprepared
     except ValueError as e:
         reference_error=str(e)
         failed.append({'scope':'REFERENCE','reason':reference_error})
@@ -641,7 +656,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     diagnostics={'method':screening_config['method'],'interpolation':'minimum_curvature'}
     auto_candidates=set()
     if ordered:
-        ref_descriptor=describe_prepared(rprepared,reference_model,screening_config['segment_length_m'])
+        ref_descriptor=describe_prepared(discovery,reference_model,screening_config['segment_length_m'])
         descriptors=[{'id':i,'descriptor':describe_prepared(item[7],item[8],screening_config['segment_length_m'])} for i,item in enumerate(ordered)]
         phase=screening_candidates([ref_descriptor],descriptors,screening_config,model,th)
         auto_candidates={id(ordered[row['id']]) for row in phase['decisions'] if row['automatic']}
@@ -651,12 +666,14 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     reference_fine=rprepared if not reference_error and math.isclose(coarse_step,float(step)) else None
     if ordered and reference_fine is None:
         reference_fine=_fine_preparation(reference,step,reference_model,rprepared)
-    if reference_fine is not None and evaluation_checkpoints_md:
-        reference_fine=_checkpoint_arrays(reference_fine,reference,evaluation_checkpoints_md)
+    checkpoints=list(evaluation_checkpoints_md)
+    if evaluation_from_md is not None:checkpoints.append(evaluation_from_md)
+    if reference_fine is not None and checkpoints:
+        reference_fine=_checkpoint_arrays(reference_fine,reference,checkpoints)
     if reference_fine is not None and evaluation_from_md is not None:
         md,points,inc,azi,u=reference_fine
         ids=np.flatnonzero(md>=float(evaluation_from_md)-1e-7)
-        if len(ids)<2:raise ValueError('新增规划段至少需要两个有效轨迹点')
+        if len(ids)<2:raise ValueError('增量评价区间至少需要两个有效轨迹点')
         reference_fine=(md[ids],points[ids],inc[ids],azi[ids],_slice(u,ids))
 
     def evaluate_neighbor(item,connection=None):

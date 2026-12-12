@@ -1,0 +1,84 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "coverage": {
+    "mode": "DELTA",
+    "through_md": 306.2,
+    "reason": "APPEND_ONLY",
+    "prefix_hash": "26254109909fda9fc5ba76875f2a3cbcc105ccdd4f072ec108dac10eb9facf60",
+    "parent_task_id": 9578,
+    "dependency_signature": "60343ea5e4a90bb82d8e744b1ae4c6a1eeef7ed9b2a49a6ea0da01f5a78a42a9",
+    "reference_version": 3688,
+    "complete": true,
+    "policy": "actual-md-coverage-v1",
+    "from_md": 305.6,
+    "history_from_md": 0
+  },
+  "task_id": 9580,
+  "ranges": [
+    {
+      "neighbor_well_id": 1078,
+      "neighbor_survey_version_id": 3682,
+      "to_md": 306.2,
+      "from_md": 305.6
+    }
+  ],
+  "timing": {
+    "queue_and_upstream_seconds": 1.718,
+    "result_persistence_seconds": 0.157473834,
+    "algorithm_http_seconds": 0.091112416,
+    "origin": "GATEWAY_RECEIVE",
+    "algorithm_seconds": 0.06951904200013814,
+    "persistence_breakdown": {
+      "task_and_pairs_seconds": 0.064434708,
+      "alarms_seconds": 0.000620833,
+      "profile_blocks_seconds": 0.011789083
+    },
+    "mode": "AUTOMATIC",
+    "trigger_to_result_seconds": 1.972,
+    "end_to_end_seconds": 2.195033125,
+    "input_preparation_seconds": 0.228446875,
+    "completed_at_epoch_ms": 1797066892436,
+    "job_execution_seconds": 0.477033125,
+    "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+    "started_at_epoch_ms": 1797066890241,
+    "job_started_at_epoch_ms": 1797066891959,
+    "complete": true,
+    "upstream_preparation_seconds": 0.569940084
+  },
+  "profiles": [
+    {
+      "parent": 240169,
+      "new_blocks": 1,
+      "count": 927,
+      "stored_count": 927,
+      "from_md": 0,
+      "to_md": 306.2
+    }
+  ],
+  "reads": [
+    {
+      "name": "profile",
+      "status": 200,
+      "ms": 34.09999999962747,
+      "count": 927
+    },
+    {
+      "name": "rows",
+      "status": 200,
+      "ms": 30.600000000558794,
+      "total": 2
+    },
+    {
+      "name": "history",
+      "status": 200,
+      "ms": 48.700000000186265,
+      "count": 927
+    },
+    {
+      "name": "known",
+      "status": 200,
+      "ms": 33.39999999944121,
+      "unchanged": true
+    }
+  ]
+}

@@ -57,6 +57,7 @@ class CollisionIncrementalRuntimeTest {
     assertFalse(db.queryForList("SELECT h.survey_version_id FROM drilling_trajectory_head h JOIN drilling_well_group_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.well_group_id=? AND h.wellbore_id=? AND h.trajectory_kind='ACTUAL'",field,bore).isEmpty(),"Missing copied fixture: "+fixture);
     // Establish a complete preceding baseline with every selected neighbor.
     var sealed=inputs.seal(field,bore,configs.current());var request=inputs.network(sealed);
+    ActualCollisionCoverage.bind(db,sealed,request);
     assertEquals(expectedNeighbors,AutomationInputs.rows(request.get("neighbors")).size());
     var baseline=engine.json("/anti-collision/network-scan",request);
     request.put("_publish_alarms",false);tx.executeWithoutResult(s->results.save("COLLISION",request,baseline,"isolated-performance"));
@@ -102,16 +103,17 @@ class CollisionIncrementalRuntimeTest {
       var timing=AutomationInputs.obj(result.get("timing"));
       Files.writeString(Path.of(System.getenv("RDES_INCREMENTAL_TEST_EVIDENCE")),JSON.toJSONString(Map.of("timing",timing,"receipt",receipt,"result",result),com.alibaba.fastjson.serializer.SerializerFeature.PrettyFormat,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
       assertEquals("DATA_RECEIVED_TO_RESULT_COMMIT",timing.get("scope"));assertEquals(true,timing.get("complete"));
-      int reused=((Number)AutomationInputs.obj(result.get("incremental")).get("reused_blocks")).intValue();
-      int recomputed=((Number)AutomationInputs.obj(result.get("incremental")).get("recomputed_blocks")).intValue();
-      if(fixture.isEmpty())assertEquals(440,reused);
-      else assertTrue(reused>=((Number)fixture.getOrDefault("minimum_reused_blocks",1)).intValue(),"completed prefix blocks must be reused; short surveys reuse the prefix within their first block");
-      assertEquals(expectedNeighbors,recomputed);
+      var coverage=AutomationInputs.obj(result.get("actual_coverage"));
+      assertEquals("DELTA",coverage.get("mode"));assertEquals(true,coverage.get("complete"));
+      double covered=((Number)sealed.get("maximum_md")).doubleValue();
+      assertEquals(covered,((Number)result.get("evaluation_from_md")).doubleValue());
+      assertEquals(covered,((Number)coverage.get("from_md")).doubleValue());
+      for(String key:List.of("reused_md_ranges","recomputed_md_ranges"))for(var range:AutomationInputs.rows(result.get(key)))assertTrue(((Number)range.get("from_md")).doubleValue()>=covered,"old intervals cannot enter the evaluation domain, even on a cache miss");
       dispatch.get(30,java.util.concurrent.TimeUnit.SECONDS);
       jobs=new ArrayList<>(db.queryForList("SELECT job_id,event_id,wellbore_id,stage,status,started_at,finished_at,result_json FROM drilling_automation_job ORDER BY job_id"));
       var dependents=jobs.stream().filter(j->!bore.equals(AutomationInputs.id(j.get("wellbore_id")))).toList();
       int pending=db.queryForObject("SELECT COUNT(*) FROM drilling_automation_pending WHERE wellbore_id<>?",Integer.class,bore);
-      if(fixture.isEmpty())assertEquals(50,dependents.size()+pending,"all dependent completed wells remain eligible for refresh");
+      for(var dependent:dependents)assertTrue(DrillingTargetPolicy.current(db,field,dependent.get("wellbore_id")),"completed neighbors cannot become automatic scan subjects");
       long primaryFinished=((java.sql.Timestamp)done.get("finished_at")).getTime();
       assertTrue(dependents.stream().allMatch(j->j.get("started_at")==null||((java.sql.Timestamp)j.get("started_at")).getTime()>=primaryFinished),"background fanout must wait until live result is committed");
       var evidence=new LinkedHashMap<String,Object>();evidence.put("neighbor_count",expectedNeighbors);evidence.put("fixture",fixture);evidence.put("receipt",receipt);evidence.put("result",result);evidence.put("timing",timing);evidence.put("dependent_jobs",dependents);evidence.put("dependent_pending_count",pending);evidence.put("database_is_disposable",true);evidence.put("datasource","DRUID_4_8_32");

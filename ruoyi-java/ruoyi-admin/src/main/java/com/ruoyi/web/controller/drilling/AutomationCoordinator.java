@@ -381,6 +381,13 @@ public class AutomationCoordinator {
       if("COLLISION".equals(stage)&&AutomationInputs.rows(request.get("neighbors")).isEmpty()){
         complete(job,"NO_NEIGHBORS",Map.of("message","当前没有符合已确认关系和坐标要求的邻井"));return;
       }
+      if("COLLISION".equals(stage)&&"ACTUAL".equals(input.get("trajectory_kind"))) {
+        ActualCollisionCoverage.bind(db,input,request);
+        var coverage=AutomationInputs.obj(request.get("_actual_coverage"));
+        if("UNCHANGED".equals(coverage.get("mode"))) {
+          complete(job,"SUCCEEDED",Map.of("record_key","COLLISION:"+coverage.get("parent_task_id"),"status","COMPLETED","covered_through_md",coverage.get("through_md"),"evaluation_reused",true,"message","实钻测点及评价依赖未变化，沿用已提交覆盖记录"));return;
+        }
+      }
       if("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("collision_triggered"))){
         var options=new LinkedHashMap<>(AutomationInputs.obj(request.get("native_options")));options.put("known_collision_risk",true);request.put("native_options",options);
       }

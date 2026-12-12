@@ -74,6 +74,10 @@ def main():
     predictions = q('SELECT prediction_id,task_id FROM prediction_task WHERE task_id IN (' + marks(prediction_names) + ')', prediction_names)
     prediction_ids = [r['prediction_id'] for r in predictions]
     all_pairs = q('SELECT result_id,task_id,result_json FROM anti_collision_result ORDER BY result_id')
+    selected_result_ids = {pair['result_id'] for pair in all_pairs if pair['task_id'] in task_ids}
+    for pair in all_pairs:
+        parent = json.loads(pair['result_json'] or '{}').get('profile_history_parent_result_id')
+        assert pair['task_id'] in task_ids or parent not in selected_result_ids, 'selected results are still referenced by retained incremental collision history'
     removed_keys, retained_keys = set(), set()
     for pair in all_pairs:
         keys = {b['key'] for b in json.loads(pair['result_json'] or '{}').get('profile_blocks', [])}
