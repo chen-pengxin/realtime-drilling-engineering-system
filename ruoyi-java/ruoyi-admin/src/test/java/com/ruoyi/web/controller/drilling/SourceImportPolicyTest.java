@@ -46,6 +46,7 @@ class SourceImportPolicyTest {
   }
   @Test void oldParsingMustNotBeReusedByAnUnchangedFileHash(){
     assertFalse(SourceImportPolicy.currentParser(Map.of()));
+    assertFalse(SourceImportPolicy.currentParser(Map.of("business_parser_version","source-business-2026.12.08.3")));
     assertTrue(SourceImportPolicy.currentParser(Map.of("business_parser_version",SourceImportPolicy.PARSER_VERSION)));
   }
 }

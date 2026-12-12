@@ -31,6 +31,7 @@ public class SourceParsedDataController {
     LABELS.put("construction_status","施工状态");
     String[][] extra={{"actual_tvd_m","实际井底垂深（m）"},{"formation","目的层位"},{"dip_angle","倾角（°）"},{"dip_direction","靶面方位角（°）"},{"geographic_coordinates","经纬度原文"},{"survey","测量记录"},{"tool_name","工具名称"},{"description","说明"},{"from_md","起始测深（m）"},{"to_md","终止测深（m）"},{"model","地磁模型"},{"sample_date","参考日期"},{"declination","磁偏角（°）"},{"field_strength","磁场强度（nT）"},{"principal","源主方案"},{"version","源报告版本"},{"effective_date","生效日期"},{"sigma_level","误差倍数"},{"highside_error","高边误差（m）"},{"highside_bias","高边偏差（m）"},{"lateral_error","侧向误差（m）"},{"lateral_bias","侧向偏差（m）"},{"vertical_error","垂向误差（m）"},{"vertical_bias","垂向偏差（m）"},{"bias_magnitude","偏差幅值（m）"},{"semi_major_error","长半轴误差（m）"},{"semi_minor_error","短半轴误差（m）"},{"ellipse_azimuth","误差椭圆方位角（°）"},{"lateral_direction","横向偏差原文"},{"longitudinal_direction","纵向偏差原文"},{"vertical_direction","上下偏差原文"},{"geometry","靶区尺寸"},{"vertices","靶区顶点"}};
     for(var item:extra)LABELS.put(item[0],item[1]);
+    LABELS.put("survey_date","测斜日期");LABELS.put("serial_number","仪器编号");LABELS.put("tool_code","仪器型号 / 代码");
     String[][] reportNames={{"report_no","报告编号"},{"from_time","开始时间"},{"to_time","结束时间"},{"spud_date","开钻日期"},{"completion_date","完钻日期"},{"source_operator","运营方"},{"rig_name","钻机名称"},{"kickoff_md","造斜点测深（m）"},{"wellhead_elevation_m","井口海拔（m）"},{"water_depth_m","水深（m）"},{"summary_24h","当日作业摘要"},{"forecast_24h","次日作业计划"},{"phase","作业阶段"},{"activity_code","作业类型"},{"activity_state","作业状态"}};
     for(var item:reportNames)LABELS.put(item[0],item[1]);
     for(var item:new String[][]{{"torque","扭矩"},{"mud_density","钻井液密度"},{"viscosity","动力黏度"},{"plastic_viscosity","塑性黏度"},{"apparent_viscosity","表观黏度"}})LABELS.put(item[0],item[1]);
@@ -52,6 +53,10 @@ public class SourceParsedDataController {
     for(String key:List.of("block","well_group","well","wellbore","project_name","project_group","operator_name","engineer","well_type","well_category","risk_level","change_reason","design_basis","completion_status","drilling_purpose","location","structural_position")){
       if(engineering.get(key)!=null&&!Objects.toString(engineering.get(key),"").isBlank())basic.put(key,engineering.get(key));
     }
+    if(metadata.get("survey_date")!=null)basic.put("survey_date",metadata.get("survey_date"));
+    var sourceTool=SourceRegistryController.obj(metadata.get("survey_tool"));
+    for(var entry:Map.of("serial_number","serial_number","name","tool_name","code","tool_code").entrySet())
+      if(sourceTool.get(entry.getKey())!=null)basic.put(entry.getValue(),sourceTool.get(entry.getKey()));
     add(groups,titles,"basic","基础数据",basic.isEmpty()?List.of():List.of(basic));
     for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"},{"formations","地层数据"},{"bha_runs","钻具组合"},{"stabilizers","稳定器"},{"motors","螺杆数据"},{"bits","钻头数据"},{"drilling_time","钻时数据"},{"mud_performance","日钻井液性能"},{"drilling_logs","钻井日志"},{"drilling_reports","钻井报表"},{"drilling_activities","作业记录"}}){
       if(tables.get(entry[0]) instanceof List<?> rows){

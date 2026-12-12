@@ -238,7 +238,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None,
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.08.3'
+ result['metadata']['business_parser_version']='source-business-2026.12.12.1'
  from app.shared.engineering_units import current_custom_units
  result['metadata']['parser_custom_units']=current_custom_units()
  for trajectory in result.get('trajectories',[]):trajectory.setdefault('reference',{})['parser_custom_units']=current_custom_units()
@@ -326,7 +326,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  # Extract explicit reference metadata, never assume a projection/height datum.
  from .survey_metadata import survey_metadata
  result['metadata'].update(survey_metadata(alltext))
- for key,pattern in {'wellhead_north':r'纵坐标\s*[（(]?X[)）]?\s*[：:]\s*([\d.]+)','wellhead_east':r'横坐标\s*[（(]?Y[)）]?\s*[：:]\s*([\d.]+)','magnetic_declination':r'磁偏角\s*[：:]\s*([+-]?[\d.]+)','meridian_convergence':r'子午线收敛角\s*[：:]\s*([+-]?[\d.]+)'}.items():
+ for key,pattern in {'wellhead_north':r'纵坐标\s*[（(]?X[)）]?\s*[：:]\s*([\d.]+)','wellhead_east':r'横坐标\s*[（(]?Y[)）]?\s*[：:]\s*([\d.]+)'}.items():
   found=re.search(pattern,alltext,re.I)
   if found:result['metadata'][key]=float(found.group(1))
  from .engineering_tables import engineering_tables
@@ -346,6 +346,29 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  result['engineering'].update(source_form['engineering'])
  if result['engineering'].get('well_type')=='水平井':result['engineering']['well_type']='定向井'
  if source_form['evidence']:result['metadata']['subject_basic_form']=source_form
+ from .image_basic_information import extract_image_basic_information
+ image_basic=extract_image_basic_information(data,name,result.get('document',{}),result['engineering'].get('well',''))
+ result['diagnostics'].extend(image_basic['diagnostics'])
+ if image_basic['evidence']:
+  result['metadata']['image_basic_information']=image_basic
+  result['diagnostics'].append({'code':'OCR_REVIEW_REQUIRED','message':'基本信息图片识别结果需要对照原图核对数值、符号和单位'})
+  for key,value in image_basic['values'].items():
+   target=result['metadata'];field=key
+   if key.startswith('survey_tool.'):
+    target=target.setdefault('survey_tool',{});field=key.split('.',1)[1]
+   existing=target.get(field)
+   if existing in (None,''):existing=result['engineering'].get(key)
+   if existing not in (None,'') and existing!=value:
+    result['diagnostics'].append({'code':'IMAGE_BASIC_FIELD_CONFLICT','message':f'基本信息图片的{key}与表格或正文记录不同，请核对'})
+    continue
+   target[field]=value
+   if key in result['engineering']:result['engineering'][key]=value
+   if key=='coordinate_system_text' and str(value).startswith('EPSG:'):
+    result['metadata'].setdefault('crs',value)
+  basic_aliases={'ground_elevation_m':'elevation','kelly_height':'kelly_height','kelly_bushing_elevation_m':'kelly_bushing_elevation_m','wellhead_north':'north','wellhead_east':'east','magnetic_declination':'magnetic_declination','meridian_convergence':'meridian_convergence','depth_datum':'depth_datum','depth_datum_elevation_m':'depth_datum_elevation_m','north_reference':'north_reference','coordinate_system_text':'coordinate_system'}
+  basic=result['metadata'].setdefault('subject_basic_form',{'engineering':{},'basic':{},'targets':[],'evidence':[]})
+  for key,alias in basic_aliases.items():
+   if key in image_basic['values'] and result['metadata'].get(key)==image_basic['values'][key]:basic['basic'].setdefault(alias,image_basic['values'][key])
  if result['format']=='las':
   headers={str(v.get('mnemonic','')).upper():v.get('value') for v in result['metadata'].get('las',{}).get('well',[])}
   if headers.get('WELL') and not result['engineering'].get('well'):result['engineering']['well']=str(headers['WELL'])
@@ -431,7 +454,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations','source_unit_declarations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.08.3'
+  table.reference['business_parser_version']='source-business-2026.12.12.1'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

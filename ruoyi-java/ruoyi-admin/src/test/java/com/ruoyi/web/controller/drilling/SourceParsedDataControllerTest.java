@@ -11,6 +11,27 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Exercise the parsed-data API without a connection to any business database. */
 class SourceParsedDataControllerTest {
+  @Test void imageReferenceFieldsReachParsedBasicColumnsWithoutWrites() throws Exception {
+    withScope(() -> {
+      String metadata=JSON.toJSONString(Map.of("survey_date","2025-05-14","survey_tool",Map.of("serial_number","012"),"engineering_tables",Map.of("basic",Map.of("magnetic_declination",-4.1))));
+      var jdbc=new JdbcTemplate(){
+        @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+          if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json",metadata,"diagnostics_json","[]","parse_status","REVIEW_REQUIRED"));
+          if(sql.contains("drilling_import_candidate")||sql.contains("SELECT s.section_order"))return List.of();
+          throw new AssertionError(sql);
+        }
+        @Override public int update(String sql,Object... args){throw new AssertionError("查看不能写入数据");}
+      };
+      var controller=new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}});
+      var result=controller.view(1L,2L,"basic",1,20);
+      assertEquals("仪器编号",label(result,"serial_number"));
+      assertEquals("测斜日期",label(result,"survey_date"));
+      assertEquals("012",rows(result).get(0).get("serial_number"));
+      assertEquals("2025-05-14",rows(result).get(0).get("survey_date"));
+      assertEquals(-4.1,((Number)rows(result).get(0).get("magnetic_declination")).doubleValue());
+    });
+  }
+
   @Test void elevationsAndTargetLimitsReachTheirOwnColumns() throws Exception {
     withScope(() -> {
       var controller = controller();

@@ -18,7 +18,7 @@ import zipfile
 
 from .office_conversion import convert_office
 
-PARSER_VERSION = 'source-content-2026.12.08.3'
+PARSER_VERSION = 'source-content-2026.12.12.1'
 TEXT_SUFFIXES = ('', '.txt', '.csv', '.tsv', '.asc', '.dat', '.mwd', '.survey', '.md')
 
 
@@ -423,7 +423,7 @@ def _image(data, name, kind, warnings):
         lines = recognize_pillow_image(image)
         text = '\n'.join(line['text'] for line in lines)
         blocks = [dict(locator='image:page:1:text', title='图片原文', type='TEXT', semantic_type='TEXT',
-                       text=text, page=1, ocr=True, asset=dict(image_page=1))]
+                       text=text, page=1, ocr=True, ocr_lines=lines, asset=dict(image_page=1))]
         return blocks, dict(page_count=1, image_size=[image.width,image.height], ocr=True), []
     except Exception as error:
         warnings.append(dict(code='OCR_FAILED', message=str(error)))

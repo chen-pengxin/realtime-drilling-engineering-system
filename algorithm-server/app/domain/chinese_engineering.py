@@ -263,7 +263,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         drilling_purpose = _section_value(text, '钻探目的|作业目的')
     completion_status = _label_value(text, r"完井状态|完钻状态")
     project_name = _label_value(text, r"项目名称|工程名称")
-    magnetic_declination = _first_label_number(text, r"磁偏角")
+    magnetic_declination = None
     from app.shared.source_values import angle_degrees
     angle=_label_value(text,r"磁偏角")
     if angle:
