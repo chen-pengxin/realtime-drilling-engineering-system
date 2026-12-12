@@ -11,7 +11,6 @@
   <div class="scan-summary" aria-live="polite">邻井测深 {{text(current?.neighbor_md)}} {{lengthUnit}} · 中心距 {{text(current?.center_distance)}} {{lengthUnit}} · SF {{number(current?.sf??current?.operating_sf)}} · {{riskLabels[current?.risk_level]||'未评价'}}</div>
   <div class="scan-linked-views">
    <div><h4>安全圆柱扫描（工具面极坐标）</h4><span class="radial-unit">径向距离（{{lengthUnit}}）</span><div ref="chart" class="cylinder-chart" aria-label="安全圆柱防碰扫描图"/><el-empty v-if="!offset" description="扫描数据缺少坐标或轨迹方向，无法绘制安全圆柱扫描" :image-size="40"/></div>
-   <div><h4>三维井间位置</h4><TrajectoryPlot ref="scene" class="scan-scene" :trajectories="trajectories" :hidden="hidden" :grid="grid" :legend="legend" :markers="false" :selection="selection" @visibility-change="emit('visibility-change',$event)"/></div>
   </div>
   <div class="scan-axis-key">0° 高边／网格北 · 90° 右侧 · 标注：正钻井测深（{{lengthUnit}}）</div>
   <el-alert v-if="error" :title="error" type="error" :closable="false"/>
@@ -19,7 +18,6 @@
 </template>
 <script setup>
 import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount} from 'vue'
-import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {scanPairKey,nearestScanRow,scanSelection,scanFrame,cylinderOffset,cylinderCurve,cylinderLabelIndices} from '@/utils/collisionScanGeometry'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {neighborCurveColor} from '@/utils/neighborCurveColors'
@@ -38,7 +36,7 @@ const current=computed(()=>nearestScanRow(profile.value,props.selection?.md)??pr
 const frame=computed(()=>scanFrame(props.trajectories,current.value?.md)),offset=computed(()=>cylinderOffset(current.value,frame.value))
 function selectIndex(i){const row=profile.value[Math.round(i)];if(row)emit('select',scanSelection(pair.value,row))}
 
-function resetView(){scene.value?.resetFullView();if(P&&chart.value?._fullLayout)P.relayout(chart.value,{'polar.radialaxis.autorange':true})}
+function resetView(){if(P&&chart.value?._fullLayout)P.relayout(chart.value,{'polar.radialaxis.autorange':true})}
 const curves=computed(()=>new Map(props.pairs.map(p=>[scanPairKey(p),cylinderCurve(p.profile,props.trajectories)])))
 let P,disposed=false,observer
 async function draw(){

@@ -1,0 +1,48 @@
+{
+  "xlsx": {
+    "headers_match": true,
+    "all_rows_match": 57,
+    "sf_rows": 79348,
+    "network_rows": 6413,
+    "png_bytes_match": true
+  },
+  "docx": {
+    "headers_match": true,
+    "rows": 57,
+    "png_bytes_match": true
+  },
+  "pdf": {
+    "pages": 6,
+    "image_pixels_match": true,
+    "basic_info": false
+  },
+  "zip": {
+    "members": [
+      "drilling-report.docx",
+      "drilling-report.pdf",
+      "drilling-report.xlsx",
+      "collision-sf.png",
+      "collision-horizontal.png",
+      "manifest.json"
+    ]
+  },
+  "daily_xlsx": {
+    "empty_daily_range": true,
+    "basic_info": false
+  },
+  "daily_docx": {
+    "empty_daily_range": true,
+    "basic_info": false
+  },
+  "daily_pdf": {
+    "empty_daily_range": true,
+    "basic_info": false
+  },
+  "csv": "valid",
+  "witsml": "valid XML",
+  "business_test_records_created": 0,
+  "images": {
+    "sf": "457bf149a6ec7afc6cdf57d744e0837c0cef67737751d3cbf39cd9bf11de5c1d",
+    "horizontal": "61f447428e51b9ea3d4228f307e6aea4b09018df4c905085110ccb1313d7e67b"
+  }
+}

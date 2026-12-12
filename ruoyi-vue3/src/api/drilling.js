@@ -95,7 +95,7 @@ export function downloadModel(modelVersionId, wellGroupId) {
 }
 
 export function exportDrillingReport(data) {
-  return request({ url: '/api/algorithm/report/export', method: 'post', data, responseType: 'blob', timeout: 0 })
+  return request({ url: '/api/algorithm/report/export', method: 'post', data, responseType: 'blob', timeout: 0, headers: { repeatSubmit: false } })
 }
 
 export function collisionDailyReport(wellGroupId, date) {

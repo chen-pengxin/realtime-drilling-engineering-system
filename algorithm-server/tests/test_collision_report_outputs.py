@@ -33,27 +33,30 @@ def test_collision_report_formats_keep_center_distance_and_all_curves(scope,fmt)
             document=Document(path)
             assert len(document.inline_shapes)==2
             headings=[p.text for p in document.paragraphs if p.style.name.startswith('Heading')]
-            assert len(headings)==4
-            headers=[cell.text for cell in document.tables[1].rows[0].cells]
-            assert len(headers)==7 and any('中心距' in h for h in headers)
+            assert len(headings)==3
+            assert not any('基本信息' in h for h in headings)
+            headers=[cell.text for cell in document.tables[0].rows[0].cells]
+            assert len(headers)==8 and any('中心距' in h for h in headers)
             assert not any(word in ' '.join(headers) for word in forbidden)
         elif fmt=='xlsx':
             book=load_workbook(path)
             headers=[cell.value for cell in book['井轨道防碰扫描数据'][2]]
-            assert len(headers)==7 and not any(word in ' '.join(headers) for word in forbidden)
-            chart=book['邻井防碰安全系数示意图']._charts[0]
-            assert chart.legend.position=='b' and len(chart.series)==7
-            colors=[series.graphicalProperties.line.solidFill.srgbClr for series in chart.series]
-            assert len(set(colors))==7
+            assert len(headers)==8 and not any(word in ' '.join(headers) for word in forbidden)
+            assert '井眼基本信息' not in book.sheetnames
+            assert len(book['邻井防碰安全系数示意图']._images)==1
+            assert len(book['防碰井网水平投影图']._images)==1
+            assert book['SF曲线数据'].max_row==22
+            assert book['井网水平投影数据'].max_row>1
         else:
             import fitz
             with fitz.open(path) as document:
                 text=''.join(page.get_text() for page in document)
-                assert all(title in text for title in ['井眼基本信息','井轨道防碰扫描数据','邻井防碰安全系数示意图','防碰井网水平投影图'])
+                assert all(title in text for title in ['井轨道防碰扫描数据','邻井防碰安全系数示意图','防碰井网水平投影图'])
+                assert '基本信息' not in text
                 assert not any(word in text for word in forbidden)
         sections=_structured_sections(_anticollision_snapshot(payload))
         headers=next(headers for name,headers,_ in sections if name=='anti_collision_scan')
-        assert headers==['neighbor_name','neighbor_well_id','md','neighbor_md','center_distance','sf','risk_level']
+        assert headers==['sequence','neighbor_name','distance_method','md','neighbor_md','center_distance','sf','risk_level']
     finally:
         Path(path).unlink(missing_ok=True)
 
@@ -112,3 +115,64 @@ def test_horizontal_projection_skips_invalid_coordinates_without_losing_valid_ne
         assert len(fig.axes[0].lines)==1
         assert len([text for text in fig.texts if text.get_gid()=='neighbor-name'])==1
     finally:fig.clear()
+
+
+def test_selected_rows_keep_zero_md_each_method_and_threshold_order():
+    from app.domain.reports import _anticollision_scan_rows
+    payload=report_payload()
+    pair=payload['results'][0]
+    pair['profile']=[{**pair['profile'][0],'distance_method':method,'sf':2.4} for method in ('closest','normal_plane','horizontal_plane')]+[{**pair['profile'][1],'sf':3}]
+    payload['results']=[pair];payload['neighbors']=payload['neighbors'][:1]
+    rows=_anticollision_scan_rows(_anticollision_snapshot(payload))
+    assert len(rows)==3
+    assert [r['md'] for r in rows]==[0,0,0]
+    assert [r['distance_method'] for r in rows]==['最近距离','法平面距离','水平面距离']
+    assert [r['sequence'] for r in rows]==[1,2,3]
+    assert all(r['risk_level']=='安全' for r in rows)
+
+
+def test_browser_pngs_are_embedded_without_redrawing_and_table_matches_snapshot(monkeypatch):
+    import base64,io
+    from PIL import Image
+    from app.domain import planning_report
+    png=io.BytesIO();Image.new('RGB',(700,400),'#1576b9').save(png,format='PNG');data=png.getvalue()
+    payload=report_payload();payload['report_images']={key:'data:image/png;base64,'+base64.b64encode(data).decode() for key in ('sf','horizontal')}
+    payload['report_scan_rows']=[{'neighbor_name':'页面邻井 / 井眼1','distance_method':'normal_plane','md':0,'neighbor_md':0,'center_distance':12.3456,'sf':2.3,'risk_level':'YELLOW'}]
+    def forbidden(*args,**kwargs):raise AssertionError('Browser images must not be redrawn')
+    monkeypatch.setattr(planning_report,'_figures',forbidden)
+    for fmt in ('xlsx','docx','pdf','bundle'):
+        path=export_report('防碰页面一致性',payload,fmt)
+        try:
+            if fmt in ('xlsx','docx'):
+                with ZipFile(path) as archive:
+                    images=[archive.read(name) for name in archive.namelist() if '/media/' in name]
+                    assert images and all(image==data for image in images)
+                if fmt=='xlsx':
+                    book=load_workbook(path);sheet=book['井轨道防碰扫描数据']
+                    assert [c.value for c in sheet[2]]==['序号','井号 / 井眼','扫描方法','本井测深（m）','邻井测深（m）','两井间中心距离（m）','分离系数','风险等级']
+                    assert [c.value for c in sheet[3]]==[1,'页面邻井 / 井眼1','法平面距离',0,0,12.3456,2.3,'关注']
+                    assert sheet.max_row==3
+            elif fmt=='pdf':
+                import fitz
+                with fitz.open(path) as document:
+                    assert sum(len(page.get_images()) for page in document)==2
+                    assert '页面邻井' in ''.join(page.get_text() for page in document)
+            else:
+                with ZipFile(path) as archive:
+                    assert {'drilling-report.xlsx','drilling-report.docx','drilling-report.pdf','collision-sf.png','collision-horizontal.png'}<=set(archive.namelist())
+                    assert archive.read('collision-sf.png')==data
+                    assert 'network-results.svg' not in archive.namelist()
+        finally:Path(path).unlink(missing_ok=True)
+
+
+def test_summary_without_profile_never_fabricates_scan_station():
+    from app.domain.reports import _anticollision_scan_rows
+    payload=report_payload();payload['results'][0]['profile']=[];payload['results']=payload['results'][:1];payload['neighbors']=payload['neighbors'][:1]
+    payload['results'][0].update(min_distance=3,sf=1)
+    assert _anticollision_scan_rows(_anticollision_snapshot(payload))==[]
+
+
+def test_report_column_units_follow_each_page_field():
+    from app.domain.reports import _anticollision_headers
+    headers=_anticollision_headers({'report_column_units':{'md':'ft','neighbor_md':'m','center_distance':'cm'}})
+    assert headers[3:6]==['本井测深（ft）','邻井测深（m）','两井间中心距离（cm）']

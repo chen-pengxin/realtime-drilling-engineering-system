@@ -1,5 +1,6 @@
 <template><div class="trajectory-plot" :data-link-revision="link?.state.value?.revision" :data-view="view" :data-selected-md="selection?.md" :data-selected-pair="selection?.pair_key"><div ref="el" class="plot-canvas"/><el-empty v-if="!visibleTrajectories.length" description="暂无所选版本的轨迹数据" :image-size="50"/><div v-if="error" class="plot-error">{{error}}</div></div></template>
 <script setup>
+import {collisionReportImage} from '@/utils/collisionReportImage'
 import {referenceFocusPoint,localFocusPoints,paddedRange} from '@/utils/trajectoryFocus'
 import {scanPoint} from '@/utils/collisionScanGeometry'
 import {trajectoryPlotUnits} from '@/utils/plotUnits'
@@ -167,7 +168,7 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  if(props.view==='3d'&&link&&!link.state.value&&visibleTrajectories.value.length)publishViewport({'scene.camera':renderedCamera()})
 }
 async function exportImage(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');await P.downloadImage(el.value,{format,filename:props.view==='vertical'?'轨迹垂直投影':props.view==='horizontal'?'轨迹水平投影':'轨迹三维视图',width:1400,height:1000})}
-async function imageData(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');return P.toImage(el.value,{format,width:1400,height:1000})}
+async function imageData(format='png',options={}){if(!P||!el.value)throw Error('轨迹图尚未生成');if(options.collisionReport&&props.view==='horizontal')return collisionReportImage(P,el.value,{horizontal:true});return P.toImage(el.value,{format,width:1400,height:1000})}
 const focusPoint=computed(()=>referenceFocusPoint(props.trajectories))
 function modeBarButtons(){
  const focus={name:'聚焦局部',icon:{width:1000,height:1000,path:'M400 0H0V400H100V100H400ZM600 0H1000V400H900V100H600ZM0 600V1000H400V900H100V600ZM1000 600V1000H600V900H900V600ZM400 400H600V600H400Z'},click:focusCurrent}
