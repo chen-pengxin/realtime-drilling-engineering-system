@@ -1,5 +1,6 @@
 """Read-only 500 m SF-distance report using the current A-E snapshot and engine."""
 import csv
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -22,8 +23,14 @@ def critical(row,model,sf,center):
 
 
 def main():
-    meta=json.loads((SNAPSHOT/'snapshot.json').read_text())
-    arrays=np.load(SNAPSHOT/'snapshot.npz')
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--snapshot',type=Path,default=SNAPSHOT)
+    parser.add_argument('--output',type=Path,default=OUT)
+    args=parser.parse_args()
+    snapshot=args.snapshot.resolve();output=args.output.resolve()
+    assert snapshot.is_relative_to(ROOT) and output.is_relative_to(ROOT)
+    meta=json.loads((snapshot/'snapshot.json').read_text())
+    arrays=np.load(snapshot/'snapshot.npz')
     actual=[r for r in meta['versions'] if r['trajectory_kind']=='ACTUAL']
     defaults=meta['config']['algorithm_defaults_json'];model=policy_from(defaults)
     assert model.sf_method=='major_axis_sum' and model.radius_method=='auto'
@@ -94,10 +101,10 @@ def main():
         'caveat':'Values are path/pair-specific checkpoint statistics, not a universal distance by depth nor an interval-wide guarantee',
         'tvd_interpolation':'First bracketing stored segment; linear MD crossing within <=1m sampling, then MC geometry and covariance interpolation',
         'summary':groups,'vertical_identical_pair_reference':vertical,'checkpoints':results}
-    OUT.parent.mkdir(parents=True,exist_ok=True)
-    OUT.with_suffix('.json').write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
+    output.parent.mkdir(parents=True,exist_ok=True)
+    output.with_suffix('.json').write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
     for suffix,rows in [('-summary',groups),('-checkpoints',results),('-vertical-reference',vertical)]:
-        with OUT.with_name(OUT.name+suffix).with_suffix('.csv').open('w',encoding='utf-8-sig',newline='') as f:
+        with output.with_name(output.name+suffix).with_suffix('.csv').open('w',encoding='utf-8-sig',newline='') as f:
             writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
     print(json.dumps(groups,ensure_ascii=False,indent=2),flush=True)
 
