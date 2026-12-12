@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>模型版本范围核验</title><div id="app"></div><script type="module">
+import {createApp,h} from 'vue'
+import {createPinia} from 'pinia'
+import {createRouter,createMemoryHistory} from 'vue-router'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import request from '../../src/utils/request.js'
+import Repository from '../../src/views/drilling/tasks/prediction/ModelRepositoryPage.vue'
+import {useDrillingContext} from '../../src/views/drilling/composables/useDrillingContext.js'
+const ctx=useDrillingContext(),defaults=JSON.parse(JSON.stringify(ctx.configForm.algorithmDefaults))
+defaults.prediction={...defaults.prediction,modelSource:'ATTITUDE_V1',autoIncrementalTraining:true,minimumNewSamples:10000}
+const versions=[{version:'att_t2_des_v1',status:'HISTORY',created_at:'2026-11-28'},
+ {version:'attitude-historical',parent:'att_t2_des_v1',status:'HISTORY',created_at:'2026-12-09'},
+ {version:'attitude-current',parent:'attitude-historical',status:'ACTIVE',created_at:'2026-12-12',training_origin:{wellbore_id:'902',reason:'NEW_SAMPLE_THRESHOLD',new_samples:10000,minimum_new_samples:10000,baseline_through_md:100,observed_through_md:10100}}]
+const inventory={active_version:'attitude-current',versions,training:{901:{status:'WAITING_FOR_DATA',new_samples:30,through_md:33},902:{status:'WAITING_FOR_DATA',new_samples:75,through_md:10175}}}
+// Every request is served in memory; unexpected routes fail closed.
+request.defaults.adapter=async config=>{
+ if(config.method!=='get')throw Error('核验页面仅支持读取')
+ const url=config.url.split('?')[0];let data
+ if(url.endsWith('/engineering-config/current'))data={engineering_config_version:1,algorithm_defaults_json:JSON.stringify(defaults)}
+ else if(url.endsWith('/wells'))data=[{well_id:901,well_name:'范围核验井'}]
+ else if(url.endsWith('/files')||url.endsWith('/training/templates'))data=[]
+ else if(url.endsWith('/incremental-learning'))data={policy:{},state:{},history:[]}
+ else if(url.endsWith('/builtin-models'))data=inventory
+ else if(url.endsWith('/models'))data={models:versions.map(v=>({...v,model_name:'钻头姿态预测模型',runtime_version:v.version,model_version_id:v.version,version_no:v.version,model_source:'ATTITUDE_V1',is_active:v.status==='ACTIVE',create_by:v.parent?'incremental-learning':'trained-model',create_time:v.created_at}))}
+ else throw Error('未登记核验接口：'+url)
+ return {data,status:200,statusText:'OK',headers:{},config,request:{responseType:''}}
+}
+ctx.wellGroupId.value=901;ctx.selectedWellboreId.value=901;ctx.wells.value=[{well_id:901}]
+const router=createRouter({history:createMemoryHistory(),routes:[{path:'/:pathMatch(.*)*',component:{render:()=>null}}]});await router.push('/verification')
+createApp({render:()=>h('main',[h('h1','模型版本范围核验'),h('button',{onClick:()=>ctx.selectedWellboreId.value=ctx.selectedWellboreId.value===901?902:901},'切换统计井眼'),h(Repository)])}).use(createPinia()).use(router).use(ElementPlus).mount('#app')
+</script></html>

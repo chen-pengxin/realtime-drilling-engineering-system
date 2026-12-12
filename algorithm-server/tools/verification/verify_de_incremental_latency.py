@@ -1,4 +1,4 @@
-"""Visible D/E receive-to-commit probe; all writes stay in disposable DBs.
+"""Visible D/E/F51 receive-to-commit probe; all writes stay in disposable DBs.
 
 Read the existing simulated D/E inputs, copy one whole 60-well group into a
 uniquely named database, establish the preceding baseline, then append the
@@ -32,7 +32,7 @@ import hashlib,json,os,shutil,sqlite3,threading,time
 from app import main
 from app.tasks.anticollision import evaluation,collision_policy,continuous_distance,scan_cache
 import uvicorn
-stats=defaultdict(list);lock=threading.Lock();active=False;scan_count=0;probe_payload=None
+stats=defaultdict(list);scan_lengths=[];lock=threading.Lock();active=False;scan_count=0;probe_payload=None
 baseline=os.path.join(os.path.dirname(os.environ['VERIFY_PROFILE_FILE']),'baseline.sqlite3')
 def timed(module,name):
     original=getattr(module,name)
@@ -42,7 +42,9 @@ def timed(module,name):
         try:return original(*args,**kwargs)
         finally:
             if active:
-                with lock:stats[module.__name__.rsplit('.',1)[-1]+'.'+name].append(time.perf_counter()-started)
+                with lock:
+                    stats[module.__name__.rsplit('.',1)[-1]+'.'+name].append(time.perf_counter()-started)
+                    if name=='scan_policy':scan_lengths.append(len(args[0]))
     setattr(module,name,call)
 for module,names in ((evaluation,('_prepare','scan_pair','_block')),
                      (collision_policy,('scan_policy','prepare_neighbor_geometry')),
@@ -54,11 +56,11 @@ def compute(*args,**kwargs):
     global active,scan_count,probe_payload
     if os.environ.get('RDES_INCREMENTAL_TEST_BACKGROUND')=='true':return original(*args,**kwargs)
     scan_count+=1;probe_payload=args[0]
-    stats.clear();active=True;started=time.perf_counter()
+    stats.clear();scan_lengths.clear();active=True;started=time.perf_counter()
     try:return original(*args,**kwargs)
     finally:
         active=False
-        value={'compute_seconds':time.perf_counter()-started,'durations_are_inclusive':True,
+        value={'compute_seconds':time.perf_counter()-started,'durations_are_inclusive':True,'scan_reference_point_counts':scan_lengths,
                'functions':{key:{'calls':len(v),'total_seconds':sum(v),'maximum_seconds':max(v)}
                             for key,v in sorted(stats.items())}}
         with open(os.environ['VERIFY_PROFILE_FILE'],'w') as out:json.dump(value,out)
@@ -111,10 +113,12 @@ def execute_case(case, output,background=False,managed=False):
                 JOIN drilling_well w ON w.well_group_id=g.well_group_id
                 JOIN drilling_wellbore b ON b.well_id=w.well_id
                 JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL'
-                WHERE block.block_name=%s AND w.well_name LIKE '%%01-01-%%'""", ('模拟区块' + case,))
+                WHERE block.block_name=%s AND w.well_name LIKE %s""",
+                ('模拟区块F' if case == 'F51' else '模拟区块' + case,
+                 '%01-51' if case == 'F51' else '%01-01-%'))
             rows = q.fetchall()
             if len(rows) != 1:
-                raise ValueError('Expected one D/E primary simulated well')
+                raise ValueError('Expected one primary simulated well')
             row = rows[0]
             field, bore, well, version = (int(row[k]) for k in
                 ('well_group_id', 'wellbore_id', 'well_id', 'survey_version_id'))
@@ -148,6 +152,7 @@ def execute_case(case, output,background=False,managed=False):
                 'drilling_trajectory_revision': f'survey_version_id IN ({versions})',
                 'drilling_trajectory_provenance': f'survey_version_id IN ({versions})',
                 'drilling_trajectory_station': f'survey_version_id IN ({versions})',
+                'drilling_realtime_ingest_event': f'survey_version_id IN ({versions})',
                 'data_file': f'well_group_id={field} OR file_id IN (SELECT source_file_id FROM `{original}`.drilling_trajectory_version WHERE survey_version_id IN ({versions}))',
                 'drilling_file_purpose': f'file_id IN (SELECT source_file_id FROM `{original}`.drilling_trajectory_version WHERE survey_version_id IN ({versions}))',
                 'drilling_engineering_config': '1=1', 'drilling_account_policy': '1=1',
@@ -197,7 +202,8 @@ def execute_case(case, output,background=False,managed=False):
                     raise RuntimeError('Isolated algorithm startup failed')
                 time.sleep(.1)
         password = values.get('MYSQL_PASSWORD', values.get('SPRING_DATASOURCE_DRUID_MASTER_PASSWORD', ''))
-        fixture = dict(field=field, bore=bore, well=well, neighbor_count=neighbor_count, limit_seconds=3.)
+        fixture = dict(field=field, bore=bore, well=well, neighbor_count=neighbor_count, limit_seconds=3.,
+                       minimum_reused_blocks=0 if case == 'F51' else 1)
         env.update(MYSQL_PASSWORD=password,
             RDES_INCREMENTAL_TEST_JDBC=f'jdbc:mysql://127.0.0.1:3306/{database}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8',
             RDES_INCREMENTAL_TEST_ENGINE=f'http://127.0.0.1:{engine_port}',
@@ -221,8 +227,7 @@ def execute_case(case, output,background=False,managed=False):
             lines=(folder / 'java.log').read_text().splitlines()
             evidence['failure_summary']='\n'.join(line for line in lines
                 if 'receive-to-commit exceeded' in line or line.startswith('[ERROR] Tests run:'))[:5000]
-            if not evidence['failure_summary']:
-                evidence['failure_summary']='\n'.join(lines[-30:])
+            evidence['failure_detail']='\n'.join(lines[-45:])
         if (folder / 'algorithm-profile.json').exists():
             evidence['algorithm_profile'] = json.loads((folder / 'algorithm-profile.json').read_text())
         if not background and not managed:
@@ -245,10 +250,10 @@ def execute_case(case, output,background=False,managed=False):
     return evidence
 
 
-PAGE = '''<!doctype html><meta charset="utf-8"><title>D/E 新测点评价核验</title>
+PAGE = '''<!doctype html><meta charset="utf-8"><title>新测点评价核验</title>
 <style>body{font:16px system-ui;max-width:1000px;margin:40px auto}button{padding:12px;margin:6px}pre{white-space:pre-wrap;background:#f5f6f8;padding:16px}</style>
-<h1>D/E 新测点评价核验</h1><p>realtime-drilling-engineering-system · 独立数据库副本 · 接收至结果提交</p>
-<button onclick="run('D')">场景 D · 追加 1 m</button><button onclick="run('E')">场景 E · 追加 1 m</button>
+<h1>新测点评价核验</h1><p>realtime-drilling-engineering-system · 独立数据库副本 · 接收至结果提交</p>
+<button onclick="run('D')">场景 D · 追加 1 m</button><button onclick="run('E')">场景 E · 追加 1 m</button><button onclick="run('F51')">F51 · 追加 1 m</button>
 <p id="status">就绪</p><pre id="result"></pre><script>async function run(c){for(const b of document.querySelectorAll('button'))b.disabled=true;
 document.querySelector('#status').textContent='正在准备独立副本并核验：'+c;try{const r=await fetch('/run/'+c,{method:'POST'});const v=await r.json();document.querySelector('#result').textContent=JSON.stringify(v,null,2);document.querySelector('#status').textContent='核验结束：'+c;}catch(e){document.querySelector('#status').textContent=e.message}finally{for(const b of document.querySelectorAll('button'))b.disabled=false}}</script>'''
 
@@ -272,7 +277,7 @@ def main():
                 self.send_response(200); self.end_headers()
                 threading.Thread(target=server.shutdown, daemon=True).start(); return
             case = self.path.removeprefix('/run/')
-            if case not in {'D', 'E'}:self.send_error(404); return
+            if case not in {'D', 'E', 'F51'}:self.send_error(404); return
             with lock:value = execute_case(case, output / (case + '.json'),args.background,args.managed_services)
             self.send_response(200); self.send_header('Content-Type', 'application/json; charset=utf-8')
             self.end_headers(); self.wfile.write(json.dumps(value, ensure_ascii=False, default=str).encode())

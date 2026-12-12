@@ -147,14 +147,18 @@ class Runtime:
    if job.get('status')=='RUNNING':return
    now=time.time();due=now-max(cursor.get('checked_at',0),job.get('checked_at',0))>=interval
    cursor['pending_new_samples']=count;cursor['pending_through_md']=through;cursor['last_checked_at']=now
-   cursor['training_status']='WAITING_FOR_DATA';cursor['training_message']='新增测点尚未达到自动更新阈值' if count<minimum and not revised else '已达到更新条件，等待训练检查间隔' if not due and not revised and not stale_running else None
+   # Replayed/shortened snapshots and historical corrections are not new
+   # measurements. Neither may bypass the configured sample or time gate.
+   cursor['training_status']='WAITING_FOR_DATA';cursor['training_message']='新增测点尚未达到自动更新阈值' if count<minimum else '已达到更新条件，等待训练检查间隔' if not due and not stale_running else None
+   cursor['historical_content_changed']=revised
    cursors[key]=cursor;self.save(m)
    self.jobs[key]={'status':'WAITING_FOR_DATA','new_samples':count,'through_md':through,'message':cursor.get('training_message')}
-   if (count<minimum and not revised) or len(rows)<10:return
-   if not due and not revised and not stale_running:return
+   if count<minimum or len(rows)<10:return
+   if not due and not stale_running:return
    cursor['training_status']='RUNNING';cursor['training_message']=None;cursor['checked_at']=now;cursors[key]=cursor;self.save(m)
-   self.jobs[key]={'status':'RUNNING','parent_version':parent,'through_md':through,'checked_at':time.time()};self.pool.submit(self.train,key,copy.deepcopy(rows),parent,dict(policy))
- def train(self,key,rows,parent,policy):
+   origin={'wellbore_id':key,'reason':'NEW_SAMPLE_THRESHOLD','new_samples':count,'minimum_new_samples':minimum,'interval_seconds':interval,'baseline_through_md':cursor.get('through_md'),'observed_through_md':through}
+   self.jobs[key]={'status':'RUNNING','parent_version':parent,'through_md':through,'checked_at':time.time(),'training_origin':origin};self.pool.submit(self.train,key,copy.deepcopy(rows),parent,dict(policy),origin)
+ def train(self,key,rows,parent,policy,origin=None):
   start=time.perf_counter()
   try:
    model=self.model(parent).m;allw=D.load_wells64();old={};manifest=self.manifest()
@@ -173,7 +177,7 @@ class Runtime:
     out=m.predict(validation);return float(hits(validation,out['inc'],out['azi'])[0].mean())
    before,after=score(model),score(shadow);passed=after+1e-12>=before-float(policy.get('maximumRegressionMargin',0));child=P.AttitudeModel(model.name,hp,False,model.mech_prm).fit(D.build_T2({**old,name:new}));version='attitude-'+uuid.uuid4().hex;directory=self.root/version;directory.mkdir(parents=True);weight=directory/'model.pkl';child.save(str(weight));metrics={'parent_hit_rate':before,'candidate_hit_rate':after,'validation_samples':len(validation),'chronological_cut_md':arr[cut-1][0],'new_observed_through_md':rows[-1]['md'],'passed':passed,'seconds':round(time.perf_counter()-start,3),'update_method':'历史训练井与新增实测样本合并重训，不是旧树续训'}
    with self.lock:
-    m=self.manifest();activate=passed and m['active']==parent and policy.get('autoActivate',True);m['versions'][version]={'parent':parent,'status':'ACTIVE' if activate else 'CANDIDATE','sha256':hashlib.sha256(weight.read_bytes()).hexdigest(),'created_at':time.strftime('%Y-%m-%dT%H:%M:%S'),'metrics':metrics}
+    m=self.manifest();activate=passed and m['active']==parent and policy.get('autoActivate',True);m['versions'][version]={'parent':parent,'status':'ACTIVE' if activate else 'CANDIDATE','sha256':hashlib.sha256(weight.read_bytes()).hexdigest(),'created_at':time.strftime('%Y-%m-%dT%H:%M:%S'),'metrics':metrics,'training_origin':copy.deepcopy(origin or {'wellbore_id':key,'reason':'UNRECORDED'})}
     if activate:m['versions'][parent]['status']='HISTORY';m['active']=version
     relative='training-data/'+hashlib.sha256(name.encode()).hexdigest()+'.json';data_path=self.root/relative;data_path.parent.mkdir(parents=True,exist_ok=True);data_path.write_text(json.dumps(rows,ensure_ascii=False,allow_nan=False));m.setdefault('training_wells',{})[name]=relative
     m.setdefault('training_cursors',{})[key]={'through_md':rows[-1]['md'],'checked_at':time.time(),'content_hash':hashlib.sha256(json.dumps([(r['md'],r['inclination'],r['azimuth']) for r in rows]).encode()).hexdigest(),'pending_new_samples':0,'pending_through_md':rows[-1]['md'],'training_status':'SUCCEEDED' if passed else 'CANDIDATE','training_message':None};self.save(m);self.jobs[key]={'status':'SUCCEEDED' if passed else 'CANDIDATE','version':version,'new_samples':0,'through_md':rows[-1]['md'],**metrics}

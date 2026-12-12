@@ -104,7 +104,7 @@ class CollisionIncrementalRuntimeTest {
       int reused=((Number)AutomationInputs.obj(result.get("incremental")).get("reused_blocks")).intValue();
       int recomputed=((Number)AutomationInputs.obj(result.get("incremental")).get("recomputed_blocks")).intValue();
       if(fixture.isEmpty())assertEquals(440,reused);
-      else assertTrue(reused>0,"unchanged prefix blocks must be reused");
+      else assertTrue(reused>=((Number)fixture.getOrDefault("minimum_reused_blocks",1)).intValue(),"completed prefix blocks must be reused; short surveys reuse the prefix within their first block");
       assertEquals(expectedNeighbors,recomputed);
       dispatch.get(30,java.util.concurrent.TimeUnit.SECONDS);
       jobs=new ArrayList<>(db.queryForList("SELECT job_id,event_id,wellbore_id,stage,status,started_at,finished_at,result_json FROM drilling_automation_job ORDER BY job_id"));
