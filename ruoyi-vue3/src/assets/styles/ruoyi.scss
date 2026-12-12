@@ -71,8 +71,40 @@
 .el-form .el-form-item__label {
   font-weight: 700;
 }
-.el-dialog:not(.is-fullscreen) {
+// Keep actions visible while long forms scroll inside the available viewport.
+.el-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(94vh - 16px);
+  max-height: calc(94dvh - 16px);
+  overflow: hidden;
+}
+
+.el-dialog:not(.is-fullscreen):not(.is-align-center) {
   margin-top: 6vh !important;
+}
+
+.el-dialog.is-align-center {
+  margin: auto !important;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+}
+
+.el-dialog.is-fullscreen {
+  max-height: 100vh;
+  max-height: 100dvh;
+}
+
+.el-dialog > .el-dialog__header,
+.el-dialog > .el-dialog__footer {
+  flex-shrink: 0;
+}
+
+.el-dialog > .el-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .el-drawer__header {

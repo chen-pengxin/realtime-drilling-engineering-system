@@ -135,6 +135,6 @@ watch(() => props.modelValue, value => {
 .resizable-dialog-title{font-size:16px;font-weight:600;color:var(--el-text-color-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .resizable-dialog-actions{display:flex;align-items:center;gap:2px;flex:none}
 .resizable-dialog-actions :deep(.el-button){font-size:18px;line-height:1;min-width:28px;height:28px;padding:0}
-.resizable-dialog-host.el-dialog{overflow:auto;min-width:360px;min-height:220px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}
+.resizable-dialog-host.el-dialog{min-width:360px;min-height:220px;max-width:calc(100vw - 16px)}
 .resizable-dialog-host.el-dialog.is-fullscreen{width:100vw!important;height:100vh!important;max-width:none;max-height:none}
 </style>

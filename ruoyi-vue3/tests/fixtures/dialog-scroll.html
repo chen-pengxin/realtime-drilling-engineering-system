@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>弹窗滚动交互回归</title>
+<div id="app"></div>
+<script type="module">
+import { createApp, h, ref } from 'vue'
+import { createPinia } from 'pinia'
+import ElementPlus, { ElButton, ElDialog, ElInput, ElTable, ElTableColumn } from 'element-plus'
+import * as icons from '@element-plus/icons-vue'
+import 'element-plus/dist/index.css'
+import '/src/assets/styles/index.scss'
+import '/src/views/drilling/layout/drilling.css'
+import '/src/views/drilling/tasks/prediction/prediction.css'
+import ResizableDialog from '/src/components/ResizableDialog.vue'
+import IncrementalLearningDialog from '/src/views/drilling/tasks/prediction/IncrementalLearningDialog.vue'
+import OriginalDesignPointDialog from '/src/views/drilling/tasks/replanning/OriginalDesignPointDialog.vue'
+import QuantityInput from '/src/components/QuantityInput/index.vue'
+import QuantityColumn from '/src/components/QuantityColumn/index.vue'
+import request from '/src/utils/request.js'
+
+// All business requests stay in memory. Unexpected requests fail closed.
+request.defaults.adapter = async config => {
+  if (config.method !== 'get' || !config.url.endsWith('/wellbores')) throw Error('隔离回归禁止业务请求')
+  return { status: 200, statusText: 'OK', headers: {}, config, request: {}, data: [] }
+}
+const rows = Array.from({ length: 60 }, (_, i) => ({ md: i * 10, north: i, east: i, tvd: i * 10, inclination: 0, azimuth: 0 }))
+const app = createApp({
+  setup() {
+    const mode = ref(''), child = ref(false), learning = ref(false), picker = ref(), selected = ref(null)
+    const values = ref(Array(30).fill(''))
+    const open = name => h(ElButton, { onClick: () => { mode.value = name } }, () => name)
+    const content = () => [
+      h(ElButton, { onClick: () => { child.value = true } }, () => '打开嵌套弹窗'),
+      ...values.value.map((value, i) => h('div', { style: 'margin:16px 0' }, [
+        h('label', { for: `field-${i}` }, `参数 ${i + 1}`),
+        h(ElInput, { id: `field-${i}`, modelValue: value, 'onUpdate:modelValue': v => { values.value[i] = v } })
+      ])),
+      h(ElTable, { data: rows, height: 220, border: true }, () => [
+        h(ElTableColumn, { prop: 'md', label: '测深' }),
+        h(ElTableColumn, { prop: 'tvd', label: '垂深' })
+      ]),
+      h('p', { 'data-testid': 'content-end' }, '参数末尾')
+    ]
+    return () => h('main', { style: 'padding:20px' }, [
+      open('可缩放弹窗'), open('普通弹窗'), open('居中弹窗'), open('工程弹窗'), open('短弹窗'),
+      h(ElButton, { onClick: () => { learning.value = true } }, () => '增量更新设置'),
+      h(ElButton, { onClick: () => picker.value.show() }, () => '原始设计选点'),
+      h('output', { 'data-testid': 'selected-point' }, JSON.stringify(selected.value)),
+      h(mode.value === '普通弹窗' ? ElDialog : ResizableDialog, {
+        key: mode.value,
+        modelValue: !!mode.value,
+        'onUpdate:modelValue': value => { if (!value) mode.value = '' },
+        title: mode.value,
+        width: 'min(760px, calc(100vw - 24px))',
+        alignCenter: mode.value === '居中弹窗',
+        class: mode.value === '工程弹窗' ? 'drilling-dialog' : '',
+        appendToBody: true,
+        draggable: true
+      }, {
+        default: () => mode.value === '短弹窗' ? h('p', '工程参数') : content(),
+        footer: () => h(ElButton, { onClick: () => { mode.value = '' } }, () => '关闭')
+      }),
+      h(ResizableDialog, { modelValue: child.value, 'onUpdate:modelValue': v => { child.value = v }, title: '嵌套弹窗', appendToBody: true }, () => h('p', '嵌套内容')),
+      h(IncrementalLearningDialog, { modelValue: learning.value, 'onUpdate:modelValue': v => { learning.value = v }, wellGroupId: 999999, templates: [], wells: [] }),
+      h(OriginalDesignPointDialog, { ref: picker, design: { survey_version_id: 999999, stations: rows }, onSelect: v => { selected.value = v } })
+    ])
+  }
+})
+for (const [name, component] of Object.entries(icons)) app.component(name, component)
+app.use(createPinia()).use(ElementPlus, { dialog: { draggable: true } })
+  .component('QuantityInput', QuantityInput).component('QuantityColumn', QuantityColumn).mount('#app')
+</script>
+</html>
