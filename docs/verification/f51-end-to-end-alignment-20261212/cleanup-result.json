@@ -1,0 +1,419 @@
+{
+  "run_id": "ACCEPT-20261212T162301-5bd809f3",
+  "well_group_id": 112,
+  "group_name": "独立验收-ACCEPT-20261212T162301-5bd809f3",
+  "fingerprint": "2c350a69716740cfe5777a52c9e9c551b546fce58b111c8d10700f3d2084a6ec",
+  "before_counts": {
+    "anti_collision_result": 395,
+    "anti_collision_task": 79,
+    "anti_collision_task_well": 474,
+    "data_file": 14,
+    "drilling_alarm": 53,
+    "drilling_alarm_notification": 65,
+    "drilling_alarm_notification_read": 44,
+    "drilling_alarm_reference_guard": 6,
+    "drilling_automation_event": 143,
+    "drilling_automation_job": 664,
+    "drilling_automation_scope": 1,
+    "drilling_automation_trigger_state": 22,
+    "drilling_block": 1,
+    "drilling_center_origin": 6074,
+    "drilling_collision_profile_block": 1749,
+    "drilling_connector_run": 2025,
+    "drilling_data_quality_issue": 6074,
+    "drilling_file_parse_cache": 6,
+    "drilling_incremental_learning": 1,
+    "drilling_mwd_measurement": 10181,
+    "drilling_operation_log": 379,
+    "drilling_realtime_connector": 9,
+    "drilling_realtime_event_identity": 10392,
+    "drilling_realtime_ingest_event": 10392,
+    "drilling_target": 12,
+    "drilling_task_run": 165,
+    "drilling_trajectory_head": 27,
+    "drilling_trajectory_provenance": 100,
+    "drilling_trajectory_revision": 114,
+    "drilling_trajectory_station": 104552,
+    "drilling_trajectory_version": 114,
+    "drilling_well": 1,
+    "drilling_well_group": 1,
+    "drilling_well_group_organization": 1,
+    "drilling_well_group_wellbore": 14,
+    "drilling_wellbore": 14,
+    "prediction_task": 74,
+    "trajectory_plan": 12
+  },
+  "physical_file_count": 14,
+  "profile_block_count": 1749,
+  "discarded_pending_automation_ids": [],
+  "executed": true,
+  "status": "DELETED",
+  "checked_at": "2026-12-12T09:03:18.506947+00:00",
+  "after_counts": {
+    "anti_collision_result": 0,
+    "anti_collision_task": 0,
+    "anti_collision_task_well": 0,
+    "data_file": 0,
+    "drilling_alarm": 0,
+    "drilling_alarm_notification": 0,
+    "drilling_alarm_notification_read": 0,
+    "drilling_alarm_reference_guard": 0,
+    "drilling_automation_event": 0,
+    "drilling_automation_job": 0,
+    "drilling_automation_scope": 0,
+    "drilling_automation_trigger_state": 0,
+    "drilling_block": 0,
+    "drilling_center_origin": 0,
+    "drilling_collision_profile_block": 0,
+    "drilling_connector_run": 0,
+    "drilling_data_quality_issue": 0,
+    "drilling_file_parse_cache": 0,
+    "drilling_incremental_learning": 0,
+    "drilling_mwd_measurement": 0,
+    "drilling_operation_log": 0,
+    "drilling_realtime_connector": 0,
+    "drilling_realtime_event_identity": 0,
+    "drilling_realtime_ingest_event": 0,
+    "drilling_target": 0,
+    "drilling_task_run": 0,
+    "drilling_trajectory_head": 0,
+    "drilling_trajectory_provenance": 0,
+    "drilling_trajectory_revision": 0,
+    "drilling_trajectory_station": 0,
+    "drilling_trajectory_version": 0,
+    "drilling_well": 0,
+    "drilling_well_group": 0,
+    "drilling_well_group_organization": 0,
+    "drilling_well_group_wellbore": 0,
+    "drilling_wellbore": 0,
+    "prediction_task": 0,
+    "trajectory_plan": 0
+  },
+  "protected_inputs_unchanged": true,
+  "protected_inputs": {
+    "drilling_well": {
+      "count": 471,
+      "sha256": "44092b412d8b049b77c37dfa8b8868bec6dc243d084100949f2f919b0d51e692"
+    },
+    "drilling_wellbore": {
+      "count": 472,
+      "sha256": "6a04b9938c7267f5f27304d7bd861f8693607ad0266e0a074253d3290640e4cf"
+    },
+    "drilling_trajectory_version": {
+      "count": 922,
+      "sha256": "600a646a93db573daf9088d1b4bb77434b4ecc84f533343ca86d2b3ea9671d81"
+    },
+    "drilling_trajectory_station": {
+      "count": 2587664,
+      "sha256": "f2d0b5cc630c40e7da7b182f335917425841a25a7919f2cafb4eeddb0232aabb"
+    }
+  },
+  "deleted_upload_files": 14,
+  "cleanup_failures": [],
+  "runtime_cleanup": [
+    {
+      "connector_id": 81,
+      "inbox": {
+        "frames_deleted": 0,
+        "states_deleted": 2,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "connector_id": 82,
+      "inbox": {
+        "frames_deleted": 51,
+        "states_deleted": 2,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "connector_id": 83,
+      "inbox": {
+        "frames_deleted": 0,
+        "states_deleted": 0,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "connector_id": 84,
+      "inbox": {
+        "frames_deleted": 0,
+        "states_deleted": 0,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "connector_id": 85,
+      "inbox": {
+        "frames_deleted": 0,
+        "states_deleted": 0,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "connector_id": 86,
+      "inbox": {
+        "frames_deleted": 0,
+        "states_deleted": 2,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "connector_id": 87,
+      "inbox": {
+        "frames_deleted": 0,
+        "states_deleted": 0,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "connector_id": 88,
+      "inbox": {
+        "frames_deleted": 0,
+        "states_deleted": 0,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "connector_id": 89,
+      "inbox": {
+        "frames_deleted": 0,
+        "states_deleted": 0,
+        "realtime": {
+          "streams_removed": 0,
+          "timestamp_sources_removed": 0,
+          "sequence_keys_removed": 0
+        }
+      }
+    },
+    {
+      "wellbore_id": 1273,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 1692,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1273,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1274,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1274,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1275,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1275,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1276,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1276,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1277,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1277,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1278,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1278,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1279,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1279,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1280,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1280,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1281,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1281,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1282,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1282,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1283,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1283,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1284,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1284,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1285,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1285,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1286,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 1286,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    }
+  ]
+}

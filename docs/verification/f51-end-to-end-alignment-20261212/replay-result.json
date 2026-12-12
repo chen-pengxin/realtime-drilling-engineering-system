@@ -1,0 +1,76 @@
+{
+  "at": "2026-12-12T08:50:39.318861+00:00",
+  "runs": [
+    {
+      "connector_id": 83,
+      "received": "538",
+      "duplicates": "538",
+      "invalid": "0"
+    },
+    {
+      "connector_id": 81,
+      "received": "3151",
+      "duplicates": "3151",
+      "invalid": "0"
+    },
+    {
+      "connector_id": 82,
+      "received": "406",
+      "duplicates": "406",
+      "invalid": "0"
+    },
+    {
+      "connector_id": 84,
+      "received": "539",
+      "duplicates": "539",
+      "invalid": "0"
+    },
+    {
+      "connector_id": 85,
+      "received": "653",
+      "duplicates": "653",
+      "invalid": "0"
+    },
+    {
+      "connector_id": 86,
+      "received": "406",
+      "duplicates": "406",
+      "invalid": "0"
+    }
+  ],
+  "failed_after_resume": [],
+  "deadlock_unchanged": true,
+  "new_actual_versions": 0,
+  "connectors": [
+    {
+      "connector_id": 81,
+      "status": "CONNECTED",
+      "last_error": null
+    },
+    {
+      "connector_id": 82,
+      "status": "CONNECTED",
+      "last_error": null
+    },
+    {
+      "connector_id": 83,
+      "status": "CONNECTED",
+      "last_error": null
+    },
+    {
+      "connector_id": 84,
+      "status": "CONNECTED",
+      "last_error": null
+    },
+    {
+      "connector_id": 85,
+      "status": "CONNECTED",
+      "last_error": null
+    },
+    {
+      "connector_id": 86,
+      "status": "CONNECTED",
+      "last_error": null
+    }
+  ]
+}

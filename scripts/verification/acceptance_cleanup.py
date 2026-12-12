@@ -221,7 +221,7 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
             if services and env:
                 for url in dict.fromkeys(services[name]['url'] for name in ('algorithm','prediction') if name in services):
                     try:
-                        req=urllib.request.Request(url+'/internal/experiments/reset-runtime',data=json.dumps({'wellbore_id':bore,'block_keys':exclusive_blocks}).encode(),headers={'Content-Type':'application/json','X-Connector-Token':env.get('DRILLING_CONNECTOR_TOKEN',''),'X-Algorithm-Token':env.get('DRILLING_SERVICE_TOKEN','')})
+                        req=urllib.request.Request(url+'/internal/experiments/reset-runtime',data=json.dumps({'wellbore_id':bore,'block_keys':exclusive_blocks,'clear_actual_history':True}).encode(),headers={'Content-Type':'application/json','X-Connector-Token':env.get('DRILLING_CONNECTOR_TOKEN',''),'X-Algorithm-Token':env.get('DRILLING_SERVICE_TOKEN','')})
                         with urllib.request.urlopen(req,timeout=30) as response:runtime.append(json.load(response))
                     except Exception as exc:failures.append({'wellbore_id':bore,'runtime_service':url,'runtime_error':type(exc).__name__})
         return {**report,'executed':True,'status':'PARTIAL' if failures else 'DELETED','after_counts':remaining,'protected_inputs_unchanged':before==after,'protected_inputs':after,'deleted_upload_files':removed,'cleanup_failures':failures,'runtime_cleanup':runtime}

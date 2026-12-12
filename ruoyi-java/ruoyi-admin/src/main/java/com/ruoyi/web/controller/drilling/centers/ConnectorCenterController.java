@@ -1062,7 +1062,7 @@ public class ConnectorCenterController {
                   run(wellGroupId, id, actor);
                   return null;
                 });
-        } catch (Exception e) {disableRevoked(id);}
+        } catch (Exception e) {scheduledFailure(id,e);}
         finally{scheduled.remove(id);}
       }); } catch(java.util.concurrent.RejectedExecutionException full) {scheduled.remove(id);}
     }
@@ -1135,7 +1135,21 @@ public class ConnectorCenterController {
   @jakarta.annotation.PreDestroy
   public void closeWorkers(){workers.shutdownNow();}
 
-  private void disableRevoked(Long id) {
+  void scheduledFailure(Long id,Exception failure) {
+    for(Throwable cause=failure;cause!=null;cause=cause.getCause()) {
+      if(cause instanceof org.apache.shiro.authz.AuthorizationException
+          || cause instanceof org.apache.shiro.authc.AuthenticationException) {
+        disableRevoked(id);
+        return;
+      }
+    }
+    // Transport/transaction failures must retain the enabled state and durable
+    // cursor. The next scheduled attempt resumes the checkpointed batch.
+    org.slf4j.LoggerFactory.getLogger(ConnectorCenterController.class)
+        .warn("连接器 {} 调度失败，将保留接收配置并重试",id,failure);
+  }
+
+  void disableRevoked(Long id) {
     var rows=s.jdbc.queryForList("SELECT well_group_id FROM drilling_realtime_connector WHERE connector_id=?",id);
     if(!rows.isEmpty())stopTransport(BusinessEventService.number(rows.get(0).get("well_group_id")),id);
     s.jdbc.update(

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "增斜",
+    "expected": 3151,
+    "text": "1\n\t\n独立验收区块-ACCEPT-20261212T162301-5bd809f3 / 独立验收-ACCEPT-20261212T162301-5bd809f3 / 连接器验收井-ACCEPT-20261212T162301-5bd809f3 / 验收R2-增斜\n\t\nv1\n\t\n3151\n\t\n3150.00\n\t\nREALTIME\n\t\n当前\n\t"
+  },
+  {
+    "name": "降斜",
+    "expected": 406,
+    "text": "1\n\t\n独立验收区块-ACCEPT-20261212T162301-5bd809f3 / 独立验收-ACCEPT-20261212T162301-5bd809f3 / 连接器验收井-ACCEPT-20261212T162301-5bd809f3 / 验收R2-降斜\n\t\nv1\n\t\n406\n\t\n3150.00\n\t\nREALTIME\n\t\n当前\n\t"
+  },
+  {
+    "name": "扭方位",
+    "expected": 406,
+    "text": "1\n\t\n独立验收区块-ACCEPT-20261212T162301-5bd809f3 / 独立验收-ACCEPT-20261212T162301-5bd809f3 / 连接器验收井-ACCEPT-20261212T162301-5bd809f3 / 验收R2-扭方位\n\t\nv1\n\t\n406\n\t\n3150.00\n\t\nREALTIME\n\t\n当前\n\t"
+  },
+  {
+    "name": "稳斜微调",
+    "expected": 406,
+    "text": "1\n\t\n独立验收区块-ACCEPT-20261212T162301-5bd809f3 / 独立验收-ACCEPT-20261212T162301-5bd809f3 / 连接器验收井-ACCEPT-20261212T162301-5bd809f3 / 验收R2-稳斜微调\n\t\nv1\n\t\n406\n\t\n3150.00\n\t\nREALTIME\n\t\n当前\n\t"
+  },
+  {
+    "name": "水平微调",
+    "expected": 653,
+    "text": "1\n\t\n独立验收区块-ACCEPT-20261212T162301-5bd809f3 / 独立验收-ACCEPT-20261212T162301-5bd809f3 / 连接器验收井-ACCEPT-20261212T162301-5bd809f3 / 验收R2-水平微调\n\t\nv1\n\t\n653\n\t\n5600.00\n\t\nREALTIME\n\t\n当前\n\t"
+  },
+  {
+    "name": "绕障",
+    "expected": 406,
+    "text": "1\n\t\n独立验收区块-ACCEPT-20261212T162301-5bd809f3 / 独立验收-ACCEPT-20261212T162301-5bd809f3 / 连接器验收井-ACCEPT-20261212T162301-5bd809f3 / 验收R2-绕障\n\t\nv1\n\t\n406\n\t\n3150.00\n\t\nREALTIME\n\t\n当前\n\t"
+  }
+]

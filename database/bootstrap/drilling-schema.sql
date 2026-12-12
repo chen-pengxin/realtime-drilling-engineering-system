@@ -639,6 +639,7 @@ CREATE TABLE `drilling_realtime_ingest_event` (
   KEY `fk_realtime_well` (`well_id`),
   KEY `fk_realtime_survey` (`survey_version_id`),
   KEY `idx_realtime_field_status` (`well_group_id`,`well_id`,`status`,`event_id`),
+  KEY `ix_realtime_source_event` (`well_group_id`,`well_id`,`source_name`,`event_key`),
   CONSTRAINT `fk_realtime_survey` FOREIGN KEY (`survey_version_id`) REFERENCES `drilling_trajectory_version` (`survey_version_id`),
   CONSTRAINT `fk_realtime_well` FOREIGN KEY (`well_id`) REFERENCES `drilling_well` (`well_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='实时测斜事件幂等接入与恢复记录';

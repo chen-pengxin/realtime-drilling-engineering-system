@@ -86,6 +86,30 @@ def test_realtime_tracking_caches_are_bounded():
         service.ingest("c", [{"well_id": "A", "md": 3, "inc": 1, "azi": 2}], flush=True)
 
 
+def test_stopped_connector_reset_removes_timestamp_buffer_and_sequence_without_touching_peers():
+    service = RealtimeIngestService(default_reorder_window=3)
+    record = {"well_id": "A", "md": 100, "inc": 1, "azi": 2,
+              "sequence": 1, "timestamp": "2026-12-12T00:00:00Z"}
+    target = "CONNECTOR:7:wellbore:42"
+    peer = "CONNECTOR:70:wellbore:42"
+    other_bore = "CONNECTOR:8:wellbore:43"
+    for source in (target, peer, other_bore):
+        service.ingest(source, [record])
+    counts = service.reset_connector(7)
+    assert counts == {"streams_removed": 1, "timestamp_sources_removed": 1, "sequence_keys_removed": 1}
+    assert set(service._streams) == {peer, other_bore}
+    assert set(service._station_timestamps[("A:wellbore:42", 100)]) == {peer}
+    assert set(service._last_sequences) == {(peer, "A"), (other_bore, "A")}
+    assert not service.ingest(target, [record], flush=True).duplicates
+    assert service.ingest(peer, [record], flush=True).duplicates == 1
+    service.reset_connector(7)
+    service.reset_connector(70)
+    # The remaining bore must not establish a timestamp baseline for bore 42.
+    retry = service.ingest(target, [dict(record, timestamp="2026-12-12T01:00:00Z")], flush=True)
+    assert not retry.invalid and retry.timestamp_alignment_samples == 0
+    assert service.reset_connector(999) == {"streams_removed": 0, "timestamp_sources_removed": 0, "sequence_keys_removed": 0}
+
+
 def test_sqlite_time_cursor_can_backfill_missing_interval(tmp_path, monkeypatch):
     monkeypatch.setenv("DRILLING_SQLITE_ROOT", str(tmp_path))
     path = tmp_path / "source.sqlite"

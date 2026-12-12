@@ -1,0 +1,86 @@
+[
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorCredentialVaultTest",
+    "tests": 3,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorCredentialPersistenceTest",
+    "tests": 3,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.BusinessEventLockOrderTest",
+    "tests": 1,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorReceiveRunTest",
+    "tests": 2,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorLatencyMetricsTest",
+    "tests": 2,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.RealtimeConnectorPayloadTest",
+    "tests": 6,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorSendLedgerTest",
+    "tests": 1,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorReferenceTest",
+    "tests": 13,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.RealtimeTimestampAlignmentTest",
+    "tests": 4,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorRetryPolicyTest",
+    "tests": 1,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorScheduledFailureTest",
+    "tests": 2,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.ruoyi.web.controller.drilling.centers.ConnectorScopeTest",
+    "tests": 2,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  }
+]

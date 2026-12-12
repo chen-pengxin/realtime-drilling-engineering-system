@@ -1,0 +1,26 @@
+{
+  "drilling_well": {
+    "count": 157,
+    "sha256": "1808974112147a0a5d6497ea2999ae9621d339e0c6f96dd3fdb7aa24ab8ea6cd"
+  },
+  "drilling_wellbore": {
+    "count": 157,
+    "sha256": "fc2c419684bb2834dbedfb50020c499ec31181fcbcd24e4b44549398c3f22cd2"
+  },
+  "drilling_trajectory_version": {
+    "count": 307,
+    "sha256": "4d40d42d373ffe749eef3f456a8260c328d518eb27267168e98241978aed0a5b"
+  },
+  "drilling_trajectory_station": {
+    "count": 1101248,
+    "sha256": "aadf99a1f301d1acbcc53fa68a35872bf5425c2c07b5d12e3cafe7d92f03e75b"
+  },
+  "drilling_trajectory_head": {
+    "count": 307,
+    "sha256": "c309fb920065c93347c0ad9b960569d508c7581bbd910ab8a6e702697f001834"
+  },
+  "drilling_realtime_connector": {
+    "count": 8,
+    "sha256": "4bc58987a49f9871361fea0beda62837fcba971b347a617cbe26a02369765425"
+  }
+}

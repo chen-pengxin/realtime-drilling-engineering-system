@@ -1219,7 +1219,9 @@ public class AlgorithmGatewayController
             double from=Collections.min(timedDepths)-1e-6,to=Collections.max(timedDepths)+1e-6;
             for(var row:jdbc.queryForList("SELECT source_name,md,observed_at FROM drilling_mwd_measurement WHERE well_group_id=? AND wellbore_id=? AND md BETWEEN ? AND ? AND observed_at IS NOT NULL AND source_name<>?",wellGroupId,payload.get("wellbore_id"),from,to,source))
                 alignment.seed(String.valueOf(row.get("source_name")),number(row.get("md"),0),row.get("observed_at"));
-            for(var row:jdbc.queryForList("SELECT source_name,raw_event_json FROM drilling_realtime_ingest_event WHERE well_group_id=? AND well_id=? AND source_name<>? AND source_name LIKE ? AND status IN ('PENDING','READY','COMMITTED') AND (COALESCE(JSON_EXTRACT(raw_event_json,'$.md'),JSON_EXTRACT(raw_event_json,'$.measured_depth'),JSON_EXTRACT(raw_event_json,'$.measuredDepth'))+0) BETWEEN ? AND ?",wellGroupId,wellId,source,"%:wellbore:"+payload.get("wellbore_id"),from,to)){
+            // A second source with identical geometry is deduplicated at publication,
+            // but its validated timestamp still constrains subsequent sources.
+            for(var row:jdbc.queryForList("SELECT source_name,raw_event_json FROM drilling_realtime_ingest_event WHERE well_group_id=? AND well_id=? AND source_name<>? AND source_name LIKE ? AND status IN ('PENDING','READY','COMMITTED','DUPLICATE') AND (COALESCE(JSON_EXTRACT(raw_event_json,'$.md'),JSON_EXTRACT(raw_event_json,'$.measured_depth'),JSON_EXTRACT(raw_event_json,'$.measuredDepth'))+0) BETWEEN ? AND ?",wellGroupId,wellId,source,"%:wellbore:"+payload.get("wellbore_id"),from,to)){
                 var event=SourceRegistryController.obj(row.get("raw_event_json"));
                 try{alignment.seed(String.valueOf(row.get("source_name")),eventNumber(event,"md","measured_depth","measuredDepth"),event.get("timestamp"));}catch(IllegalArgumentException ignored){}
             }

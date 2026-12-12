@@ -1,0 +1,357 @@
+{
+  "total": 5428,
+  "results": [
+    {
+      "connector_id": 81,
+      "wellbore_id": 1281,
+      "survey_version_id": 3680,
+      "quality_status": "READY",
+      "count": 3151,
+      "max_md": "3150.000000",
+      "errors": {
+        "md": 0.0,
+        "inclination": 3.552713678800501e-15,
+        "azimuth": 7.593911277581356e-08,
+        "north": 1.2825088333556778e-06,
+        "east": 2.194133685406996e-06,
+        "tvd": 2.4507871785317548e-06
+      },
+      "source_timestamp_count": 0,
+      "events": [
+        {
+          "status": "COMMITTED",
+          "n": 3151
+        }
+      ]
+    },
+    {
+      "connector_id": 82,
+      "wellbore_id": 1282,
+      "survey_version_id": 3661,
+      "quality_status": "READY",
+      "count": 406,
+      "max_md": "3150.000000",
+      "errors": {
+        "md": 0.0,
+        "inclination": 2.191932679806996e-06,
+        "azimuth": 1.9999999949504854e-06,
+        "north": 3.71028547192509e-05,
+        "east": 1.5117040447876207e-05,
+        "tvd": 1.1823866316262865e-05
+      },
+      "source_timestamp_count": 0,
+      "events": [
+        {
+          "status": "COMMITTED",
+          "n": 406
+        }
+      ]
+    },
+    {
+      "connector_id": 83,
+      "wellbore_id": 1283,
+      "survey_version_id": 3668,
+      "quality_status": "READY",
+      "count": 406,
+      "max_md": "3150.000000",
+      "errors": {
+        "md": 0.0,
+        "inclination": 7.105427357601002e-15,
+        "azimuth": 4.993133586594922e-07,
+        "north": 7.02344948422251e-07,
+        "east": 8.094064014585456e-07,
+        "tvd": 9.239038263331167e-07
+      },
+      "source_timestamp_count": 0,
+      "events": [
+        {
+          "status": "COMMITTED",
+          "n": 406
+        }
+      ]
+    },
+    {
+      "connector_id": 84,
+      "wellbore_id": 1284,
+      "survey_version_id": 3667,
+      "quality_status": "READY",
+      "count": 406,
+      "max_md": "3150.000000",
+      "errors": {
+        "md": 0.0,
+        "inclination": 3.363952671975312e-07,
+        "azimuth": 7.593911277581356e-08,
+        "north": 8.431335913883231e-07,
+        "east": 9.597315511200577e-07,
+        "tvd": 8.999802503240062e-07
+      },
+      "source_timestamp_count": 0,
+      "events": [
+        {
+          "status": "COMMITTED",
+          "n": 406
+        }
+      ]
+    },
+    {
+      "connector_id": 85,
+      "wellbore_id": 1285,
+      "survey_version_id": 3669,
+      "quality_status": "READY",
+      "count": 653,
+      "max_md": "5600.000000",
+      "errors": {
+        "md": 9.094947017729282e-13,
+        "inclination": 2.8503417581760004e-07,
+        "azimuth": 7.593911277581356e-08,
+        "north": 8.009210432646796e-07,
+        "east": 6.286367550956129e-07,
+        "tvd": 1.1460065252322238e-06
+      },
+      "source_timestamp_count": 653,
+      "events": [
+        {
+          "status": "COMMITTED",
+          "n": 653
+        }
+      ]
+    },
+    {
+      "connector_id": 86,
+      "wellbore_id": 1286,
+      "survey_version_id": 3660,
+      "quality_status": "READY",
+      "count": 406,
+      "max_md": "3150.000000",
+      "errors": {
+        "md": 0.0,
+        "inclination": 4.931640660288394e-07,
+        "azimuth": 7.593911277581356e-08,
+        "north": 6.247345822885109e-07,
+        "east": 7.937289865367347e-07,
+        "tvd": 5.615095233224565e-07
+      },
+      "source_timestamp_count": 0,
+      "events": [
+        {
+          "status": "COMMITTED",
+          "n": 406
+        }
+      ]
+    }
+  ],
+  "automation": [
+    {
+      "stage": "PREPARE",
+      "status": "FAILED",
+      "count": 1,
+      "error": "轨迹至少需要两个测点"
+    },
+    {
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "count": 95,
+      "error": null
+    },
+    {
+      "stage": "COLLISION",
+      "status": "FAILED",
+      "count": 1,
+      "error": "轨迹至少需要两个测点"
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "FAILED",
+      "count": 1,
+      "error": "轨迹至少需要两个测点"
+    },
+    {
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "count": 89,
+      "error": null
+    },
+    {
+      "stage": "PREPARE",
+      "status": "SUPERSEDED",
+      "count": 33,
+      "error": "已合并到较新的输入事件"
+    },
+    {
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "count": 10,
+      "error": null
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "count": 58,
+      "error": null
+    },
+    {
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "count": 7,
+      "error": null
+    },
+    {
+      "stage": "REPLANNING",
+      "status": "LAGGING",
+      "count": 6,
+      "error": null
+    },
+    {
+      "stage": "COLLISION",
+      "status": "LAGGING",
+      "count": 15,
+      "error": null
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "LAGGING",
+      "count": 16,
+      "error": null
+    },
+    {
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUPERSEDED",
+      "count": 4,
+      "error": null
+    },
+    {
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "LAGGING",
+      "count": 47,
+      "error": null
+    },
+    {
+      "stage": "COLLISION",
+      "status": "SUPERSEDED",
+      "count": 67,
+      "error": "已合并到较新的输入事件"
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "SUPERSEDED",
+      "count": 7,
+      "error": "已合并到较新的输入事件"
+    },
+    {
+      "stage": "LEARNING",
+      "status": "SUPERSEDED",
+      "count": 6,
+      "error": null
+    },
+    {
+      "stage": "REPLANNING",
+      "status": "SUPERSEDED",
+      "count": 3,
+      "error": null
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "WAITING_TRIGGER",
+      "count": 13,
+      "error": null
+    },
+    {
+      "stage": "REPLANNING",
+      "status": "SUCCEEDED",
+      "count": 4,
+      "error": null
+    },
+    {
+      "stage": "COLLISION",
+      "status": "WAITING_TRIGGER",
+      "count": 2,
+      "error": null
+    },
+    {
+      "stage": "REPLANNING",
+      "status": "RUNNING",
+      "count": 1,
+      "error": null
+    },
+    {
+      "stage": "REPLANNING",
+      "status": "QUEUED",
+      "count": 1,
+      "error": null
+    }
+  ],
+  "connectors": [
+    {
+      "connector_id": 81,
+      "connector_name": "验收-增斜",
+      "connector_type": "WITS_TCP",
+      "status": "CONNECTED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:44:58"
+    },
+    {
+      "connector_id": 82,
+      "connector_name": "验收-降斜",
+      "connector_type": "SERIAL",
+      "status": "CONNECTED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:44:58"
+    },
+    {
+      "connector_id": 83,
+      "connector_name": "验收-扭方位",
+      "connector_type": "WITSML_1_4_1",
+      "status": "CONNECTED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:44:53"
+    },
+    {
+      "connector_id": 84,
+      "connector_name": "验收-稳斜微调",
+      "connector_type": "WITSML_2_0",
+      "status": "CONNECTED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:44:57"
+    },
+    {
+      "connector_id": 85,
+      "connector_name": "验收-水平微调",
+      "connector_type": "SQLITE",
+      "status": "CONNECTED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:44:58"
+    },
+    {
+      "connector_id": 86,
+      "connector_name": "验收-绕障",
+      "connector_type": "WITS_TCP",
+      "status": "CONNECTED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:44:58"
+    },
+    {
+      "connector_id": 87,
+      "connector_name": "验收-时间A",
+      "connector_type": "WITSML_1_4_1",
+      "status": "DISABLED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:42:45"
+    },
+    {
+      "connector_id": 88,
+      "connector_name": "验收-时间B",
+      "connector_type": "WITSML_1_4_1",
+      "status": "DISABLED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:42:49"
+    },
+    {
+      "connector_id": 89,
+      "connector_name": "验收-时间隔离",
+      "connector_type": "WITSML_1_4_1",
+      "status": "DISABLED",
+      "last_error": null,
+      "last_heartbeat": "2026-12-12 16:42:49"
+    }
+  ]
+}

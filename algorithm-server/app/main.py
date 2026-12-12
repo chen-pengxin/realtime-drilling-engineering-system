@@ -236,7 +236,10 @@ def connector_stop(payload: dict, request: Request):
 def connector_reset(payload: dict, request: Request):
     authorize_connector_worker(request)
     from .adapters.connector_stream import reset_stream
-    return reset_stream(str(payload.get('sessionKey') or ''))
+    key = str(payload.get('sessionKey') or '')
+    result = reset_stream(key)
+    result['realtime'] = realtime_ingest.reset_connector(int(key.split(':')[1]))
+    return result
 
 
 @app.post("/internal/experiments/reset-runtime")
