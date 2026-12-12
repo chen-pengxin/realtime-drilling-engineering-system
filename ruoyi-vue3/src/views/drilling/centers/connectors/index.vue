@@ -1,6 +1,7 @@
 <template>
   <el-alert title="连接器支持持续收流及增量轮询，包括持续更新的 CSV、Excel 文件；固定文件的批量导入请在工程项目管理中进行。" type="info" :closable="false" show-icon style="margin-bottom:12px"/>
-  <CenterList ref="list" title="连接器管理" module="connectors" :types="options(kinds)" :statuses="options(['DISABLED','ENABLED','CONNECTED','RECONNECTING','ERROR'])" :action-width="210">
+  <CenterList ref="list" title="连接器管理" module="connectors" across-groups :scope-params="scopeParams" :show-well="false" :types="options(kinds)" :statuses="options(['DISABLED','ENABLED','CONNECTED','RECONNECTING','ERROR'])" :action-width="210" @reset="scopeValue=null">
+    <template #search><el-form-item label="工程范围"><el-cascader v-model="scopeValue" :options="scopeOptions" :props="{checkStrictly:true,emitPath:false}" clearable filterable placeholder="全部区块 / 井组 / 井 / 井眼" :loading="scopeLoading" style="width:320px" /></el-form-item></template>
     <template #toolbar="{selected,wellGroupId,reload}">
       <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:save']" type="primary" plain icon="Plus" :disabled="!wellGroupId" @click="open(null,wellGroupId)">新增</el-button></el-col>
       <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:save']" type="success" plain icon="VideoPlay" :disabled="!selected.length||busy||selected.some(isOfflineFile)" @click="state('enable',selected,wellGroupId,reload)">批量启用</el-button></el-col>
@@ -9,7 +10,11 @@
     </template>
     <el-table-column prop="title" label="连接器名称" min-width="170" />
     <el-table-column prop="record_type" label="类型" min-width="160"><template #default="{row}">{{ label(row.record_type) }}<el-tag v-if="isOfflineFile(row)" size="small" type="info">离线</el-tag></template></el-table-column>
+    <el-table-column prop="block_name" label="区块" min-width="130" />
+    <el-table-column prop="well_group_name" label="井组" min-width="160" />
     <el-table-column prop="well_name" label="井名" min-width="120" />
+    <el-table-column prop="wellbore_name" label="井眼" min-width="150" />
+    <el-table-column prop="endpoint_uri" label="接入地址" min-width="230" show-overflow-tooltip><template #default="{row}">{{row.endpoint_uri||(row.record_type==='SQL_SERVER'?'由 ODBC 凭据指定':'—')}}</template></el-table-column>
     <el-table-column label="接口凭据" width="110"><template #default="{row}"><el-tag :type="row.credential_configured?'success':'info'">{{row.credential_configured?'已配置':(['WITS_TCP','SERIAL','SQLITE'].includes(row.record_type)||(['CSV','EXCEL'].includes(row.record_type)&&row.file_source_mode!=='HTTP'))?'无需令牌':'未配置'}}</el-tag></template></el-table-column>
     <el-table-column prop="status" label="状态" min-width="120" sortable="custom"><template #default="{row}"><el-tag :type="statusType(row.status)">{{ label(row.status) }}</el-tag></template></el-table-column>
     <el-table-column prop="last_heartbeat" label="最后心跳" min-width="174" sortable="custom"><template #default="{row}">{{ formatTime(row.last_heartbeat) }}</template></el-table-column>
@@ -21,6 +26,7 @@
       <el-form-item label="连接器名称" prop="name"><el-input v-model="form.name" maxlength="128" /></el-form-item>
       <el-form-item label="模拟钻头配置"><el-button @click="openSimulator">从模拟钻头读取</el-button><div class="connection-help">按钻头名称选择实际接口参数，所属井与井眼保留当前选择；确认保存后生效。</div></el-form-item>
       <el-form-item label="类型" prop="type"><el-select v-model="form.type" @change="onTypeChange"><el-option v-for="x in options(kinds)" :key="x.value" :value="x.value" :label="x.label" /></el-select></el-form-item>
+      <el-form-item label="所属井组" required><el-select v-model="wellGroupId" filterable :disabled="!!form.id" @change="changeFormGroup"><el-option v-for="group in wellGroups" :key="group.well_group_id" :value="Number(group.well_group_id)" :label="`${group.block_name} / ${group.well_group_name}`" /></el-select></el-form-item>
       <el-form-item v-if="isFilePolling" label="文件来源"><el-select v-model="form.config.fileSourceMode"><el-option label="服务器目录" value="DIRECTORY"/><el-option label="HTTP(S) 文件列表" value="HTTP"/></el-select></el-form-item>
       <el-form-item label="接入方式"><div><el-tag>{{ guidance.mode }}</el-tag><div class="connection-help">{{ guidance.address }}</div></div></el-form-item>
       <el-form-item label="所属井" prop="wellId"><el-select v-model="form.wellId" filterable><el-option v-for="w in wells" :key="w.well_id" :value="w.well_id" :label="w.well_name" /></el-select></el-form-item>
@@ -72,10 +78,13 @@
 <script setup>
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
-import {computed,onUnmounted,ref,watch} from 'vue'
+import {computed,onMounted,onUnmounted,ref,watch} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {centerAction,centerGet,connectorRuns} from '@/api/drillingCenters'
 import {listWellbores} from '@/api/drillingRegistry'
+import {listWells} from '@/api/drillingWellGroup'
+import {catalogTree} from '@/api/engineeringLibrary'
+import {connectorScopeOptions,connectorScopeParams,connectorGroups} from './connectorScope'
 import {useDrillingContext} from '../../composables/useDrillingContext'
 import CenterList from '../shared/CenterList.vue'
 import RecordDetails from '../shared/RecordDetails.vue'
@@ -85,7 +94,10 @@ import {simulatorSettings} from '@/api/drillingCenters'
 import {applySenderSettings,credentialForSave} from './simulatorSettings'
 const kinds=['WITS_TCP','SERIAL','WITSML_1_4_1','WITSML_2_0','SQL_SERVER','SQLITE','CSV','EXCEL']
 const isOfflineFile=row=>['CSV','EXCEL'].includes(row.record_type)&&!['DIRECTORY','HTTP'].includes(row.file_source_mode)
-const {wells}=useDrillingContext(),list=ref(),formRef=ref(),visible=ref(false),saving=ref(false),busy=ref(false),formLoading=ref(false),detail=ref(null),wellbores=ref([]),wellGroupId=ref()
+const {wellGroups}=useDrillingContext(),wells=ref([]),list=ref(),formRef=ref(),visible=ref(false),saving=ref(false),busy=ref(false),formLoading=ref(false),detail=ref(null),wellbores=ref([]),wellGroupId=ref()
+const scopeValue=ref(null),scopeNodes=ref([]),scopeLoading=ref(false)
+const scopeOptions=computed(()=>connectorScopeOptions(scopeNodes.value)),scopeParams=computed(()=>connectorScopeParams(scopeValue.value))
+onMounted(async()=>{scopeLoading.value=true;try{scopeNodes.value=await catalogTree()||[]}catch{ElMessage.error('工程范围读取失败，请刷新重试')}finally{scopeLoading.value=false}})
 const defaults=()=>({id:null,name:'',type:'WITS_TCP',wellId:null,endpoint:'',credential:'',credentialRef:'',clearCredential:false,config:{wellboreId:null,pollSeconds:1,timeoutSeconds:5,batchSize:500,reorderWindow:3,baudrate:9600,table:'',mdColumn:'md',incColumn:'inclination',aziColumn:'azimuth',timestampColumn:'',backfillOnReconnect:false,fileSourceMode:'DIRECTORY',fileUrls:[],filePattern:'',csvEncoding:'utf-8-sig',sheetName:'',trajectoryUid:'',wellUid:'',wellboreUid:'',witsmlProtocol:'XML_HTTP',objectUri:'',wireFormat:'WITS0',northReference:'TRUE_NORTH',witsItems:{md:'0708',inclination:'0713',azimuth:'0715'},lengthUnit:'m',angleUnit:'deg'}})
 const authenticationMode=ref('BEARER'),accessToken=ref('')
 const isHttpCredential=computed(()=>form.value.type.startsWith('WITSML')||(isFilePolling.value&&form.value.config.fileSourceMode==='HTTP'))
@@ -99,11 +111,13 @@ const needsCredential=computed(()=>form.value.type==='SQL_SERVER'||form.value.ty
 const fileUrlsText=computed({get:()=>Array.isArray(form.value.config.fileUrls)?form.value.config.fileUrls.join('\n'):'',set:value=>{form.value.config.fileUrls=value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}})
 const guidance=computed(()=>connectorGuidance(form.value.type,form.value.config.witsmlProtocol,form.value.config.fileSourceMode))
 watch(()=>form.value.config.timestampColumn,value=>{if(!String(value||'').trim())form.value.config.backfillOnReconnect=false})
-async function open(row,id){wellGroupId.value=id;form.value=defaults();authenticationMode.value='BEARER';accessToken.value='';visible.value=true;formLoading.value=true;try{wellbores.value=await listWellbores(id);if(row){const r=await centerGet('connectors',id,row.record_key);form.value={...defaults(),id:r.connector_id,name:r.connector_name,type:r.connector_type,wellId:r.well_id,endpoint:r.endpoint_uri||'',credentialConfigured:r.credentialConfigured,credentialRef:'',config:{...defaults().config,...r.config}}}}finally{formLoading.value=false}}
+let groupRevision=0,openRevision=0
+async function changeFormGroup(id){const revision=++groupRevision;form.value.wellId=null;form.value.config.wellboreId=null;wells.value=[];wellbores.value=[];formLoading.value=true;try{const [wellRows,boreRows]=await Promise.all([listWells(id),listWellbores(id)]);if(revision!==groupRevision)return false;wells.value=wellRows;wellbores.value=boreRows;return true}finally{if(revision===groupRevision)formLoading.value=false}}
+async function open(row,id){const revision=++openRevision;wellGroupId.value=row?.well_group_id||id;form.value=defaults();authenticationMode.value='BEARER';accessToken.value='';visible.value=true;formLoading.value=true;try{if(!await changeFormGroup(wellGroupId.value)||revision!==openRevision||!visible.value)return;if(row){const r=await centerGet('connectors',wellGroupId.value,row.record_key);if(revision!==openRevision||!visible.value)return;form.value={...defaults(),id:r.connector_id,name:r.connector_name,type:r.connector_type,wellId:r.well_id,endpoint:r.endpoint_uri||'',credentialConfigured:r.credentialConfigured,credentialRef:'',config:{...defaults().config,...r.config}}}}finally{if(revision===openRevision)formLoading.value=false}}
 function onTypeChange(type){form.value.clearCredential=!!form.value.credentialConfigured;accessToken.value='';form.value.credential='';form.value.credentialRef='';form.value.config.witsmlProtocol='XML_HTTP';form.value.config.wireFormat=type==='SERIAL'?'WITS1':'WITS0';form.value.config.northReference=['SERIAL','WITS_TCP'].includes(type)?'TRUE_NORTH':'GRID_NORTH'}
 async function save(){if(!await formRef.value.validate().catch(()=>false))return;let payload;try{payload=credentialForSave(form.value,isHttpCredential.value?authenticationMode.value:'HEADER',accessToken.value)}catch(error){ElMessage.warning(error.message);return}saving.value=true;try{await centerAction('connectors',wellGroupId.value,'',payload);visible.value=false;accessToken.value='';form.value.credential='';ElMessage.success('连接器已保存');await list.value.load()}finally{saving.value=false}}
-async function state(action,rows,id,reload){try{await ElMessageBox.confirm(`确认${action==='enable'?'启用':'停用'}所选 ${rows.length} 个连接器？`,'操作确认',{type:'warning'});busy.value=true;await centerAction('connectors',id,'state',{action,ids:rows.map(x=>x.record_key)});ElMessage.success('状态已更新');await reload()}catch(e){if(!['cancel','close'].includes(e))console.error(e)}finally{busy.value=false}}
-async function poll(rows,id,reload){busy.value=true;try{const r=await centerAction('connectors',id,'poll',{ids:rows.map(x=>x.record_key)});const failures=r.results.filter(x=>!['SUCCESS','OBSERVING','NO_DATA'].includes(x.outcome));if(failures.length)ElMessage.warning(`${failures.length} 个连接器未完成读取，请查看状态及接入记录`);else ElMessage.success('读取完成');await reload()}finally{busy.value=false}}
+async function state(action,rows,id,reload){try{await ElMessageBox.confirm(`确认${action==='enable'?'启用':'停用'}所选 ${rows.length} 个连接器？`,'操作确认',{type:'warning'});busy.value=true;for(const [group,ids] of connectorGroups(rows,id))await centerAction('connectors',group,'state',{action,ids});ElMessage.success('状态已更新');await reload()}catch(e){if(!['cancel','close'].includes(e))console.error(e)}finally{busy.value=false}}
+async function poll(rows,id,reload){busy.value=true;try{const results=[];for(const [group,ids] of connectorGroups(rows,id)){const r=await centerAction('connectors',group,'poll',{ids});results.push(...r.results)}const failures=results.filter(x=>!['SUCCESS','OBSERVING','NO_DATA'].includes(x.outcome));if(failures.length)ElMessage.warning(`${failures.length} 个连接器未完成读取，请查看状态及接入记录`);else ElMessage.success('读取完成');await reload()}finally{busy.value=false}}
 const runRows=ref([]),runTotal=ref(0),runPage=ref(1),runSize=ref(20),runScope=ref(null)
 async function loadRuns(){const scope=runScope.value;if(!scope)return;const page=await connectorRuns(scope.field,scope.id,{pageNum:runPage.value,pageSize:runSize.value});if(runScope.value!==scope)return;runRows.value=page.rows;runTotal.value=page.total}
 async function show(row,id){runScope.value={field:id,id:row.record_key};runPage.value=1;runRows.value=[];runTotal.value=0;const data=await centerGet('connectors',id,row.record_key);delete data.runs;detail.value=data;await loadRuns()}

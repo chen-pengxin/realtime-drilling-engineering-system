@@ -1,6 +1,7 @@
 import threading
 import time
 import uuid
+import pytest
 
 from websockets.sync.server import serve
 from app.adapters.witsml_etp import MAX_BYTES, Store, encode,decode,resource
@@ -16,7 +17,7 @@ def test_etp_negotiates_and_transfers_schema_valid_f1a_data():
     stations=[{k:float(v) for k,v in row.items()} for row in csv.DictReader((Path(__file__).parent/'fixtures/volve_15_9_f_1_a.csv').open())]
     uid=str(uuid.uuid4());uri='eml:///witsml20.Trajectory('+uid+')'
     raw,_,_=export_data(compute_minimum_curvature(stations),'witsml20',metadata={'trajectory_uuid':uid})
-    operations=[];errors=[]
+    operations=[];errors=[];transferred=[]
     def handle(peer):
         try:
             header,body=decode(peer.recv(timeout=3));assert (header['protocol'],header['messageType'])==(0,1)
@@ -26,7 +27,9 @@ def test_etp_negotiates_and_transfers_schema_valid_f1a_data():
                 'supportedProtocols':[{'protocol':4,'protocolVersion':{'major':1,'minor':2,'revision':0,'patch':0},'role':'store','protocolCapabilities':{}}],
                 'supportedDataObjects':[{'qualifiedType':'witsml20.Trajectory','dataObjectCapabilities':{}}],
                 'currentDateTime':time.time_ns()//1000,'earliestRetainedChangeTime':0},2,header['messageId']))
-            header,body=decode(peer.recv(timeout=3));operations.append(header['messageType'])
+            # Schema validation before sending can take longer than 3 seconds
+            # on a cold schema cache; this test checks protocol transfer.
+            header,body=decode(peer.recv(timeout=30));operations.append(header['messageType'])
             if header['messageType']==1:
                 assert body['uris']['trajectory']==uri
                 # Exercise chunked objects as well as core session negotiation.
@@ -45,7 +48,10 @@ def test_etp_negotiates_and_transfers_schema_valid_f1a_data():
                         pieces.append(chunk['data'])
                         if chunk['final']:break
                     received=b''.join(pieces)
-                assert validate_xml(received)['valid']
+                # Keep the test peer's wire response inside the client's
+                # operation deadline. Full schema validation is checked below
+                # after the exchange, including the reassembled chunked object.
+                transferred.append(received)
                 peer.send(encode(4,9,{'success':{'trajectory':{'createdContainedObjectUris':[],'deletedContainedObjectUris':[]}}},4,header['messageId']))
             header,_=decode(peer.recv(timeout=3));assert header['messageType']==5
         except BaseException as exc:errors.append(exc)
@@ -63,3 +69,12 @@ def test_etp_negotiates_and_transfers_schema_valid_f1a_data():
         finally:server.shutdown();worker.join(2)
     assert not errors,errors
     assert operations==[1,2,2]
+    assert len(transferred)==2
+    from app.adapters.witsml_pds import stations_from_witsml
+    written=stations_from_witsml(transferred[0])
+    assert len(written)==len(stations)
+    for actual,expected in zip(written,stations):
+        for key in ('md','inclination','azimuth','tvd','north','east'):
+            assert actual[key]==pytest.approx(expected[key],abs=1e-6)
+    assert transferred[1]==large_raw
+    assert all(validate_xml(document)['valid'] for document in transferred)

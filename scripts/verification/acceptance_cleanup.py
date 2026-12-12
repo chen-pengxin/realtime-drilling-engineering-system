@@ -29,6 +29,21 @@ def connect_local():
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module.connect()
 
+def upload_profile(env=None,override=None):
+    configured=(env or {}).get('RUOYI_PROFILE')
+    profile=Path(override or configured or ROOT/'.local-runtime/uploadPath').resolve()
+    external=not profile.is_relative_to(ROOT)
+    if profile==Path(profile.anchor) or (external and (override is not None or not configured)):
+        raise ValueError('上传目录不是项目目录或服务配置的上传目录，拒绝清理')
+    return profile,external
+
+def upload_target(profile,object_key,gid,external=False):
+    target=(profile/object_key).resolve()
+    allowed=profile/'drilling-files'/str(gid) if external else profile
+    if not target.is_relative_to(allowed) or target==allowed:
+        raise ValueError('上传对象路径越界')
+    return target
+
 def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload_root=None):
     validate_run(run_id)
     def q(sql,args=()):
@@ -147,13 +162,11 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
                 result[table]={'count':n,'sha256':h.hexdigest()}
             return result
         files=[]
-        profile=Path(upload_root or (env or {}).get('RUOYI_PROFILE',ROOT/'.local-runtime/uploadPath')).resolve()
-        if not profile.is_relative_to(ROOT):raise ValueError('上传目录位于项目外，拒绝清理')
+        profile,external_profile=upload_profile(env,upload_root)
         if 'object_key' in columns['data_file']:
             for where,args in each_batch('data_file'):
                 for row in q('SELECT file_id,object_key FROM data_file WHERE '+where,args):
-                    target=(profile/row['object_key']).resolve()
-                    if not target.is_relative_to(profile):raise ValueError('上传对象路径越界')
+                    target=upload_target(profile,row['object_key'],gid,external_profile)
                     shared=q('SELECT file_id FROM data_file WHERE object_key=%s',(row['object_key'],))
                     if any((item['file_id'],) not in selected['data_file'] for item in shared):raise ValueError('上传对象仍被其他文件记录使用，拒绝删除')
                     files.append((row['file_id'],target))
@@ -189,7 +202,8 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
         for connector in sorted(row[0] for row in selected['drilling_realtime_connector']):
             if services and env:
                 try:
-                    request=urllib.request.Request(services['algorithm']['url']+'/internal/connectors/reset',data=json.dumps({'sessionKey':str(gid)+':'+str(connector)}).encode(),headers={'Content-Type':'application/json','X-Connector-Token':env.get('DRILLING_CONNECTOR_TOKEN',''),'X-Algorithm-Token':env.get('DRILLING_SERVICE_TOKEN','')})
+                    connector_url=(services.get('connector') or services['algorithm'])['url']
+                    request=urllib.request.Request(connector_url+'/internal/connectors/reset',data=json.dumps({'sessionKey':str(gid)+':'+str(connector)}).encode(),headers={'Content-Type':'application/json','X-Connector-Token':env.get('DRILLING_CONNECTOR_TOKEN',''),'X-Algorithm-Token':env.get('DRILLING_SERVICE_TOKEN','')})
                     with urllib.request.urlopen(request,timeout=30) as response:runtime.append({'connector_id':connector,'inbox':json.load(response)})
                 except Exception as exc:failures.append({'connector_id':connector,'runtime_error':type(exc).__name__})
         for bore in sorted(owner_sets['wellbore_id']):

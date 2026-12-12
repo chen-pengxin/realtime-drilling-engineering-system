@@ -130,6 +130,7 @@ class RealtimeConnectorPayloadTest {
       assertEquals("CONNECTOR:7:wellbore:42",forwarded.get("source"));
       assertEquals("BUFFERED",result.get("persistence_status"));
       assertEquals(0,result.get("gateway_invalid_count"));
+      assertEquals(0,result.get("timestamp_alignment_samples"));
       assertEquals(42L,input.get("wellbore_id"));
     } finally { server.stop(0); }
   }

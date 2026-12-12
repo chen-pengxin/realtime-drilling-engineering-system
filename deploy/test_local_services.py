@@ -12,6 +12,20 @@ SPEC.loader.exec_module(local_services)
 
 
 class ConnectorCredentialKeyTest(unittest.TestCase):
+    def test_local_sqlite_roots_survive_start_without_replacing_existing_scope(self):
+        with tempfile.TemporaryDirectory() as temp:
+            runtime=Path(temp);published=runtime/'published';published.mkdir()
+            path=runtime/'connector-sqlite-roots.json'
+            import json
+            path.write_text(json.dumps([str(published)]))
+            env={'DRILLING_SQLITE_ROOT':str(runtime/'uploads'),'DRILLING_SQLITE_EXTRA_ROOTS':str(runtime/'other')}
+            local_services.connector_sqlite_roots(env,runtime)
+            self.assertEqual(str(runtime/'uploads'),env['DRILLING_SQLITE_ROOT'])
+            self.assertEqual([str(runtime/'other'),str(published.resolve())],env['DRILLING_SQLITE_EXTRA_ROOTS'].split(os.pathsep))
+            for invalid in (['/'],[str(runtime/'absent')],'invalid',[1]):
+                path.write_text(json.dumps(invalid))
+                with self.assertRaises(ValueError):local_services.connector_sqlite_roots({},runtime)
+
     def test_split_roles_keep_state_owners_and_direct_planning_to_collision(self):
         source={'DRILLING_SERVICE_TOKEN':'private-test','TRAINING_STATE_FILE':'training.json',
                 'PREDICTION_STATE_FILE':'prediction.json','TRAINING_QUEUE_ENABLED':'true'}

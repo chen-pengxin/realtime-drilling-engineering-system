@@ -33,11 +33,16 @@ public class ConnectorCenterController {
   public static final String SOURCE =
       """
       SELECT CAST(c.connector_id AS CHAR) record_key,c.connector_id record_id,c.well_group_id,c.well_id,w.well_name,
+        f.block_id,b.block_name,f.well_group_name,wb.wellbore_id,wb.wellbore_name,
         c.connector_name title,c.connector_type record_type,c.endpoint_uri,c.status,c.last_heartbeat,c.last_error,
         JSON_UNQUOTE(JSON_EXTRACT(c.config_json,'$.fileSourceMode')) file_source_mode,
         c.create_by operator,c.create_time created_at,c.update_time,
         IF(c.credential_ref IS NULL OR c.credential_ref='',FALSE,TRUE) credential_configured
         FROM drilling_realtime_connector c LEFT JOIN drilling_well w ON w.well_id=c.well_id
+        JOIN drilling_well_group f ON f.well_group_id=c.well_group_id
+        JOIN drilling_block b ON b.block_id=f.block_id
+        LEFT JOIN drilling_wellbore wb ON wb.wellbore_id=CAST(JSON_UNQUOTE(JSON_EXTRACT(c.config_json,'$.wellboreId')) AS UNSIGNED)
+        WHERE f.status='0' AND b.status='0'
       """;
   private final BusinessCenterSupport s;
   private final BusinessEventService events;
@@ -119,8 +124,8 @@ public class ConnectorCenterController {
   @GetMapping
   @RequiresPermissions("drilling:connectors:list")
   public Map<String, Object> list(
-      @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
-    return s.page(
+      @RequestParam(required=false) Long wellGroupId, @RequestParam Map<String, String> p) {
+    return s.visiblePage(
         SOURCE,
         wellGroupId,
         p,
@@ -132,7 +137,9 @@ public class ConnectorCenterController {
             "status",
             "q.status",
             "wellId",
-            "q.well_id"),
+            "q.well_id",
+            "blockId","q.block_id",
+            "wellboreId","q.wellbore_id"),
         Map.of(
             "created_at",
             "q.created_at",
@@ -843,7 +850,7 @@ public class ConnectorCenterController {
       timings.put("memory_24h_baseline_available",memoryBaseline!=null);
       timings.put("memory_24h_baseline_age_ms",memoryBaselineAgeMs);
       Object skew=result.get("timestamp_skew_ms");
-      int alignmentSamples=integer(result.get("timestamp_alignment_samples"),0,0,2_000_000);
+      int alignmentSamples=metricCount(result.get("timestamp_alignment_samples"));
       timings.put("memory_metric_source",memorySource);
       timings.put("received_count",receivedCount);
       timings.put("expected_count",expectedCount);
@@ -886,12 +893,18 @@ public class ConnectorCenterController {
     } catch (Exception e) {
       if (e instanceof InterruptedException) Thread.currentThread().interrupt();
       if(e instanceof ConnectorRunLease.Lost||lease==null)return Map.of("id",id,"outcome","BUSY");
+      var c = load(wellGroupId, id);
+      // Closing the transport is part of an explicit disable. An in-flight
+      // operation interrupted by that close must not recreate a failure alert.
+      if ("DISABLED".equals(c.get("status"))) return Map.of("id",id,"outcome","DISABLED");
+      org.slf4j.LoggerFactory.getLogger(ConnectorCenterController.class)
+          .warn("连接器 {} 接入失败，异常类型 {}，位置 {}",id,e.getClass().getName(),
+              e.getStackTrace().length==0?"unknown":e.getStackTrace()[0]);
       if(e instanceof org.springframework.dao.DataAccessException)
         org.slf4j.LoggerFactory.getLogger(ConnectorCenterController.class)
             .error("连接器 {} 接入事务失败",id,e);
       String message = "接入失败（" + e.getClass().getSimpleName() + "），请检查服务、协议、凭据引用及基线测斜版本";
       if(e instanceof IllegalArgumentException && Set.of("基线测斜版本缺少子午线收敛角，请先核对测量参数","基线测斜版本缺少磁偏角，请先核对测量参数","接入井眼尚未建立实钻基线").contains(e.getMessage()))message=e.getMessage();
-      var c = load(wellGroupId, id);
       Map<String, Object> cursor = object(c.get("cursor_json"));
       int failures = integer(cursor.get("failures"), 0, 0, 1000000) + 1;
       cursor.put("failures", failures);

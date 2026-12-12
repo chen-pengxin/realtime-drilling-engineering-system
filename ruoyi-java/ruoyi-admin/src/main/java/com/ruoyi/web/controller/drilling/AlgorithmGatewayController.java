@@ -340,7 +340,7 @@ public class AlgorithmGatewayController
         result.put("duplicate_events", number(result.get("duplicates"), 0.0) + inputCounts.duplicates());
         result.put("gateway_invalid_count", inputCounts.invalid());
         result.put("gateway_out_of_order_count",inputCounts.late());
-        result.put("timestamp_alignment_samples",number(result.get("timestamp_alignment_samples"),0)+inputCounts.alignmentSamples());
+        result.put("timestamp_alignment_samples",realtimeCount(result.get("timestamp_alignment_samples"))+inputCounts.alignmentSamples());
         if(inputCounts.alignmentSamples()>0)result.put("timestamp_skew_ms",Math.max(number(result.get("timestamp_skew_ms"),0),inputCounts.timestampSkewMs()));
         result.put("persisted_survey_version_id", committedVersion);
         result.put("persistence_status", accepted.isEmpty() ? "BUFFERED" :
@@ -355,6 +355,15 @@ public class AlgorithmGatewayController
         if(!(payload.get("_connector_lease") instanceof Map<?,?> lease))return;
         if(jdbc.queryForList("SELECT connector_id FROM drilling_realtime_connector WHERE connector_id=? AND well_group_id=? AND run_owner=? AND run_lease_until>CURRENT_TIMESTAMP(3) FOR SHARE",lease.get("id"),wellGroupId,lease.get("owner")).isEmpty())
             throw new com.ruoyi.web.controller.drilling.centers.ConnectorRunLease.Lost();
+    }
+
+    private static int realtimeCount(Object value) {
+        if(value==null)return 0;
+        if(value instanceof Number n) {
+            double count=n.doubleValue();
+            if(Double.isFinite(count)&&count>=0&&count<=2_000_000&&count==Math.rint(count))return (int)count;
+        }
+        throw new IllegalArgumentException("接入计数必须为非负整数");
     }
 
     /** Backfill a missing design audit from immutable plan/version data. Never

@@ -10,6 +10,24 @@ spec=importlib.util.spec_from_file_location('acceptance_cleanup',ROOT/'scripts/v
 cleanup=importlib.util.module_from_spec(spec);spec.loader.exec_module(cleanup)
 RUN='ACCEPT-20261211T010101-abcd1234'
 
+def test_external_uploads_require_configured_profile_and_exact_group(tmp_path):
+    profile,external=cleanup.upload_profile({'RUOYI_PROFILE':str(tmp_path)})
+    assert external
+    assert cleanup.upload_target(profile,'drilling-files/111/source.csv',111,external)==tmp_path/'drilling-files/111/source.csv'
+    for key in ('drilling-files/112/source.csv','drilling-files/111/../112/source.csv','other.csv','/tmp/outside.csv'):
+        with pytest.raises(ValueError,match='越界'):
+            cleanup.upload_target(profile,key,111,external)
+    with pytest.raises(ValueError,match='拒绝清理'):
+        cleanup.upload_profile({'RUOYI_PROFILE':str(tmp_path)},override=tmp_path)
+    with pytest.raises(ValueError,match='拒绝清理'):
+        cleanup.upload_profile({'RUOYI_PROFILE':'/'})
+
+def test_external_upload_symlink_escape_is_rejected(tmp_path):
+    profile=tmp_path/'uploads';group=profile/'drilling-files/111';group.mkdir(parents=True)
+    (group/'escape').symlink_to(tmp_path,target_is_directory=True)
+    with pytest.raises(ValueError,match='越界'):
+        cleanup.upload_target(profile,'drilling-files/111/escape/outside.csv',111,True)
+
 @pytest.fixture
 def isolated(monkeypatch):
     if os.getenv('ACCEPTANCE_MYSQL_TEST')!='1':pytest.skip('explicit isolated MySQL test required')

@@ -13,6 +13,19 @@ STATE=RUNTIME/'services.json'
 
 ROLE_PORTS={'collision':8000,'parsing':8001,'connector':8002,'prediction':8003,'planning':8004,'training':8005}
 
+def connector_sqlite_roots(env, runtime):
+    """Load explicitly authorized local source directories on every start."""
+    path=runtime/'connector-sqlite-roots.json'
+    if not path.exists():return
+    roots=json.loads(path.read_text())
+    if not isinstance(roots,list) or any(not isinstance(root,str) or not Path(root).is_absolute() or os.pathsep in root for root in roots):
+        raise ValueError('SQLite source roots must be a list of absolute directory paths')
+    resolved=[str(Path(root).resolve()) for root in roots]
+    if any(root==str(Path(root).anchor) or not Path(root).is_dir() for root in resolved):
+        raise ValueError('SQLite source roots must be existing, specific directories')
+    existing=[root for root in env.get('DRILLING_SQLITE_EXTRA_ROOTS','').split(os.pathsep) if root]
+    env['DRILLING_SQLITE_EXTRA_ROOTS']=os.pathsep.join(dict.fromkeys([*existing,*resolved]))
+
 def role_commands(env,ports=None):
     """Independent local processes using the same authenticated HTTP contracts."""
     ports=ports or ROLE_PORTS
@@ -162,6 +175,7 @@ def main():
         subprocess.run(['npm','run','build:prod'],cwd=ROOT/'ruoyi-vue3',check=True)
     if not jar.exists():raise SystemExit('Java jar missing; run start --build.')
     env=dict(os.environ)
+    connector_sqlite_roots(env,RUNTIME)
     password=env.get('SPRING_DATASOURCE_DRUID_MASTER_PASSWORD') or env.get('MYSQL_PASSWORD')
     if not password:
         if not sys.stdin.isatty():raise SystemExit('Set MYSQL_PASSWORD or SPRING_DATASOURCE_DRUID_MASTER_PASSWORD.')
