@@ -24,7 +24,6 @@
   <ResizableDialog v-model="visible" :title="form.id?'修改连接器':'新增连接器'" width="760px" class="drilling-dialog" :close-on-click-modal="false" @closed="accessToken='';form.credential='';form.credentialRef=''">
     <el-form ref="formRef" :model="form" :rules="rules" label-width="140px" v-loading="formLoading">
       <el-form-item label="连接器名称" prop="name"><el-input v-model="form.name" maxlength="128" /></el-form-item>
-      <el-form-item label="模拟钻头配置"><el-button @click="openSimulator">从模拟钻头读取</el-button><div class="connection-help">按钻头名称选择实际接口参数，所属井与井眼保留当前选择；确认保存后生效。</div></el-form-item>
       <el-form-item label="类型" prop="type"><el-select v-model="form.type" @change="onTypeChange"><el-option v-for="x in options(kinds)" :key="x.value" :value="x.value" :label="x.label" /></el-select></el-form-item>
       <el-form-item label="所属井组" required><el-select v-model="wellGroupId" filterable :disabled="!!form.id" @change="changeFormGroup"><el-option v-for="group in wellGroups" :key="group.well_group_id" :value="Number(group.well_group_id)" :label="`${group.block_name} / ${group.well_group_name}`" /></el-select></el-form-item>
       <el-form-item v-if="isFilePolling" label="文件来源"><el-select v-model="form.config.fileSourceMode"><el-option label="服务器目录" value="DIRECTORY"/><el-option label="HTTP(S) 文件列表" value="HTTP"/></el-select></el-form-item>
@@ -40,7 +39,7 @@
         <el-form-item label="文件轮询说明"><div class="connection-help">每轮最多并行检查 4 个文件，循环覆盖全部来源；单文件上限 8 MiB，单文件最多 100000 行，Excel 解压后上限 32 MiB。未变化文件跳过解析，新测点增量接入；历史测点修订会停止该文件推进并报告异常。源文件写入失败或解析失败时，下轮自动重试。</div></el-form-item>
       </template>
       <el-form-item v-if="isHttpCredential" label="接口认证方式"><el-radio-group v-model="authenticationMode"><el-radio value="BEARER">访问令牌</el-radio><el-radio value="HEADER">完整认证请求头</el-radio></el-radio-group></el-form-item>
-      <el-form-item v-if="isHttpCredential&&authenticationMode==='BEARER'" label="数据接口访问令牌"><el-input v-model="accessToken" type="password" autocomplete="new-password" show-password maxlength="2000" :placeholder="form.credentialConfigured?'已配置；留空保留原凭据':'填写数据接口要求的令牌，不含 Bearer 前缀'"/><div class="connection-help">保存时自动生成 Bearer 认证请求头并加密存储。此处用于数据接口，不是模拟器管理服务令牌。</div></el-form-item>
+      <el-form-item v-if="isHttpCredential&&authenticationMode==='BEARER'" label="数据接口访问令牌"><el-input v-model="accessToken" type="password" autocomplete="new-password" show-password maxlength="2000" :placeholder="form.credentialConfigured?'已配置；留空保留原凭据':'填写数据接口要求的令牌，不含 Bearer 前缀'"/><div class="connection-help">保存时自动生成 Bearer 认证请求头并加密存储。</div></el-form-item>
       <el-form-item v-if="needsCredential&&(!isHttpCredential||authenticationMode==='HEADER')" :label="guidance.credentialLabel"><el-input v-model="form.credential" type="password" autocomplete="new-password" show-password :placeholder="form.credentialConfigured?'已配置；留空保留原凭据':guidance.credentialPlaceholder" maxlength="2048" /><div class="connection-help">{{ guidance.credentialHelp }} 输入后加密保存；与环境变量引用二选一。</div></el-form-item>
       <el-form-item v-if="needsCredential" label="凭据环境变量"><el-input v-model="form.credentialRef" :placeholder="form.credentialConfigured?'已配置；留空保留原引用':form.type==='SQL_SERVER'?'env:DRILLING_SQLSERVER_CONNECTION':'env:DRILLING_SOURCE_PASSWORD'" maxlength="104" /><div class="connection-help">引用 Java 服务进程的环境变量，值的格式与上方凭据相同。</div><el-checkbox v-if="form.credentialConfigured" v-model="form.clearCredential">清除原凭据</el-checkbox></el-form-item>
       <el-form-item v-if="form.type.startsWith('WITSML')" label="连接协议"><el-select v-model="form.config.witsmlProtocol"><el-option label="HTTP/XML（轮询）" value="XML_HTTP"/><el-option v-if="form.type==='WITSML_1_4_1'" label="Store SOAP（轮询）" value="SOAP"/><el-option v-if="form.type==='WITSML_2_0'" label="ETP 1.2 Store（轮询）" value="ETP12"/></el-select></el-form-item>
@@ -68,11 +67,6 @@
       <el-form-item label="读取参数说明"><div class="connection-help">间隔默认 1 s：流式连接按此周期提取已收到的记录，不重复建立连接；轮询来源按此周期读取更新。超时默认 5 s；每批默认 500 条，最多 2000 条。乱序窗口默认 3 m，按测深处理，不是等待秒数；井深回退的乱序测点自动隔离并标注，不写入正式轨迹。</div></el-form-item>
     </el-form><template #footer><el-button @click="visible=false">取消</el-button><el-button type="primary" :loading="saving" @click="save">确定</el-button></template>
   </ResizableDialog>
-  <ResizableDialog v-model="simulatorVisible" title="读取模拟钻头配置" width="850px" :close-on-click-modal="false" @closed="simulatorToken='';simulatorRows=[]">
-    <el-form label-width="160px"><el-form-item label="模拟器管理服务"><el-input v-model="simulatorAddress" placeholder="http://127.0.0.1:18800"/></el-form-item><el-form-item label="管理服务访问令牌"><el-input v-model="simulatorToken" type="password" autocomplete="new-password" show-password placeholder="填写模拟器首页相同的管理服务令牌；未启用认证时可留空"/><div class="connection-help">仅本次读取使用，不保存到连接器，也不会用作数据接口凭据。</div></el-form-item><el-form-item><el-button type="primary" :loading="simulatorLoading" @click="readSimulator">读取配置</el-button></el-form-item></el-form>
-    <el-table :data="simulatorRows" max-height="360"><el-table-column prop="name" label="钻头名称" min-width="160"/><el-table-column label="接口类型" min-width="150"><template #default="{row}">{{label(row.type)}}</template></el-table-column><el-table-column prop="endpoint" label="实际接入地址" min-width="220" show-overflow-tooltip/><el-table-column label="操作" width="90"><template #default="{row}"><el-button link type="primary" :disabled="!row.ready" @click="applySimulator(row)">带入配置</el-button></template></el-table-column></el-table>
-    <el-alert v-for="row in simulatorRows.filter(x=>x.warning)" :key="row.bitId" :title="row.name+'：'+row.warning" type="warning" :closable="false" style="margin-top:8px"/>
-  </ResizableDialog>
   <ResizableDialog :model-value="!!detail" title="连接器详情" width="1000px" class="drilling-dialog" @update:model-value="value=>{if(!value)detail=null}" @close="detail=null"><template v-if="detail"><RecordDetails :value="detail"/><h3>运行日志</h3><RecordDetails :value="runRows"/><pagination :total="runTotal" v-model:page="runPage" v-model:limit="runSize" :page-sizes="[10,20,50,100]" @pagination="loadRuns"/></template></ResizableDialog>
 </template>
 <script setup>
@@ -90,8 +84,7 @@ import CenterList from '../shared/CenterList.vue'
 import RecordDetails from '../shared/RecordDetails.vue'
 import {label,options,statusType,formatTime} from '../shared/labels'
 import {connectorGuidance} from './connectorGuidance'
-import {simulatorSettings} from '@/api/drillingCenters'
-import {applySenderSettings,credentialForSave} from './simulatorSettings'
+import {credentialForSave} from './connectorCredentials'
 const kinds=['WITS_TCP','SERIAL','WITSML_1_4_1','WITSML_2_0','SQL_SERVER','SQLITE','CSV','EXCEL']
 const isOfflineFile=row=>['CSV','EXCEL'].includes(row.record_type)&&!['DIRECTORY','HTTP'].includes(row.file_source_mode)
 const {wellGroups}=useDrillingContext(),wells=ref([]),list=ref(),formRef=ref(),visible=ref(false),saving=ref(false),busy=ref(false),formLoading=ref(false),detail=ref(null),wellbores=ref([]),wellGroupId=ref()
@@ -101,10 +94,6 @@ onMounted(async()=>{scopeLoading.value=true;try{scopeNodes.value=await catalogTr
 const defaults=()=>({id:null,name:'',type:'WITS_TCP',wellId:null,endpoint:'',credential:'',credentialRef:'',clearCredential:false,config:{wellboreId:null,pollSeconds:1,timeoutSeconds:5,batchSize:500,reorderWindow:3,baudrate:9600,table:'',mdColumn:'md',incColumn:'inclination',aziColumn:'azimuth',timestampColumn:'',backfillOnReconnect:false,fileSourceMode:'DIRECTORY',fileUrls:[],filePattern:'',csvEncoding:'utf-8-sig',sheetName:'',trajectoryUid:'',wellUid:'',wellboreUid:'',witsmlProtocol:'XML_HTTP',objectUri:'',wireFormat:'WITS0',northReference:'TRUE_NORTH',witsItems:{md:'0708',inclination:'0713',azimuth:'0715'},lengthUnit:'m',angleUnit:'deg'}})
 const authenticationMode=ref('BEARER'),accessToken=ref('')
 const isHttpCredential=computed(()=>form.value.type.startsWith('WITSML')||(isFilePolling.value&&form.value.config.fileSourceMode==='HTTP'))
-const simulatorVisible=ref(false),simulatorAddress=ref('http://127.0.0.1:18800'),simulatorToken=ref(''),simulatorRows=ref([]),simulatorLoading=ref(false)
-function openSimulator(){simulatorRows.value=[];simulatorVisible.value=true}
-async function readSimulator(){simulatorLoading.value=true;try{const r=await simulatorSettings(wellGroupId.value,{address:simulatorAddress.value,token:simulatorToken.value});simulatorRows.value=r.rows;if(!r.rows.length)ElMessage.info('模拟器尚未配置钻头')}finally{simulatorLoading.value=false}}
-async function applySimulator(row){if(form.value.id&&form.value.name!==row.name){try{await ElMessageBox.confirm(`当前连接器为“${form.value.name}”，所选钻头为“${row.name}”，确认替换接口参数？`,'核对钻头名称',{type:'warning'})}catch{return}}form.value=applySenderSettings(form.value,row);accessToken.value='';simulatorVisible.value=false;ElMessage.success('接口参数已带入，请核对接入井眼和数据接口凭据后保存')}
 const form=ref(defaults()),required={required:true,message:'请填写或选择此项',trigger:'change'},rules={name:[required],type:[required],wellId:[required],endpoint:[required],'config.wellboreId':[required],'config.fileUrls':[required],'config.table':[required]}
 const isFilePolling=computed(()=>['CSV','EXCEL'].includes(form.value.type))
 const needsCredential=computed(()=>form.value.type==='SQL_SERVER'||form.value.type.startsWith('WITSML')||(isFilePolling.value&&form.value.config.fileSourceMode==='HTTP'))
