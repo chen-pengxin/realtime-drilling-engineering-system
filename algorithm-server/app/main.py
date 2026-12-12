@@ -244,7 +244,7 @@ def experiment_reset_runtime(payload: dict, request: Request):
     authorize_connector_worker(request)
     from .tasks.experiment_cleanup import reset_runtime
     try:
-        return reset_runtime(int(payload['wellbore_id']),payload.get('block_keys',[]))
+        return reset_runtime(int(payload['wellbore_id']),payload.get('block_keys',[]),preview=payload.get('preview') is True,clear_actual_history=payload.get('clear_actual_history') is True)
     except (ValueError,KeyError) as error:
         raise HTTPException(409,detail=str(error)) from error
 
