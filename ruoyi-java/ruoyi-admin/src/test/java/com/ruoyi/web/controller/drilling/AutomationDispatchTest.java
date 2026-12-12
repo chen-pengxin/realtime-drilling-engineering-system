@@ -51,7 +51,7 @@ class AutomationDispatchTest {
         if(sql.startsWith("SELECT event_id FROM drilling_automation_event")) return List.of(Map.of("event_id",7L));
         if(sql.startsWith("SELECT DISTINCT reference.wellbore_id")) return List.of(Map.of("wellbore_id",20L));
         if(sql.startsWith("SELECT reference_wellbore_id")) return List.of(Map.of("reference_wellbore_id",30L));
-        if(sql.contains("AND b.wellbore_id=?")) return List.of(Map.of("wellbore_id",args[1]));
+        if(sql.contains("AND b.wellbore_id=?")) return List.of(Map.of("wellbore_id",args[1],"engineering_status","DRILLING","well_status","ACTIVE"));
         throw new AssertionError("普通测点事件不能读取整个工程的正钻井眼："+sql);
       }
       @Override public int update(String sql,Object... args) {
@@ -106,7 +106,7 @@ class AutomationDispatchTest {
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
         if(sql.startsWith("SELECT event_id FROM drilling_automation_event"))return List.of(Map.of("event_id",args[0]));
         assertTrue(sql.contains("AND b.wellbore_id=?"),"不能查询整个井场或发现其他井的邻井");
-        return List.of(Map.of("wellbore_id",args[1]));
+        return List.of(Map.of("wellbore_id",args[1],"engineering_status","DRILLING","well_status","ACTIVE"));
       }
       @Override public int update(String sql,Object... args){
         if(sql.startsWith("INSERT INTO drilling_automation_pending"))pending.add((Long)args[1]);

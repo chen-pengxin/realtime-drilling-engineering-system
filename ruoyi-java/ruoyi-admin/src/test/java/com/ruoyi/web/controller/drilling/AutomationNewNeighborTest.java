@@ -12,10 +12,11 @@ class AutomationNewNeighborTest {
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
         if(sql.startsWith("SELECT survey_version_id")) return args[0].equals(99L)?List.of(Map.of("survey_version_id",99L)):List.of();
         if(sql.startsWith("SELECT b.wellbore_id"))return List.of(
-          Map.of("wellbore_id",10L,"survey_version_id",10L),
-          Map.of("wellbore_id",20L,"survey_version_id",20L),
-          Map.of("wellbore_id",30L,"survey_version_id",30L,"included",false),
-          Map.of("wellbore_id",40L,"survey_version_id",40L,"version_policy","PINNED"));
+          Map.of("wellbore_id",50L,"engineering_status","COMPLETED","well_status","ACTIVE","survey_version_id",50L),
+          Map.of("wellbore_id",10L,"engineering_status","DRILLING","well_status","ACTIVE","survey_version_id",10L),
+          Map.of("wellbore_id",20L,"engineering_status","DRILLING","well_status","ACTIVE","survey_version_id",20L),
+          Map.of("wellbore_id",30L,"engineering_status","DRILLING","well_status","ACTIVE","survey_version_id",30L,"included",false),
+          Map.of("wellbore_id",40L,"engineering_status","DRILLING","well_status","ACTIVE","survey_version_id",40L,"version_policy","PINNED"));
         throw new AssertionError(sql);
       }
     };
@@ -40,7 +41,7 @@ class AutomationNewNeighborTest {
     };
     var inputs=new AutomationInputs(db,trajectories,engine) {
       @Override Map<String,Object> version(Long field,Long id) {
-        assertFalse(Set.of(30L,40L).contains(id),"人工排除或固定版本不应加载轨迹");
+        assertFalse(Set.of(30L,40L,50L).contains(id),"人工排除、固定版本或已钻主体不应加载轨迹");
         double n=id.equals(20L)?5000.:id.equals(99L)?30.:0.;
         var stations=List.of(Map.of("md",0.,"north",n,"east",0.,"tvd",0.),Map.of("md",100.,"north",n+10,"east",0.,"tvd",100.));
         return Map.of("survey_version_id",id,"reference",Map.of("local_frame_id","same"),"stations",stations);

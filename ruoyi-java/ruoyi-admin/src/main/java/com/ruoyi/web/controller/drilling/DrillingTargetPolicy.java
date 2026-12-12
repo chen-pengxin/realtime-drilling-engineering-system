@@ -6,6 +6,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Forecast active drilling bores; allow manual planning of undrilled designs. */
 final class DrillingTargetPolicy {
+  // Candidate discovery uses the same status classification as the locking
+  // publication check. This restricts subjects, never obstacle trajectories.
+  static final String AUTOMATIC_SQL="b.engineering_status IN ('DRILLING','SUSPENDED') AND w.status NOT IN ('COMPLETED','ABANDONED','ARCHIVED')";
   static final String MESSAGE="仅正钻井眼可执行预测；已完钻井眼可查看历史结果并作为防碰邻井";
   private DrillingTargetPolicy() {}
 

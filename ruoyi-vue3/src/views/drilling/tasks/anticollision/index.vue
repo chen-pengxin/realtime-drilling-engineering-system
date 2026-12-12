@@ -37,6 +37,7 @@ import {coordinateReferenceLabel} from '@/utils/wellboreHierarchy'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 import request from '@/utils/request'
+import {isDrillingTarget} from '@/utils/drillingTarget'
 import {ensureCollision} from '@/api/drillingAutomation'
 import {scanAntiCollisionNetwork,listCollisionAlarms,acknowledgeCollisionAlarm,resolveCollisionAlarm,collisionDailyReportRange,exportDrillingReport,exportSurvey} from '@/api/drilling'
 import {boreVersions,boreNeighbors,taskHistoryDetail,trajectoryVersion,downloadBlob} from '@/api/drillingRegistry'
@@ -148,7 +149,7 @@ async function refreshCollisionVersion(){
       }
     }
     if(t.configForm.algorithmDefaults.automation?.enabled!==false){
-      if((['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&!t.neighbors.value.some(n=>n.selection_dirty))
+      if(isDrillingTarget(t.bore.value)&&(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&!t.neighbors.value.some(n=>n.selection_dirty))
         await ensureCollision(field,bore)
       if(field!==t.wellGroupId.value||bore!==t.boreId.value)return
       automaticError.value=collisionFailureNotice({...saved,network:network.value})

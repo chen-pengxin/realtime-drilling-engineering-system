@@ -148,7 +148,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       {
         const saved=await request({url:`/api/drilling/well-groups/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includeProfiles:false},silentError:true})
         if(!valid())return
-        if((['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
+        if(isDrillingTarget(chosen)&&(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
           await ensureCollision(p,chosen.wellbore_id)
         if(!valid())return
         if(JSON.stringify(network.value)!==JSON.stringify(saved.network||null))network.value=saved.network||null

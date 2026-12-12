@@ -96,9 +96,10 @@ public class AutomationCoordinator {
   /** Repair missing/stale results once per committed scope, shared by all browsers. */
   public Map<String,Object> ensureCollision(Long field,Long bore){
     if(maintenance())return Map.of("status","MAINTENANCE");
+    if(!DrillingTargetPolicy.current(db,field,bore))return Map.of("status","NOT_DRILLING");
     var policy=AutomationPolicy.from(configs.defaults());
     if(!AutomationPolicy.stageEnabled(policy,"COLLISION")||!AutomationPolicy.eventEnabled(policy,"COLLISION_REPAIR"))return Map.of("status","DISABLED");
-    var heads=db.queryForList("SELECT h.survey_version_id,h.trajectory_kind FROM drilling_trajectory_head h JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND b.wellbore_id=? AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED' ORDER BY h.trajectory_kind",field,bore);
+    var heads=db.queryForList("SELECT h.survey_version_id,h.trajectory_kind FROM drilling_trajectory_head h JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND b.wellbore_id=? AND h.trajectory_kind='ACTUAL' AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED' ORDER BY h.trajectory_kind",field,bore);
     if(heads.isEmpty())return Map.of("status","NO_INPUT");
     var head=heads.get(0);
     // Polling a saved result must not turn a defaults edit into a historical
@@ -177,7 +178,8 @@ public class AutomationCoordinator {
   private void publishPending(Map<String,Object> event,List<Long> targets,String type){
         Long field=AutomationInputs.id(event.get("well_group_id"));
         for(Long bore:targets){
-          if(db.queryForList("SELECT b.wellbore_id FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=h.wellbore_id AND a.trajectory_kind='ACTUAL'))) WHERE x.well_group_id=? AND b.wellbore_id=? AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",field,bore).isEmpty())continue;
+          var subjects=db.queryForList("SELECT b.wellbore_id,b.engineering_status,w.status AS well_status FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' WHERE x.well_group_id=? AND b.wellbore_id=? AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",field,bore);
+          if(subjects.size()!=1||!DrillingTargetPolicy.eligible(subjects.get(0)))continue;
           db.update("INSERT INTO drilling_automation_pending(well_group_id,wellbore_id,event_id,event_type) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE event_type=IF(event_type<>'MODEL_CHANGED' AND VALUES(event_type)='MODEL_CHANGED',event_type,IF(VALUES(event_id)>=event_id,VALUES(event_type),event_type)),event_id=GREATEST(event_id,VALUES(event_id))",field,bore,event.get("event_id"),type);
           // A queued preparation of older inputs must not block release of
           // the latest committed relationship/version behind a field backlog.
@@ -190,10 +192,10 @@ public class AutomationCoordinator {
     var fieldBores=new ArrayList<Long>();
     var dependentReferences=new LinkedHashSet<Long>();
     if(Set.of("STARTUP","CONFIG_CHANGED","SCOPE_CHANGED","MODEL_CHANGED").contains(type)){
-      for(var bore:db.queryForList("SELECT b.wellbore_id FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=h.wellbore_id AND a.trajectory_kind='ACTUAL'))) WHERE x.well_group_id=? AND x.purpose='SUBJECT' AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",field))
+      for(var bore:db.queryForList("SELECT b.wellbore_id FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=h.wellbore_id AND a.trajectory_kind='ACTUAL'))) WHERE x.well_group_id=? AND x.purpose='SUBJECT' AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND "+DrillingTargetPolicy.AUTOMATIC_SQL,field))
         fieldBores.add(AutomationInputs.id(bore.get("wellbore_id")));
     }else if("VERSION_CHANGED".equals(type)){
-      for(var row:db.queryForList("SELECT DISTINCT reference.wellbore_id FROM anti_collision_task t JOIN anti_collision_task_well pair ON pair.task_id=t.task_id AND pair.role='NEIGHBOR' JOIN drilling_trajectory_version neighbor ON neighbor.survey_version_id=pair.survey_version_id JOIN drilling_trajectory_version reference ON reference.survey_version_id=t.reference_survey_version_id JOIN drilling_trajectory_head current_reference ON current_reference.wellbore_id=reference.wellbore_id AND current_reference.trajectory_kind=reference.trajectory_kind AND current_reference.survey_version_id=reference.survey_version_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=reference.wellbore_id AND x.well_group_id=t.well_group_id JOIN drilling_wellbore b ON b.wellbore_id=reference.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id WHERE t.well_group_id=? AND neighbor.wellbore_id=? AND t.status IN ('SUCCESS','INCOMPLETE') AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",field,changed))
+      for(var row:db.queryForList("SELECT DISTINCT reference.wellbore_id FROM anti_collision_task t JOIN anti_collision_task_well pair ON pair.task_id=t.task_id AND pair.role='NEIGHBOR' JOIN drilling_trajectory_version neighbor ON neighbor.survey_version_id=pair.survey_version_id JOIN drilling_trajectory_version reference ON reference.survey_version_id=t.reference_survey_version_id JOIN drilling_trajectory_head current_reference ON current_reference.wellbore_id=reference.wellbore_id AND current_reference.trajectory_kind=reference.trajectory_kind AND current_reference.survey_version_id=reference.survey_version_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=reference.wellbore_id AND x.well_group_id=t.well_group_id JOIN drilling_wellbore b ON b.wellbore_id=reference.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id WHERE t.well_group_id=? AND neighbor.wellbore_id=? AND t.status IN ('SUCCESS','INCOMPLETE') AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND "+DrillingTargetPolicy.AUTOMATIC_SQL,field,changed))
         dependentReferences.add(AutomationInputs.id(row.get("wellbore_id")));
       for(var row:db.queryForList("SELECT reference_wellbore_id FROM drilling_neighbor_selection WHERE well_group_id=? AND neighbor_wellbore_id=? AND included=1",field,changed))
         dependentReferences.add(AutomationInputs.id(row.get("reference_wellbore_id")));
@@ -205,6 +207,7 @@ public class AutomationCoordinator {
     var policy=AutomationPolicy.from(configs.defaults());long window=((Number)policy.get("eventBatchWindowMs")).longValue();
     tx.executeWithoutResult(s->{
       for(var pending:db.queryForList("SELECT * FROM drilling_automation_pending p WHERE first_seen_at<=TIMESTAMPADD(MICROSECOND,?,CURRENT_TIMESTAMP(3)) AND NOT EXISTS(SELECT 1 FROM drilling_automation_job j WHERE j.well_group_id=p.well_group_id AND j.wellbore_id=p.wellbore_id AND j.stage='PREPARE' AND j.status IN ('RUNNING','QUEUED','RETRY')) ORDER BY CASE WHEN EXISTS(SELECT 1 FROM drilling_automation_event e WHERE e.event_id=p.event_id AND e.wellbore_id=p.wellbore_id AND e.timing_json IS NOT NULL) THEN 0 ELSE 1 END,first_seen_at LIMIT 20 FOR UPDATE SKIP LOCKED",-window*1000)){
+        if(!DrillingTargetPolicy.current(db,pending.get("well_group_id"),pending.get("wellbore_id"))){db.update("DELETE FROM drilling_automation_pending WHERE well_group_id=? AND wellbore_id=?",pending.get("well_group_id"),pending.get("wellbore_id"));continue;}
         if(Set.of("CONFIG_CHANGED","MODEL_CHANGED").contains(String.valueOf(pending.get("event_type")))||!AutomationPolicy.enabled(policy,"enabled")||!AutomationPolicy.eventEnabled(policy,pending.get("event_type"))){db.update("DELETE FROM drilling_automation_pending WHERE well_group_id=? AND wellbore_id=?",pending.get("well_group_id"),pending.get("wellbore_id"));continue;}
         enqueue(pending,pending.get("wellbore_id"),"PREPARE",new LinkedHashMap<>(Map.of("event_type",pending.get("event_type"))));
         db.update("DELETE FROM drilling_automation_pending WHERE well_group_id=? AND wellbore_id=?",pending.get("well_group_id"),pending.get("wellbore_id"));
@@ -316,9 +319,8 @@ public class AutomationCoordinator {
       if(Set.of("CONFIG_CHANGED","MODEL_CHANGED").contains(Objects.toString(input.get("event_type"),""))){
         complete(job,"SUPERSEDED",Map.of("message","配置修改不重算历史输入，保留已有结果"));return;
       }
-      if(Set.of("PREDICTION","REPLANNING_ASSESSMENT","REPLANNING").contains(stage)
-          &&!DrillingTargetPolicy.current(db,job.get("well_group_id"),job.get("wellbore_id"))){
-        complete(job,"SUPERSEDED",Map.of("message","井眼已非正钻状态，停止新的预测和再规划"));return;
+      if(!DrillingTargetPolicy.current(db,job.get("well_group_id"),job.get("wellbore_id"))){
+        complete(job,"SUPERSEDED",Map.of("message","自动任务主体已非正钻井；保留为防碰邻井"));return;
       }
       var policy=AutomationPolicy.from(configs.defaults());
       if(!AutomationPolicy.stageEnabled(policy,stage)){complete(job,"DISABLED",Map.of("message","当前策略已关闭本阶段自动处理"));return;}
@@ -332,6 +334,8 @@ public class AutomationCoordinator {
         var sealed=input;
         tx.executeWithoutResult(s->{
           if(!own(job))return;
+          if(stopNonDrilling(job))return;
+          if(!hasMeasuredInput(sealed)){finish(job,"WAITING_INPUT",Map.of("message","等待有效实钻测点接入；设计轨迹不参与自动扫描"));return;}
           db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=?",JSON.toJSONString(sealed),job.get("job_id"));
           if(!"MODEL_CHANGED".equals(eventType)&&AutomationPolicy.enabled(policy,"collisionEnabled"))enqueue(job,job.get("wellbore_id"),"COLLISION",sealed);
           if(hasMeasuredInput(sealed)&&!"COLLISION_REPAIR".equals(eventType)&&DrillingTargetPolicy.current(db,job.get("well_group_id"),job.get("wellbore_id"))&&AutomationPolicy.enabled(policy,"predictionEnabled"))enqueue(job,job.get("wellbore_id"),"PREDICTION",sealed);
@@ -339,14 +343,12 @@ public class AutomationCoordinator {
           finish(job,"SUCCEEDED",Map.of("reference_version",sealed.get("survey_version_id")));
         });return;
       }
+      if(!hasMeasuredInput(input)){complete(job,"WAITING_INPUT",Map.of("message","等待有效实钻测点接入；设计轨迹不参与自动扫描"));return;}
       if("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning"))&&(!appendCompatible(input,stage)||("PREDICTED".equals(input.get("risk_source"))&&!current(input,stage)))){complete(job,"SUPERSEDED",Map.of("message","原触发风险的参数、工程关系或预测输入已变化，等待重新评价"));return;}
       if((Set.of("COLLISION","PREDICTION").contains(stage)&&appendCompatible(input,stage)&&!current(input,stage))||("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning")))){
         var before=input;input=inputs.seal(AutomationInputs.id(job.get("well_group_id")),AutomationInputs.id(job.get("wellbore_id")),configs.current());
         for(var key:List.of("event_type","event_id","risk_job_id","risk_task_id","risk_level","risk_source","collision_triggered","deviation_triggered","deviation_assessment","trigger_scene","prediction_task_id","predicted_stations","refresh_before_planning","timing_context","prediction_result"))if(before.containsKey(key))input.put(key,before.get(key));
         db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=? AND owner=? AND status='RUNNING' AND lease_until>CURRENT_TIMESTAMP(3)",JSON.toJSONString(input),job.get("job_id"),job.get("owner"));
-      }
-      if(Set.of("PREDICTION","LEARNING","REPLANNING_ASSESSMENT").contains(stage)&&!hasMeasuredInput(input)){
-        complete(job,"WAITING_INPUT",Map.of("message","等待有效实钻测点接入"));return;
       }
       if(!current(input,stage)&&!appendCompatible(input,stage)){complete(job,"SUPERSEDED",Map.of("message","工程关系、参数或非增量轨迹已变化，等待新输入"));return;}
       var gate=triggers.data(input,stage,policy);
@@ -430,6 +432,7 @@ public class AutomationCoordinator {
       tx.executeWithoutResult(s->{
         if(!own(job))return;
         inputs.lockPublication(AutomationInputs.id(bound.get("well_group_id")));
+        if(stopNonDrilling(job))return;
         boolean fresh=current(bound,stage),conservative=!fresh&&"COLLISION".equals(stage)&&appendCompatible(bound,stage)&&System.currentTimeMillis()-((Number)bound.get("sealed_at_ms")).longValue()<=((Number)policy.get("maximumResultAgeSeconds")).doubleValue()*1000;
         request.put("_alarm_defaults",sealedDefaults);request.put("_publish_alarms",fresh||conservative);request.put("_escalate_only",conservative);
         output.put("input_is_current",fresh);output.put("covered_survey_version_id",bound.get("survey_version_id"));output.put("covered_through_md",bound.get("maximum_md"));
@@ -484,7 +487,7 @@ public class AutomationCoordinator {
     var saved=new LinkedHashMap<String,Object>(Map.of("task_id",task,"status","SUCCEEDED","result",prediction,"model_version",prediction.get("model_version"),"survey_version_id",input.get("survey_version_id"),"well_group_id",input.get("well_group_id"),"well_id",input.get("well_id")));
     var measurement=CollisionTiming.automatic(saved,input.get("timing_context") instanceof Map<?,?>?AutomationInputs.obj(input.get("timing_context")):CollisionTiming.eventContext(db,job.get("event_id")),started,startedEpoch,algorithmStarted,algorithmFinished);
     tx.executeWithoutResult(s->{
-      if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("well_group_id")));boolean fresh=current(input,"PREDICTION");
+      if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("well_group_id")));if(stopNonDrilling(job))return;boolean fresh=current(input,"PREDICTION");
       saved.put("input_is_current",fresh);saved.put("covered_through_md",input.get("maximum_md"));
       db.update("INSERT INTO prediction_task(task_id,well_group_id,well_id,survey_version_id,prediction_step,model_version,device,status,input_summary_json,result_json,create_by) VALUES(?,?,?,?,?,?,?,'SUCCEEDED',?,?,'closed-loop') ON DUPLICATE KEY UPDATE task_id=VALUES(task_id)",task,input.get("well_group_id"),input.get("well_id"),input.get("survey_version_id"),PredictionAssessmentPolicy.trendLength(p),prediction.get("model_version").toString(),p.getOrDefault("device","auto"),JSON.toJSONString(input),JSON.toJSONString(saved));
       Long id=db.queryForObject("SELECT prediction_id FROM prediction_task WHERE task_id=?",Long.class,task);
@@ -496,7 +499,7 @@ public class AutomationCoordinator {
   }
   void completeDeviationOnly(Map<String,Object> job,Map<String,Object> input,Map<String,Object> audit,Map<String,Object> policy){
     tx.executeWithoutResult(s->{
-      if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("well_group_id")));
+      if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("well_group_id")));if(stopNonDrilling(job))return;
       boolean fresh=current(input,"REPLANNING_ASSESSMENT"),completed="COMPLETED".equals(audit.get("status"));
       var bound=new LinkedHashMap<String,Object>(input);bound.put("alarm_position",AlarmEvaluationRange.selected(policy));
       if(fresh&&completed&&AutomationPolicy.enabled(policy,"replanningEnabled")&&triggers.deviation(bound,Boolean.TRUE.equals(audit.get("requires_adjustment")),policy)){
@@ -551,6 +554,10 @@ public class AutomationCoordinator {
     return level;
   }
   private boolean own(Map<String,Object> job){return !db.queryForList("SELECT job_id FROM drilling_automation_job WHERE job_id=? AND owner=? AND status='RUNNING' AND lease_until>CURRENT_TIMESTAMP(3) FOR UPDATE",job.get("job_id"),job.get("owner")).isEmpty();}
+  private boolean stopNonDrilling(Map<String,Object> job){
+    if(DrillingTargetPolicy.current(db,job.get("well_group_id"),job.get("wellbore_id")))return false;
+    finish(job,"SUPERSEDED",Map.of("message","自动任务主体已非正钻井；停止发布新的计算结果"));return true;
+  }
   private void complete(Map<String,Object> job,String state,Map<String,Object> result){tx.executeWithoutResult(s->{if(own(job))finish(job,state,result);});}
   private void finish(Map<String,Object> job,String state,Map<String,Object> result){db.update("UPDATE drilling_automation_job SET status=?,result_json=?,error_message=NULL,owner=NULL,lease_until=NULL,finished_at=CURRENT_TIMESTAMP(3) WHERE job_id=? AND owner=? AND status='RUNNING' AND lease_until>CURRENT_TIMESTAMP(3)",state,JSON.toJSONString(result),job.get("job_id"),job.get("owner"));}
   @jakarta.annotation.PreDestroy public void close(){fastPool.shutdownNow();slowPool.shutdownNow();livePool.shutdownNow();predictionPool.shutdownNow();}

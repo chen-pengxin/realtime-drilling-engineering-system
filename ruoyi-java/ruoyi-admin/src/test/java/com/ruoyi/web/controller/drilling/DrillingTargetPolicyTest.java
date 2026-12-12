@@ -106,8 +106,8 @@ class DrillingTargetPolicyTest {
     }finally{beanFactory.set(null,previous);}
   }
 
-  @Test void queuedPredictionAndReplanningStopAfterCompletionWithoutCallingModels() throws Exception {
-    for(String stage:List.of("PREDICTION","REPLANNING_ASSESSMENT","REPLANNING")) {
+  @Test void queuedAutomaticStagesStopAfterCompletionWithoutCallingAlgorithms() throws Exception {
+    for(String stage:List.of("PREPARE","COLLISION","PREDICTION","LEARNING","REPLANNING_ASSESSMENT","REPLANNING")) {
       var states=new ArrayList<String>();
       var db=new JdbcTemplate() {
         @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {

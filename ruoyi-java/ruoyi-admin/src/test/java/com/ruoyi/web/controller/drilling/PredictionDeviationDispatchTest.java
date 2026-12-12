@@ -14,7 +14,7 @@ class PredictionDeviationDispatchTest {
  };}
  static class Db extends JdbcTemplate {
   List<String> stages=new ArrayList<>(),statuses=new ArrayList<>();boolean auditSaved=false;
-  @Override public List<Map<String,Object>> queryForList(String sql,Object... args){if(sql.contains("trigger_state"))return List.of(Map.of("high_count",1));assertTrue(sql.startsWith("SELECT job_id"));return List.of(Map.of("job_id",7));}
+  @Override public List<Map<String,Object>> queryForList(String sql,Object... args){if(sql.startsWith("SELECT well_id FROM drilling_well"))return List.of(Map.of("well_id",1L));if(sql.startsWith("SELECT b.engineering_status"))return List.of(Map.of("engineering_status","DRILLING","well_status","ACTIVE"));if(sql.contains("trigger_state"))return List.of(Map.of("high_count",1));assertTrue(sql.startsWith("SELECT job_id"));return List.of(Map.of("job_id",7));}
   @Override public <T>T queryForObject(String sql,Class<T> type){if(sql.contains("MAX(config_version)"))return type.cast("3");return queryForObject(sql,type,new Object[0]);}
   @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){
    if(sql.startsWith("SELECT COUNT(*) FROM drilling_alarm"))return type.cast(0);
