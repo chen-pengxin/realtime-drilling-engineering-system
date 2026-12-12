@@ -43,6 +43,13 @@ def test_each_independent_service_keeps_authenticated_runtime_sync(role,monkeypa
     restrict(app)
     assert [r.path for r in app.router.routes]==['/health','/internal/runtime-config']
 
+@pytest.mark.parametrize('role',['parsing','connector','prediction','training','planning','collision'])
+def test_experiment_reset_is_available_only_to_runtime_owners(role,monkeypatch):
+    monkeypatch.setenv('DRILLING_SERVICE_ROLE',role)
+    app=SimpleNamespace(router=SimpleNamespace(routes=[SimpleNamespace(path='/internal/experiments/reset-runtime')]),openapi_schema={})
+    restrict(app)
+    assert bool(app.router.routes)==(role in {'collision','prediction'})
+
 def worker(tmp_path,monkeypatch):
     for key in ['TRAIN_TEMPLATE_ROOT','TRAIN_DATA_ROOT']:monkeypatch.setenv(key,str(tmp_path))
     monkeypatch.setenv('MODEL_ROOT',str(tmp_path/'models'))

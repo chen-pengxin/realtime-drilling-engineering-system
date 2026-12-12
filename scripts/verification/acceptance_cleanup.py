@@ -44,7 +44,7 @@ def upload_target(profile,object_key,gid,external=False):
         raise ValueError('上传对象路径越界')
     return target
 
-def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload_root=None):
+def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload_root=None,discard_pending_automation=False):
     validate_run(run_id)
     def q(sql,args=()):
         with db.cursor() as c:c.execute(sql,args);return c.fetchall()
@@ -71,6 +71,10 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
             **{k:('drilling_trajectory_version','survey_version_id') for k in ('survey_version_id','reference_survey_version_id','neighbor_survey_version_id','parent_version_id','root_version_id','current_survey_version_id','pinned_version_id')},
             **{k:('data_file','file_id') for k in ('file_id','source_file_id','input_file_id')}}
         relations=set(real_relations)
+        # These production tables intentionally have no SQL foreign keys.
+        relations.update({('drilling_automation_job','event_id','drilling_automation_event','event_id'),
+            ('drilling_alarm_notification','alarm_id','drilling_alarm','alarm_id'),
+            ('drilling_alarm_notification_read','notification_id','drilling_alarm_notification','notification_id')})
         for table,cols in columns.items():
             for col,(parent,key) in aliases.items():
                 if col in cols and table!=parent:relations.add((table,col,parent,key))
@@ -140,8 +144,12 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
         for table in ('anti_collision_task','prediction_task','trajectory_plan'):
             if {'well_group_id','status'}<=columns[table] and q('SELECT 1 FROM `'+table+"` WHERE well_group_id=%s AND status IN ('QUEUED','PENDING','RUNNING','WAITING','SUBMITTED') LIMIT 1",(gid,)):
                 raise ValueError('本轮仍有未结束的计算作业：'+table)
-        if 'drilling_automation_job' in columns and q("SELECT job_id FROM drilling_automation_job WHERE well_group_id=%s AND status IN ('QUEUED','PENDING','RUNNING','WAITING') LIMIT 1",(gid,)):
+        pending_states=('RUNNING',) if discard_pending_automation else ('QUEUED','PENDING','RUNNING','WAITING','RETRY')
+        if 'drilling_automation_job' in columns and q("SELECT job_id FROM drilling_automation_job WHERE well_group_id=%s AND status IN ("+','.join(['%s']*len(pending_states))+") LIMIT 1",(gid,*pending_states)):
             raise ValueError('本轮存在未结束的自动任务，请等待终态')
+        if 'lease_until' in columns['drilling_automation_job'] and q('SELECT job_id FROM drilling_automation_job WHERE well_group_id=%s AND lease_until>CURRENT_TIMESTAMP(3) LIMIT 1',(gid,)):
+            raise ValueError('本轮自动任务仍有活动租约，请等待释放')
+        discarded_jobs=q("SELECT job_id FROM drilling_automation_job WHERE well_group_id=%s AND status IN ('QUEUED','PENDING','WAITING','RETRY')",(gid,)) if discard_pending_automation else []
         scope={t:[list(row) for row in sorted(rows)] for t,rows in sorted(selected.items()) if rows}
         digest=hashlib.sha256(json.dumps(scope,sort_keys=True,default=str).encode()).hexdigest()
         counts={t:len(rows) for t,rows in scope.items()}
@@ -170,11 +178,14 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
                     shared=q('SELECT file_id FROM data_file WHERE object_key=%s',(row['object_key'],))
                     if any((item['file_id'],) not in selected['data_file'] for item in shared):raise ValueError('上传对象仍被其他文件记录使用，拒绝删除')
                     files.append((row['file_id'],target))
-        report={'run_id':run_id,'well_group_id':gid,'group_name':group['well_group_name'],'fingerprint':digest,'before_counts':counts,'physical_file_count':sum(p.is_file() for _,p in files),'profile_block_count':len(exclusive_blocks),'executed':False,'status':'PREVIEW','checked_at':datetime.now(timezone.utc).isoformat()}
+        report={'run_id':run_id,'well_group_id':gid,'group_name':group['well_group_name'],'fingerprint':digest,'before_counts':counts,'physical_file_count':sum(p.is_file() for _,p in files),'profile_block_count':len(exclusive_blocks),'discarded_pending_automation_ids':[r['job_id'] for r in discarded_jobs],'executed':False,'status':'PREVIEW','checked_at':datetime.now(timezone.utc).isoformat()}
         if not execute:return report
         if not fingerprint or fingerprint!=digest:raise ValueError('清理范围发生变化或未预检，请重新预检后执行')
         # The local gateway checks this advisory lock before launching automation.
         before=protected()
+        # The maintenance lock prevents workers from claiming these disposable
+        # queued jobs. Running jobs and live leases were rejected above.
+        if discarded_jobs:update("UPDATE drilling_automation_job SET status='CANCELLED' WHERE well_group_id=%s AND status IN ('QUEUED','PENDING','WAITING','RETRY')",(gid,))
         update('SET FOREIGN_KEY_CHECKS=0')
         try:
             for table in sorted(scope):
@@ -208,20 +219,21 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
                 except Exception as exc:failures.append({'connector_id':connector,'runtime_error':type(exc).__name__})
         for bore in sorted(owner_sets['wellbore_id']):
             if services and env:
-                try:
-                    req=urllib.request.Request(services['algorithm']['url']+'/internal/experiments/reset-runtime',data=json.dumps({'wellbore_id':bore,'block_keys':exclusive_blocks}).encode(),headers={'Content-Type':'application/json','X-Connector-Token':env.get('DRILLING_CONNECTOR_TOKEN',''),'X-Algorithm-Token':env.get('DRILLING_SERVICE_TOKEN','')})
-                    with urllib.request.urlopen(req,timeout=30) as response:runtime.append(json.load(response))
-                except Exception as exc:failures.append({'wellbore_id':bore,'runtime_error':type(exc).__name__})
+                for url in dict.fromkeys(services[name]['url'] for name in ('algorithm','prediction') if name in services):
+                    try:
+                        req=urllib.request.Request(url+'/internal/experiments/reset-runtime',data=json.dumps({'wellbore_id':bore,'block_keys':exclusive_blocks}).encode(),headers={'Content-Type':'application/json','X-Connector-Token':env.get('DRILLING_CONNECTOR_TOKEN',''),'X-Algorithm-Token':env.get('DRILLING_SERVICE_TOKEN','')})
+                        with urllib.request.urlopen(req,timeout=30) as response:runtime.append(json.load(response))
+                    except Exception as exc:failures.append({'wellbore_id':bore,'runtime_service':url,'runtime_error':type(exc).__name__})
         return {**report,'executed':True,'status':'PARTIAL' if failures else 'DELETED','after_counts':remaining,'protected_inputs_unchanged':before==after,'protected_inputs':after,'deleted_upload_files':removed,'cleanup_failures':failures,'runtime_cleanup':runtime}
     finally:
         db.rollback()
         if locked:q('SELECT RELEASE_LOCK(%s)',(CLEANUP_LOCK_NAME,))
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run-id',required=True);p.add_argument('--execute',action='store_true');p.add_argument('--fingerprint',default='');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run-id',required=True);p.add_argument('--execute',action='store_true');p.add_argument('--fingerprint',default='');p.add_argument('--discard-pending-automation',action='store_true');a=p.parse_args()
     validate_run(a.run_id)
     db,env,services=connect_local()
-    try:result=cleanup(db,a.run_id,a.execute,a.fingerprint,env,services)
+    try:result=cleanup(db,a.run_id,a.execute,a.fingerprint,env,services,discard_pending_automation=a.discard_pending_automation)
     finally:db.close()
     out=ROOT/'test_root/test_data/results/runs'/a.run_id;out.mkdir(parents=True,exist_ok=True)
     name='cleanup-'+('result' if a.execute else 'preview')+'.json'

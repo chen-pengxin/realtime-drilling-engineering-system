@@ -17,7 +17,7 @@ def test_etp_negotiates_and_transfers_schema_valid_f1a_data():
     stations=[{k:float(v) for k,v in row.items()} for row in csv.DictReader((Path(__file__).parent/'fixtures/volve_15_9_f_1_a.csv').open())]
     uid=str(uuid.uuid4());uri='eml:///witsml20.Trajectory('+uid+')'
     raw,_,_=export_data(compute_minimum_curvature(stations),'witsml20',metadata={'trajectory_uuid':uid})
-    operations=[];errors=[];transferred=[]
+    operations=[];errors=[];transferred=[];wrong_object=False
     def handle(peer):
         try:
             header,body=decode(peer.recv(timeout=3));assert (header['protocol'],header['messageType'])==(0,1)
@@ -35,7 +35,8 @@ def test_etp_negotiates_and_transfers_schema_valid_f1a_data():
                 # Exercise chunked objects as well as core session negotiation.
                 blob=uuid.uuid4().bytes
                 peer.send(encode(4,4,{'dataObjects':{'trajectory':{'resource':resource(uri),'format':'xml','blobId':blob,'data':b''}}},4,header['messageId'],1))
-                peer.send(encode(4,8,{'blobId':blob,'data':raw,'final':True},6,header['messageId']))
+                document=raw.replace(uid.encode(),str(uuid.uuid4()).encode()) if wrong_object else raw
+                peer.send(encode(4,8,{'blobId':blob,'data':document,'final':True},6,header['messageId']))
             else:
                 obj=body['dataObjects']['trajectory']
                 assert obj['resource']['uri']==uri
@@ -57,7 +58,7 @@ def test_etp_negotiates_and_transfers_schema_valid_f1a_data():
         except BaseException as exc:errors.append(exc)
     with serve(handle,'127.0.0.1',0,subprotocols=['etp12.energistics.org']) as server:
         worker=threading.Thread(target=server.serve_forever);worker.start()
-        payload={'type':'WITSML_2_0','endpoint':f'ws://127.0.0.1:{server.socket.getsockname()[1]}/etp','config':{'witsmlProtocol':'ETP12','objectUri':uri,'timeoutSeconds':8}}
+        payload={'type':'WITSML_2_0','endpoint':f'ws://127.0.0.1:{server.socket.getsockname()[1]}/etp','config':{'witsmlProtocol':'ETP12','objectUri':uri,'timeoutSeconds':8,'trajectoryUid':'retained-soap-uid'}}
         try:
             assert len(read_connector(payload)['records'])==103
             assert write_connector(dict(payload,stations=stations))['count']==103
@@ -66,9 +67,12 @@ def test_etp_negotiates_and_transfers_schema_valid_f1a_data():
             large_raw=raw + b' ' * (MAX_BYTES + 1024 - len(raw))
             with Store(payload) as store:
                 store.put(uri,large_raw)
+            wrong_object=True
+            with pytest.raises(ValueError,match='URI与XML对象UUID不一致'):
+                read_connector(payload)
         finally:server.shutdown();worker.join(2)
     assert not errors,errors
-    assert operations==[1,2,2]
+    assert operations==[1,2,2,1]
     assert len(transferred)==2
     from app.adapters.witsml_pds import stations_from_witsml
     written=stations_from_witsml(transferred[0])

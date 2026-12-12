@@ -59,6 +59,9 @@ def isolated(monkeypatch):
                 'CREATE TABLE drilling_realtime_connector(connector_id BIGINT PRIMARY KEY,well_group_id BIGINT,well_id BIGINT,status VARCHAR(24))',
                 'CREATE TABLE drilling_connector_run(run_id BIGINT PRIMARY KEY,connector_id BIGINT,well_group_id BIGINT,FOREIGN KEY(connector_id) REFERENCES drilling_realtime_connector(connector_id))',
                 'CREATE TABLE drilling_automation_job(job_id BIGINT PRIMARY KEY,well_group_id BIGINT,status VARCHAR(24))',
+                'CREATE TABLE drilling_alarm(alarm_id BIGINT PRIMARY KEY,well_group_id BIGINT)',
+                'CREATE TABLE drilling_alarm_notification(notification_id BIGINT PRIMARY KEY,alarm_id BIGINT)',
+                'CREATE TABLE drilling_alarm_notification_read(notification_id BIGINT,user_id BIGINT,PRIMARY KEY(notification_id,user_id))',
                 'CREATE TABLE drilling_role_node(role_id BIGINT,node_type VARCHAR(24),node_id BIGINT,PRIMARY KEY(role_id,node_type,node_id))',
                 'CREATE TABLE anti_collision_task(task_id BIGINT PRIMARY KEY,well_group_id BIGINT,reference_well_id BIGINT,neighbor_well_id BIGINT)',
             ]:execute(sql)
@@ -73,6 +76,9 @@ def isolated(monkeypatch):
                 execute("INSERT INTO drilling_realtime_connector VALUES(%s,%s,%s,'DISABLED')",(n,n,n))
                 execute('INSERT INTO drilling_connector_run VALUES(%s,%s,%s)',(n,n,n))
                 execute("INSERT INTO drilling_automation_job VALUES(%s,%s,'COMPLETED')",(n,n))
+                execute('INSERT INTO drilling_alarm VALUES(%s,%s)',(n,n))
+                execute('INSERT INTO drilling_alarm_notification VALUES(%s,%s)',(n,n))
+                execute('INSERT INTO drilling_alarm_notification_read VALUES(%s,1)',(n,))
                 execute("INSERT INTO drilling_role_node VALUES(1,'WELL_GROUP',%s)",(n,))
             db.commit()
             yield db,uploads,execute
@@ -90,6 +96,20 @@ def test_preview_then_physical_delete_keeps_other_group_and_files(isolated):
     with db.cursor() as c:
         c.execute('SELECT well_group_id FROM drilling_well_group');assert [r['well_group_id'] for r in c.fetchall()]==[2]
         c.execute('SELECT block_id FROM drilling_block');assert [r['block_id'] for r in c.fetchall()]==[2]
+        c.execute('SELECT notification_id FROM drilling_alarm_notification_read');assert [r['notification_id'] for r in c.fetchall()]==[2]
+
+def test_disposable_queued_automation_requires_explicit_discard_and_running_is_rejected(isolated):
+    db,uploads,execute=isolated
+    execute("UPDATE drilling_automation_job SET status='QUEUED' WHERE well_group_id=1");db.commit()
+    with pytest.raises(ValueError,match='自动任务'):cleanup.cleanup(db,RUN,upload_root=uploads)
+    preview=cleanup.cleanup(db,RUN,upload_root=uploads,discard_pending_automation=True)
+    assert preview['discarded_pending_automation_ids']==[1]
+    execute("UPDATE drilling_automation_job SET status='RUNNING' WHERE well_group_id=1");db.commit()
+    with pytest.raises(ValueError,match='自动任务'):
+        cleanup.cleanup(db,RUN,True,preview['fingerprint'],upload_root=uploads,discard_pending_automation=True)
+    execute("UPDATE drilling_automation_job SET status='QUEUED' WHERE well_group_id=1");db.commit()
+    result=cleanup.cleanup(db,RUN,True,preview['fingerprint'],upload_root=uploads,discard_pending_automation=True)
+    assert result['status']=='DELETED' and result['after_counts']['drilling_automation_job']==0
 
 def test_active_connector_and_stale_scope_are_rejected(isolated):
     db,uploads,execute=isolated

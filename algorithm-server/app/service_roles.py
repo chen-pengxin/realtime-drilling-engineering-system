@@ -13,6 +13,7 @@ def owns(path,selected):
     if path.startswith(('/docs','/openapi.json','/redoc')):return True
     path=path.removeprefix('/api/algorithm')
     if path.startswith(('/internal/connectors','/realtime/')):return selected=='connector'
+    if path=='/internal/experiments/reset-runtime':return selected in {'collision','prediction'}
     if path.startswith(('/internal/sources','/source/','/survey/')):return selected=='parsing'
     if path.startswith('/trajectory-plan/'):return selected=='planning'
     if path.startswith(('/anti-collision/','/engine/')):return selected=='collision'

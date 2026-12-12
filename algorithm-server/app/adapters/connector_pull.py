@@ -247,7 +247,9 @@ def read_connector(payload: dict) -> dict:
             raise ValueError("WITSML 文档版本或命名空间与连接器配置不一致")
         from .standard_exchange import validate_xml
         validate_xml(content, 'read')
-        rows = stations_from_witsml(content,config.get('trajectoryUid'))
+        # ETP selects one UUID-addressed data object. A retained SOAP/XML UID
+        # belongs to another protocol and must not override that selection.
+        rows = stations_from_witsml(content,None if protocol=='ETP12' else config.get('trajectoryUid'))
         # Preserve authoritative source positions when present. The durable
         # Java ingest validates the attitude but must not discard TVD/N/E and
         # silently reconstruct another path from MD/I/A.
