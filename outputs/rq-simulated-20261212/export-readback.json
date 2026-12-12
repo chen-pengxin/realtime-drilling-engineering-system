@@ -1,0 +1,190 @@
+{
+  "passed": true,
+  "wells": [
+    {
+      "well": "模拟区块R-井组01-01-绕障A",
+      "actual_points": 63,
+      "design_points": 152
+    },
+    {
+      "well": "模拟区块R-井组02-02-障碍邻井",
+      "actual_points": 125,
+      "design_points": 125
+    },
+    {
+      "well": "模拟区块R-井组02-01-绕障A",
+      "actual_points": 73,
+      "design_points": 162
+    },
+    {
+      "well": "模拟区块R-井组03-02-障碍邻井",
+      "actual_points": 121,
+      "design_points": 121
+    },
+    {
+      "well": "模拟区块R-井组03-01-绕障B",
+      "actual_points": 60,
+      "design_points": 134
+    },
+    {
+      "well": "模拟区块R-井组03-03",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组04-02-障碍邻井",
+      "actual_points": 79,
+      "design_points": 79
+    },
+    {
+      "well": "模拟区块R-井组04-01-绕障C",
+      "actual_points": 53,
+      "design_points": 139
+    },
+    {
+      "well": "模拟区块R-井组04-03",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组04-04",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组05-02-障碍邻井",
+      "actual_points": 80,
+      "design_points": 80
+    },
+    {
+      "well": "模拟区块R-井组05-01-绕障D",
+      "actual_points": 57,
+      "design_points": 127
+    },
+    {
+      "well": "模拟区块R-井组05-03",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组05-04",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组05-05",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组06-02-障碍邻井",
+      "actual_points": 114,
+      "design_points": 114
+    },
+    {
+      "well": "模拟区块R-井组06-01-绕障B",
+      "actual_points": 58,
+      "design_points": 130
+    },
+    {
+      "well": "模拟区块R-井组06-03",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组06-04",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组06-05",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组06-06",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组07-02-障碍邻井",
+      "actual_points": 84,
+      "design_points": 84
+    },
+    {
+      "well": "模拟区块R-井组07-01-绕障C",
+      "actual_points": 58,
+      "design_points": 142
+    },
+    {
+      "well": "模拟区块R-井组08-02-障碍邻井",
+      "actual_points": 84,
+      "design_points": 84
+    },
+    {
+      "well": "模拟区块R-井组08-01-绕障D",
+      "actual_points": 60,
+      "design_points": 133
+    },
+    {
+      "well": "模拟区块R-井组08-03",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组09-02-障碍邻井",
+      "actual_points": 123,
+      "design_points": 123
+    },
+    {
+      "well": "模拟区块R-井组09-01-绕障A",
+      "actual_points": 61,
+      "design_points": 143
+    },
+    {
+      "well": "模拟区块R-井组09-03",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组09-04",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组10-02-障碍邻井",
+      "actual_points": 88,
+      "design_points": 88
+    },
+    {
+      "well": "模拟区块R-井组10-01-绕障D",
+      "actual_points": 64,
+      "design_points": 135
+    },
+    {
+      "well": "模拟区块R-井组10-03",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组10-04",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块R-井组10-05",
+      "actual_points": 2,
+      "design_points": 2
+    },
+    {
+      "well": "模拟区块Q-井组01-01-严重防碰",
+      "actual_points": 117,
+      "design_points": 143
+    },
+    {
+      "well": "模拟区块Q-井组01-02-已钻邻井",
+      "actual_points": 186,
+      "design_points": 186
+    }
+  ]
+}

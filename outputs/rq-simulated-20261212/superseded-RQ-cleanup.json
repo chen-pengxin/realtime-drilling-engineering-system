@@ -1,0 +1,897 @@
+{
+  "scope": [
+    "模拟区块R",
+    "模拟区块Q"
+  ],
+  "inventory": {
+    "data_file": 76,
+    "drilling_alarm": 2,
+    "drilling_alarm_notification": 2,
+    "drilling_alarm_notification_read": 2,
+    "drilling_automation_scope": 1,
+    "drilling_block": 2,
+    "drilling_file_data_source": 201,
+    "drilling_operation_log": 1117,
+    "drilling_target": 47,
+    "drilling_task_run": 56,
+    "drilling_trajectory_revision": 75,
+    "drilling_trajectory_station": 4157,
+    "drilling_trajectory_version": 75,
+    "drilling_well": 37,
+    "drilling_well_group": 11,
+    "drilling_well_group_organization": 11,
+    "drilling_well_group_wellbore": 37,
+    "drilling_wellbore": 37,
+    "drilling_wellbore_basic": 37,
+    "drilling_workspace_draft": 2
+  },
+  "selected_keys": {
+    "drilling_block": [
+      {
+        "block_id": 41
+      },
+      {
+        "block_id": 42
+      }
+    ],
+    "drilling_well_group": [
+      {
+        "well_group_id": 114
+      },
+      {
+        "well_group_id": 115
+      },
+      {
+        "well_group_id": 116
+      },
+      {
+        "well_group_id": 117
+      },
+      {
+        "well_group_id": 118
+      },
+      {
+        "well_group_id": 119
+      },
+      {
+        "well_group_id": 120
+      },
+      {
+        "well_group_id": 121
+      },
+      {
+        "well_group_id": 122
+      },
+      {
+        "well_group_id": 123
+      },
+      {
+        "well_group_id": 124
+      }
+    ],
+    "drilling_well": [
+      {
+        "well_id": 1079
+      },
+      {
+        "well_id": 1080
+      },
+      {
+        "well_id": 1081
+      },
+      {
+        "well_id": 1082
+      },
+      {
+        "well_id": 1083
+      },
+      {
+        "well_id": 1084
+      },
+      {
+        "well_id": 1085
+      },
+      {
+        "well_id": 1086
+      },
+      {
+        "well_id": 1087
+      },
+      {
+        "well_id": 1088
+      },
+      {
+        "well_id": 1089
+      },
+      {
+        "well_id": 1090
+      },
+      {
+        "well_id": 1091
+      },
+      {
+        "well_id": 1092
+      },
+      {
+        "well_id": 1093
+      },
+      {
+        "well_id": 1094
+      },
+      {
+        "well_id": 1095
+      },
+      {
+        "well_id": 1096
+      },
+      {
+        "well_id": 1097
+      },
+      {
+        "well_id": 1098
+      },
+      {
+        "well_id": 1099
+      },
+      {
+        "well_id": 1100
+      },
+      {
+        "well_id": 1101
+      },
+      {
+        "well_id": 1102
+      },
+      {
+        "well_id": 1103
+      },
+      {
+        "well_id": 1104
+      },
+      {
+        "well_id": 1105
+      },
+      {
+        "well_id": 1106
+      },
+      {
+        "well_id": 1107
+      },
+      {
+        "well_id": 1108
+      },
+      {
+        "well_id": 1109
+      },
+      {
+        "well_id": 1110
+      },
+      {
+        "well_id": 1111
+      },
+      {
+        "well_id": 1112
+      },
+      {
+        "well_id": 1113
+      },
+      {
+        "well_id": 1114
+      },
+      {
+        "well_id": 1115
+      }
+    ],
+    "drilling_wellbore": [
+      {
+        "wellbore_id": 1289
+      },
+      {
+        "wellbore_id": 1290
+      },
+      {
+        "wellbore_id": 1291
+      },
+      {
+        "wellbore_id": 1292
+      },
+      {
+        "wellbore_id": 1293
+      },
+      {
+        "wellbore_id": 1294
+      },
+      {
+        "wellbore_id": 1295
+      },
+      {
+        "wellbore_id": 1296
+      },
+      {
+        "wellbore_id": 1297
+      },
+      {
+        "wellbore_id": 1298
+      },
+      {
+        "wellbore_id": 1299
+      },
+      {
+        "wellbore_id": 1300
+      },
+      {
+        "wellbore_id": 1301
+      },
+      {
+        "wellbore_id": 1302
+      },
+      {
+        "wellbore_id": 1303
+      },
+      {
+        "wellbore_id": 1304
+      },
+      {
+        "wellbore_id": 1305
+      },
+      {
+        "wellbore_id": 1306
+      },
+      {
+        "wellbore_id": 1307
+      },
+      {
+        "wellbore_id": 1308
+      },
+      {
+        "wellbore_id": 1309
+      },
+      {
+        "wellbore_id": 1310
+      },
+      {
+        "wellbore_id": 1311
+      },
+      {
+        "wellbore_id": 1312
+      },
+      {
+        "wellbore_id": 1313
+      },
+      {
+        "wellbore_id": 1314
+      },
+      {
+        "wellbore_id": 1315
+      },
+      {
+        "wellbore_id": 1316
+      },
+      {
+        "wellbore_id": 1317
+      },
+      {
+        "wellbore_id": 1318
+      },
+      {
+        "wellbore_id": 1319
+      },
+      {
+        "wellbore_id": 1320
+      },
+      {
+        "wellbore_id": 1321
+      },
+      {
+        "wellbore_id": 1322
+      },
+      {
+        "wellbore_id": 1323
+      },
+      {
+        "wellbore_id": 1324
+      },
+      {
+        "wellbore_id": 1325
+      }
+    ],
+    "drilling_trajectory_version": [
+      {
+        "survey_version_id": 3689
+      },
+      {
+        "survey_version_id": 3690
+      },
+      {
+        "survey_version_id": 3691
+      },
+      {
+        "survey_version_id": 3692
+      },
+      {
+        "survey_version_id": 3693
+      },
+      {
+        "survey_version_id": 3694
+      },
+      {
+        "survey_version_id": 3695
+      },
+      {
+        "survey_version_id": 3696
+      },
+      {
+        "survey_version_id": 3697
+      },
+      {
+        "survey_version_id": 3698
+      },
+      {
+        "survey_version_id": 3699
+      },
+      {
+        "survey_version_id": 3700
+      },
+      {
+        "survey_version_id": 3701
+      },
+      {
+        "survey_version_id": 3702
+      },
+      {
+        "survey_version_id": 3703
+      },
+      {
+        "survey_version_id": 3704
+      },
+      {
+        "survey_version_id": 3705
+      },
+      {
+        "survey_version_id": 3706
+      },
+      {
+        "survey_version_id": 3707
+      },
+      {
+        "survey_version_id": 3708
+      },
+      {
+        "survey_version_id": 3709
+      },
+      {
+        "survey_version_id": 3710
+      },
+      {
+        "survey_version_id": 3711
+      },
+      {
+        "survey_version_id": 3712
+      },
+      {
+        "survey_version_id": 3713
+      },
+      {
+        "survey_version_id": 3714
+      },
+      {
+        "survey_version_id": 3715
+      },
+      {
+        "survey_version_id": 3716
+      },
+      {
+        "survey_version_id": 3717
+      },
+      {
+        "survey_version_id": 3718
+      },
+      {
+        "survey_version_id": 3719
+      },
+      {
+        "survey_version_id": 3720
+      },
+      {
+        "survey_version_id": 3721
+      },
+      {
+        "survey_version_id": 3722
+      },
+      {
+        "survey_version_id": 3723
+      },
+      {
+        "survey_version_id": 3724
+      },
+      {
+        "survey_version_id": 3725
+      },
+      {
+        "survey_version_id": 3726
+      },
+      {
+        "survey_version_id": 3727
+      },
+      {
+        "survey_version_id": 3728
+      },
+      {
+        "survey_version_id": 3729
+      },
+      {
+        "survey_version_id": 3730
+      },
+      {
+        "survey_version_id": 3731
+      },
+      {
+        "survey_version_id": 3732
+      },
+      {
+        "survey_version_id": 3733
+      },
+      {
+        "survey_version_id": 3734
+      },
+      {
+        "survey_version_id": 3735
+      },
+      {
+        "survey_version_id": 3736
+      },
+      {
+        "survey_version_id": 3737
+      },
+      {
+        "survey_version_id": 3738
+      },
+      {
+        "survey_version_id": 3739
+      },
+      {
+        "survey_version_id": 3740
+      },
+      {
+        "survey_version_id": 3741
+      },
+      {
+        "survey_version_id": 3742
+      },
+      {
+        "survey_version_id": 3743
+      },
+      {
+        "survey_version_id": 3744
+      },
+      {
+        "survey_version_id": 3745
+      },
+      {
+        "survey_version_id": 3746
+      },
+      {
+        "survey_version_id": 3747
+      },
+      {
+        "survey_version_id": 3748
+      },
+      {
+        "survey_version_id": 3749
+      },
+      {
+        "survey_version_id": 3750
+      },
+      {
+        "survey_version_id": 3751
+      },
+      {
+        "survey_version_id": 3752
+      },
+      {
+        "survey_version_id": 3753
+      },
+      {
+        "survey_version_id": 3754
+      },
+      {
+        "survey_version_id": 3755
+      },
+      {
+        "survey_version_id": 3756
+      },
+      {
+        "survey_version_id": 3757
+      },
+      {
+        "survey_version_id": 3758
+      },
+      {
+        "survey_version_id": 3759
+      },
+      {
+        "survey_version_id": 3760
+      },
+      {
+        "survey_version_id": 3761
+      },
+      {
+        "survey_version_id": 3762
+      },
+      {
+        "survey_version_id": 3763
+      }
+    ],
+    "data_file": [
+      {
+        "file_id": 3509
+      },
+      {
+        "file_id": 3510
+      },
+      {
+        "file_id": 3579
+      },
+      {
+        "file_id": 3580
+      },
+      {
+        "file_id": 3581
+      },
+      {
+        "file_id": 3582
+      },
+      {
+        "file_id": 3583
+      },
+      {
+        "file_id": 3584
+      },
+      {
+        "file_id": 3585
+      },
+      {
+        "file_id": 3586
+      },
+      {
+        "file_id": 3587
+      },
+      {
+        "file_id": 3588
+      },
+      {
+        "file_id": 3589
+      },
+      {
+        "file_id": 3590
+      },
+      {
+        "file_id": 3591
+      },
+      {
+        "file_id": 3592
+      },
+      {
+        "file_id": 3593
+      },
+      {
+        "file_id": 3594
+      },
+      {
+        "file_id": 3595
+      },
+      {
+        "file_id": 3596
+      },
+      {
+        "file_id": 3597
+      },
+      {
+        "file_id": 3598
+      },
+      {
+        "file_id": 3599
+      },
+      {
+        "file_id": 3600
+      },
+      {
+        "file_id": 3601
+      },
+      {
+        "file_id": 3602
+      },
+      {
+        "file_id": 3603
+      },
+      {
+        "file_id": 3604
+      },
+      {
+        "file_id": 3605
+      },
+      {
+        "file_id": 3606
+      },
+      {
+        "file_id": 3607
+      },
+      {
+        "file_id": 3608
+      },
+      {
+        "file_id": 3609
+      },
+      {
+        "file_id": 3610
+      },
+      {
+        "file_id": 3611
+      },
+      {
+        "file_id": 3612
+      },
+      {
+        "file_id": 3613
+      },
+      {
+        "file_id": 3614
+      },
+      {
+        "file_id": 3615
+      },
+      {
+        "file_id": 3616
+      },
+      {
+        "file_id": 3617
+      },
+      {
+        "file_id": 3618
+      },
+      {
+        "file_id": 3619
+      },
+      {
+        "file_id": 3620
+      },
+      {
+        "file_id": 3621
+      },
+      {
+        "file_id": 3622
+      },
+      {
+        "file_id": 3623
+      },
+      {
+        "file_id": 3624
+      },
+      {
+        "file_id": 3625
+      },
+      {
+        "file_id": 3626
+      },
+      {
+        "file_id": 3627
+      },
+      {
+        "file_id": 3628
+      },
+      {
+        "file_id": 3629
+      },
+      {
+        "file_id": 3630
+      },
+      {
+        "file_id": 3631
+      },
+      {
+        "file_id": 3632
+      },
+      {
+        "file_id": 3633
+      },
+      {
+        "file_id": 3634
+      },
+      {
+        "file_id": 3635
+      },
+      {
+        "file_id": 3636
+      },
+      {
+        "file_id": 3637
+      },
+      {
+        "file_id": 3638
+      },
+      {
+        "file_id": 3639
+      },
+      {
+        "file_id": 3640
+      },
+      {
+        "file_id": 3641
+      },
+      {
+        "file_id": 3642
+      },
+      {
+        "file_id": 3643
+      },
+      {
+        "file_id": 3644
+      },
+      {
+        "file_id": 3645
+      },
+      {
+        "file_id": 3646
+      },
+      {
+        "file_id": 3647
+      },
+      {
+        "file_id": 3648
+      },
+      {
+        "file_id": 3649
+      },
+      {
+        "file_id": 3650
+      },
+      {
+        "file_id": 3651
+      },
+      {
+        "file_id": 3652
+      }
+    ]
+  },
+  "protected_before": {
+    "sha256": "813f3c7e335936b7977b1d6db2bbb18bb63e416a483297655f2a76fc9b0fe74d",
+    "counts": {
+      "drilling_well": 469,
+      "drilling_wellbore": 470,
+      "drilling_trajectory_version": 918,
+      "drilling_trajectory_station": 2587581
+    }
+  },
+  "executed": true,
+  "pending_object_keys": [
+    "drilling-files/114/a9ce4187-c5b0-44e8-849d-aa6a80c0b230.xlsx",
+    "drilling-files/114/ca81379e-56f7-423f-9015-acc8291e218d.docx",
+    "drilling-files/114/3af12943-777d-4cc4-9dde-ad23a355d1b9.xlsx",
+    "drilling-files/114/e646751c-84b9-47fe-9d1d-b926e1775a64.docx",
+    "drilling-files/114/7324b24a-d3be-441a-b239-533a7a00c73b.docx",
+    "drilling-files/114/37135867-1d00-451e-b31e-2e8ae580704d.xlsx",
+    "drilling-files/114/71422ac6-5a30-4a6f-a9cb-2c0317b2cb19.docx",
+    "drilling-files/114/0204ccc9-6f37-46a5-8868-718b1b067949.xlsx",
+    "drilling-files/114/97138ea9-f817-45c4-a317-815b0b803d65.docx",
+    "drilling-files/114/d2c27dba-6996-4628-ab80-c3ae7faa7d5b.xlsx",
+    "drilling-files/114/016b91bf-be17-4946-89b1-133c174e9628.docx",
+    "drilling-files/114/37bc2729-2e53-4808-99c1-b041b4ce57a2.xlsx",
+    "drilling-files/114/14b30e75-b47b-44b9-9142-86f86f0f3777.docx",
+    "drilling-files/114/3aa4c708-e139-4f02-8392-e811c92d1737.xlsx",
+    "drilling-files/114/59e63b0f-f77e-453a-acf8-baa8813857d3.docx",
+    "drilling-files/114/22250e2d-d751-4979-8eba-d5e05ddbedec.xlsx",
+    "drilling-files/114/e49347e8-facc-4d7e-8ee2-3e5357d5f427.docx",
+    "drilling-files/114/8907f24e-f6f6-41c2-a410-6096bddc94d5.xlsx",
+    "drilling-files/114/fce49c6f-fa89-4407-8af9-e5c7d2fc3c5b.docx",
+    "drilling-files/114/2129a63f-7384-4814-ae01-d8a34e9d27d2.xlsx",
+    "drilling-files/114/2aa2f05d-9426-4776-b39c-029daa7b0d30.docx",
+    "drilling-files/114/b6dc2e3d-11b2-4103-8ac2-d377726809da.xlsx",
+    "drilling-files/114/1bc78a45-1f51-4ba5-aa7b-3b87cbb44b48.docx",
+    "drilling-files/114/7a0c43c3-faae-4b56-9343-30b69d0de204.xlsx",
+    "drilling-files/114/d268b511-5cea-4aaa-80a6-17ee8e863fde.docx",
+    "drilling-files/114/a2bbba47-db0a-45c4-9b16-3ce6166f7b80.xlsx",
+    "drilling-files/114/89c16d2c-334f-40da-a057-bce2ec7155ed.docx",
+    "drilling-files/114/4cfa452a-67c3-470f-9634-4c9f5a5feede.xlsx",
+    "drilling-files/114/e9876711-f1a5-4107-8374-e6bbac501191.docx",
+    "drilling-files/114/0a354acf-046d-455a-805e-e6c86ef2cbfd.xlsx",
+    "drilling-files/114/ec74fba9-f8dc-4f76-8a1b-49a6f95a571b.docx",
+    "drilling-files/114/869591af-5de9-48a8-955c-553e5f3111d9.xlsx",
+    "drilling-files/114/4215ccb7-a3f5-4aab-9075-aa807ed4e936.docx",
+    "drilling-files/114/b868534d-2e6b-4965-83f8-e233b90ced89.xlsx",
+    "drilling-files/114/6f562547-7b43-4698-9ce8-402f1e046dd7.docx",
+    "drilling-files/114/63f51c1d-27de-404c-9398-d16523570f20.xlsx",
+    "drilling-files/114/76acc9d2-e7a2-470c-81e7-4211724c709c.docx",
+    "drilling-files/114/a8db492a-866d-45f5-bf35-ae5c3d0b8575.xlsx",
+    "drilling-files/114/07c51309-61cc-4377-91c4-7bfe31ffc454.docx",
+    "drilling-files/114/42987f89-ef8e-48d3-a389-fd41a8589af4.xlsx",
+    "drilling-files/114/0a56233c-e771-4762-a0d8-0abd541d5e1c.docx",
+    "drilling-files/114/afa570e7-c10c-4ca8-bcf3-6d4c8323dbd7.xlsx",
+    "drilling-files/114/f9b68440-b30b-45f1-ba0d-8fc13e8fb019.docx",
+    "drilling-files/114/c020a4a1-0c37-4c22-a984-283b5ebfec07.xlsx",
+    "drilling-files/114/82362459-390b-4246-92db-9da4d8a7b233.docx",
+    "drilling-files/114/62f2aa5d-be78-423a-941c-b0548214b57d.xlsx",
+    "drilling-files/114/f573dc5e-5bfd-4217-8c5f-d5b8083df4c7.docx",
+    "drilling-files/114/6656d56c-7790-4643-8962-d55cee1a1a1f.xlsx",
+    "drilling-files/114/4b1a0cc3-a4da-4354-b88d-f2169d0a44fd.docx",
+    "drilling-files/114/122a96e7-c451-4fd9-bc09-5994f7fc839c.xlsx",
+    "drilling-files/114/ddb99ff5-0fdc-46be-b9f1-623c4b08f2b0.docx",
+    "drilling-files/114/7a7947bc-b773-470a-8ba0-cc4351b87a03.xlsx",
+    "drilling-files/114/706de806-3746-4e05-8315-9b1aa31e5dbf.docx",
+    "drilling-files/114/9c963c8b-b1f5-4d0b-a614-c043de8f5f05.xlsx",
+    "drilling-files/114/77169c91-626f-4362-be6f-9ccb2108d6e7.docx",
+    "drilling-files/114/9cd79958-1c68-4dd5-8e48-5587fb29203b.xlsx",
+    "drilling-files/114/39344ee4-0b1b-44ec-b873-c212b11aa086.docx",
+    "drilling-files/114/17aae327-7f58-4dbd-815f-74488bda831e.xlsx",
+    "drilling-files/114/badf7cac-bfed-458b-94fe-cc8a4fc51e1d.docx",
+    "drilling-files/114/8a584524-a092-4cd4-8455-5d0f17128cd9.xlsx",
+    "drilling-files/114/49832888-9f3b-44a7-9651-f15bfbe0cb0b.docx",
+    "drilling-files/114/f12874cc-dd06-4b97-b963-ce6b0841bce3.xlsx",
+    "drilling-files/114/95c8420e-ae5a-413d-b9d4-28156df58b98.docx",
+    "drilling-files/114/312765cd-beb4-4593-9892-87e53c22dbe2.xlsx",
+    "drilling-files/114/8e275abf-5f53-4b4e-99d6-515965ab5d46.docx",
+    "drilling-files/114/acf9d037-9c42-492c-9c6f-cd60d6736d3b.xlsx",
+    "drilling-files/114/9175e83f-58d0-48f3-95da-94a17827a224.docx",
+    "drilling-files/114/b6565639-f8ec-4f33-8bc9-218af14fcbe7.docx",
+    "drilling-files/114/7ada1e74-eada-41ee-8f95-d8f6ba9219b4.xlsx",
+    "drilling-files/114/d3d02262-d871-4f4e-9bf6-ebce0cb7d4ed.xlsx",
+    "drilling-files/114/759baa48-6be5-4150-b195-e73633727511.docx",
+    "drilling-files/114/7cf8653e-da58-415a-ac1f-e67a36de3dcc.xlsx",
+    "drilling-files/124/bbbe695b-e5cf-4f52-8f8f-730dbb681dbf.xlsx",
+    "drilling-files/124/deb65b35-7406-4853-8680-d743374ec823.xlsx",
+    "drilling-files/124/116e82bf-df8c-4b3c-9f92-2283725829d3.docx",
+    "drilling-files/124/dbe93958-5078-4519-add7-d3591bdbba00.docx"
+  ],
+  "pending_wellbore_ids": [
+    1289,
+    1290,
+    1291,
+    1292,
+    1293,
+    1294,
+    1295,
+    1296,
+    1297,
+    1298,
+    1299,
+    1300,
+    1301,
+    1302,
+    1303,
+    1304,
+    1305,
+    1306,
+    1307,
+    1308,
+    1309,
+    1310,
+    1311,
+    1312,
+    1313,
+    1314,
+    1315,
+    1316,
+    1317,
+    1318,
+    1319,
+    1320,
+    1321,
+    1322,
+    1323,
+    1324,
+    1325
+  ],
+  "protected_after": {
+    "sha256": "813f3c7e335936b7977b1d6db2bbb18bb63e416a483297655f2a76fc9b0fe74d",
+    "counts": {
+      "drilling_well": 469,
+      "drilling_wellbore": 470,
+      "drilling_trajectory_version": 918,
+      "drilling_trajectory_station": 2587581
+    }
+  },
+  "remaining_r_blocks": 0,
+  "physical_files_cleanup": "待执行，可按pending_object_keys继续",
+  "deleted_upload_files": 76,
+  "runtime_cleanup_failures": [],
+  "remaining_simulated_blocks": 0
+}

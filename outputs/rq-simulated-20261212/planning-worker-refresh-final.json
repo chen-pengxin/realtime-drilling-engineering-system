@@ -1,0 +1,12 @@
+{
+  "planning_parent": 3191,
+  "idle_numerical_workers_recycled": [
+    50306,
+    50307,
+    50472,
+    50515,
+    50516
+  ],
+  "active_replanning_jobs": 0,
+  "service_parent_retained": true
+}

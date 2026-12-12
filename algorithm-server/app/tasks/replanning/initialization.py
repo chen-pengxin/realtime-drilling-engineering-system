@@ -86,6 +86,16 @@ def make_initial(problem, fallback):
         log['attempts'].extend(original.get('attempts', []))
         return starts, log
 
+    from .horizontal_initialization import verified_starts
+    starts, planar_log = verified_starts(problem, verify)
+    if planar_log['geometry_samples_tested']:
+        log.update(planar_log)
+    if starts:
+        log.update(status='feasible', elapsed_seconds=time.perf_counter()-begin,
+                   closure_search_seconds=time.perf_counter()-begin,
+                   physical_initialization_seconds=0.,
+                   effective_strategy='horizontal_position_direction_closure')
+        return starts, log
     reason = _unsupported(problem)
     if reason:
         return physical(reason)

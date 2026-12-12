@@ -1,0 +1,105 @@
+[
+  {
+    "group": 126,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible": true,
+    "converged": false,
+    "plan_id": 2150,
+    "violations": [],
+    "configured_scan_sf": 1.7434581287616007
+  },
+  {
+    "group": 128,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible": true,
+    "converged": false,
+    "plan_id": 2151,
+    "violations": [],
+    "configured_scan_sf": 2.3149701918408216
+  },
+  {
+    "group": 129,
+    "status": "SUCCESS",
+    "feasible": true,
+    "converged": true,
+    "plan_id": 2152,
+    "violations": [],
+    "configured_scan_sf": 1.899973309097338
+  },
+  {
+    "group": 128,
+    "status": "INFEASIBLE",
+    "feasible": false,
+    "converged": false,
+    "plan_id": 2153,
+    "violations": [
+      "所配置防碰口径复核未通过"
+    ],
+    "configured_scan_sf": 1.3555864997735874
+  },
+  {
+    "group": 130,
+    "status": "SUCCESS",
+    "feasible": true,
+    "converged": true,
+    "plan_id": 2158,
+    "violations": [],
+    "configured_scan_sf": 2.491889385461049
+  },
+  {
+    "group": 127,
+    "status": "INFEASIBLE",
+    "feasible": false,
+    "converged": false,
+    "plan_id": 2159,
+    "violations": [
+      "所配置防碰口径复核未通过"
+    ],
+    "configured_scan_sf": 1.1410495281411859
+  },
+  {
+    "group": 131,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible": true,
+    "converged": false,
+    "plan_id": 2160,
+    "violations": [],
+    "configured_scan_sf": 1.8441679786359915
+  },
+  {
+    "group": 132,
+    "status": "SUCCESS",
+    "feasible": true,
+    "converged": true,
+    "plan_id": 2161,
+    "violations": [],
+    "configured_scan_sf": 1.5121261738407747
+  },
+  {
+    "group": 133,
+    "status": "SUCCESS",
+    "feasible": true,
+    "converged": true,
+    "plan_id": 2163,
+    "violations": [],
+    "configured_scan_sf": 2.0437827987624493
+  },
+  {
+    "group": 134,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible": true,
+    "converged": false,
+    "plan_id": 2165,
+    "violations": [],
+    "configured_scan_sf": 1.6553609126034843
+  },
+  {
+    "group": 135,
+    "status": "SUCCESS",
+    "feasible": true,
+    "converged": true,
+    "plan_id": 2166,
+    "violations": [],
+    "configured_scan_sf": 3.2245581329173225
+  }
+]
