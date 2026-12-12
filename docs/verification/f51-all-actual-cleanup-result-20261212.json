@@ -1,0 +1,180 @@
+{
+  "scope": "ALL_ACTUAL_HISTORY",
+  "well_group_id": 71,
+  "wellbore_id": 740,
+  "well_id": 546,
+  "wellbore_name": "模拟区块F-井组01-51-井眼01",
+  "well_name": "模拟区块F-井组01-51",
+  "well_group_name": "模拟区块F-井组01",
+  "confirmation": "模拟区块F-井组01-51-井眼01",
+  "fingerprint": "c39b8e257093f56b41219b924c8eca0fafcec0fdcfe5e785b2ac118c9022cd1c",
+  "before_counts": {
+    "anti_collision_result": 9405,
+    "anti_collision_task": 171,
+    "anti_collision_task_well": 9576,
+    "drilling_automation_event": 36,
+    "drilling_automation_job": 2238,
+    "drilling_automation_trigger_state": 2,
+    "drilling_collision_profile_block": 114981,
+    "drilling_connector_run": 4281,
+    "drilling_mwd_measurement": 36,
+    "drilling_realtime_event_identity": 36,
+    "drilling_realtime_ingest_event": 36,
+    "drilling_task_run": 204,
+    "drilling_trajectory_head": 1,
+    "drilling_trajectory_provenance": 36,
+    "drilling_trajectory_revision": 36,
+    "drilling_trajectory_station": 666,
+    "drilling_trajectory_version": 36,
+    "prediction_task": 33
+  },
+  "physical_file_count": 0,
+  "actual_version_ids": [
+    3443,
+    3444,
+    3445,
+    3486,
+    3487,
+    3488,
+    3489,
+    3490,
+    3491,
+    3492,
+    3493,
+    3494,
+    3495,
+    3496,
+    3497,
+    3498,
+    3499,
+    3500,
+    3501,
+    3502,
+    3503,
+    3504,
+    3505,
+    3506,
+    3507,
+    3508,
+    3509,
+    3510,
+    3511,
+    3512,
+    3513,
+    3514,
+    3515,
+    3516,
+    3517,
+    3518
+  ],
+  "connector_ids": [
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    79
+  ],
+  "blockers": [],
+  "executed": true,
+  "status": "DELETED",
+  "checked_at": "2026-12-12T06:54:19.446787+00:00",
+  "after_counts": {
+    "anti_collision_result": 0,
+    "anti_collision_task": 0,
+    "anti_collision_task_well": 0,
+    "drilling_automation_event": 0,
+    "drilling_automation_job": 0,
+    "drilling_automation_trigger_state": 0,
+    "drilling_collision_profile_block": 0,
+    "drilling_connector_run": 0,
+    "drilling_mwd_measurement": 0,
+    "drilling_realtime_event_identity": 0,
+    "drilling_realtime_ingest_event": 0,
+    "drilling_task_run": 0,
+    "drilling_trajectory_head": 0,
+    "drilling_trajectory_provenance": 0,
+    "drilling_trajectory_revision": 0,
+    "drilling_trajectory_station": 0,
+    "drilling_trajectory_version": 0,
+    "prediction_task": 0
+  },
+  "remaining_actual_versions": 0,
+  "deleted_upload_files": 0,
+  "upload_residuals": 0,
+  "runtime_cleanup": [
+    {
+      "frames_deleted": 0,
+      "states_deleted": 1
+    },
+    {
+      "frames_deleted": 0,
+      "states_deleted": 0
+    },
+    {
+      "frames_deleted": 0,
+      "states_deleted": 0
+    },
+    {
+      "frames_deleted": 0,
+      "states_deleted": 0
+    },
+    {
+      "frames_deleted": 0,
+      "states_deleted": 0
+    },
+    {
+      "frames_deleted": 0,
+      "states_deleted": 0
+    },
+    {
+      "frames_deleted": 0,
+      "states_deleted": 0
+    },
+    {
+      "wellbore_id": 740,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 1527,
+      "memory_caches_cleared": true
+    },
+    {
+      "wellbore_id": 740,
+      "training_cursor_removed": true,
+      "trained_models_removed": [],
+      "derived_scan_blocks_removed": 0,
+      "memory_caches_cleared": true
+    }
+  ],
+  "cleanup_failures": [],
+  "protected_inputs_unchanged": true,
+  "protected_inputs": {
+    "drilling_well": {
+      "count": 469,
+      "sha256": "d3dbaa35aca5513a498a950baa646a0e3097bd9731a14841b5ba82949287c2af"
+    },
+    "drilling_wellbore": {
+      "count": 470,
+      "sha256": "456d5fe98f68d4014f30a372bc5747b257de5500320d558d5a432b7f2247ac09"
+    },
+    "drilling_trajectory_version": {
+      "count": 918,
+      "sha256": "8eb0c3b7cdcb076e298860d4cd6ceb246ce758bb55791677422fd6964916a9e1"
+    },
+    "drilling_trajectory_station": {
+      "count": 2587581,
+      "sha256": "50fbdcbd9782af8d3eaebda46a1f5d11d0a77464311647b96d71a2d0bfe2ce18"
+    },
+    "drilling_trajectory_head": {
+      "count": 915,
+      "sha256": "5f40cf8c462a751a051d05a2aa8d40c39243a1536697fd1eade1071d3c7e5f13"
+    },
+    "data_file": {
+      "count": 997,
+      "sha256": "b5019b2d96b4635e09676837e8ea6d396f3c6e91f385c5a94042452a87f9bbfe"
+    }
+  },
+  "connector_config_unchanged": true,
+  "connector_config_sha256": "a6a70153679cbc134a1767b6ed0669522c7bf76aaa01adb7abe4e474ee7dbd3e"
+}
