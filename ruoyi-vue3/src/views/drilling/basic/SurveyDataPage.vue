@@ -154,6 +154,7 @@ const revisionLabels = {
   FULL: '完整导入',
   INCREMENTAL: '增量导入',
   RESURVEY: '复测修订',
+  RESURVEY_APPEND: '复测及续测',
   REPLACE: '修订'
 }
 const stationColumns = [

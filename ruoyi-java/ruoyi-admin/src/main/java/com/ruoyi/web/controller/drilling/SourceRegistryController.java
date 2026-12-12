@@ -812,7 +812,7 @@ public class SourceRegistryController {
       var selectedRows=(List<?>)chosen.get("rows");double first=((Number)obj(selectedRows.get(0)).get("md")).doubleValue()*scale;double last=((Number)obj(selectedRows.get(selectedRows.size()-1)).get("md")).doubleValue()*scale;
       // A complete source snapshot is not a sparse resurvey. In particular,
       // LIS float32 MD quantisation must not double every historical station.
-      mode=first<=min+.001&&last>=max-.001?"FULL":first>=max-0.000001?"INCREMENTAL":last<=max+0.000001?"RESURVEY":"FULL";
+      mode=SourceCoordinateSemantics.importMode(first,last,min,max);
     }
     var identity=SourceImportPolicy.identity(obj(review.get("metadata")),confirmed);
     reference.put("source_business_identity",identity);
@@ -1833,7 +1833,7 @@ public class SourceRegistryController {
     }
     String kind = required(body, "kind", 16), mode = text(body, "importMode", "FULL");
     if (!Set.of("ACTUAL", "DESIGN").contains(kind)
-        || !Set.of("FULL", "INCREMENTAL", "RESURVEY").contains(mode))
+        || !Set.of("FULL", "INCREMENTAL", "RESURVEY", "RESURVEY_APPEND").contains(mode))
       throw new IllegalArgumentException("轨道类型或导入方式无效");
     if("DESIGN".equals(kind)){
       var sources=db.queryForList("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",entry.get("source_id"));
@@ -1866,7 +1866,7 @@ public class SourceRegistryController {
     }
     if (!"FULL".equals(mode) && parent == null)
       throw new IllegalArgumentException("增量/复测导入必须明确父版本");
-    if ("RESURVEY".equals(mode) && !"ACTUAL".equals(kind))
+    if (Set.of("RESURVEY","RESURVEY_APPEND").contains(mode) && !"ACTUAL".equals(kind))
       throw new IllegalArgumentException("复测修订只适用于实钻数据");
     return payload;
   }
@@ -1905,7 +1905,7 @@ public class SourceRegistryController {
     var payload = previewPayload(wellGroupId, sourceWellGroupId, extractionId, body);
     String note = text(body, "note", "").trim();
     if (note.length() > 500) throw new IllegalArgumentException("修订说明最长500字");
-    if ("RESURVEY".equals(mode) && note.isBlank())
+    if (Set.of("RESURVEY","RESURVEY_APPEND").contains(mode) && note.isBlank())
       throw new IllegalArgumentException("复测修订必须填写修订原因");
     // Explicit activation and source prototype state are decided by the
     // review; saving a branch must not implicitly replace the current head.

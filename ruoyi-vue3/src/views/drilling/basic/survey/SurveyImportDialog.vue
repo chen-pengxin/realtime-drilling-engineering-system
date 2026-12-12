@@ -1,11 +1,11 @@
 <template>
-  <ResizableDialog v-model="open" :title="form.importMode==='RESURVEY'?'实钻测斜复测修订':'导入轨迹版本'" width="1060px" append-to-body class="drilling-dialog" :close-on-click-modal="false" :before-close="beforeClose">
+  <ResizableDialog v-model="open" :title="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)?'实钻测斜复测修订':'导入轨迹版本'" width="1060px" append-to-body class="drilling-dialog" :close-on-click-modal="false" :before-close="beforeClose">
     <el-form label-width="110px" :disabled="busy" @submit.prevent>
       <el-form-item label="关联层级"><strong>{{ engineeringPath }}</strong></el-form-item>
       <el-row :gutter="20">
         <el-col :sm="12" :xs="24"><el-form-item label="井 / 井眼">{{ bore?.well_name || bore?.well_code }} / {{ wellboreName(bore) }}</el-form-item></el-col>
         <el-col :sm="12" :xs="24"><el-form-item label="轨迹类型">{{ kind==='ACTUAL'?'实钻测斜':'设计方案' }}</el-form-item></el-col>
-        <el-col :sm="12" :xs="24"><el-form-item label="导入方式"><el-select v-model="form.importMode" @change="autoMode=false"><el-option label="完整新版本" value="FULL" /><el-option label="新增井段（增量）" value="INCREMENTAL" :disabled="!versions.length" /><el-option v-if="kind==='ACTUAL'" label="复测修订（历史测点）" value="RESURVEY" :disabled="!versions.length" /></el-select></el-form-item></el-col>
+        <el-col :sm="12" :xs="24"><el-form-item label="导入方式"><el-select v-model="form.importMode" @change="autoMode=false"><el-option label="完整新版本" value="FULL" /><el-option label="新增井段（增量）" value="INCREMENTAL" :disabled="!versions.length" /><el-option v-if="kind==='ACTUAL'" label="复测修订（历史测点）" value="RESURVEY" :disabled="!versions.length" /><el-option v-if="kind==='ACTUAL'" label="复测及续测（修订并追加）" value="RESURVEY_APPEND" :disabled="!versions.length" /></el-select></el-form-item></el-col>
         <el-col :sm="12" :xs="24"><el-form-item :required="form.importMode!=='FULL'" label="父版本"><el-select v-model="form.parentVersionId" :clearable="form.importMode==='FULL'" filterable><el-option v-for="v in versions" :key="v.survey_version_id" :value="v.survey_version_id" :label="`v${v.version_no} · ${v.label||''}${Number(v.is_active ?? v.is_current)?'（当前）':''}`" /></el-select></el-form-item></el-col>
       </el-row>
       <el-form-item label="测斜文件" required>
@@ -13,8 +13,8 @@
         <input ref="fileInput" type="file" hidden accept=".las,.wits,.lis,.wbp,.sqlite,.sqlite3,.db,.xls,.xlsx,.csv,.tsv,.txt,.xml,.witsml,.dat,.asc,.mwd,.doc,.docx,.pdf" @change="selectFile" />
       </el-form-item>
       <el-form-item v-if="tables.length" label="源表 / 工作表" required><el-select v-model="extractionId" filterable><el-option v-for="t in tables" :key="t.extraction_id" :value="t.extraction_id" :label="`${t.locator} · ${t.payload.rows?.length||0} 个原始测点`" /></el-select></el-form-item>
-      <el-alert v-if="form.importMode==='RESURVEY'" class="mb16" title="按测深替换本次复测点，保留其他测点。" type="info" :closable="false" />
-      <el-row v-if="form.importMode==='RESURVEY'" :gutter="20">
+      <el-alert v-if="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)" class="mb16" title="按测深替换本次复测点，保留其他测点；复测及续测同时追加新增井段。" type="info" :closable="false" />
+      <el-row v-if="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)" :gutter="20">
         <el-col :sm="12" :xs="24"><el-form-item label="复测起点测深" required><el-input-number v-model="form.replaceFromMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
         <el-col :sm="12" :xs="24"><el-form-item label="复测终点测深" required><el-input-number v-model="form.replaceToMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
       </el-row>
@@ -44,7 +44,7 @@
         <el-table v-if="reference.survey_metadata_evidence?.length" :data="reference.survey_metadata_evidence" border max-height="180"><el-table-column prop="text" label="原件参数记录" min-width="260"/><el-table-column prop="line" label="解析文本行" width="110" /></el-table>
       </el-collapse-item></el-collapse>
       <el-form-item label="版本名称"><el-input v-model="form.label" maxlength="255" placeholder="可选，留空时自动编号" /></el-form-item>
-      <el-form-item label="修订说明" :required="form.importMode==='RESURVEY'"><el-input v-model="form.note" type="textarea" :rows="2" maxlength="500" show-word-limit placeholder="填写复测原因、测量时间或仪器信息" /></el-form-item>
+      <el-form-item label="修订说明" :required="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)"><el-input v-model="form.note" type="textarea" :rows="2" maxlength="500" show-word-limit placeholder="填写复测原因、测量时间或仪器信息" /></el-form-item>
     </el-form>
     <el-alert v-if="error" class="mb16" :title="error" type="error" :closable="false" />
     <template v-if="preview">
@@ -188,8 +188,8 @@ function resetReference() {
     origin_east: 0,
     origin_tvd: 0
   }, props.defaultReference || {}, confirmedSourceReference.value, source);
-  if(source.origin_north==null&&source.wellhead_north!=null&&Number(table?.payload.rows?.[0]?.md)===0)reference.origin_north=Number(source.wellhead_north)
-  if(source.origin_east==null&&source.wellhead_east!=null&&Number(table?.payload.rows?.[0]?.md)===0)reference.origin_east=Number(source.wellhead_east)
+  if((source.origin_north==null||Number(source.origin_north)===0)&&table?.payload.rows?.[0]?.north==null&&table?.payload.rows?.[0]?.offset_north==null&&source.wellhead_north!=null&&Number(table?.payload.rows?.[0]?.md)===0)reference.origin_north=Number(source.wellhead_north)/(reference.length_unit==='ft'?0.3048:1)
+  if((source.origin_east==null||Number(source.origin_east)===0)&&table?.payload.rows?.[0]?.east==null&&table?.payload.rows?.[0]?.offset_east==null&&source.wellhead_east!=null&&Number(table?.payload.rows?.[0]?.md)===0)reference.origin_east=Number(source.wellhead_east)/(reference.length_unit==='ft'?0.3048:1)
   const inherited=form.importMode!=='FULL'?base:null
   const defaults=configForm.algorithmDefaults.errorModel
   reference.survey_tool=JSON.parse(JSON.stringify(source.survey_tool||inherited?.survey_tool||{}))
@@ -222,8 +222,10 @@ function detectImportMode() {
   if (!depths.length) return
   const from = Math.min(...depths), parentMax = Number(parentData.value.max_md ?? parentData.value.stations?.at(-1)?.md)
   if (!Number.isFinite(parentMax)) return
-  if (from >= parentMax - 1e-6) form.importMode = 'INCREMENTAL'
-  else if (props.kind === 'ACTUAL') form.importMode = 'RESURVEY'
+  const to = Math.max(...depths), parentMin = Number(parentData.value.stations?.[0]?.md ?? 0)
+  if (from <= parentMin + .001 && to >= parentMax - .001) form.importMode = 'FULL'
+  else if (from >= parentMax - 1e-6) form.importMode = 'INCREMENTAL'
+  else if (props.kind === 'ACTUAL') form.importMode = to > parentMax + 1e-6 ? 'RESURVEY_APPEND' : 'RESURVEY'
   else form.importMode = 'FULL'
 }
 async function loadParent() {
@@ -290,7 +292,7 @@ async function calculatePreview() {
     error.value = '请选择父版本';
     return
   }
-  if (form.importMode === 'RESURVEY' && (form.replaceFromMd == null || form.replaceToMd == null)) {
+  if (['RESURVEY','RESURVEY_APPEND'].includes(form.importMode) && (form.replaceFromMd == null || form.replaceToMd == null)) {
     error.value = '请填写替换测深范围';
     return
   }
@@ -312,7 +314,7 @@ async function calculatePreview() {
 async function save() {
   if (!preview.value || preview.value.has_error || previewKey !== key()) return;
   if(!reference.survey_tool?.name?.trim()){error.value='请填写测斜工具并核对本版本误差参数';referencePanels.value=['reference','instrument'];return}
-  if (form.importMode === 'RESURVEY' && !form.note.trim()) {
+  if (['RESURVEY','RESURVEY_APPEND'].includes(form.importMode) && !form.note.trim()) {
     error.value = '请填写复测修订原因';
     return
   }

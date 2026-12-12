@@ -1,0 +1,8 @@
+{
+  "point_timestamps_present": false,
+  "point_date_fallback": false,
+  "empty_daily_range": true,
+  "png_images": 2,
+  "basic_info": false,
+  "network_coordinate_rows": 303
+}
