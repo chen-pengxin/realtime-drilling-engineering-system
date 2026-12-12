@@ -30,3 +30,10 @@ def test_collision_report_keeps_threshold_hits_and_fallback_minima():
         {'md': 30, 'neighbor_md': 31, 'center_distance': 9.0, 'sf': 1.2},
     ]}]})
     assert {(row['md'], row['center_distance'], row['sf']) for row in rows} == {(20, 4.0, 1.8), (30, 9.0, 1.2)}
+
+
+def test_circle_audit_labels_distinguish_entry_and_finite_endpoint():
+    from app.domain.reports import FIELD_LABELS
+    assert FIELD_LABELS['intersection_distance_m']=='入靶点与靶点距离 (m)'
+    assert FIELD_LABELS['terminal_distance_m']=='轨迹终点与靶点距离 (m)'
+    assert FIELD_LABELS['entry']=='入靶点'

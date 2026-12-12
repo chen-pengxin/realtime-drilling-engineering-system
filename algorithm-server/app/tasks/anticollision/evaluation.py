@@ -90,6 +90,11 @@ class CollisionResult:
     def __getattr__(self,key):return self.payload[key]
 
 def clean_json(value):
+    # Profile rows contain mostly ordinary scalars. Avoid NumPy/container
+    # dispatch for every primitive while preserving float and key semantics.
+    scalar=type(value)
+    if value is None or scalar in (str,int,bool):return value
+    if scalar is float:return value if math.isfinite(value) else None
     if isinstance(value,np.ndarray):return clean_json(value.tolist())
     if isinstance(value,np.generic):return clean_json(value.item())
     if isinstance(value,float) and not math.isfinite(value):return None

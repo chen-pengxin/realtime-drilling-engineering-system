@@ -98,9 +98,10 @@ def summarize(result):
     collision = result.get('collision_evaluation') or {}
     return {**{k: result.get(k) for k in ('status', 'stop_reason', 'feasible_solution', 'solver_converged',
         'verification_complete', 'iterations', 'time_limit_reached', 'iteration_limit_reached',
-        'target_error', 'total_length', 'constraint_violations', 'execution', 'timing')},
+        'target_error', 'terminal_error', 'target_position_audit', 'total_length', 'constraint_violations', 'execution', 'timing')},
         'trajectory_rows': len(result.get('trajectory') or []), 'segments': len(result.get('segments') or []),
-        'constraint_audit': meta.get('constraint_audit'), 'actual_solver': meta.get('actual_solver'),
+        'constraint_audit': {k:v for k,v in (meta.get('constraint_audit') or {}).items()
+            if k not in ('separation_details','centerline_details')}, 'actual_solver': meta.get('actual_solver'),
         'effective_maxiter': (meta.get('configuration') or {}).get('solver', {}).get('maxiter'),
         'initialization': {k: initialization.get(k) for k in ('status', 'elapsed_seconds',
             'closure_search_seconds', 'physical_initialization_seconds', 'geometry_samples_tested',
@@ -160,14 +161,25 @@ def network(*args,**kwargs):
                             for key,values in sorted(stats.items())}}
         with open(os.environ['VERIFY_PROFILE_FILE'],'w') as out:json.dump(value,out)
 planning_api.scan_network=network
-uvicorn.run('app.main:app',host='127.0.0.1',port=int(os.environ['VERIFY_PORT']))
+from app.main import app
+@app.middleware('http')
+async def profile_http(request,call_next):
+    started=time.perf_counter()
+    response=await call_next(request)
+    if '/planning/' in request.url.path:
+        row=dict(route=request.url.path.rsplit('/',1)[-1],seconds=time.perf_counter()-started)
+        with lock:
+            with open(os.environ['VERIFY_PROFILE_FILE']+'.http.jsonl','a') as out:
+                out.write(json.dumps(row)+chr(10))
+    return response
+uvicorn.run(app,host='127.0.0.1',port=int(os.environ['VERIFY_PORT']))
 '''
 
 
 PAGE = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>再规划服务核验</title>
 <style>body{font:16px system-ui;max-width:1100px;margin:32px auto;color:#172b4d}button{padding:12px;margin:6px;cursor:pointer}pre{white-space:pre-wrap;background:#f4f6f8;padding:18px}#status{font-weight:600;margin:20px 0}</style>
 <h1>再规划服务核验</h1><p>realtime-drilling-engineering-system · 独立规划与防碰进程 · 只读输入重放</p>
-<p>模拟方案 2063：20 口邻井，SLSQP-ECI，最大迭代次数 1。测试结果不写入业务数据库。</p>
+<p>模拟方案 __PLAN_ID__：__NEIGHBORS__ 口邻井，__SOLVER__，最大迭代次数 __ITERATIONS__。测试结果不写入业务数据库。</p>
 <button onclick="run('original')">原输入 · 14 秒期限</button><button onclick="run('extended')">同输入 · 60 秒诊断期限</button>
 <button onclick="run('small')">独立小场景 · 最大迭代 1</button><div id="status">就绪</div><pre id="result"></pre>
 <button onclick="run('roles')">独立服务接口与配置核验</button>
@@ -253,7 +265,10 @@ def main():
             def do_GET(self):
                 if self.path == '/results':return self.send_json(report)
                 self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8')
-                self.end_headers(); self.wfile.write(PAGE.encode())
+                self.end_headers(); self.wfile.write(PAGE.replace('__PLAN_ID__',str(args.plan_id))
+                    .replace('__NEIGHBORS__',str(len(payload['obstacles'])))
+                    .replace('__SOLVER__',str(payload['solver']))
+                    .replace('__ITERATIONS__',str(payload['max_iterations'])).encode())
             def do_POST(self):
                 if self.path == '/shutdown':
                     self.send_json({'stopping': True})
@@ -273,6 +288,8 @@ def main():
                         current['native_options']['realtime_max_wait_seconds'] = 60
                     began = time.perf_counter()
                     line_count = len(collision_log.read_text().splitlines())
+                    http_file=folder/'review-profile.json.http.jsonl'
+                    http_start=len(http_file.read_text().splitlines()) if http_file.exists() else 0
                     result = request(addresses['planning'] + '/api/algorithm/trajectory-plan/solve', token,
                         current, timeout=current['execution_timeout_seconds'] + 20)
                     value = summarize(result)
@@ -284,6 +301,13 @@ def main():
                     profile = folder / 'review-profile.json'
                     if args.profile_review and value['collision_http_calls']['planning/review'] and profile.exists():
                         value['review_profile'] = json.loads(profile.read_text())
+                    if args.profile_review and http_file.exists():
+                        measurements=[json.loads(line) for line in http_file.read_text().splitlines()[http_start:]]
+                        value['http_profile']={}
+                        for route in sorted({row['route'] for row in measurements}):
+                            durations=sorted(row['seconds'] for row in measurements if row['route']==route)
+                            value['http_profile'][route]=dict(calls=len(durations),total_seconds=sum(durations),
+                                minimum_seconds=durations[0],median_seconds=durations[len(durations)//2],maximum_seconds=durations[-1])
                     report['runs'].append(value); save(); self.send_json(value)
                 except Exception as error:
                     value = dict(case=kind, status='HTTP_ERROR', error=str(error))

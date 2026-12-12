@@ -56,7 +56,8 @@ def candidate_snapshot(problem, z, check):
     if hasattr(problem,'_circle_target') and trajectory:
         from .target_regions import circle_audit
         result['target_position_audit']=circle_audit(trajectory[-1],problem._circle_target,problem._circle_tolerance)
-        result['target_error']=result['terminal_error']=result['target_position_audit']['intersection_distance_m']
+        result['target_error']=result['target_position_audit']['intersection_distance_m']
+        result['terminal_error']=result['target_position_audit']['terminal_distance_m']
     return result
 
 
@@ -114,8 +115,10 @@ def constraint_details(problem, z, check):
     error = np.asarray(e['position_error'])
     if hasattr(problem,'_circle_target'):
         hit=e['target_intersection'];valid=hit['status']=='INTERSECTION'
-        add('TARGET_PLANE_INTERSECTION','前向靶平面交点',int(valid),1,'个',valid,'≥')
-        if valid:add('TARGET_INTERSECTION_DISTANCE','靶平面交点距靶心距离',hit['distance_m'],problem._circle_tolerance,'m',hit['distance_m']<=problem._circle_tolerance)
+        add('TARGET_PLANE_INTERSECTION','有效入靶点',int(valid),1,'个',valid,'≥')
+        if valid:add('TARGET_INTERSECTION_DISTANCE','入靶点与靶点距离',hit['distance_m'],problem._circle_tolerance,'m',hit['distance_m']<problem._circle_tolerance,'<')
+        distance=float(np.linalg.norm(e['terminal_position_error']))
+        add('TARGET_DISTANCE','轨迹终点与靶点距离',distance,problem._circle_tolerance,'m',distance<problem._circle_tolerance,'<')
     elif problem.position_mode == 'sphere':
         add('TARGET_DISTANCE', '靶心距离', np.linalg.norm(error), problem.position_tol, 'm')
     else:

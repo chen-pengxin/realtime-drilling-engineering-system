@@ -24,7 +24,7 @@ def problem_at_tangent_target(*, tolerance=.5, east=.3, inclination=45., rate_li
         'target':{'position_m':[100,0,100], 'inclination_deg':45, 'azimuth_deg':0,
                   'position_mode':'sphere', 'position_tolerance_m':tolerance,
                   'inclination_tolerance_deg':.5, 'azimuth_tolerance_deg':.5},
-        'default_segment_bounds':{'dls_deg_per_30m':[0,6], 'start_toolface_deg':[-180,180], 'length_m':[3,30]},
+        'default_segment_bounds':{'dls_deg_per_30m':[0,6], 'start_toolface_deg':[-180,180], 'length_m':[3,160]},
         'inclination_bounds_deg':[1e-6,179.999999],
         'max_dls_deg_per_30m':6,
         'iscwsa':{'neighbors':[], 'planned':{}},
@@ -33,22 +33,20 @@ def problem_at_tangent_target(*, tolerance=.5, east=.3, inclination=45., rate_li
     problem._diagnostic_start_md=0.
     if rate_limit is not None:
         install_rates(problem,PlanningConstraints(max_inclination_rate_deg_per_30m=rate_limit))
-    return problem,target,problem.pack([[0,0,20]])
+    return problem,target,problem.pack([[0,0,math.sqrt(20000)]])
 
 
-def test_real_geometry_is_preserved_while_endpoint_error_becomes_intersection_error():
+def test_endpoint_geometry_and_constraints_remain_and_entry_is_added():
     problem,target,z=problem_at_tangent_target(rate_limit=1.)
     cached=problem.evaluate(z);old_g=cached['g'].copy();old_p=cached['p'].copy()
-    assert not problem.check(z)['feasible']  # Finite endpoint is far from centre.
     install(problem,target,.5)
     e=problem.evaluate(z)
     assert problem.check(z,dense=True)['feasible']
-    assert e['position_error']==pytest.approx([0,.3,0],abs=1e-12)
+    assert e['position_error']==pytest.approx(old_p-problem.pt)
     assert e['terminal_position_error']==pytest.approx(old_p-problem.pt)
+    assert e['entry_position_error']==pytest.approx([0,.3,0],abs=1e-12)
     assert e['p']==pytest.approx(old_p)
-    assert e['g'][:4]==pytest.approx(old_g[:4])
-    assert e['g'][5:-1]==pytest.approx(old_g[5:])  # Attitude and rate blocks.
-    assert e['g'][-1]>0
+    assert e['g'][:-3]==pytest.approx(old_g)
     assert cached['g']==pytest.approx(old_g)
     assert problem.evaluate(z)['g']==pytest.approx(e['g'])
     snapshot=candidate_snapshot(problem,z,problem.check(z))
@@ -56,15 +54,34 @@ def test_real_geometry_is_preserved_while_endpoint_error_becomes_intersection_er
     audit_result(final,target,{},.5)
     assert snapshot['target_position_audit']==final['target_position_audit']
     assert final['target_position_audit']['passed']
-    assert snapshot['target_error']==pytest.approx(.3)
+    assert final['target_error']==pytest.approx(.3)
+    assert final['terminal_error']==pytest.approx(.3)
     assert not snapshot['verification_complete'] and not snapshot['feasible_solution']
     details=constraint_details(problem,z,problem.check(z))
-    row=next(r for r in details if r['code']=='TARGET_INTERSECTION_DISTANCE')
-    assert row['limit']==.5 and row['actual']==pytest.approx(.3) and row['passed']
-    assert not any(r['code'] in ('TARGET_DISTANCE','TARGET_垂深') for r in details)
+    for code in ('TARGET_INTERSECTION_DISTANCE','TARGET_DISTANCE'):
+        row=next(r for r in details if r['code']==code)
+        assert row['limit']==.5 and row['actual']==pytest.approx(.3) and row['passed'] and row['relation']=='<'
 
 
-@pytest.mark.parametrize('east,tolerance,passed',[(.5,.5,True),(.500001,.5,False),(.7,.8,True),(.7,.6,False)])
+def test_entry_near_center_does_not_accept_a_far_finite_endpoint():
+    problem,target,_=problem_at_tangent_target()
+    z=problem.pack([[0,0,20]])
+    before=problem.evaluate(z)['g'].copy()
+    install(problem,target,.5)
+    check=problem.check(z)
+    assert check['entry_distance_m']==pytest.approx(.3)
+    assert check['terminal_distance_m']>100
+    assert not check['feasible']
+    assert problem.evaluate(z)['g'][:-3]==pytest.approx(before)
+    snap=candidate_snapshot(problem,z,check)
+    assert not snap['target_position_audit']['passed']
+    result={'trajectory':snap['trajectory'],'feasible_solution':True}
+    audit_result(result,target,{},.5)
+    assert not result['feasible_solution']
+    assert any('轨迹终点与靶点' in text for text in result['constraint_violations'])
+
+
+@pytest.mark.parametrize('east,tolerance,passed',[(.5,.5,False),(.500001,.5,False),(.7,.8,True),(.7,.6,False)])
 def test_page_tolerance_boundary_is_shared_by_engine_and_final_audit(east,tolerance,passed):
     problem,target,z=problem_at_tangent_target(east=east,tolerance=tolerance)
     install(problem,target,tolerance)
@@ -142,7 +159,7 @@ def test_real_solver_and_native_final_scan_share_circle_tolerance(solver,native,
     obstacle=compute_minimum_curvature([(0,45,0),(200,45,0)],origin=(0,100,0))
     result=plan_trajectory(
         SteeringState(start.md,start.north,start.east,start.tvd,45,0),target,
-        PlanningConstraints(min_segment_length=3,max_segment_length=30,target_tolerance_m=tolerance,
+        PlanningConstraints(min_segment_length=3,max_segment_length=160,target_tolerance_m=tolerance,
                             max_inclination_rate_deg_per_30m=1,max_azimuth_rate_deg_per_30m=1),
         solver=solver,history=history if native else None,obstacles=[obstacle] if native else [],
         target_inclination=45,target_azimuth=0,max_iterations=50,
@@ -154,9 +171,10 @@ def test_real_solver_and_native_final_scan_share_circle_tolerance(solver,native,
     assert result['feasible_solution'],result.get('constraint_violations')
     assert result['target_position_audit']['passed'] and result['target_position_audit']['maximum_distance_m']==tolerance
     assert result['target_error']==pytest.approx(miss,abs=1e-8)
+    assert result['terminal_error']<tolerance
     assert result['solver_metadata']['constraint_audit']['feasible']
     assert result['rate_audit']['passed']
-    assert 3-1e-6<=result['total_length']<=30+1e-6
+    assert 3-1e-6<=result['total_length']<=160+1e-6
     if native:
         assert result['solver_metadata']['engine']=='well_control_iscwsa ReplanningProblem'
         assert result['collision_evaluation']
@@ -170,7 +188,7 @@ def test_circle_targeting_does_not_certify_an_unsafe_path():
     neighbor=compute_minimum_curvature([(0,45,0),(200,45,0)],origin=(0,.1,0))
     result=plan_trajectory(SteeringState(start.md,start.north,start.east,start.tvd,45,0),
         Target(kind='CIRCLE',north=100,east=0,tvd=100,radius_m=10),
-        history=history,obstacles=[neighbor],max_iterations=10,
+        PlanningConstraints(max_segment_length=160),history=history,obstacles=[neighbor],max_iterations=10,
         native_options={'trajectory_mode':'straight-arc','n_segments':1,
                         'solver':{'initial_search_attempts':1,'feasibility_max_nfev':10}},
     ).to_dict()
@@ -187,7 +205,7 @@ def test_curved_circle_path_still_fails_an_explicit_rate_limit():
     cfg['target']['azimuth_tolerance_deg']=180
     problem=PlanningProblem(cfg)
     z=problem.pack([[3,0,20]])
-    e=problem.evaluate(z);center=e['p']+20*e['t']
+    e=problem.evaluate(z);center=e['p']
     target=Target(kind='CIRCLE',north=center[0],east=center[1],tvd=center[2],radius_m=10)
     # Align the native centre with the same engineering target.
     cfg['target']['position_m']=center.tolist()
@@ -208,7 +226,7 @@ def test_three_segment_native_circle_eci_keeps_arc_geometry_and_all_safety_block
     p=np.array([start.north,start.east,start.tvd]);t=tangent(45,0)
     for dls,length in [(1,20),(0,10),(1,20)]:
         p,t,_=segment_state(p,t,dls,0,length,model)
-    center=p+20*t
+    center=p+.1*t
     bounds=[{'dls_deg_per_30m':[d,d],'start_toolface_deg':[0,0],'length_m':[length-.01,length+.01]}
             for d,length in [(1,20),(0,10),(1,20)]]
     result=plan_trajectory(SteeringState(start.md,start.north,start.east,start.tvd,45,0),
@@ -223,6 +241,26 @@ def test_three_segment_native_circle_eci_keeps_arc_geometry_and_all_safety_block
     ).to_dict()
     assert result['feasible_solution'],result.get('constraint_violations')
     assert [s['type'] for s in result['segments']]==['圆弧','直线','圆弧']
-    assert result['target_error']<=.5 and result['rate_audit']['passed']
+    assert result['target_position_audit']['terminal_distance_m']<.5
+    assert result['target_error']<.5 and result['rate_audit']['passed']
     assert result['collision_evaluation'] and result['solver_metadata']['constraint_audit']['minimum_sf']>1.5
     assert result['solver_metadata']['configuration']['arc_segment_model']==model
+
+
+def test_circle_finite_length_precheck_uses_page_tolerance_instead_of_stored_radius():
+    with pytest.raises(ValueError,match='总长上限'):
+        plan_trajectory(SteeringState(0,0,0,0,45,0),circle(),
+            PlanningConstraints(min_segment_length=3,max_segment_length=30,target_tolerance_m=.8),
+            native_options={'trajectory_mode':'straight-arc','n_segments':1})
+
+
+def test_native_neighbor_grids_share_propagation_without_changing_any_array():
+    from app.tasks.replanning.trajectory_planning import _native_covariance, _native_radius
+    from app.tasks.anticollision.evaluation import ErrorModelConfig
+    stations=compute_minimum_curvature([(0,35,10),(30,40,20),(70,45,30)],origin=(5000000,5000000,0))
+    model=ErrorModelConfig()
+    propagated=_native_covariance(stations,model,30.)
+    for step in (1.,10.):
+        expected=_native_radius(stations,step,model,30.,position_origin=(0.,0.,0.))
+        actual=_native_radius(stations,step,model,30.,position_origin=(0.,0.,0.),propagated=propagated)
+        for key in expected:np.testing.assert_array_equal(actual[key],expected[key])

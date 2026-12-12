@@ -17,7 +17,7 @@ export function planningInitializationSummary(result){
  const method=initial.effective_strategy==='exact_vertical_solution'||initial.basis==='VERTICAL_LINE'?'直井解析初值':
   fallback?(initial.closure_search_performed===false?'物理可行性搜索（方向闭合图不适用）':'物理可行性搜索（方向闭合搜索后回退）'):
   initial.strategy==='direction_closure'?'方向闭合初值搜索':'物理可行性搜索'
- const reason={near_singular_planar_three_length_chart:'近共面三段闭合方程病态',singular_planar_three_length_chart:'共面三段闭合方程奇异',closure_search_did_not_produce_verified_start:'方向闭合搜索未得到通过核验的初值',forward_plane_intersection_target:'采用靶平面交点约束',insufficient_independent_length_columns:'独立段长不足',fixed_steering_controls:'控制参数固定'}[initial.closure_fallback_reason]||''
+ const reason={near_singular_planar_three_length_chart:'近共面三段闭合方程病态',singular_planar_three_length_chart:'共面三段闭合方程奇异',closure_search_did_not_produce_verified_start:'方向闭合搜索未得到通过核验的初值',forward_plane_intersection_target:'采用入靶点约束',insufficient_independent_length_columns:'独立段长不足',fixed_steering_controls:'控制参数固定'}[initial.closure_fallback_reason]||''
  return {method,reason,randomSeed:result.random_seed??initial.random_seed??metadata.configuration?.solver?.random_seed,
   seconds:initial.elapsed_seconds??result.timing?.initialization_seconds,
   closureSeconds:initial.closure_search_seconds??(fallback&&initial.fallback?.elapsed_seconds!=null?Math.max(0,initial.elapsed_seconds-initial.fallback.elapsed_seconds):null),

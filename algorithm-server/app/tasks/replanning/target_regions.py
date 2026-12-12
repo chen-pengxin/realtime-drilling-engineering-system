@@ -57,16 +57,19 @@ def circle_audit(row,target,tolerance):
     inc,azi=map(math.radians,(row['inclination'],row['azimuth']))
     direction=[math.sin(inc)*math.cos(azi),math.sin(inc)*math.sin(azi),math.cos(inc)]
     hit=plane_intersection([row[k] for k in ('north','east','tvd')],direction,target)
+    terminal_distance=float(np.linalg.norm(np.asarray([row[k] for k in ('north','east','tvd')])-
+        np.asarray([value(target,k) for k in ('north','east','tvd')])))
     entry=None
     if hit['point'] is not None:
         entry={**{k:float(v) for k,v in zip(('north','east','tvd'),hit['point'])},
                'md':float(row['md'])+hit['extension_m'],
                'inclination':float(row['inclination']),'azimuth':float(row['azimuth'])}
     return dict(method='CIRCLE_PLANE_INTERSECTION',target_kind='CIRCLE',
-                maximum_distance_m=float(tolerance),terminal_distance_m=hit.get('distance_m'),
+                maximum_distance_m=float(tolerance),terminal_distance_m=terminal_distance,
                 intersection_distance_m=hit.get('distance_m'),extension_m=hit['extension_m'],
                 entry={'status':hit['status'],'entry':entry},
-                passed=hit['status']=='INTERSECTION' and hit['distance_m']<=tolerance)
+                passed=bool(hit['status']=='INTERSECTION' and hit['distance_m']<tolerance
+                            and terminal_distance<tolerance))
 
 def ray_hit(start,direction,target,fallback):
     center=np.array([value(target,k) for k in ('north','east','tvd')],float);d=center-np.asarray(start,float);direction=np.asarray(direction,float)
@@ -87,8 +90,7 @@ def ray_hit(start,direction,target,fallback):
 def native_target(target,fallback):
     local_box=kind(target) in ('BOX','RECTANGLE') and value(target,'longitudinal_tolerance_m') is not None
     if kind(target)=='CIRCLE':
-        # A centre-closing seed remains useful. install() replaces this native
-        # position block with the forward intersection distance for solving.
+        # Both the finite endpoint and the forward tangent entry use the page tolerance.
         return {'position_mode':'sphere','position_tolerance_m':float(fallback)}
     if local_box:
         return {'position_mode':'box','position_tolerance_m':(np.abs(basis(target)).T@half_extents(target)).tolist()}
@@ -112,19 +114,14 @@ def install(problem,target,tolerance=None,*,native=False):
 
 
 def _install_circle(problem,target,tolerance,native):
-    """Replace only the native position blocks; keep geometry and safety g's.
+    """Keep every endpoint/geometry/safety constraint and append entry constraints.
 
-    wellpath 1.0's geometry block has four entries per segment, followed by
-    position and four attitude entries. ReplanningProblem adds seven buffered
-    position entries before its separation block. All other entries, cached
-    geometry, segment bounds, attitude, rates and collision checks are kept.
+    position_error retains its endpoint meaning, including for endpoint charts.
+    The independent entry error is computed from the same finite trajectory.
     """
     original=problem.evaluate;original_check=problem.check
-    position_index=4*problem.n
-    position_count=1 if problem.position_mode=='sphere' else 6
-    native_index=position_index+position_count+4
     problem._circle_target=target;problem._circle_tolerance=tolerance
-    problem.cfg['target'].update(position_constraint='CIRCLE_PLANE_INTERSECTION',
+    problem.cfg['target'].update(position_constraint='CIRCLE_ENDPOINT_AND_ENTRY',
                                  intersection_tolerance_m=tolerance)
     def evaluate(z,*args,**kwargs):
         e=dict(original(z,*args,**kwargs))
@@ -132,28 +129,26 @@ def _install_circle(problem,target,tolerance,native):
         raw=np.asarray(e['p'])-problem.pt
         error=raw if hit['point'] is None else hit['point']-problem.pt
         scale=float(problem.scale)
-        distance=float(np.linalg.norm(error))
-        g=np.array(e['g'],copy=True)
-        # A small interior seed margin absorbs the solver's g tolerance; the
-        # public check below always uses the exact page tolerance.
+        # Interior numerical margin; the public check uses strict page limits.
         limit=max(tolerance-1e-5,tolerance*.999)
-        radial=(limit*limit-distance*distance)/(2*scale*limit)
-        if position_count==1:g[position_index]=radial
-        else:g[position_index:position_index+6]=np.r_[(limit-error)/scale,(limit+error)/scale]
-        if native:
-            g[native_index:native_index+7]=np.r_[radial,(limit-error)/scale,(limit+error)/scale]
+        radial=(limit*limit-float(error@error))/(2*scale*limit)
         forward=hit['extension_m']/scale if hit['extension_m'] is not None else -1.
-        e.update(g=np.r_[g,forward],position_error=error,terminal_position_error=raw,
-                 target_intersection=hit)
+        terminal_radial=(limit*limit-float(raw@raw))/(2*scale*limit)
+        e.update(g=np.r_[e['g'],terminal_radial,radial,forward],
+                 position_error=raw,terminal_position_error=raw,
+                 entry_position_error=error,target_intersection=hit)
         return e
     def check(z,*args,**kwargs):
         result=original_check(z,*args,**kwargs);e=problem.evaluate(z);hit=e['target_intersection']
+        distance=float(np.linalg.norm(e['terminal_position_error']))
         valid=hit['status']=='INTERSECTION'
-        result.update(position_error_m=hit.get('distance_m',float(np.linalg.norm(e['position_error']))),
+        result.update(position_error_m=distance,terminal_distance_m=distance,
+                      entry_distance_m=hit.get('distance_m'),
                       position_error_components_m=e['position_error'].tolist(),
                       target_intersection_status=hit['status'],
                       minimum_scaled_constraint=float(np.min(e['g'])),
-                      feasible=bool(result['feasible'] and valid and hit['distance_m']<=tolerance))
+                      feasible=bool(result['feasible'] and valid and hit['distance_m']<tolerance
+                                    and distance<tolerance))
         return result
     problem.evaluate=evaluate;problem.check=check
     problem._cache_z=None;problem._cache_e=None

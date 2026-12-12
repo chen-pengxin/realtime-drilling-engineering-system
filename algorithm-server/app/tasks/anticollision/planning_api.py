@@ -1,6 +1,7 @@
 """Collision-owned adapters for repeated planning queries; existing kernels only."""
 from collections import OrderedDict
 import secrets
+import hashlib
 from threading import Lock
 import time
 from types import SimpleNamespace
@@ -16,6 +17,7 @@ from .collision_policy import scan_policy,prepare_neighbor_geometry,planned_inte
 router=APIRouter(prefix='/api/algorithm/anti-collision/planning')
 _contexts=OrderedDict();_lock=Lock()
 _MAX_BYTES=128*1024*1024
+_MAX_EVALUATION_BYTES=2*1024*1024
 
 
 def _bytes(value,seen=None):
@@ -31,6 +33,15 @@ def _bytes(value,seen=None):
 
 @router.post('/context')
 def prepare(payload:dict):
+    # Identical immutable neighbor/policy inputs are common to solver races.
+    # Lease the same bounded context instead of evicting each other's copies.
+    fingerprint=hashlib.sha256(orjson.dumps(payload,option=orjson.OPT_SORT_KEYS)).digest()
+    with _lock:
+        for key,context in _contexts.items():
+            if context['fingerprint']==fingerprint and time.monotonic()-context['used']<=900:
+                context['leases']+=1;context['used']=time.monotonic()
+                _contexts.move_to_end(key)
+                return dict(context=key,neighbor_count=len(context['prepared']))
     value=decode(payload);policy=ErrorModelConfig(**value['policy'])
     if len(value['obstacles'])!=len(value['profiles']) or not 1<=len(value['obstacles'])<=200:raise ValueError('邻井与误差参数数量不匹配')
     prepared=[_prepare([SurveyStation(*r) for r in rows],float(value['step']),policy.for_survey(p)) for rows,p in zip(value['obstacles'],value['profiles'])]
@@ -56,10 +67,16 @@ def prepare(payload:dict):
     if size>_MAX_BYTES:raise ValueError('防碰核验上下文超出缓存上限')
     key=secrets.token_hex(24);now=time.monotonic()
     with _lock:
+        # A concurrent request may have prepared the same input meanwhile.
+        for existing,context in _contexts.items():
+            if context['fingerprint']==fingerprint and now-context['used']<=900:
+                context['leases']+=1;context['used']=now
+                _contexts.move_to_end(existing)
+                return dict(context=existing,neighbor_count=len(context['prepared']))
         for old in list(_contexts):
             if now-_contexts[old]['used']>900:_contexts.pop(old)
         while _contexts and (len(_contexts)>=16 or sum(c['size'] for c in _contexts.values())+size>_MAX_BYTES):_contexts.popitem(last=False)
-        _contexts[key]=dict(prepared=prepared,geometry=geometry,policy=policy,center=center,size=size,used=now,lock=Lock())
+        _contexts[key]=dict(prepared=prepared,geometry=geometry,policy=policy,center=center,size=size,used=now,lock=Lock(),fingerprint=fingerprint,leases=1,evaluations=OrderedDict(),evaluation_bytes=0)
     return dict(context=key,neighbor_count=len(prepared))
 
 
@@ -77,10 +94,17 @@ def evaluate(payload:dict):
         with context['lock']:
             result=context['center']['engine'].evaluate(evaluation['e'],evaluation['factor'],evaluation['refine'])
         return Response(orjson.dumps(encode({'separation':result})),media_type='application/json')
+    evaluation_key=hashlib.sha256(orjson.dumps({k:v for k,v in payload.items() if k!='context'},option=orjson.OPT_SORT_KEYS)).digest()
     md,p,inc,azi,u=(value[k] for k in ('md','points','inc','azi','u'))
     if md.ndim!=1 or p.shape!=(len(md),3) or inc.shape!=md.shape or azi.shape!=md.shape or not all(np.isfinite(v).all() for v in (md,p,inc,azi)):raise ValueError('核验轨迹数组不匹配')
     rows=[];centers=[];native_details=[];native_profiles=[]
     with context['lock']:
+        cached=context['evaluations'].get(evaluation_key)
+        if cached is not None:
+            context['evaluations'].move_to_end(evaluation_key)
+            answer=orjson.loads(cached)
+            answer.update(cache_hit=True,calculation_seconds=time.perf_counter()-started)
+            return Response(orjson.dumps(answer),media_type='application/json')
         policy=context['policy'];center=context['center']
         legacy_native=center and center['kind']=='native' and policy.radius_method=='legacy' and policy.distance_method=='closest' and not (policy.reference_diameter_m or policy.neighbor_diameter_m)
         for index,((nmd,np_,_,_,nu),geometry) in enumerate(zip(context['prepared'],context['geometry'])):
@@ -112,12 +136,28 @@ def evaluate(payload:dict):
         elif center and center['kind']=='generic':
             from wellpath.anticollision.engine import SeparationEngine
             centers=SeparationEngine.centerline_details(center['engine'],value['centerline'])
-    return Response(orjson.dumps(encode(dict(pairs=rows,centers=centers,native_details=native_details,native_profiles=native_profiles,calculation_seconds=time.perf_counter()-started))),media_type='application/json')
+        body=orjson.dumps(encode(dict(pairs=rows,centers=centers,native_details=native_details,native_profiles=native_profiles,cache_hit=False,calculation_seconds=time.perf_counter()-started)))
+        # Exact complete-input reuse only: no quantization of trajectory,
+        # uncertainty, scan density, or centerline error bounds.
+        if len(body)<=_MAX_EVALUATION_BYTES:
+            with _lock:
+                context['evaluations'][evaluation_key]=body
+                context['evaluation_bytes']+=len(body);context['size']+=len(body)
+                while context['evaluation_bytes']>_MAX_EVALUATION_BYTES:
+                    _,old=context['evaluations'].popitem(last=False)
+                    context['evaluation_bytes']-=len(old);context['size']-=len(old)
+                while _contexts and sum(c['size'] for c in _contexts.values())>_MAX_BYTES:
+                    _contexts.popitem(last=False)
+    return Response(body,media_type='application/json')
 
 
 @router.post('/release')
 def release(payload:dict):
-    with _lock:_contexts.pop(payload['context'],None)
+    with _lock:
+        context=_contexts.get(payload['context'])
+        if context is not None:
+            context['leases']-=1
+            if context['leases']<=0:_contexts.pop(payload['context'],None)
     return dict(released=True)
 
 

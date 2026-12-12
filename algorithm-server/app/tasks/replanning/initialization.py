@@ -39,8 +39,6 @@ def verify(problem, z):
 
 
 def _unsupported(problem):
-    if hasattr(problem, '_circle_target'):
-        return 'forward_plane_intersection_target'
     if problem.n < 3 or problem.segment_types.count('arc') < 2:
         return 'insufficient_independent_length_columns'
     if any(problem.width[j, 1] == 0 or problem.width[j, 0] == 0
@@ -64,7 +62,7 @@ def _unsupported(problem):
 def make_initial(problem, fallback):
     """Closure -> broad seeds -> minimax Phase I -> dense verification.
 
-    Degenerate, fixed-control and forward-plane problems retain their physical
+    Degenerate and fixed-control problems retain their physical
     initializer. Every accepted candidate uses the configured full oracle.
     """
     begin = time.perf_counter()

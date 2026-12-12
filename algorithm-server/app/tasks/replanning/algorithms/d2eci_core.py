@@ -49,7 +49,7 @@ class Space:
         self.o=o;self.p=o.p;self.direction=direction;self.chart=None;self.controls=False
         endpoint=(self.p.segment_types==['arc','straight','arc']
                   and self.p.arc_segment_model=='minimum_curvature'
-                  and not hasattr(self.p,'_circle_target'))
+                  and np.all(self.p.width[[0,2],0]>0))
         if not direction and not endpoint:
             self.controls=True;self.y0=np.asarray(x0,float).copy();self.dim=len(self.y0)
             return

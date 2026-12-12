@@ -9,7 +9,7 @@ def install(problem,target,options,tolerance):
     method=options.get('target_position_method','COORDINATE_CLOSURE')
     if method not in METHODS:raise ValueError('未知中靶位置约束方法')
     from .target_regions import kind
-    if kind(target)=='CIRCLE':return  # installed forward-plane distance is authoritative
+    if kind(target)=='CIRCLE':return  # endpoint and entry constraints are installed together
     matrix=target_basis(float(options.get('target_plane_inclination_deg',0)),float(options.get('target_plane_azimuth_deg',0)))
     bounds=np.asarray(options.get('target_deviation_limits_m',[tolerance,tolerance,.001]),float)
     if bounds.shape!=(3,) or not np.isfinite(bounds).all() or np.any(bounds<=0):raise ValueError('靶面纵向、横向、法向偏差限值必须为正有限数')
@@ -42,17 +42,27 @@ def audit_result(payload,target,options,tolerance):
         if not rows:return
         audit=circle_audit(rows[-1],target,tolerance)
         payload['target_position_audit']=audit
-        payload['target_error']=payload['terminal_error']=audit['intersection_distance_m']
+        payload['target_error']=audit['intersection_distance_m']
+        payload['terminal_error']=audit['terminal_distance_m']
+        for details in (payload.setdefault('constraint_audit',{}),
+                        payload.setdefault('solver_metadata',{}).setdefault('constraint_audit',{})):
+            details.update(position_error_m=audit['terminal_distance_m'],
+                           entry_distance_m=audit['intersection_distance_m'],
+                           terminal_distance_m=audit['terminal_distance_m'],
+                           target_intersection_status=audit['entry']['status'])
         if not audit['passed']:
             payload.update(feasible_solution=False,status='INFEASIBLE',solver_converged=False,
                            stop_reason='FINAL_CONSTRAINT_REVIEW_FAILED',failure_reason='FINAL_CONSTRAINT_REVIEW_FAILED')
             payload.setdefault('constraint_audit',{})['feasible']=False
             payload.setdefault('solver_metadata',{}).setdefault('constraint_audit',{}).update(
-                feasible=False,position_error_m=audit['intersection_distance_m'],
+                feasible=False,position_error_m=audit['terminal_distance_m'],
                 target_intersection_status=audit['entry']['status'])
             failures=payload.setdefault('constraint_violations',[])
-            if audit['entry']['status']!='INTERSECTION':failures.append('轨迹延伸线与靶平面无有效前向交点')
-            else:failures.append(f"靶平面交点距靶心距离不满足要求（实际 {audit['intersection_distance_m']:.6g} m，要求 ≤ {tolerance:g} m）")
+            if audit['entry']['status']!='INTERSECTION':failures.append('终点切线与靶平面无有效前向入靶点')
+            elif audit['intersection_distance_m']>=tolerance:
+                failures.append(f"入靶点与靶点距离不满足要求（实际 {audit['intersection_distance_m']:.6g} m，要求 < {tolerance:g} m）")
+            if audit['terminal_distance_m']>=tolerance:
+                failures.append(f"轨迹终点与靶点距离不满足要求（实际 {audit['terminal_distance_m']:.6g} m，要求 < {tolerance:g} m）")
         return
     from app.shared.trajectory.min_curvature import SurveyStation
     from app.shared.trajectory.standard_geometry import target_entry,target_basis

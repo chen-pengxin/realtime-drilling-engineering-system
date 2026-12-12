@@ -23,6 +23,8 @@ class EndpointChart:
             raise ValueError("Endpoint chart currently requires arc/straight/arc")
         if problem.arc_segment_model != "minimum_curvature":
             raise ValueError("Endpoint chart is for the unchanged minimum-curvature kernel")
+        if np.any(problem.width[[0,2],0]<=0):
+            raise ValueError("Endpoint chart requires independent arc curvatures")
         self.problem = problem
         e = problem.evaluate(x0)
         middle = e["records"][1][1]
@@ -384,7 +386,7 @@ def solve(problem, starts, *, max_seconds=None, maxiter=None):
         chart_supported = (
             getattr(problem, "segment_types", None) == ["arc", "straight", "arc"]
             and getattr(problem, "arc_segment_model", None) == "minimum_curvature"
-            and not hasattr(problem, "_circle_target")
+            and np.all(problem.width[[0,2],0]>0)
         )
         if chart_supported:
             result = solve_endpoint_chart(problem, z_start,

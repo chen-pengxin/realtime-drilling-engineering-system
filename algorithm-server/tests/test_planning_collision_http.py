@@ -208,3 +208,32 @@ def test_independent_planning_process_calls_collision_role(collision_http_servic
         try:process.wait(timeout=10)
         except subprocess.TimeoutExpired:process.kill();process.wait()
         log.close()
+
+
+def test_identical_neighbor_contexts_share_preparation_and_release_independently():
+    neighbor=compute_minimum_curvature([(0,0,0),(30,0,0)],origin=(10.,0.,0.))
+    policy=ErrorModelConfig(radius_method='major_axis')
+    sessions=[collision_client.CollisionSession([neighbor],1.,policy) for _ in range(2)]
+    md=np.array([0.,10.,20.]);points=np.column_stack([md*0,md*0,md])
+    u=dict(model='constant_covariance',radius_m=np.ones(3))
+    try:
+        first=sessions[0].evaluate(md,points,md*0,md*0,u)
+        other=sessions[1].evaluate(md,points,md*0,md*0,u)
+        assert sessions[0].context==sessions[1].context
+        assert not first['cache_hit'] and other['cache_hit']
+        moved=sessions[1].evaluate(md,points+[1,0,0],md*0,md*0,u)
+        assert not moved['cache_hit']
+        assert not np.array_equal(moved['pairs'][0]['sf'],first['pairs'][0]['sf'])
+        changed=sessions[1].evaluate(md,points,md*0,md*0,{**u,'radius_m':np.ones(3)*2})
+        assert not changed['cache_hit']
+        assert not np.array_equal(changed['pairs'][0]['sf'],first['pairs'][0]['sf'])
+        dense=sessions[1].evaluate(md,points,md*0,md*0,u,dense=True)
+        assert not dense['cache_hit']
+        key=sessions[1].context
+        sessions[0].close()
+        again=sessions[1].evaluate(md,points,md*0,md*0,u)
+        assert sessions[1].context==key
+        np.testing.assert_array_equal(first['pairs'][0]['sf'],other['pairs'][0]['sf'])
+        np.testing.assert_array_equal(first['pairs'][0]['sf'],again['pairs'][0]['sf'])
+    finally:
+        for session in sessions:session.close()

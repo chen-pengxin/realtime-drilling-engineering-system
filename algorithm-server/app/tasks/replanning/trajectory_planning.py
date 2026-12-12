@@ -212,19 +212,25 @@ def _uniform_station_grid(stations, step):
     return sampled
 
 
-def _native_radius(stations, step, model, propagation_interval, *, position_origin=None):
-    """Propagate Rev.0 on survey stations, then interpolate to the scan grid."""
-    stations = list(stations)
+def _native_covariance(stations, model, propagation_interval):
+    """One unchanged propagation shared by optimization and dense scan grids."""
     propagation = _planning_history(stations, propagation_interval)
     if len(propagation) < 2:
         propagation = stations
     origin_md = float(propagation[0].md)
-    propagation_array = _native_array(
-        propagation, origin_md,
-        (propagation[0].north, propagation[0].east, propagation[0].tvd))
+    origin = (propagation[0].north, propagation[0].east, propagation[0].tvd)
+    propagation_array = _native_array(propagation, origin_md, origin)
     params = grid_rev0_parameters(model.resolved())
     cov = rev0_covariance(propagation_array['md'], propagation_array['inc'],
                           propagation_array['azi'], propagation_array['positions'], params)['cov']
+    return propagation_array, origin_md, origin, cov
+
+
+def _native_radius(stations, step, model, propagation_interval, *, position_origin=None, propagated=None):
+    """Propagate Rev.0 on survey stations, then interpolate to the scan grid."""
+    stations = list(stations)
+    propagation_array, origin_md, origin, cov = (propagated if propagated is not None
+        else _native_covariance(stations, model, propagation_interval))
     sampled = _uniform_station_grid(stations, step)
     # All trajectories passed to the native planner must share one engineering
     # coordinate frame.  The planned well is translated by ``base_pos`` at the
@@ -234,7 +240,7 @@ def _native_radius(stations, step, model, propagation_interval, *, position_orig
     frame_origin = (
         position_origin
         if position_origin is not None
-        else (propagation[0].north, propagation[0].east, propagation[0].tvd)
+        else origin
     )
     dense = _native_array(sampled, origin_md, frame_origin)
     dense_cov = interpolate_cov(propagation_array['md'], cov, dense['md'])
@@ -517,9 +523,10 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     for index, stations in enumerate(obstacles):
         profile = (obstacle_uncertainties or [None] * len(obstacles))[index]
         neighbor_model = model.for_survey(profile)
+        propagated = _native_covariance(stations, neighbor_model, planned_interval)
         scan = _native_radius(
             stations, c.scan_step, neighbor_model, planned_interval,
-            position_origin=(0.0, 0.0, 0.0),
+            position_origin=(0.0, 0.0, 0.0), propagated=propagated,
         )
         opt = _native_radius(
             stations,
@@ -529,7 +536,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
             max(float(options.get('optimization_offset_scan_step_m', 10.0)), c.scan_step),
             neighbor_model,
             planned_interval,
-            position_origin=(0.0, 0.0, 0.0),
+            position_origin=(0.0, 0.0, 0.0), propagated=propagated,
         )
         name = f'neighbor-{index + 1}'
         scan['name'] = name; opt['name'] = name
@@ -719,10 +726,9 @@ def _plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),m
     maximum_length=sum(float(row.get('length_m',[c.min_segment_length,c.max_segment_length])[1]) for row in segment_bounds) if segment_bounds else n_segments*c.max_segment_length
     distance=math.dist((start.north,start.east,start.tvd),(target.north,target.east,target.tvd))
     from .target_regions import bounding_radius,kind
-    tolerance=bounding_radius(target,c.target_tolerance_m)
-    # A circular target constrains the forward tangent's plane intersection;
-    # its centre need not lie within the finite control segments' length.
-    if kind(target)!='CIRCLE' and distance-tolerance>maximum_length+1e-6:
+    tolerance=c.target_tolerance_m if kind(target)=='CIRCLE' else bounding_radius(target,c.target_tolerance_m)
+    # Circular targets also require the finite endpoint inside the page tolerance.
+    if distance-tolerance>maximum_length+1e-6:
         raise ValueError(f'目标直线距离 {distance:.2f} m，超过 {n_segments} 段允许的总长上限 {maximum_length:.2f} m（目标容差 {tolerance:.2f} m）。请调整目标点或段长上限。')
     neighbor_models=[c.error_model.for_survey(profile) for profile in (obstacle_uncertainties or [None]*len(obstacles))]
     if len(neighbor_models)!=len(obstacles):raise ValueError('邻井误差参数与所选版本数不一致')

@@ -1,0 +1,647 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "plan_id": 2108,
+  "revision": "87bcb26eb76988c50cb15f549affe0ff9af4e3ed",
+  "database_mode": "READ ONLY",
+  "neighbor_count": 53,
+  "random_seed": 917829363,
+  "runs": [
+    {
+      "status": "SUCCESS",
+      "stop_reason": "CONVERGED",
+      "feasible_solution": true,
+      "solver_converged": true,
+      "verification_complete": null,
+      "iterations": 3,
+      "time_limit_reached": false,
+      "iteration_limit_reached": false,
+      "target_error": 0.00035419933355085905,
+      "terminal_error": 0.003127739223580387,
+      "target_position_audit": {
+        "method": "CIRCLE_PLANE_INTERSECTION",
+        "target_kind": "CIRCLE",
+        "maximum_distance_m": 0.5,
+        "terminal_distance_m": 0.003127739223580387,
+        "intersection_distance_m": 0.00035419933355085905,
+        "extension_m": 0.0033199267335938974,
+        "entry": {
+          "status": "INTERSECTION",
+          "entry": {
+            "north": 5058783.125784846,
+            "east": 5019424.99972907,
+            "tvd": 1873.932688,
+            "md": 2408.5390845568836,
+            "inclination": 64.26412664700862,
+            "azimuth": 179.99945863746802
+          }
+        },
+        "passed": true
+      },
+      "total_length": 626.5768916301499,
+      "constraint_violations": [],
+      "execution": {
+        "timeout_seconds": 14.0,
+        "elapsed_seconds": 12.709487374988385,
+        "execution_total_seconds": 12.709487374988385,
+        "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回"
+      },
+      "timing": {
+        "preparation_seconds": 1.4821266249928158,
+        "initialization_seconds": 1.3454974589985795,
+        "feasibility_construction_seconds": 1.345769207982812,
+        "optimization_seconds": 0.22706500001368113,
+        "optimization_wall_seconds": 0.22801483300281689,
+        "final_verification_seconds": 0.563924791989848,
+        "collision_review_seconds": 5.413457584014395,
+        "trajectory_table_seconds": 0.011319875018671155,
+        "result_serialization_seconds": 0.044745958992280066,
+        "algorithm_total_seconds": 9.211620332993334,
+        "total_seconds": 9.211620332993334,
+        "collision_result_adaptation_seconds": 9.580107871443033e-07,
+        "post_planning_response_seconds": 6.4416992245242e-05,
+        "input_preparation_seconds": 0.3080916670151055,
+        "worker_json_serialization_seconds": 0.009226958005456254,
+        "parallel_algorithms": true,
+        "parallel_worker_limit": 2,
+        "algorithm_parallel_total_seconds": 9.977295665972633,
+        "execution_total_seconds": 12.709487374988385
+      },
+      "trajectory_rows": 629,
+      "segments": 3,
+      "constraint_audit": {
+        "feasible": true,
+        "position_error_m": 0.003127739223580387,
+        "position_error_components_m": [
+          0.0027624545618891716,
+          -0.0002709580585360527,
+          -0.0014415891143926274
+        ],
+        "inclination_error_deg": -0.00021935299137965103,
+        "azimuth_error_deg": -0.0005413625319761195,
+        "tangent_direction_error_deg": 0.0005347248324801032,
+        "certified_minimum_clearance_margin_m": null,
+        "minimum_scaled_constraint": 5.327938167911763e-06,
+        "collision_cells_per_arc": 12,
+        "minimum_sf": 9.819132858898742,
+        "minimum_centerline_distance_m": 117.93958891796086,
+        "sf_threshold": 1.5,
+        "centerline_minimum_m": 5.0,
+        "verification": "Configured dense separation policy and continuous centerline lower bound",
+        "rate_audit": {
+          "maximum_inclination_rate": 3.5021649094417047,
+          "maximum_azimuth_rate": 5.983757827110612,
+          "feasible": true
+        },
+        "terminal_distance_m": 0.003127739223580387,
+        "entry_distance_m": 0.00035419933355085905,
+        "target_intersection_status": "INTERSECTION",
+        "minimum_inclination_deg": 47.66065,
+        "maximum_inclination_deg": 64.26412664700862,
+        "maximum_segment_bend_deg": 24.056544634849164,
+        "maximum_dls_deg_per_30m": 5.096026331822927,
+        "segment_variable_bounds_satisfied": true,
+        "final_verification_seconds": 0.5634857920231298
+      },
+      "actual_solver": "SLSQP_ECI",
+      "effective_maxiter": 350,
+      "initialization": {
+        "status": "feasible",
+        "elapsed_seconds": 1.3454974589985795,
+        "closure_search_seconds": 1.345497542002704,
+        "physical_initialization_seconds": 0.0,
+        "geometry_samples_tested": 4560,
+        "geometry_feasible_candidates": 2,
+        "effective_strategy": "direction_closure",
+        "closure_fallback_reason": null
+      },
+      "collision": {
+        "status": "COMPLETED",
+        "minimum_sf": 9.816049236052015,
+        "min_distance": 117.94014039209777,
+        "neighbor_count": 53,
+        "scanned_pair_count": 53,
+        "failed_pairs": []
+      },
+      "report": {
+        "algorithm": "SLSQP_ECI",
+        "status": "feasible_design",
+        "selected_candidate": "ECI feasible archive",
+        "selected_candidate_solver_success": true,
+        "selected_candidate_termination": "projected_gradient_tolerance",
+        "solver_success": true,
+        "solver_converged": true,
+        "global_optimum_proven": false,
+        "runs": [
+          {
+            "run": 1,
+            "solver_success": true,
+            "solver_converged": true,
+            "message": "projected_gradient_tolerance",
+            "iterations": 3,
+            "objective_calls": 3,
+            "elapsed_seconds": 0.22706500001368113
+          }
+        ]
+      },
+      "case": "original",
+      "browser_gateway_seconds": 13.552416833001189,
+      "requested_max_iterations": 350,
+      "requested_timeout_seconds": 14,
+      "collision_http_calls": {
+        "planning/context": 2,
+        "planning/evaluate": 46,
+        "planning/rank": 2,
+        "planning/review": 1,
+        "planning/release": 1,
+        "network-scan": 1
+      },
+      "review_profile": {
+        "network_seconds": 3.79938979097642,
+        "durations_are_inclusive": true,
+        "functions": {
+          "collision_policy.scan_policy": {
+            "calls": 2916,
+            "total_seconds": 8.558999123692047,
+            "minimum_seconds": 2.662499900907278e-05,
+            "maximum_seconds": 0.09993962498265319
+          },
+          "continuous_distance.centerline_minimum_distance": {
+            "calls": 424,
+            "total_seconds": 2.041120708017843,
+            "minimum_seconds": 0.0002498330140952021,
+            "maximum_seconds": 0.10110974998679012
+          },
+          "evaluation._block": {
+            "calls": 1696,
+            "total_seconds": 19.97817360633053,
+            "minimum_seconds": 0.0002159999858122319,
+            "maximum_seconds": 0.1318219999957364
+          },
+          "evaluation._prepare": {
+            "calls": 108,
+            "total_seconds": 0.46588587513542734,
+            "minimum_seconds": 0.0005524170119315386,
+            "maximum_seconds": 0.0367535839905031
+          },
+          "evaluation.scan_pair": {
+            "calls": 53,
+            "total_seconds": 14.059574373997748,
+            "minimum_seconds": 0.032705958001315594,
+            "maximum_seconds": 0.5101537500158884
+          },
+          "scan_cache.connect": {
+            "calls": 53,
+            "total_seconds": 0.14266091605531983,
+            "minimum_seconds": 0.000257332983892411,
+            "maximum_seconds": 0.00926150000304915
+          },
+          "scan_cache.read": {
+            "calls": 2968,
+            "total_seconds": 0.9222727692394983,
+            "minimum_seconds": 2.9579969123005867e-06,
+            "maximum_seconds": 0.014091124990954995
+          },
+          "scan_cache.write": {
+            "calls": 1159,
+            "total_seconds": 0.003253588860388845,
+            "minimum_seconds": 3.7500285543501377e-07,
+            "maximum_seconds": 0.000483207986690104
+          }
+        }
+      },
+      "http_profile": {
+        "context": {
+          "calls": 2,
+          "total_seconds": 1.4371940410055686,
+          "minimum_seconds": 0.7179895410081372,
+          "median_seconds": 0.7192044999974314,
+          "maximum_seconds": 0.7192044999974314
+        },
+        "evaluate": {
+          "calls": 46,
+          "total_seconds": 8.274988916993607,
+          "minimum_seconds": 0.0004921249928884208,
+          "median_seconds": 0.06465420799213462,
+          "maximum_seconds": 0.558930875005899
+        },
+        "rank": {
+          "calls": 2,
+          "total_seconds": 0.0022528760018758476,
+          "minimum_seconds": 0.0010807919898070395,
+          "median_seconds": 0.001172084012068808,
+          "maximum_seconds": 0.001172084012068808
+        },
+        "release": {
+          "calls": 1,
+          "total_seconds": 0.001991750003071502,
+          "minimum_seconds": 0.001991750003071502,
+          "median_seconds": 0.001991750003071502,
+          "maximum_seconds": 0.001991750003071502
+        },
+        "review": {
+          "calls": 1,
+          "total_seconds": 4.4119415000022855,
+          "minimum_seconds": 4.4119415000022855,
+          "median_seconds": 4.4119415000022855,
+          "maximum_seconds": 4.4119415000022855
+        }
+      }
+    },
+    {
+      "status": "TIMEOUT",
+      "stop_reason": "MAX_WAIT_SECONDS",
+      "feasible_solution": false,
+      "solver_converged": false,
+      "verification_complete": false,
+      "iterations": null,
+      "time_limit_reached": true,
+      "iteration_limit_reached": null,
+      "target_error": 0.0,
+      "terminal_error": 0.0,
+      "target_position_audit": {
+        "method": "CIRCLE_PLANE_INTERSECTION",
+        "target_kind": "CIRCLE",
+        "maximum_distance_m": 0.5,
+        "terminal_distance_m": 0.0,
+        "intersection_distance_m": 0.0,
+        "extension_m": 0.0,
+        "entry": {
+          "status": "INTERSECTION",
+          "entry": {
+            "north": 5058783.126013,
+            "east": 5019425.0,
+            "tvd": 1873.932688,
+            "md": 2409.4421079534263,
+            "inclination": 64.26434600000002,
+            "azimuth": 180.0
+          }
+        },
+        "passed": true
+      },
+      "total_length": 627.4832349534262,
+      "constraint_violations": [
+        "达到最长等待时间；返回已计算的候选，最终约束及防碰核验未完成"
+      ],
+      "execution": {
+        "timeout_seconds": 14.0,
+        "elapsed_seconds": 14.031126624991884,
+        "execution_total_seconds": 14.031126624991884,
+        "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回"
+      },
+      "timing": {
+        "parallel_algorithms": true,
+        "parallel_worker_limit": 2,
+        "algorithm_parallel_total_seconds": 10.125028666981962,
+        "execution_total_seconds": 14.031126624991884
+      },
+      "trajectory_rows": 630,
+      "segments": 3,
+      "constraint_audit": {
+        "feasible": false,
+        "position_error_m": 0.0,
+        "position_error_components_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "inclination_error_deg": 1.4210854715202004e-14,
+        "azimuth_error_deg": 0.0,
+        "tangent_direction_error_deg": 1.2816276466899519e-14,
+        "certified_minimum_clearance_margin_m": null,
+        "minimum_scaled_constraint": 0.0,
+        "collision_cells_per_arc": 12,
+        "minimum_sf": 9.819132858898742,
+        "minimum_centerline_distance_m": 117.76988214907756,
+        "sf_threshold": 1.5,
+        "centerline_minimum_m": 5.0,
+        "verification": "optimization grid with continuous polyline-centerline lower bound; final 1m scan performed separately",
+        "rate_audit": {
+          "maximum_inclination_rate": 2.926548058666431,
+          "maximum_azimuth_rate": 5.1572899937734205,
+          "feasible": true
+        },
+        "terminal_distance_m": 0.0,
+        "entry_distance_m": 0.0,
+        "target_intersection_status": "INTERSECTION",
+        "verification_complete": false
+      },
+      "actual_solver": "SLSQP_ECI",
+      "effective_maxiter": 350,
+      "initialization": {
+        "status": null,
+        "elapsed_seconds": null,
+        "closure_search_seconds": null,
+        "physical_initialization_seconds": null,
+        "geometry_samples_tested": null,
+        "geometry_feasible_candidates": null,
+        "effective_strategy": null,
+        "closure_fallback_reason": null
+      },
+      "collision": {
+        "status": null,
+        "minimum_sf": null,
+        "min_distance": null,
+        "neighbor_count": null,
+        "scanned_pair_count": null,
+        "failed_pairs": null
+      },
+      "report": {
+        "status": "max_wait_seconds",
+        "runs": []
+      },
+      "case": "original",
+      "browser_gateway_seconds": 14.763732374995016,
+      "requested_max_iterations": 350,
+      "requested_timeout_seconds": 14,
+      "collision_http_calls": {
+        "planning/context": 2,
+        "planning/evaluate": 23,
+        "planning/rank": 2,
+        "planning/review": 0,
+        "planning/release": 0,
+        "network-scan": 1
+      },
+      "http_profile": {
+        "context": {
+          "calls": 2,
+          "total_seconds": 0.8000576669874135,
+          "minimum_seconds": 0.3932596249796916,
+          "median_seconds": 0.40679804200772196,
+          "maximum_seconds": 0.40679804200772196
+        },
+        "evaluate": {
+          "calls": 23,
+          "total_seconds": 6.022784083004808,
+          "minimum_seconds": 0.0008754580048844218,
+          "median_seconds": 0.09160987500217743,
+          "maximum_seconds": 1.1208298340206966
+        },
+        "rank": {
+          "calls": 2,
+          "total_seconds": 0.01594045801903121,
+          "minimum_seconds": 0.003154125006403774,
+          "median_seconds": 0.012786333012627438,
+          "maximum_seconds": 0.012786333012627438
+        }
+      }
+    },
+    {
+      "status": "SUCCESS",
+      "stop_reason": "CONVERGED",
+      "feasible_solution": true,
+      "solver_converged": true,
+      "verification_complete": null,
+      "iterations": 3,
+      "time_limit_reached": false,
+      "iteration_limit_reached": false,
+      "target_error": 0.00035419933355085905,
+      "terminal_error": 0.003127739223580387,
+      "target_position_audit": {
+        "method": "CIRCLE_PLANE_INTERSECTION",
+        "target_kind": "CIRCLE",
+        "maximum_distance_m": 0.5,
+        "terminal_distance_m": 0.003127739223580387,
+        "intersection_distance_m": 0.00035419933355085905,
+        "extension_m": 0.0033199267335938974,
+        "entry": {
+          "status": "INTERSECTION",
+          "entry": {
+            "north": 5058783.125784846,
+            "east": 5019424.99972907,
+            "tvd": 1873.932688,
+            "md": 2408.5390845568836,
+            "inclination": 64.26412664700862,
+            "azimuth": 179.99945863746802
+          }
+        },
+        "passed": true
+      },
+      "total_length": 626.5768916301499,
+      "constraint_violations": [],
+      "execution": {
+        "timeout_seconds": 60.0,
+        "elapsed_seconds": 13.061712499998976,
+        "execution_total_seconds": 13.061712499998976,
+        "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回"
+      },
+      "timing": {
+        "preparation_seconds": 3.2131903340050485,
+        "initialization_seconds": 0.5501599169801921,
+        "feasibility_construction_seconds": 0.5509491669945419,
+        "optimization_seconds": 0.03173750001587905,
+        "optimization_wall_seconds": 0.03365858300821856,
+        "final_verification_seconds": 0.0105243340076413,
+        "collision_review_seconds": 2.8033011660154443,
+        "trajectory_table_seconds": 0.023885332979261875,
+        "result_serialization_seconds": 0.04644316600752063,
+        "algorithm_total_seconds": 6.766562499979045,
+        "total_seconds": 6.766562499979045,
+        "collision_result_adaptation_seconds": 5.5419804994016886e-06,
+        "post_planning_response_seconds": 0.0001018750190269202,
+        "input_preparation_seconds": 0.48646020898013376,
+        "worker_json_serialization_seconds": 0.013229124975623563,
+        "parallel_algorithms": true,
+        "parallel_worker_limit": 2,
+        "algorithm_parallel_total_seconds": 9.25950941600604,
+        "execution_total_seconds": 13.061712499998976
+      },
+      "trajectory_rows": 629,
+      "segments": 3,
+      "constraint_audit": {
+        "feasible": true,
+        "position_error_m": 0.003127739223580387,
+        "position_error_components_m": [
+          0.0027624545618891716,
+          -0.0002709580585360527,
+          -0.0014415891143926274
+        ],
+        "inclination_error_deg": -0.00021935299137965103,
+        "azimuth_error_deg": -0.0005413625319761195,
+        "tangent_direction_error_deg": 0.0005347248324801032,
+        "certified_minimum_clearance_margin_m": null,
+        "minimum_scaled_constraint": 5.327938167911763e-06,
+        "collision_cells_per_arc": 12,
+        "minimum_sf": 9.819132858898742,
+        "minimum_centerline_distance_m": 117.93958891796086,
+        "sf_threshold": 1.5,
+        "centerline_minimum_m": 5.0,
+        "verification": "Configured dense separation policy and continuous centerline lower bound",
+        "rate_audit": {
+          "maximum_inclination_rate": 3.5021649094417047,
+          "maximum_azimuth_rate": 5.983757827110612,
+          "feasible": true
+        },
+        "terminal_distance_m": 0.003127739223580387,
+        "entry_distance_m": 0.00035419933355085905,
+        "target_intersection_status": "INTERSECTION",
+        "minimum_inclination_deg": 47.66065,
+        "maximum_inclination_deg": 64.26412664700862,
+        "maximum_segment_bend_deg": 24.056544634849164,
+        "maximum_dls_deg_per_30m": 5.096026331822927,
+        "segment_variable_bounds_satisfied": true,
+        "final_verification_seconds": 0.009773750003660098
+      },
+      "actual_solver": "SLSQP_ECI",
+      "effective_maxiter": 350,
+      "initialization": {
+        "status": "feasible",
+        "elapsed_seconds": 0.5501599169801921,
+        "closure_search_seconds": 0.5501600839779712,
+        "physical_initialization_seconds": 0.0,
+        "geometry_samples_tested": 4560,
+        "geometry_feasible_candidates": 2,
+        "effective_strategy": "direction_closure",
+        "closure_fallback_reason": null
+      },
+      "collision": {
+        "status": "COMPLETED",
+        "minimum_sf": 9.816049236052015,
+        "min_distance": 117.94014039209777,
+        "neighbor_count": 53,
+        "scanned_pair_count": 53,
+        "failed_pairs": []
+      },
+      "report": {
+        "algorithm": "SLSQP_ECI",
+        "status": "feasible_design",
+        "selected_candidate": "ECI feasible archive",
+        "selected_candidate_solver_success": true,
+        "selected_candidate_termination": "projected_gradient_tolerance",
+        "solver_success": true,
+        "solver_converged": true,
+        "global_optimum_proven": false,
+        "runs": [
+          {
+            "run": 1,
+            "solver_success": true,
+            "solver_converged": true,
+            "message": "projected_gradient_tolerance",
+            "iterations": 3,
+            "objective_calls": 3,
+            "elapsed_seconds": 0.03173750001587905
+          }
+        ]
+      },
+      "case": "extended",
+      "browser_gateway_seconds": 14.870270625018748,
+      "requested_max_iterations": 350,
+      "requested_timeout_seconds": 60,
+      "collision_http_calls": {
+        "planning/context": 2,
+        "planning/evaluate": 45,
+        "planning/rank": 2,
+        "planning/review": 1,
+        "planning/release": 1,
+        "network-scan": 1
+      },
+      "review_profile": {
+        "network_seconds": 0.7047259999962989,
+        "durations_are_inclusive": true,
+        "functions": {
+          "collision_policy.scan_policy": {
+            "calls": 325,
+            "total_seconds": 0.7160510442918167,
+            "minimum_seconds": 4.716700641438365e-05,
+            "maximum_seconds": 0.0832034999912139
+          },
+          "evaluation._block": {
+            "calls": 424,
+            "total_seconds": 1.25616850273218,
+            "minimum_seconds": 0.00018783297855407,
+            "maximum_seconds": 0.06341912498464808
+          },
+          "evaluation._prepare": {
+            "calls": 108,
+            "total_seconds": 0.6140944638755172,
+            "minimum_seconds": 0.0008848339784890413,
+            "maximum_seconds": 0.01868658300372772
+          },
+          "evaluation.scan_pair": {
+            "calls": 53,
+            "total_seconds": 1.6193757420405746,
+            "minimum_seconds": 0.008825208991765976,
+            "maximum_seconds": 0.08885337499668822
+          },
+          "scan_cache.connect": {
+            "calls": 53,
+            "total_seconds": 0.11369766591815278,
+            "minimum_seconds": 0.0007539999787695706,
+            "maximum_seconds": 0.005015458009438589
+          },
+          "scan_cache.read": {
+            "calls": 424,
+            "total_seconds": 0.8843275361869019,
+            "minimum_seconds": 2.7416012017056346e-05,
+            "maximum_seconds": 0.06226074998266995
+          }
+        }
+      },
+      "http_profile": {
+        "context": {
+          "calls": 2,
+          "total_seconds": 0.8354877499805298,
+          "minimum_seconds": 0.4158970419957768,
+          "median_seconds": 0.41959070798475295,
+          "maximum_seconds": 0.41959070798475295
+        },
+        "evaluate": {
+          "calls": 45,
+          "total_seconds": 3.03907470809645,
+          "minimum_seconds": 0.0006261250237002969,
+          "median_seconds": 0.002090000023599714,
+          "maximum_seconds": 0.782900125021115
+        },
+        "rank": {
+          "calls": 2,
+          "total_seconds": 0.011636209004791453,
+          "minimum_seconds": 0.0018363340059295297,
+          "median_seconds": 0.009799874998861924,
+          "maximum_seconds": 0.009799874998861924
+        },
+        "release": {
+          "calls": 1,
+          "total_seconds": 0.001735916011966765,
+          "minimum_seconds": 0.001735916011966765,
+          "median_seconds": 0.001735916011966765,
+          "maximum_seconds": 0.001735916011966765
+        },
+        "review": {
+          "calls": 1,
+          "total_seconds": 1.5542402080027387,
+          "minimum_seconds": 1.5542402080027387,
+          "median_seconds": 1.5542402080027387,
+          "maximum_seconds": 1.5542402080027387
+        }
+      }
+    }
+  ],
+  "modified_files": [
+    "algorithm-server/app/tasks/anticollision/evaluation.py",
+    "algorithm-server/app/tasks/anticollision/planning_api.py",
+    "algorithm-server/app/tasks/replanning/algorithms/d2eci_core.py",
+    "algorithm-server/app/tasks/replanning/algorithms/slsqp_eci.py",
+    "algorithm-server/app/tasks/replanning/diagnostics.py",
+    "algorithm-server/app/tasks/replanning/initialization.py",
+    "algorithm-server/app/tasks/replanning/standard_constraints.py",
+    "algorithm-server/app/tasks/replanning/target_regions.py",
+    "algorithm-server/app/tasks/replanning/trajectory_planning.py",
+    "algorithm-server/tests/test_circle_target_intersection.py",
+    "algorithm-server/tests/test_planning_collision_http.py",
+    "algorithm-server/tests/test_replanning_diagnostics.py",
+    "algorithm-server/tools/verification/verify_planning_service_replay.py",
+    "docs/verification/ae-design-safety-repair-pending-20261211.json",
+    "ruoyi-vue3/src/utils/replanningDiagnostics.js",
+    "ruoyi-vue3/src/views/drilling/tasks/replanning/ReplanningDiagnostics.vue",
+    "ruoyi-vue3/src/views/drilling/tasks/replanning/index.vue",
+    "ruoyi-vue3/tests/fixtures/replanning-diagnostics.html"
+  ],
+  "review_profiling": true,
+  "route_isolation": {
+    "planning_owns_solve": true,
+    "planning_has_collision": false,
+    "collision_has_solve": false,
+    "collision_owns_evaluate": true
+  },
+  "temporary_page": "http://127.0.0.1:64066",
+  "temporary_data_deleted": true
+}
