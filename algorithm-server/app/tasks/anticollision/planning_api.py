@@ -1,12 +1,13 @@
 """Collision-owned adapters for repeated planning queries; existing kernels only."""
 from collections import OrderedDict
+from concurrent.futures import Future
 import secrets
 import hashlib
 from threading import Lock
 import time
 from types import SimpleNamespace
 import numpy as np
-from fastapi import APIRouter,HTTPException
+from fastapi import APIRouter,HTTPException,Request
 from fastapi.responses import Response
 import orjson
 from app.shared.numeric_wire import encode,decode
@@ -15,7 +16,7 @@ from .evaluation import _prepare,ErrorModelConfig,scan_network
 from .collision_policy import scan_policy,prepare_neighbor_geometry,planned_interval
 
 router=APIRouter(prefix='/api/algorithm/anti-collision/planning')
-_contexts=OrderedDict();_lock=Lock()
+_contexts=OrderedDict();_lock=Lock();_preparing={}
 _MAX_BYTES=128*1024*1024
 _MAX_EVALUATION_BYTES=2*1024*1024
 
@@ -42,6 +43,32 @@ def prepare(payload:dict):
                 context['leases']+=1;context['used']=time.monotonic()
                 _contexts.move_to_end(key)
                 return dict(context=key,neighbor_count=len(context['prepared']))
+        future=_preparing.get(fingerprint)
+        owner=future is None
+        if owner:
+            future=Future();_preparing[fingerprint]=future
+    if not owner:
+        key=future.result()
+        with _lock:
+            context=_contexts.get(key)
+            if context is not None:
+                context['leases']+=1;context['used']=time.monotonic()
+                _contexts.move_to_end(key)
+                return dict(context=key,neighbor_count=len(context['prepared']))
+        # An owner may finish and release before its follower resumes.
+        return prepare(payload)
+    try:
+        result=_prepare_context(payload,fingerprint)
+        future.set_result(result['context'])
+        return result
+    except BaseException as error:
+        future.set_exception(error)
+        raise
+    finally:
+        with _lock:_preparing.pop(fingerprint,None)
+
+
+def _prepare_context(payload,fingerprint):
     value=decode(payload);policy=ErrorModelConfig(**value['policy'])
     if len(value['obstacles'])!=len(value['profiles']) or not 1<=len(value['obstacles'])<=200:raise ValueError('邻井与误差参数数量不匹配')
     prepared=[_prepare([SurveyStation(*r) for r in rows],float(value['step']),policy.for_survey(p)) for rows,p in zip(value['obstacles'],value['profiles'])]
@@ -181,13 +208,25 @@ def rank_candidates(payload:dict):
 
 
 @router.post('/review')
-def review(payload:dict):
+def review(payload:dict,request:Request=None):
     neighbors=payload['neighbors'];start=payload['start_md']
     result=scan_network([SurveyStation.from_record(r) for r in payload['reference']],
         [(n['well_id'],n['survey_version_id'],[SurveyStation.from_record(r) for r in n['stations']]) for n in neighbors],
         payload['step'],ErrorModelConfig(**payload['error_model']),reference_uncertainty=payload.get('reference_uncertainty'),
         neighbor_uncertainties=[n.get('uncertainty') for n in neighbors],evaluation_from_md=start,screening=payload.get('screening'))
-    return Response(orjson.dumps(planned_interval(result,start)),media_type='application/json')
+    result=planned_interval(result,start)
+    # Internal clients can reconstruct these aliases without transmitting
+    # every per-metre profile two or three times. All unique rows and fields
+    # remain present, and callers without negotiation keep the old contract.
+    if request is not None and request.headers.get('x-collision-profile-references')=='1':
+        result={k:v for k,v in result.items() if k!='pairs'}
+        nearest=result.get('nearest_pair')
+        if nearest is not None:
+            index=next(i for i,pair in enumerate(result['results']) if pair is nearest)
+            result['nearest_pair']={k:v for k,v in nearest.items() if k!='profile'}
+            result['_profile_references']={'nearest_pair_index':index}
+        else:result['_profile_references']={'nearest_pair_index':None}
+    return Response(orjson.dumps(result),media_type='application/json')
 
 
 @router.post('/native-summary')

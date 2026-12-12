@@ -30,13 +30,21 @@ def _request(path,payload,*,timeout_seconds=None,retry_capacity=True):
     from urllib.parse import urlsplit
     base=base.removesuffix('/').removesuffix('/api/algorithm')
     if urlsplit(base).scheme not in {'http','https'}:raise RuntimeError('防碰服务地址必须使用 HTTP 或 HTTPS')
-    headers={'Content-Type':'application/json','X-Algorithm-Token':os.getenv('DRILLING_SERVICE_TOKEN','')}
+    headers={'Content-Type':'application/json','X-Algorithm-Token':os.getenv('DRILLING_SERVICE_TOKEN',''),
+             'X-Collision-Profile-References':'1'}
     request=urllib.request.Request(base+'/api/algorithm/anti-collision/'+path,data=orjson.dumps(payload,option=orjson.OPT_SERIALIZE_NUMPY),headers=headers)
     deadline=time.monotonic()+(float(os.getenv('DRILLING_COLLISION_TIMEOUT_SECONDS','120')) if timeout_seconds is None else timeout_seconds)
     while True:
         try:
             with urllib.request.urlopen(request,timeout=max(.01,deadline-time.monotonic())) as response:
-                return orjson.loads(response.read())
+                result=orjson.loads(response.read())
+                references=result.pop('_profile_references',None) if isinstance(result,dict) else None
+                if references is not None:
+                    result['pairs']=result['results']
+                    index=references['nearest_pair_index']
+                    if index is not None:
+                        result['nearest_pair']['profile']=result['results'][index]['profile']
+                return result
         except urllib.error.HTTPError as error:
             if error.code==409 and path in {'planning/evaluate','planning/rank'}:
                 error.close();raise ContextExpired() from error
@@ -96,6 +104,7 @@ def _survey(rows,profile=None):
 
 
 def scan_network(reference,neighbors,step,error_model,*,reference_uncertainty=None,neighbor_uncertainties=None,evaluation_from_md=None,screening=None,thresholds=None,reference_identity=None,**unused):
+    from .survey_wire import compact_surveys
     profiles=neighbor_uncertainties or [None]*len(neighbors)
     if len(profiles)!=len(neighbors):raise ValueError('邻井与误差参数数量不匹配')
     payload=dict(reference_well_id=(reference_identity or (1,1))[0] or 1,reference_survey_version_id=(reference_identity or (1,1))[1] or 1,reference=_survey(reference,reference_uncertainty),
@@ -108,6 +117,9 @@ def scan_network(reference,neighbors,step,error_model,*,reference_uncertainty=No
     if thresholds is not None:payload['thresholds']=asdict(thresholds)
     for key in ('incremental_from_md','incremental_to_md','evaluation_checkpoints_md','profile_mode','known_profile_blocks'):
         if key in unused:payload[key]=unused[key]
+    # Reuse the service's existing lossless geometry format. Avoid parsing
+    # six JSON scalars per station before the actual scene-risk scan begins.
+    payload['neighbors']=compact_surveys(payload['neighbors'])
     result=_request('network-scan',payload)
     result['pairs']=result.get('results',[])
     return result

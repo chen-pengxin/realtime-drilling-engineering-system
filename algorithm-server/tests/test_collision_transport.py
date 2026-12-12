@@ -95,3 +95,34 @@ def test_canonical_vector_read_matches_interval_geometry_and_preserves_stored_co
     assert [s.north for s in actual]==[s['north'] for s in stored]
     for invalid in ([stored[0],stored[0]],[dict(stored[0],north=float('nan'))]):
         with pytest.raises(ValueError):canonical_stations(invalid)
+
+
+def test_planning_review_alias_transport_is_lossless_and_negotiated(monkeypatch):
+    import io
+    import orjson
+    from starlette.requests import Request
+    from app.shared import collision_client
+    from app.tasks.anticollision import planning_api
+    pair=dict(neighbor_well_id=2,neighbor_survey_version_id=102,min_distance=20.,
+              profile=[dict(md=i,sf=3.,center_distance=20.,extra={'method':'normal_plane'}) for i in range(2500)],
+              scan_methods=[{'method':method,'status':'COMPLETED'} for method in ('closest','normal_plane','horizontal_plane')])
+    result=dict(results=[pair],pairs=[pair],nearest_pair=pair,failed_pairs=[],minimum_sf=3.,
+                screening={'retained':True},scope='新增再规划段')
+    monkeypatch.setattr(planning_api,'scan_network',lambda *args,**kwargs:result)
+    monkeypatch.setattr(planning_api,'planned_interval',lambda value,start:value)
+    payload=dict(neighbors=[],start_md=100.,reference=[],step=1.,error_model={})
+    original=planning_api.review(payload).body
+    request=Request({'type':'http','headers':[(b'x-collision-profile-references',b'1')]})
+    encoded=planning_api.review(payload,request).body
+    assert len(encoded)<len(original)*.4
+    assert 'pairs' not in orjson.loads(encoded)
+    assert result['nearest_pair']['profile'] is pair['profile']
+    def respond(request,**kwargs):
+        assert request.get_header('X-collision-profile-references')=='1'
+        return io.BytesIO(encoded)
+    monkeypatch.setattr(collision_client.urllib.request,'urlopen',respond)
+    monkeypatch.setenv('DRILLING_COLLISION_URL','http://127.0.0.1:8000')
+    decoded=collision_client._request('planning/review',payload)
+    assert decoded==orjson.loads(original)
+    assert decoded['pairs'] is decoded['results']
+    assert decoded['nearest_pair']['profile'] is decoded['results'][0]['profile']

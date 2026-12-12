@@ -53,6 +53,20 @@ def test_unavailable_service_cannot_return_feasible_or_fall_back(monkeypatch):
     with pytest.raises(RuntimeError,match='不能确认'):collision_client._request('planning/context',{})
 
 
+def test_scene_network_uses_existing_compressed_neighbor_contract():
+    from app.tasks.anticollision.evaluation import scan_network
+    reference=compute_minimum_curvature([(0,20,0),(30,20,0),(60,20,0)])
+    neighbor=compute_minimum_curvature([(i,20+i*.01,0) for i in range(101)],origin=(0,100,0))
+    policy=ErrorModelConfig(radius_method='major_axis',distance_method='all')
+    actual=collision_client.scan_network(reference,[(2,20,neighbor)],1.,policy,evaluation_from_md=0.)
+    expected=scan_network(reference,[(2,20,neighbor)],1.,policy,evaluation_from_md=0.)
+    assert actual['status']=='COMPLETED' and actual['neighbor_count']==1
+    assert actual['minimum_sf']==expected['minimum_sf']
+    assert actual['min_distance']==expected['min_distance']
+    assert actual['results'][0]['profile']==expected['results'][0]['profile']
+    assert actual['results'][0]['scan_methods']==expected['results'][0]['scan_methods']
+
+
 @pytest.mark.parametrize('status',[403,409,422])
 def test_review_retains_service_validation_and_conflict_status(monkeypatch,status):
     import io
@@ -237,3 +251,37 @@ def test_identical_neighbor_contexts_share_preparation_and_release_independently
         np.testing.assert_array_equal(first['pairs'][0]['sf'],again['pairs'][0]['sf'])
     finally:
         for session in sessions:session.close()
+
+
+def test_concurrent_context_preparation_calculates_once_and_cleans_failed_flights(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    import threading
+    from app.tasks.anticollision import planning_api as api
+    monkeypatch.setattr(api,'_contexts',api.OrderedDict())
+    monkeypatch.setattr(api,'_preparing',{})
+    started,joined,finish=threading.Event(),threading.Event(),threading.Event()
+    calls=[];original=api._prepare
+    def prepare(*args):
+        calls.append(1);started.set();assert finish.wait(3)
+        return original(*args)
+    monkeypatch.setattr(api,'_prepare',prepare)
+    original_result=api.Future.result
+    def wait(self,*args,**kwargs):
+        joined.set();return original_result(self,*args,**kwargs)
+    monkeypatch.setattr(api.Future,'result',wait)
+    neighbor=compute_minimum_curvature([(0,0,0),(30,0,0)],origin=(10,0,0))
+    session=collision_client.CollisionSession([neighbor],1.,ErrorModelConfig())
+    with ThreadPoolExecutor(2) as pool:
+        first=pool.submit(api.prepare,session.payload)
+        assert started.wait(2)
+        second=pool.submit(api.prepare,session.payload)
+        assert joined.wait(2);finish.set()
+        a,b=first.result(3),second.result(3)
+    assert a==b and len(calls)==1 and not api._preparing
+    assert api._contexts[a['context']]['leases']==2
+    api.release(a);assert a['context'] in api._contexts
+    api.release(b);assert not api._contexts
+    def invalid(*args):raise ValueError('invalid survey')
+    monkeypatch.setattr(api,'_prepare',invalid)
+    with pytest.raises(ValueError,match='invalid survey'):api.prepare(session.payload)
+    assert not api._preparing and not api._contexts

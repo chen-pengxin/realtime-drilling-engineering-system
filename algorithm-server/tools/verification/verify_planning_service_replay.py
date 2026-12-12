@@ -162,11 +162,13 @@ def network(*args,**kwargs):
         with open(os.environ['VERIFY_PROFILE_FILE'],'w') as out:json.dump(value,out)
 planning_api.scan_network=network
 from app.main import app
+import app.main as application
+application.scan_network=network
 @app.middleware('http')
 async def profile_http(request,call_next):
     started=time.perf_counter()
     response=await call_next(request)
-    if '/planning/' in request.url.path:
+    if '/planning/' in request.url.path or request.url.path.endswith('/network-scan'):
         row=dict(route=request.url.path.rsplit('/',1)[-1],seconds=time.perf_counter()-started)
         with lock:
             with open(os.environ['VERIFY_PROFILE_FILE']+'.http.jsonl','a') as out:

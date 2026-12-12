@@ -100,11 +100,13 @@ def _major_axis_result(md,points,inc,azi,u,nmd,nu,chosen,fraction,q,centers,mode
     inc=np.deg2rad(inc);azi=np.deg2rad(azi)
     tangent=np.column_stack((np.sin(inc)*np.cos(azi),np.sin(inc)*np.sin(azi),np.cos(inc)))
     delta=q-points;normal=np.linalg.norm(delta-np.einsum('ij,ij->i',delta,tangent)[:,None]*tangent,axis=1)
+    horizontal=np.linalg.norm(delta[:,:2],axis=1)
+    physical=np.maximum(0,centers-wall);net=clearance-boundary
     return [{'md':float(md[i]),'neighbor_md':float(neighbor_md[i]),'reference_point':points[i].tolist(),'neighbor_point':q[i].tolist(),
-             'center_distance':float(centers[i]),'horizontal_distance':float(np.linalg.norm(delta[i,:2])),'normal_distance':float(normal[i]),
-             'distance_d':float(clearance[i]),'physical_clearance':float(max(0,centers[i]-wall)),
+             'center_distance':float(centers[i]),'horizontal_distance':float(horizontal[i]),'normal_distance':float(normal[i]),
+             'distance_d':float(clearance[i]),'physical_clearance':float(physical[i]),
              'reference_radius':float(ra[i]),'neighbor_radius':float(rb[i]),'reference_radius_method':'major_axis','neighbor_radius_method':'major_axis',
-             'distance_method':model.distance_method,'error_envelope_radius':float(boundary[i]),'net_distance':float(clearance[i]-boundary[i]),'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
+             'distance_method':model.distance_method,'error_envelope_radius':float(boundary[i]),'net_distance':float(net[i]),'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
 
 
 def _plane_blocks(start,segment):
