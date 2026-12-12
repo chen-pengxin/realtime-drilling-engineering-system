@@ -1,0 +1,94 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "roles": [
+    "planning",
+    "collision"
+  ],
+  "business_inputs_modified": false,
+  "queued_jobs_removed": false,
+  "services_stopped": [
+    "planning",
+    "algorithm"
+  ],
+  "status": "ACTIVATED",
+  "previous": {
+    "planning": {
+      "pid": 61234,
+      "startedAt": "Sat Dec 12 03:37:12 2026",
+      "url": "http://127.0.0.1:8004"
+    },
+    "algorithm": {
+      "pid": 61222,
+      "startedAt": "Sat Dec 12 03:37:10 2026",
+      "url": "http://127.0.0.1:8000"
+    }
+  },
+  "unrelated_retained": {
+    "frontend": {
+      "pid": 36311,
+      "signature": "npm run dev",
+      "startedAt": "Thu Dec 10 08:45:55 2026",
+      "url": "http://127.0.0.1:5173",
+      "log": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/frontend.log"
+    },
+    "parsing": {
+      "pid": 61226,
+      "signature": "uvicorn app.main:app",
+      "startedAt": "Sat Dec 12 03:37:11 2026",
+      "url": "http://127.0.0.1:8001",
+      "log": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/parsing-split.log"
+    },
+    "connector": {
+      "pid": 23026,
+      "signature": "uvicorn app.main:app",
+      "startedAt": "Sat Dec 12 10:54:39 2026",
+      "url": "http://127.0.0.1:8002",
+      "log": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/connector-split.log"
+    },
+    "prediction": {
+      "pid": 61231,
+      "signature": "uvicorn app.main:app",
+      "startedAt": "Sat Dec 12 03:37:12 2026",
+      "url": "http://127.0.0.1:8003",
+      "log": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/prediction-split.log"
+    },
+    "training": {
+      "pid": 61245,
+      "signature": "uvicorn app.main:app",
+      "startedAt": "Sat Dec 12 03:37:15 2026",
+      "url": "http://127.0.0.1:8005",
+      "log": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/training-split.log"
+    },
+    "java": {
+      "pid": 30293,
+      "signature": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/java-builds/6f8b98ea4d5f94d1275d763390ccc87724fddbc102e1936774589fd7eb887ca6/ruoyi-admin.jar",
+      "startedAt": "Sat Dec 12 11:06:16 2026",
+      "url": "http://127.0.0.1:8080",
+      "log": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/ae-replacement-java-20261211.log"
+    }
+  },
+  "last_idle_check": {
+    "running_automation": 0,
+    "active_business_tasks": 0,
+    "enabled_connectors": 0,
+    "lanes": {
+      "algorithm": {},
+      "planning": {}
+    }
+  },
+  "activated": {
+    "algorithm": {
+      "pid": 36091,
+      "startedAt": "Sat Dec 12 11:27:35 2026",
+      "url": "http://127.0.0.1:8000"
+    },
+    "planning": {
+      "pid": 36096,
+      "startedAt": "Sat Dec 12 11:27:37 2026",
+      "url": "http://127.0.0.1:8004"
+    }
+  },
+  "revision": "7967e41c1e0c46b81254c1f569bde1a3e2e2d684",
+  "working_changes_included": true,
+  "maintenance_lock_released": true
+}
