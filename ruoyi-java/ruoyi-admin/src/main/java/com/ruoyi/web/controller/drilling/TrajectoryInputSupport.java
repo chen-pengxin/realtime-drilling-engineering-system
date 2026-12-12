@@ -22,6 +22,7 @@ public class TrajectoryInputSupport {
    */
   private final TrajectoryStationCache reducedCache = new TrajectoryStationCache(RuntimeParameters.integer("stations.cacheEntries"),RuntimeParameters.integer("stations.cachePoints"));
   private final TrajectoryStationCache storedCache = new TrajectoryStationCache(RuntimeParameters.integer("stations.cacheEntries"),RuntimeParameters.integer("stations.cachePoints"));
+  private final Object stationLoadLock=new Object();
   public TrajectoryInputSupport(JdbcTemplate db, NativeEngineSupport engine) { this.db=db; this.engine=engine; }
 
   public Map<String,Object> version(Long wellGroupId, Long version) {
@@ -48,13 +49,7 @@ public class TrajectoryInputSupport {
     v.put("reference",SurveyVersionMetadata.effectiveReference(SourceRegistryController.obj(v.get("reference_json")),SourceRegistryController.obj(v.get("wellbore_reference_json"))));
     // Membership and version status are checked above on every use. Only
     // immutable station geometry is cached, never authorization or heads.
-    var stations=storedCache.readOnly(String.valueOf(version));
-    if(stations==null) {
-      stations=db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id=? ORDER BY md",version);
-      storedCache.put(String.valueOf(version),stations);
-      var retained=storedCache.readOnly(String.valueOf(version));if(retained!=null)stations=retained;
-    }
-    v.put("stations",stations);
+    v.put("stations",stationsForVersions(List.of(version)).get(version));
     return v;
   }
 
@@ -68,16 +63,49 @@ public class TrajectoryInputSupport {
     var unique=new LinkedHashSet<>(ids);var parameters=new ArrayList<Object>();parameters.add(field);parameters.addAll(unique);
     var rows=db.queryForList("SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,b.reference_json AS wellbore_reference_json,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND t.survey_version_id IN ("+String.join(",",Collections.nCopies(unique.size(),"?"))+")",parameters.toArray());
     if(rows.size()!=unique.size())throw new IllegalArgumentException("所选轨迹版本不属于当前井场");
-    var stations=new HashMap<Long,List<Map<String,Object>>>();
-    // Retain this request's immutable references before other workers can
-    // evict them from the bounded shared cache.
-    for(Long id:unique){var points=storedCache.readOnly(String.valueOf(id));if(points!=null)stations.put(id,points);}
-    var missing=unique.stream().filter(id->!stations.containsKey(id)).toList();
-    if(!missing.isEmpty())for(var row:db.queryForList("SELECT survey_version_id,md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id IN ("+String.join(",",Collections.nCopies(missing.size(),"?"))+") ORDER BY survey_version_id,md",missing.toArray()))stations.computeIfAbsent(SourceRegistryController.id(row.remove("survey_version_id")),key->new ArrayList<>()).add(row);
-    for(Long id:missing)storedCache.put(String.valueOf(id),stations.getOrDefault(id,List.of()));
+    var stations=stationsForVersions(unique);
     var result=new LinkedHashMap<Long,Map<String,Object>>();
     for(var row:rows){RealtimeDataVersions.decorate(row);Long id=SourceRegistryController.id(row.get("survey_version_id"));row.put("reference",SurveyVersionMetadata.effectiveReference(SourceRegistryController.obj(row.get("reference_json")),SourceRegistryController.obj(row.get("wellbore_reference_json"))));row.put("stations",stations.getOrDefault(id,List.of()));result.put(id,row);}
     return result;
+  }
+
+  private Map<Long,List<Map<String,Object>>> stationsForVersions(Collection<Long> ids){
+    var stations=new HashMap<Long,List<Map<String,Object>>>();
+    for(Long id:ids){var cached=storedCache.readOnly(String.valueOf(id));if(cached!=null)stations.put(id,cached);}
+    if(stations.size()==ids.size())return stations;
+    // Only cache misses serialize. Recheck after another loader finishes so
+    // concurrent calculations share immutable geometry instead of each
+    // materializing the same network as millions of JDBC maps and decimals.
+    synchronized(stationLoadLock){
+      for(Long id:ids)if(!stations.containsKey(id)){var cached=storedCache.readOnly(String.valueOf(id));if(cached!=null)stations.put(id,cached);}
+      var missing=ids.stream().filter(id->!stations.containsKey(id)).toList();
+      if(missing.isEmpty())return stations;
+      String sql="SELECT survey_version_id,md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id IN ("+String.join(",",Collections.nCopies(missing.size(),"?"))+") ORDER BY survey_version_id,md";
+      db.query(connection->{
+        var statement=connection.prepareStatement(sql,java.sql.ResultSet.TYPE_FORWARD_ONLY,java.sql.ResultSet.CONCUR_READ_ONLY);
+        try{
+          // Connector/J streams rows instead of buffering the complete result.
+          statement.setFetchSize(Integer.MIN_VALUE);
+          for(int i=0;i<missing.size();i++)statement.setLong(i+1,missing.get(i));
+          return statement;
+        }catch(java.sql.SQLException|RuntimeException failure){statement.close();throw failure;}
+      },(org.springframework.jdbc.core.ResultSetExtractor<Void>)result->{
+        Long current=null;TrajectoryStationCache.Builder builder=null;
+        while(result.next()){
+          long id=result.getLong(1);
+          if(!Objects.equals(current,id)){
+            if(builder!=null)stations.put(current,storedCache.put(String.valueOf(current),builder.build()));
+            current=id;builder=new TrajectoryStationCache.Builder();
+          }
+          builder.addRow();
+          for(int column=0;column<6;column++){double value=result.getDouble(column+2);if(!result.wasNull())builder.value(column,value);}
+        }
+        if(builder!=null)stations.put(current,storedCache.put(String.valueOf(current),builder.build()));
+        return null;
+      });
+      for(Long id:missing)if(!stations.containsKey(id))stations.put(id,storedCache.put(String.valueOf(id),List.of()));
+    }
+    return stations;
   }
 
   @SuppressWarnings("unchecked")
