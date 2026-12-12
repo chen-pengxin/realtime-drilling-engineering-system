@@ -118,6 +118,38 @@ def test_large_buffer_keeps_individually_cacheable_blocks_under_small_budget(sto
     assert cache.status()['totalBytes']<=16*1024*1024
 
 
+def test_worker_buffer_flushes_complete_blocks_at_limit_and_keeps_parent_summary(store):
+    first,second,third=('1'*64,'2'*64,'3'*64)
+    with closing(cache.connect()) as reader,cache.buffered(store,max_pending_bytes=200000):
+        for key in (first,second):
+            with cache.buffered(store):
+                cache.write(store,key,'{"profile":[1]}')
+                cache.write(store,key+':methods','{}',summary=True)
+                assert cache.read(store,key)
+                if key==first:assert cache.read(reader,key) is None
+        assert store.pending_bytes==0
+        assert cache.read(reader,first) and cache.read(reader,second)
+        assert cache.read(reader,second+':methods',summary=True)
+        with cache.buffered(store):cache.write(store,third,'{}')
+        assert cache.read(reader,third) is None
+    with closing(cache.connect()) as reader:assert cache.read(reader,third)
+
+
+def test_failed_pair_discards_its_partial_cache_without_losing_completed_pending_pairs(store):
+    good,bad='a'*64,'b'*64
+    with cache.buffered(store,max_pending_bytes=4*1024*1024):
+        with cache.buffered(store):cache.write(store,good,'original')
+        with pytest.raises(ValueError),cache.buffered(store):
+            cache.write(store,good,'overwritten')
+            cache.write(store,bad,'partial')
+            raise ValueError('failed pair')
+        assert cache.read(store,good)==('original',)
+        assert cache.read(store,bad) is None
+    with closing(cache.connect()) as reader:
+        assert cache.read(reader,good)==('original',)
+        assert cache.read(reader,bad) is None
+
+
 def test_pinned_reader_stops_cache_writes_before_wal_grows_without_bound(store):
     assert cache.write(store, 'a' * 64, '{}')
     with closing(cache.connect()) as reader:

@@ -1,0 +1,46 @@
+{
+  "f51_inputs": [
+    {
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 3518,
+      "station_count": 36,
+      "max_md": "35.000000"
+    },
+    {
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 1844,
+      "station_count": 3692,
+      "max_md": "3688.656380"
+    }
+  ],
+  "collision_role": "collision",
+  "collision_status": "UP",
+  "jobs": [
+    {
+      "status": "QUEUED",
+      "stage": "PREPARE",
+      "n": 63
+    },
+    {
+      "status": "QUEUED",
+      "stage": "COLLISION",
+      "n": 27
+    },
+    {
+      "status": "QUEUED",
+      "stage": "REPLANNING_ASSESSMENT",
+      "n": 1
+    },
+    {
+      "status": "RUNNING",
+      "stage": "COLLISION",
+      "n": 12
+    },
+    {
+      "status": "RUNNING",
+      "stage": "REPLANNING_ASSESSMENT",
+      "n": 1
+    }
+  ],
+  "service_pid": 96232
+}

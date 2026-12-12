@@ -133,21 +133,42 @@ _prepared_lock=threading.Lock()
 _prepared_bytes=0
 
 
-def _prepare(stations,step,model):
+class _PreparedSurvey(tuple):
+    """Numerical arrays plus the original source's sampling qualification."""
+
+
+def _fine_preparation(stations,step,model,coarse):
+    # Only the original stored stations can qualify for step-independent
+    # reuse. A coarsely resampled curve must still use the requested sampler.
+    if isinstance(coarse,_PreparedSurvey) and coarse.stored_sampling and coarse.max_source_step<=step+1e-8:
+        return coarse
+    return _prepare(stations,step,model)
+
+
+def _preparation_source(stations):
     if len(stations)<2:raise ValueError('防碰至少需要两个真实测点')
     raw=np.asarray([[s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd] for s in stations],dtype=float)
     if not np.isfinite(raw).all() or np.any(np.diff(raw[:,0])<=0) or np.any(raw[:,0]<0) or np.any((raw[:,1]<0)|(raw[:,1]>180)):
         raise ValueError('测斜数据须为有限数，井深非负且严格递增，井斜角为0～180°')
-    settings=model.resolved()
-    global _prepared_bytes
     angles=np.radians(raw[:,1:3]);vectors=np.column_stack((np.sin(angles[:,0])*np.cos(angles[:,1]),np.sin(angles[:,0])*np.sin(angles[:,1]),np.cos(angles[:,0])))
     beta=np.arccos(np.clip(np.einsum('ij,ij->i',vectors[:-1],vectors[1:]),-1,1))
     sagitta=np.diff(raw[:,0])*np.where(beta>1e-10,(1-np.cos(beta/2))/np.maximum(beta,1e-30),0)
-    stored_sampling=bool(np.all(np.diff(raw[:,0])<=step+1e-8) and np.all(sagitta<=model.curve_tolerance_m))
+    raw.setflags(write=False)
+    return raw,_binary_digest(raw),float(np.max(np.diff(raw[:,0]))),float(np.max(sagitta))
+
+
+def _prepare(stations,step,model):
+    from .geometry_cache import _StationTuple
+    # Identity reuse is restricted to validated immutable HTTP geometry.
+    # Mutable local inputs still rebuild and validate all six source columns.
+    raw,source_digest,max_step,max_sagitta=stations.preparation_source(_preparation_source) if isinstance(stations,_StationTuple) else _preparation_source(stations)
+    settings=model.resolved()
+    global _prepared_bytes
+    stored_sampling=bool(max_step<=step+1e-8 and max_sagitta<=model.curve_tolerance_m)
     # Coarse discovery and fine scanning have exactly the same geometry when
     # the immutable source already meets both spacing/chord-height bounds.
     # Propagate its covariance once instead of twice for every neighbor.
-    cache_key=_binary_digest([raw,settings,'stored' if stored_sampling else float(step),model.curve_tolerance_m])
+    cache_key=_binary_digest([source_digest,settings,'stored' if stored_sampling else float(step),model.curve_tolerance_m])
     with _prepared_lock:
         hit=_prepared_cache.get(cache_key)
         if hit is not None:
@@ -170,8 +191,11 @@ def _prepare(stations,step,model):
     cov=uncertainty['covariance_nev_m2']
     dense_relative_md=md-uncertainty_origin_md if kind in tie_on_models else md
     dense={'model':uncertainty['model'],'covariance_nev_m2':None if cov is None else interpolate_cov(propagation_md,cov,dense_relative_md),'radius_m':np.interp(dense_relative_md,propagation_md,uncertainty['radius_m']),'uncertainty_origin_md':uncertainty_origin_md}
-    answer=(md,p,inc,azi,dense)
-    arrays=[md,p,inc,azi,dense['radius_m']]+([] if dense['covariance_nev_m2'] is None else [dense['covariance_nev_m2']])
+    answer=_PreparedSurvey((md,p,inc,azi,dense))
+    answer.stored_sampling=stored_sampling
+    answer.max_source_step=max_step
+    answer.major_axis_radii=dense['radius_m'] if dense['covariance_nev_m2'] is None else np.sqrt(np.maximum(np.linalg.eigvalsh(dense['covariance_nev_m2'])[:,-1],0))
+    arrays=[md,p,inc,azi,dense['radius_m']]+([] if dense['covariance_nev_m2'] is None else [dense['covariance_nev_m2'],answer.major_axis_radii])
     size=sum(array.nbytes for array in arrays)
     for array in arrays:array.setflags(write=False)
     if size<=(runtime_value('collision.preparedMiB')*1024*1024):
@@ -327,7 +351,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
         center=min(rows,key=lambda row:row['center_distance']);sf=min(rows,key=lambda row:row['sf'])
         if model.distance_method=='closest':
             from .continuous_distance import centerline_minimum_distance
-            continuous=centerline_minimum_distance(p,np_)
+            continuous=centerline_minimum_distance(p,np_,neighbor_geometry=neighbor_geometry)
             a,b=continuous['segment_a'],continuous['segment_b']
             pa,pb=np.asarray(continuous['point_a_m']),np.asarray(continuous['point_b_m'])
             def fraction(point,start,end):
@@ -372,6 +396,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     model=error_model or ErrorModelConfig();th=thresholds or CollisionThresholds()
     reference_model=model.for_survey(reference_uncertainty);neighbor_model=model.for_survey(neighbor_uncertainty)
     prepared=kwargs.pop('_prepared',None)
+    shared_connection=kwargs.pop('_cache_connection',None)
     if prepared is not None:
         if not isinstance(prepared,(tuple,list)) or len(prepared)!=2:
             raise ValueError('内部预处理轨迹必须包含正钻井和邻井两组数据')
@@ -490,7 +515,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
                                 thread_name_prefix='anticollision-md') as pool:
             results=list(pool.map(evaluate_band,bands))
     else:
-        db=_cache()
+        db=shared_connection if shared_connection is not None else _cache()
         try:
             keys={band:_block_key(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),neighbor_domains[band[1]][3],model,th)
                   for band,idx in domains.items()} if block_mode else {}
@@ -501,7 +526,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
             db.rollback()
             raise
         finally:
-            db.close()
+            if shared_connection is None:db.close()
     for _,block,hit,start_md,end_md in sorted(results,key=lambda item:item[0]):
         blocks.append(block)
         (reused if hit else computed).append([start_md,end_md])
@@ -625,7 +650,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     best_distance=best_sf=math.inf
     reference_fine=rprepared if not reference_error and math.isclose(coarse_step,float(step)) else None
     if ordered and reference_fine is None:
-        reference_fine=_prepare(reference,step,reference_model)
+        reference_fine=_fine_preparation(reference,step,reference_model,rprepared)
     if reference_fine is not None and evaluation_checkpoints_md:
         reference_fine=_checkpoint_arrays(reference_fine,reference,evaluation_checkpoints_md)
     if reference_fine is not None and evaluation_from_md is not None:
@@ -634,15 +659,16 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         if len(ids)<2:raise ValueError('新增规划段至少需要两个有效轨迹点')
         reference_fine=(md[ids],points[ids],inc[ids],azi[ids],_slice(u,ids))
 
-    def evaluate_neighbor(item):
+    def evaluate_neighbor(item,connection=None):
         collision_priority.checkpoint(live)
         lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
         try:
-            neighbor_fine=nprepared if math.isclose(coarse_step,float(step)) else _prepare(stations,step,survey_model)
+            neighbor_fine=nprepared if math.isclose(coarse_step,float(step)) else _fine_preparation(stations,step,survey_model,nprepared)
             pair={**scan_pair(reference,stations,step,error_model,thresholds,
                               reference_uncertainty=reference_uncertainty,
                               neighbor_uncertainty=profile,
                               _prepared=(reference_fine,neighbor_fine),
+                              _cache_connection=connection,
                               _shared_until_md=topology[version_id].get('through_md'),
                               _profile_mode=profile_mode,_known_profile_blocks=known_profile_blocks,_profile_from_md=profile_from_md,
                               _live_collision=live,
@@ -675,8 +701,26 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     if len(candidates)>=2:
         # Bound each scan's native kernels so simultaneous wells do not
         # multiply runnable threads and compete with interactive requests.
-        with ThreadPoolExecutor(max_workers=min(runtime_value('collision.pairWorkers'),len(candidates)),thread_name_prefix='anticollision-pair') as pool:
-            evaluated=list(pool.map(evaluate_neighbor,candidates))
+        workers=min(runtime_value('collision.pairWorkers'),len(candidates))
+        remaining=iter(enumerate(candidates));next_lock=threading.Lock()
+        def evaluate_worker(_):
+            # Connections stay on their owning thread. Reopening one per
+            # neighbor repeatedly closes the last WAL reader/writer and can
+            # trigger checkpoints during a short incremental network scan.
+            db=_cache();values=[]
+            try:
+                with scan_cache.buffered(db,max_pending_bytes=4*1024*1024):
+                    while True:
+                        with next_lock:
+                            item=next(remaining,None)
+                        if item is None:break
+                        index,candidate=item
+                        values.append((index,evaluate_neighbor(candidate,db)))
+                return values
+            finally:db.close()
+        with ThreadPoolExecutor(max_workers=workers,thread_name_prefix='anticollision-pair') as pool:
+            batches=list(pool.map(evaluate_worker,range(workers)))
+        evaluated=[value for _,value in sorted((row for batch in batches for row in batch),key=lambda row:row[0])]
     else:
         evaluated=[evaluate_neighbor(item) for item in candidates]
     for status,item,value in evaluated:

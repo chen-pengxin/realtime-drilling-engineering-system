@@ -62,8 +62,10 @@ def describe_prepared(prepared, model, segment_length_m=100):
     if len(md) < 2:
         raise ValueError('初筛轨迹至少需要两个测点')
     covariance = uncertainty.get('covariance_nev_m2')
-    radii = np.asarray(uncertainty['radius_m'], float) if covariance is None else np.sqrt(
-        np.maximum(np.linalg.eigvalsh(covariance)[:, -1], 0))
+    radii = getattr(prepared,'major_axis_radii',None)
+    if radii is None:
+        radii = np.asarray(uncertainty['radius_m'], float) if covariance is None else np.sqrt(
+            np.maximum(np.linalg.eigvalsh(covariance)[:, -1], 0))
     if not np.isfinite(points).all() or not np.isfinite(radii).all():
         raise ValueError('初筛坐标和不确定性半径须为有限数')
     groups = np.floor((md[:-1]-md[0])/float(segment_length_m)).astype(np.int64)

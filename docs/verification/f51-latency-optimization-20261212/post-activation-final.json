@@ -1,0 +1,21 @@
+{
+  "f51_inputs": [
+    {
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 3518,
+      "station_count": 36,
+      "max_md": "35.000000"
+    },
+    {
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 1844,
+      "station_count": 3692,
+      "max_md": "3688.656380"
+    }
+  ],
+  "collision_role": "collision",
+  "collision_status": "UP",
+  "service_pid": 1753,
+  "remaining_probe_databases": [],
+  "maintenance_lock_owner": null
+}

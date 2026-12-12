@@ -46,7 +46,7 @@ def timed(module,name):
                     stats[module.__name__.rsplit('.',1)[-1]+'.'+name].append(time.perf_counter()-started)
                     if name=='scan_policy':scan_lengths.append(len(args[0]))
     setattr(module,name,call)
-for module,names in ((evaluation,('_prepare','scan_pair','_block')),
+for module,names in ((evaluation,('_prepare','_preparation_source','scan_pair','_block')),
                      (collision_policy,('scan_policy','prepare_neighbor_geometry')),
                      (continuous_distance,('centerline_minimum_distance',)),
                      (scan_cache,('connect','read','read_many','write','_write_rows'))):
@@ -97,6 +97,8 @@ def execute_case(case, output,background=False,managed=False):
     source, values, _ = connect()
     admin = None
     process = None
+    parsing_process = None
+    connector_process = None
     folder = Path(tempfile.mkdtemp(prefix='de-latency-', dir=ROOT / '.local-runtime'))
     database = 'rdes_incremental_verify_' + str(time.time_ns())
     created = False
@@ -175,7 +177,7 @@ def execute_case(case, output,background=False,managed=False):
             neighbor_count = q.fetchone()['n']
         engine_port = 8000 if managed else free_port()
         env = {**os.environ, 'DRILLING_SCAN_CACHE': str(folder / 'scan.sqlite3'),
-            'DRILLING_SERVICE_ROLE': 'all', 'DRILLING_SERVICE_TOKEN': '', 'DRILLING_CONNECTOR_TOKEN': '',
+            'DRILLING_SERVICE_ROLE': 'collision', 'DRILLING_SERVICE_TOKEN': '', 'DRILLING_CONNECTOR_TOKEN': '',
             'TASK_CALLBACK_URL': '', 'REDIS_URL': '', 'TRAINING_QUEUE_ENABLED': 'false',
             'MODEL_ROOT': str(folder / 'models'), 'TRAIN_DATA_ROOT': str(folder),
             'TRAINING_STATE_FILE': str(folder / 'training.json'), 'PREDICTION_STATE_FILE': str(folder / 'prediction.json'),
@@ -190,9 +192,24 @@ def execute_case(case, output,background=False,managed=False):
                 env['DRILLING_'+role.upper()+'_URL']=f'http://127.0.0.1:{port_number}'
             evidence['engine']='MANAGED_COLLISION_SERVICE'
         else:
+            parsing_port=free_port()
+            connector_port=free_port()
+            env['RDES_INCREMENTAL_TEST_SPLIT']='true'
+            for role,port_number in (('collision',engine_port),('parsing',parsing_port),('connector',connector_port)):
+                env['DRILLING_'+role.upper()+'_URL']=f'http://127.0.0.1:{port_number}'
+            # Keep the same independently deployed boundary as the real
+            # application. Warming unrelated planning pools in an all-role
+            # probe consumes workstation memory and distorts collision timing.
+            with (folder/'parsing.log').open('w') as log:
+                parsing_process=subprocess.Popen([sys.executable,'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(parsing_port)],
+                    cwd=ROOT/'algorithm-server',env={**env,'DRILLING_SERVICE_ROLE':'parsing'},stdout=log,stderr=log)
+            with (folder/'connector.log').open('w') as log:
+                connector_process=subprocess.Popen([sys.executable,'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(connector_port)],
+                    cwd=ROOT/'algorithm-server',env={**env,'DRILLING_SERVICE_ROLE':'connector'},stdout=log,stderr=log)
             with (folder / 'algorithm.log').open('w') as log:
                 process = subprocess.Popen([sys.executable, '-c', PROFILE_BOOTSTRAP], cwd=ROOT / 'algorithm-server', env=env,
                     stdout=log, stderr=log)
+            evidence['engine']='ISOLATED_COLLISION_PARSING_AND_CONNECTOR_SERVICES'
         deadline = time.monotonic() + 90
         while True:
             try:
@@ -201,6 +218,15 @@ def execute_case(case, output,background=False,managed=False):
                 if (process and process.poll() is not None) or time.monotonic() >= deadline:
                     raise RuntimeError('Isolated algorithm startup failed')
                 time.sleep(.1)
+        if not managed:
+            for role,port_number,child in (('parsing',parsing_port,parsing_process),('connector',connector_port,connector_process)):
+                while True:
+                    try:
+                        with urllib.request.urlopen(f'http://127.0.0.1:{port_number}/health',timeout=1):break
+                    except OSError:
+                        if child.poll() is not None or time.monotonic()>=deadline:
+                            raise RuntimeError('Isolated '+role+' startup failed')
+                        time.sleep(.1)
         password = values.get('MYSQL_PASSWORD', values.get('SPRING_DATASOURCE_DRUID_MASTER_PASSWORD', ''))
         fixture = dict(field=field, bore=bore, well=well, neighbor_count=neighbor_count, limit_seconds=3.,
                        minimum_reused_blocks=0 if case == 'F51' else 1)
@@ -240,6 +266,14 @@ def execute_case(case, output,background=False,managed=False):
             process.terminate()
             try:process.wait(timeout=15)
             except subprocess.TimeoutExpired:process.kill(); process.wait()
+        if parsing_process and parsing_process.poll() is None:
+            parsing_process.terminate()
+            try:parsing_process.wait(timeout=15)
+            except subprocess.TimeoutExpired:parsing_process.kill();parsing_process.wait()
+        if connector_process and connector_process.poll() is None:
+            connector_process.terminate()
+            try:connector_process.wait(timeout=15)
+            except subprocess.TimeoutExpired:connector_process.kill();connector_process.wait()
         if created:
             with admin.cursor() as q:q.execute('DROP DATABASE `' + database + '`')
         if admin:admin.close()

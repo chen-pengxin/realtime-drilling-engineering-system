@@ -1,0 +1,25 @@
+{
+  "numerical_cache_and_api_regression": {
+    "passed": 190,
+    "failed": 0,
+    "command": ".venv/bin/python -m pytest tests/test_collision_incremental_latency.py tests/test_collision_geometry_cache.py tests/test_collision_policy.py tests/test_collision_conservative_planes.py tests/test_collision_profile_blocks.py tests/test_closed_loop_contracts.py tests/test_neighbor_screening.py tests/test_scan_cache_retention.py tests/test_collision_transport.py tests/test_branch_collision.py tests/test_three_collision_scans.py tests/test_multibore_collision_identity.py -q",
+    "distinct_tests_after_final_patch": 191
+  },
+  "independent_planning_collision_http": {
+    "passed": 19,
+    "failed": 0,
+    "command": ".venv/bin/python -m pytest tests/test_planning_collision_http.py --basetemp ../.local-runtime/pytest-collision-http-final-20261212 -q",
+    "fixture_change": "One resident worker per isolated pool, project subprocess_safe launcher and private cache/state files; original solver constraints and HTTP endpoints retained",
+    "earlier_failure": "Isolated planning service startup exceeded 45 seconds with full workstation pool warming; two initial attempts failed before a business request was sent"
+  },
+  "isolated_http_test_files_physically_deleted": true,
+  "warnings": [
+    "Existing FastAPI lifespan and Starlette TestClient deprecations"
+  ],
+  "failed_pair_buffer_regression": {
+    "passed": 31,
+    "failed": 0,
+    "command": ".venv/bin/python -m pytest tests/test_collision_incremental_latency.py tests/test_scan_cache_retention.py -q",
+    "coverage": "A failed pair rolls back its pending derived rows while preserving earlier completed pairs; capacity, TTL, concurrent write, cache failure and exact incremental profiles remain checked"
+  }
+}

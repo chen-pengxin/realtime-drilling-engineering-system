@@ -213,6 +213,9 @@ def prepare_neighbor_geometry(offsets):
     lengths2=np.einsum('ij,ij->i',segment,segment)
     geometry=_NeighborGeometry((start,segment,lengths2,cKDTree(start+segment/2),float(np.sqrt(lengths2).max())/2))
     geometry.plane_blocks=_plane_blocks(start,segment)
+    # The continuous center-distance scan needs a vertex seed in addition to
+    # this same midpoint tree. Build it lazily only for that distance relation.
+    geometry.vertex_tree=None
     return geometry
 
 

@@ -169,9 +169,17 @@ def test_proxy_review_reserves_planning_capacity_and_release_is_independent():
 def test_independent_planning_process_calls_collision_role(collision_http_service,tmp_path):
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     address=f'http://127.0.0.1:{port}'
-    env={**os.environ,'DRILLING_SERVICE_ROLE':'planning','DRILLING_SERVICE_TOKEN':'','TRAINING_STATE_FILE':'','TRAINING_QUEUE_ENABLED':'false'}
+    env={**os.environ,'DRILLING_SERVICE_ROLE':'planning','DRILLING_SERVICE_TOKEN':'','TRAINING_STATE_FILE':'','TRAINING_QUEUE_ENABLED':'false',
+         'DRILLING_SCAN_CACHE':str(tmp_path/'planning-scan.sqlite3'),'PREDICTION_STATE_FILE':str(tmp_path/'prediction.json')}
     log=(tmp_path/'planning.log').open('w')
-    process=subprocess.Popen([sys.executable,'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(port)],cwd=Path(__file__).resolve().parents[1],env=env,stdout=log,stderr=log)
+    # This fixture sends one solver job. Bound only its isolated resident
+    # process pools; use every normal numerical constraint and HTTP endpoint.
+    # Do not warm the operator's complete workstation pool for a unit fixture.
+    bootstrap=("from app.shared.runtime_configuration import adopt_worker_values; "
+               "adopt_worker_values({'planning.workers':1,'planning.raceWorkers':1}); "
+               f"import uvicorn; uvicorn.run('app.main:app',host='127.0.0.1',port={port})")
+    from app.shared import subprocess_safe
+    process=subprocess_safe.Popen([sys.executable,'-c',bootstrap],cwd=Path(__file__).resolve().parents[1],env=env,stdout=log,stderr=log)
     try:
         deadline=time.monotonic()+45
         while True:

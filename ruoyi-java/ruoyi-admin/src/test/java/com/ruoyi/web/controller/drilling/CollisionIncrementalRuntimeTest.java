@@ -25,11 +25,12 @@ class CollisionIncrementalRuntimeTest {
     var tm=new DataSourceTransactionManager(ds);var tx=new TransactionTemplate(tm);
     var outbox=new AutomationOutbox(db);outbox.initialize();var configs=new EngineeringConfigService(db);
     var engine=new NativeEngineSupport(db);AutomationRuntimeTest.inject(engine,"url",System.getenv("RDES_INCREMENTAL_TEST_ENGINE"));
-    if("true".equals(System.getenv("RDES_INCREMENTAL_TEST_MANAGED"))){
+    if("true".equals(System.getenv("RDES_INCREMENTAL_TEST_MANAGED"))||"true".equals(System.getenv("RDES_INCREMENTAL_TEST_SPLIT"))){
       var routes=new AlgorithmServiceRoutes();
       AutomationRuntimeTest.inject(routes,"fallback",System.getenv("RDES_INCREMENTAL_TEST_ENGINE"));
       for(String role:List.of("collision","parsing","connector","prediction","planning","training"))
-        AutomationRuntimeTest.inject(routes,role,System.getenv("DRILLING_"+role.toUpperCase()+"_URL"));
+        if(System.getenv("DRILLING_"+role.toUpperCase()+"_URL")!=null)
+          AutomationRuntimeTest.inject(routes,role,System.getenv("DRILLING_"+role.toUpperCase()+"_URL"));
       AutomationRuntimeTest.inject(engine,"services",routes);
     }
     var trajectories=new TrajectoryInputSupport(db,engine);var inputs=new AutomationInputs(db,trajectories,engine);

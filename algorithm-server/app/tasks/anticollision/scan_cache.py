@@ -22,23 +22,37 @@ _last_warning = 0.
 
 class _Connection(sqlite3.Connection):
     pending = None
+    pending_bytes = 0
+    pending_limit = 0
+
+
+def _flush_pending(db):
+    rows=[(key,payload,summary) for (key,summary),payload in db.pending.items()]
+    db.pending={};db.pending_bytes=0
+    if rows:_write_rows(db,rows)
 
 
 @contextmanager
-def buffered(db):
+def buffered(db,*,max_pending_bytes=0):
     """Commit one computed MD block together, without locking during geometry."""
     if db.pending is not None:
-        yield
+        previous=db.pending.copy();previous_bytes=db.pending_bytes
+        try:yield
+        except BaseException:
+            # A failed well pair must not leave its partial block in a
+            # worker's pending cache or discard preceding completed pairs.
+            db.pending=previous;db.pending_bytes=previous_bytes
+            raise
+        # Nested scopes finish one complete MD block. A worker can batch
+        # several blocks without retaining more than the limit plus one block.
+        if db.pending_limit and db.pending_bytes>=db.pending_limit:_flush_pending(db)
         return
-    db.pending = {}
+    db.pending = {};db.pending_bytes=0;db.pending_limit=max_pending_bytes
     try:
         yield
-        rows = [(key, payload, summary) for (key, summary), payload in db.pending.items()]
-        db.pending = None
-        if rows:
-            _write_rows(db, rows)
+        _flush_pending(db)
     finally:
-        db.pending = None
+        db.pending = None;db.pending_bytes=0;db.pending_limit=0
 
 
 def path():
@@ -189,7 +203,10 @@ def _delete_oldest(db):
 def write(db, key, payload, *, summary=False):
     """Best-effort storage; the caller always retains the complete computed data."""
     if db.pending is not None:
+        previous=db.pending.get((key,summary))
+        if previous is not None:db.pending_bytes-=len(previous.encode('utf-8'))*2+65536
         db.pending[key, summary] = payload
+        db.pending_bytes+=len(payload.encode('utf-8'))*2+65536
         return True
     return _write_rows(db, [(key, payload, summary)])
 
