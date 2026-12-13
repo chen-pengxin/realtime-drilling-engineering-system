@@ -1,0 +1,186 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "cases": [
+    {
+      "case": "R01",
+      "wellbore_id": 1328,
+      "versions": {
+        "ACTUAL": 3877,
+        "DESIGN": 3876
+      },
+      "reference_status": {
+        "ACTUAL": "READY",
+        "DESIGN": "READY"
+      },
+      "actual_max_dls_deg_per_30m": 3.5916892743112627,
+      "design_max_dls_deg_per_30m": 4.774649159154957,
+      "design_actual_prefix_max_error": 0.0,
+      "candidate_roundtrip_max_error": 1.1110678315162659e-06,
+      "targets": [
+        {
+          "target_id": 3180,
+          "target_name": "T1",
+          "target_type": "BOX",
+          "geometry_json": "{\"tvd\": 1612.152154, \"east\": 7219914.272415, \"north\": 2227579.242752, \"shape\": \"BOX\", \"remark\": \"\", \"axis_azimuth_deg\": 0, \"lateral_tolerance_m\": 7.4002035, \"vertical_tolerance_m\": 7.4002035, \"longitudinal_tolerance_m\": 7.4002035}",
+          "tolerance_json": "{\"lateral_tolerance_m\": 7.4002035, \"vertical_tolerance_m\": 7.4002035, \"longitudinal_tolerance_m\": 7.4002035}"
+        },
+        {
+          "target_id": 3181,
+          "target_name": "T2",
+          "target_type": "POINT",
+          "geometry_json": "{\"tvd\": 1612.152154, \"east\": 7219790.548982, \"north\": 2227981.061951, \"shape\": \"无约束终止点\", \"remark\": \"\"}",
+          "tolerance_json": "{}"
+        }
+      ],
+      "target_depth_gap_m": 104.82797900000014,
+      "target_distance_m": 1736.9826372170255,
+      "latest": {
+        "md": "1964.596015",
+        "inclination": "74.999770",
+        "azimuth": "57.286192",
+        "north": "2226506.346669",
+        "east": "7218552.283512",
+        "tvd": "1507.324175"
+      },
+      "measured_min_sf_to_obstacle": 3.1177069584567425
+    },
+    {
+      "case": "R02",
+      "wellbore_id": 1330,
+      "versions": {
+        "ACTUAL": 3879,
+        "DESIGN": 3878
+      },
+      "reference_status": {
+        "ACTUAL": "READY",
+        "DESIGN": "READY"
+      },
+      "actual_max_dls_deg_per_30m": 3.3080020734369087,
+      "design_max_dls_deg_per_30m": 4.77464989390929,
+      "design_actual_prefix_max_error": 0.0,
+      "candidate_roundtrip_max_error": 1.0933727025985718e-06,
+      "targets": [
+        {
+          "target_id": 3183,
+          "target_name": "T1",
+          "target_type": "BOX",
+          "geometry_json": "{\"tvd\": 1978.048181, \"east\": 7220706.518702, \"north\": 2226415.965733, \"shape\": \"BOX\", \"remark\": \"\", \"axis_azimuth_deg\": 0, \"lateral_tolerance_m\": 8.3430685, \"vertical_tolerance_m\": 8.3430685, \"longitudinal_tolerance_m\": 8.3430685}",
+          "tolerance_json": "{\"lateral_tolerance_m\": 8.3430685, \"vertical_tolerance_m\": 8.3430685, \"longitudinal_tolerance_m\": 8.3430685}"
+        },
+        {
+          "target_id": 3184,
+          "target_name": "T2",
+          "target_type": "POINT",
+          "geometry_json": "{\"tvd\": 1978.048181, \"east\": 7220796.743212, \"north\": 2226810.350352, \"shape\": \"无约束终止点\", \"remark\": \"\"}",
+          "tolerance_json": "{}"
+        }
+      ],
+      "target_depth_gap_m": 167.605139,
+      "target_distance_m": 1808.2133090463199,
+      "latest": {
+        "md": "2192.527201",
+        "inclination": "67.999714",
+        "azimuth": "85.705979",
+        "north": "2226155.731084",
+        "east": "7218924.996371",
+        "tvd": "1810.443042"
+      },
+      "measured_min_sf_to_obstacle": 2.3848907772674695
+    },
+    {
+      "case": "R10",
+      "wellbore_id": 1359,
+      "versions": {
+        "ACTUAL": 3880,
+        "DESIGN": 3831
+      },
+      "reference_status": {
+        "ACTUAL": "READY",
+        "DESIGN": "READY"
+      },
+      "actual_max_dls_deg_per_30m": 4.474013000000001,
+      "design_max_dls_deg_per_30m": 4.774648999999999,
+      "preserved_points": 64,
+      "added_points": 12,
+      "original_points_max_roundtrip_error": 0.0,
+      "targets": [
+        {
+          "target_id": 3220,
+          "target_name": "T1",
+          "target_type": "POINT",
+          "geometry_json": "{\"tvd\": 1532.853173, \"east\": 9000751.353362, \"name\": \"T1\", \"north\": 2462025.068566, \"shape\": \"盒体\", \"geometry\": {\"width\": 15.556834, \"height\": 15.556834, \"length\": 15.556834}, \"closure_azimuth\": 20.356170014473324, \"coordinate_type\": \"ABSOLUTE\", \"closure_distance\": 2159.961706047073}",
+          "tolerance_json": "{}"
+        },
+        {
+          "target_id": 3221,
+          "target_name": "T2",
+          "target_type": "POINT",
+          "geometry_json": "{\"tvd\": 1532.853173, \"east\": 9000875.310822, \"name\": \"T2\", \"north\": 2462392.745621, \"shape\": \"无约束终止点\", \"closure_azimuth\": 20.093458930420187, \"coordinate_type\": \"ABSOLUTE\", \"closure_distance\": 2547.8227257652816}",
+          "tolerance_json": "{}"
+        }
+      ],
+      "target_depth_gap_m": 0.0,
+      "target_distance_m": 1419.043591289945,
+      "latest": {
+        "md": "2115.147748",
+        "inclination": "90.000000",
+        "azimuth": "34.272281",
+        "north": "2460679.525654",
+        "east": "9000300.577380",
+        "tvd": "1532.853173"
+      },
+      "measured_min_sf_to_obstacle": 5.490999740060577
+    }
+  ],
+  "protected_inputs": {
+    "passed": false,
+    "tables": {
+      "drilling_well": {
+        "count": 506,
+        "sha256": "278ddb562eb2ba0f1a0de0dcca888019531ef02e21c0ae29224df828a3691a9e"
+      },
+      "drilling_wellbore": {
+        "count": 508,
+        "sha256": "92392e6f9114879f931beeb31699e84aacecc4ee52d67c19273a77740633f427"
+      },
+      "drilling_trajectory_version": {
+        "count": 1021,
+        "sha256": "20379268dbafd7180be87b01c57a66b4d74d4ca7ec71fc39e2fdc6b8f48729e4"
+      },
+      "drilling_trajectory_head": {
+        "count": 989,
+        "sha256": "8b77dfdb89ed5d8a4e9d3635a67a506da49e0d1f29eb95ddc751dea9fa6c5b74"
+      },
+      "drilling_target": {
+        "count": 600,
+        "sha256": "0634585664d35d798f7692220310ab339ae6646f1dd55a80fbe665e2694b3c62"
+      },
+      "drilling_neighbor_selection": {
+        "count": 1,
+        "sha256": "d5c82033fc41e475fb689c62830d09266fc7541d06c7519c21263f5a5eebe38c"
+      },
+      "drilling_well_group_wellbore": {
+        "count": 512,
+        "sha256": "1248e6db7fa55a70422961985311f6daa054c6d00b10e04ada1342bd84323ca1"
+      },
+      "drilling_engineering_config": {
+        "count": 63,
+        "sha256": "fe1c8346aa50a0e5beee1c819035d6e8d1318affc3a11c4a93e79337a7029a51"
+      },
+      "drilling_trajectory_station": {
+        "count": 2598899,
+        "sha256": "8e9b1f56da0a79d1e00d04aa862524d1261adc3381be4d3100988c24f7abf226"
+      }
+    },
+    "changed_tables": [
+      "drilling_well",
+      "drilling_wellbore",
+      "drilling_trajectory_version",
+      "drilling_trajectory_head",
+      "drilling_target",
+      "drilling_neighbor_selection",
+      "drilling_well_group_wellbore",
+      "drilling_trajectory_station"
+    ]
+  }
+}

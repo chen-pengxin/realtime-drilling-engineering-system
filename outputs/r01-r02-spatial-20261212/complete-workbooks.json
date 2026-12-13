@@ -1,0 +1,112 @@
+[
+  {
+    "number": 1,
+    "kind": "DESIGN",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r01-r02-spatial-20261212/模拟区块R-井组01-01-绕障A-设计.xlsx",
+    "count": 183,
+    "first": {
+      "md": 0,
+      "inclination": 0,
+      "azimuth": 0,
+      "north": 2226000,
+      "east": 7218000,
+      "tvd": 0
+    },
+    "last": {
+      "md": 4245.133759570699,
+      "inclination": 90,
+      "azimuth": 342.885971,
+      "north": 2227981.0619513444,
+      "east": 7219790.5489820205,
+      "tvd": 1612.1521541213367
+    }
+  },
+  {
+    "number": 1,
+    "kind": "ACTUAL",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r01-r02-spatial-20261212/模拟区块R-井组01-01-绕障A-实钻.xlsx",
+    "count": 81,
+    "first": {
+      "md": 0,
+      "inclination": 0,
+      "azimuth": 0,
+      "north": 2226000,
+      "east": 7218000,
+      "tvd": 0
+    },
+    "last": {
+      "md": 1964.5960151743152,
+      "inclination": 74.9997700286204,
+      "azimuth": 57.28619152458282,
+      "north": 2226506.3466687673,
+      "east": 7218552.283512173,
+      "tvd": 1507.3241756317937
+    }
+  },
+  {
+    "number": 2,
+    "kind": "DESIGN",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r01-r02-spatial-20261212/模拟区块R-井组02-01-绕障A-设计.xlsx",
+    "count": 194,
+    "first": {
+      "md": 0,
+      "inclination": 0,
+      "azimuth": 0,
+      "north": 2225998.027607,
+      "east": 7218233.891303,
+      "tvd": 0
+    },
+    "last": {
+      "md": 4536.981356707468,
+      "inclination": 90,
+      "azimuth": 12.885971,
+      "north": 2226810.350352445,
+      "east": 7220796.743212098,
+      "tvd": 1978.0481810847707
+    }
+  },
+  {
+    "number": 2,
+    "kind": "ACTUAL",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r01-r02-spatial-20261212/模拟区块R-井组02-01-绕障A-实钻.xlsx",
+    "count": 101,
+    "first": {
+      "md": 0,
+      "inclination": 0,
+      "azimuth": 0,
+      "north": 2225998.027607,
+      "east": 7218233.891303,
+      "tvd": 0
+    },
+    "last": {
+      "md": 2192.5272011264215,
+      "inclination": 67.99971401458058,
+      "azimuth": 85.70597890307819,
+      "north": 2226155.7310840636,
+      "east": 7218924.996370018,
+      "tvd": 1810.4430415695695
+    }
+  },
+  {
+    "number": 10,
+    "kind": "ACTUAL",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r01-r02-spatial-20261212/模拟区块R-井组10-01-绕障D-实钻.xlsx",
+    "count": 76,
+    "first": {
+      "md": "0.000000",
+      "inclination": "0.000000",
+      "azimuth": "0.000000",
+      "north": "2460000.000000",
+      "east": "9000000.000000",
+      "tvd": "0.000000"
+    },
+    "last": {
+      "md": 2115.147748,
+      "inclination": 90,
+      "azimuth": 34.272281,
+      "north": 2460679.5256537716,
+      "east": 9000300.577379733,
+      "tvd": 1532.853173
+    }
+  }
+]

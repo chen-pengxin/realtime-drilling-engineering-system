@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {surveyImportReference} from '../src/utils/surveyImportReference.js'
+
+test('reviewed coordinates and CRS survive parser zero and blank defaults', () => {
+  const reference = surveyImportReference({}, {origin_north:0, origin_east:0, crs:''},
+    {origin_north:2226000, origin_east:7218000, crs:'EPSG:32650', depth_datum:'WELLHEAD'},
+    {md:0, north:2226000, east:7218000})
+  assert.equal(reference.origin_north,2226000)
+  assert.equal(reference.origin_east,7218000)
+  assert.equal(reference.crs,'EPSG:32650')
+  assert.equal(reference.depth_datum,'WELLHEAD')
+})
+test('absolute initial coordinates supply tie-on values without inventing a CRS', () => {
+  const reference=surveyImportReference({}, {origin_north:0,origin_east:0}, {},
+    {md:0,north:2460000,east:9000000})
+  assert.equal(reference.origin_north,2460000)
+  assert.equal(reference.origin_east,9000000)
+  assert.equal(reference.crs,undefined)
+  assert.equal(reference.coordinate_system,undefined)
+})
+test('relative coordinates, positive-MD starts and reviewed zero origins remain intact', () => {
+  for(const [source,review,first] of [
+    [{coordinates_are_offsets:true},{},{md:0,north:10,east:20}],
+    [{},{},{md:30,north:10,east:20}],
+    [{},{origin_north:0,origin_east:0},{md:0,north:10,east:20}],
+    [{},{},{md:0,offset_north:10,offset_east:20}]
+  ]){
+    const r=surveyImportReference({},source,review,first)
+    assert.equal(r.origin_north,0)
+    assert.equal(r.origin_east,0)
+  }
+})
+test('source local frame and wellhead units are retained', () => {
+  const r=surveyImportReference({}, {length_unit:'ft',wellhead_north:304.8,
+    wellhead_east:609.6,coordinate_system:'LOCAL_ENU',local_frame_id:'模拟平面坐标',local_frame_explicit:true},
+    {crs:'',origin_north:null}, {md:0})
+  assert.equal(r.origin_north,1000)
+  assert.equal(r.origin_east,2000)
+  assert.equal(r.local_frame_explicit,true)
+  assert.equal(r.local_frame_id,'模拟平面坐标')
+})

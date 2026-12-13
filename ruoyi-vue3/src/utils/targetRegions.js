@@ -51,8 +51,9 @@ export function targetRegion(point,rows=[]){
 
 export function targetGeometry(form){
  const common={north:form.north,east:form.east,tvd:form.tvd,elevation:form.elevation,closure_distance:form.closureDistance,closure_azimuth:form.closureAzimuth,remark:form.remark,shape:form.type}
- if(!['CIRCLE','SPHERE','BOX'].includes(form.type))throw Error('请选择圆形、球形或盒体靶区')
+ if(!['CIRCLE','SPHERE','BOX','POINT'].includes(form.type))throw Error('请选择靶区形状或无约束终止点')
  if(!['north','east','tvd'].every(k=>form[k]!=null&&Number.isFinite(Number(form[k]))))throw Error('请填写靶心坐标和垂深')
+ if(form.type==='POINT')return {...common,shape:'无约束终止点'}
  if(form.type==='BOX'){
   for(const [key,input] of [['longitudinal_tolerance_m','longitudinalTolerance'],['lateral_tolerance_m','lateralTolerance'],['vertical_tolerance_m','verticalTolerance']]){
    const n=Number(form[input]);if(!(n>0&&Number.isFinite(n)))throw Error('盒体的纵向、横向和上下允许偏差须大于0');common[key]=n

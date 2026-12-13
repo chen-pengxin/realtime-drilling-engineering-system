@@ -67,6 +67,7 @@
 </template>
 <script setup>
 import {withGeomagneticReference} from '@/utils/geomagneticReference'
+import {surveyImportReference} from '@/utils/surveyImportReference'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {
   computed,
@@ -178,18 +179,8 @@ function resetReference() {
   const source = table?.payload.reference || {};
   const base = parentData.value?.reference || {};
   for (const k of Object.keys(reference)) delete reference[k];
-  Object.assign(reference, {
-    north_reference: 'GRID_NORTH',
-    length_unit: 'm',
-    angle_unit: 'deg',
-    magnetic_declination: 0,
-    meridian_convergence: 0,
-    origin_north: 0,
-    origin_east: 0,
-    origin_tvd: 0
-  }, props.defaultReference || {}, confirmedSourceReference.value, source);
-  if((source.origin_north==null||Number(source.origin_north)===0)&&table?.payload.rows?.[0]?.north==null&&table?.payload.rows?.[0]?.offset_north==null&&source.wellhead_north!=null&&Number(table?.payload.rows?.[0]?.md)===0)reference.origin_north=Number(source.wellhead_north)/(reference.length_unit==='ft'?0.3048:1)
-  if((source.origin_east==null||Number(source.origin_east)===0)&&table?.payload.rows?.[0]?.east==null&&table?.payload.rows?.[0]?.offset_east==null&&source.wellhead_east!=null&&Number(table?.payload.rows?.[0]?.md)===0)reference.origin_east=Number(source.wellhead_east)/(reference.length_unit==='ft'?0.3048:1)
+  Object.assign(reference, surveyImportReference(props.defaultReference, source,
+    confirmedSourceReference.value, table?.payload.rows?.[0]));
   const inherited=form.importMode!=='FULL'?base:null
   const defaults=configForm.algorithmDefaults.errorModel
   reference.survey_tool=JSON.parse(JSON.stringify(source.survey_tool||inherited?.survey_tool||{}))

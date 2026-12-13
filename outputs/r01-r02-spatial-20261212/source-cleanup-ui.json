@@ -1,0 +1,23 @@
+{
+  "test_sources": [
+    {
+      "file_id": 3756,
+      "ui_deletion": "PHYSICAL",
+      "remaining_records": 0
+    },
+    {
+      "file_id": 3757,
+      "ui_deletion": "ARCHIVED",
+      "fixture_cleanup": "PHYSICAL_AFTER_ZERO_BUSINESS_REFERENCE_CHECK",
+      "remaining_records": 0
+    }
+  ],
+  "historical_source": {
+    "file_id": 3740,
+    "ui_deletion": "ARCHIVED",
+    "physical_deletion": false,
+    "trajectory_versions_retained": true
+  },
+  "preview_committed": false,
+  "remaining_unconfirmed_sources_in_groups_126_127_135": 0
+}

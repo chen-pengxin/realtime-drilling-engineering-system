@@ -1,0 +1,10 @@
+{
+  "test_file_ids": [
+    3756,
+    3757
+  ],
+  "method": "exact_test_fixture_cleanup",
+  "remaining_file_records": 0,
+  "remaining_versions": 0,
+  "temporary_object_exists": false
+}
