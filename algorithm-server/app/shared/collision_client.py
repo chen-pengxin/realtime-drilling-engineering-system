@@ -81,7 +81,10 @@ class CollisionSession:
         return self._context_request('evaluate',dict(md=np.asarray(md),points=np.asarray(points),inc=np.asarray(inc),azi=np.asarray(azi),u=u,centerline=centerline,dense=dense,evaluation=evaluation))
 
     def score_candidates(self,points,start_radius):
-        return self._context_request('rank',dict(points=np.asarray(points),start_radius=start_radius))['scores']
+        # The rank service consumes a dense n×m×3 array.  Initializers may
+        # naturally provide batches as lists of paths, so normalize the wire
+        # shape here instead of relying on callers to know the transport type.
+        return self._context_request('rank',dict(points=np.asarray(points,dtype=float),start_radius=start_radius))['scores']
 
     def _context_request(self,path,value):
         if self.context is None:self.context=_request('planning/context',self.payload)['context']

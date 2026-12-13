@@ -13,7 +13,7 @@ export function normalizeAlarmPolicy(policy={}){
   const key=`${row.position}/${row.level}`
   rules.set(key,{...rules.get(key),...row,message:String(row.message??'').slice(0,500)})
  }
- return {...policy,alarmMinimumLevel:level,alarmTransitions:transitions,alarmRules:[...rules.values()]}
+ return {replanningCollisionPosition:'NP',replanningSfThreshold:1.8,replanningCenterDistanceM:5,replanningDeviationEnabled:true,replanningTriggerMode:'FIRST_CROSSING',...policy,alarmMinimumLevel:level,alarmTransitions:transitions,alarmRules:[...rules.values()]}
 }
 export function normalizeAlarmTone(value){return ['TRIPLE','DOUBLE','LOW'].includes(value)?value:'TRIPLE'}
 export function alarmSelection(policy={}){

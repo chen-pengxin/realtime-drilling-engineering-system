@@ -347,7 +347,7 @@ public class AutomationCoordinator {
       if("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning"))&&(!appendCompatible(input,stage)||("PREDICTED".equals(input.get("risk_source"))&&!current(input,stage)))){complete(job,"SUPERSEDED",Map.of("message","原触发风险的参数、工程关系或预测输入已变化，等待重新评价"));return;}
       if((Set.of("COLLISION","PREDICTION").contains(stage)&&appendCompatible(input,stage)&&!current(input,stage))||("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning")))){
         var before=input;input=inputs.seal(AutomationInputs.id(job.get("well_group_id")),AutomationInputs.id(job.get("wellbore_id")),configs.current());
-        for(var key:List.of("event_type","event_id","risk_job_id","risk_task_id","risk_level","risk_source","collision_triggered","deviation_triggered","deviation_assessment","trigger_scene","prediction_task_id","predicted_stations","refresh_before_planning","timing_context","prediction_result"))if(before.containsKey(key))input.put(key,before.get(key));
+        ReplanningProcessing.preserveTrigger(input,before);
         db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=? AND owner=? AND status='RUNNING' AND lease_until>CURRENT_TIMESTAMP(3)",JSON.toJSONString(input),job.get("job_id"),job.get("owner"));
       }
       if(!current(input,stage)&&!appendCompatible(input,stage)){complete(job,"SUPERSEDED",Map.of("message","工程关系、参数或非增量轨迹已变化，等待新输入"));return;}
@@ -408,7 +408,7 @@ public class AutomationCoordinator {
             deviationAudit=engine.json("/trajectory-plan/deviation-assess",Map.of("context",designContext,"start_md",input.get("maximum_md")));
           }catch(IllegalArgumentException missingDesign){deviationAudit=Map.of("status","WAITING_DESIGN","reason",Objects.toString(missingDesign.getMessage(),"设计数据不完整"));}
           request.put("_prediction_bit_md",context.get("bit_md"));
-          var forecast=new LinkedHashMap<>(AutomationInputs.obj(input.get("prediction_result")));forecast.put("predicted_stations",context.get("predicted_stations"));forecast.put("bit_md",context.get("bit_md"));forecast.put("model_version",context.get("model_version"));input.put("prediction_result",forecast);input.put("predicted_stations",context.get("predicted_stations"));
+          var forecast=new LinkedHashMap<>(AutomationInputs.obj(input.get("prediction_result")));forecast.put("predicted_stations",context.get("predicted_stations"));forecast.put("bit_md",context.get("bit_md"));forecast.put("prediction_window",forecastWindow.get("prediction_window"));forecast.put("model_version",context.get("model_version"));input.put("prediction_result",forecast);input.put("predicted_stations",context.get("predicted_stations"));
           db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=? AND owner=? AND status='RUNNING' AND lease_until>CURRENT_TIMESTAMP(3)",JSON.toJSONString(input,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect),job.get("job_id"),job.get("owner"));
         }catch(IllegalArgumentException e){throw new Waiting("WAITING_INPUT",e.getMessage());}
       }
@@ -445,6 +445,8 @@ public class AutomationCoordinator {
         output.put("input_is_current",fresh);output.put("covered_survey_version_id",bound.get("survey_version_id"));output.put("covered_through_md",bound.get("maximum_md"));
         if(!fresh)output.put("activation_state","OUTDATED");
 
+        var collisionAudit=ReplanningCollisionGate.evaluate(stage,bound,output,policy);
+        output.put("replanning_collision_audit",collisionAudit);bound.put("replanning_collision_audit",collisionAudit);
         results.save(stage,request,output,"closed-loop");
         if("COMPLETED".equals(output.get("status"))&&AutomationInputs.rows(output.get("failed_pairs")).isEmpty())triggers.fired(bound,stage);
         if(measurement!=null)results.completeTimingAfterCommit(request,output,measurement,job);

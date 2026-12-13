@@ -1,0 +1,122 @@
+[
+  {
+    "well": "模拟区块R-井组01-01-绕障A",
+    "bore": "模拟区块R-井组01-01-井眼01-绕障A",
+    "group": "模拟区块R-井组01",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组01/模拟区块R-井组01-01-绕障A/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组01/模拟区块R-井组01-01-绕障A/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组01/模拟区块R-井组01-01-绕障A/实钻轨迹.xlsx",
+    "design_rows": 89,
+    "actual_rows": 41,
+    "case_type": "a",
+    "layout": "ALA"
+  },
+  {
+    "well": "模拟区块R-井组02-01-绕障A",
+    "bore": "模拟区块R-井组02-01-井眼01-绕障A",
+    "group": "模拟区块R-井组02",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组02/模拟区块R-井组02-01-绕障A/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组02/模拟区块R-井组02-01-绕障A/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组02/模拟区块R-井组02-01-绕障A/实钻轨迹.xlsx",
+    "design_rows": 110,
+    "actual_rows": 61,
+    "case_type": "a",
+    "layout": "ALA"
+  },
+  {
+    "well": "模拟区块R-井组03-01-绕障B",
+    "bore": "模拟区块R-井组03-01-井眼01-绕障B",
+    "group": "模拟区块R-井组03",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组03/模拟区块R-井组03-01-绕障B/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组03/模拟区块R-井组03-01-绕障B/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组03/模拟区块R-井组03-01-绕障B/实钻轨迹.xlsx",
+    "design_rows": 117,
+    "actual_rows": 66,
+    "case_type": "b",
+    "layout": "AAA"
+  },
+  {
+    "well": "模拟区块R-井组04-01-绕障C",
+    "bore": "模拟区块R-井组04-01-井眼01-绕障C",
+    "group": "模拟区块R-井组04",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组04/模拟区块R-井组04-01-绕障C/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组04/模拟区块R-井组04-01-绕障C/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组04/模拟区块R-井组04-01-绕障C/实钻轨迹.xlsx",
+    "design_rows": 108,
+    "actual_rows": 45,
+    "case_type": "c",
+    "layout": "ALA"
+  },
+  {
+    "well": "模拟区块R-井组05-01-绕障D",
+    "bore": "模拟区块R-井组05-01-井眼01-绕障D",
+    "group": "模拟区块R-井组05",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组05/模拟区块R-井组05-01-绕障D/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组05/模拟区块R-井组05-01-绕障D/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组05/模拟区块R-井组05-01-绕障D/实钻轨迹.xlsx",
+    "design_rows": 104,
+    "actual_rows": 36,
+    "case_type": "d",
+    "layout": "AAA"
+  },
+  {
+    "well": "模拟区块R-井组06-01-绕障B",
+    "bore": "模拟区块R-井组06-01-井眼01-绕障B",
+    "group": "模拟区块R-井组06",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组06/模拟区块R-井组06-01-绕障B/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组06/模拟区块R-井组06-01-绕障B/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组06/模拟区块R-井组06-01-绕障B/实钻轨迹.xlsx",
+    "design_rows": 109,
+    "actual_rows": 57,
+    "case_type": "b",
+    "layout": "AAA"
+  },
+  {
+    "well": "模拟区块R-井组07-01-绕障C",
+    "bore": "模拟区块R-井组07-01-井眼01-绕障C",
+    "group": "模拟区块R-井组07",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组07/模拟区块R-井组07-01-绕障C/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组07/模拟区块R-井组07-01-绕障C/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组07/模拟区块R-井组07-01-绕障C/实钻轨迹.xlsx",
+    "design_rows": 124,
+    "actual_rows": 58,
+    "case_type": "c",
+    "layout": "ALA"
+  },
+  {
+    "well": "模拟区块R-井组08-01-绕障D",
+    "bore": "模拟区块R-井组08-01-井眼01-绕障D",
+    "group": "模拟区块R-井组08",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组08/模拟区块R-井组08-01-绕障D/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组08/模拟区块R-井组08-01-绕障D/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组08/模拟区块R-井组08-01-绕障D/实钻轨迹.xlsx",
+    "design_rows": 95,
+    "actual_rows": 40,
+    "case_type": "d",
+    "layout": "AAA"
+  },
+  {
+    "well": "模拟区块R-井组09-01-绕障A",
+    "bore": "模拟区块R-井组09-01-井眼01-绕障A",
+    "group": "模拟区块R-井组09",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组09/模拟区块R-井组09-01-绕障A/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组09/模拟区块R-井组09-01-绕障A/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组09/模拟区块R-井组09-01-绕障A/实钻轨迹.xlsx",
+    "design_rows": 112,
+    "actual_rows": 61,
+    "case_type": "a",
+    "layout": "ALA"
+  },
+  {
+    "well": "模拟区块R-井组10-01-绕障D",
+    "bore": "模拟区块R-井组10-01-井眼01-绕障D",
+    "group": "模拟区块R-井组10",
+    "docx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组10/模拟区块R-井组10-01-绕障D/设计方案.docx",
+    "actual_payload": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组10/模拟区块R-井组10-01-绕障D/实钻轨迹.json.gz",
+    "actual_xlsx": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/r-rebuild-20261213/模拟数据集/模拟区块R/模拟区块R-井组10/模拟区块R-井组10-01-绕障D/实钻轨迹.xlsx",
+    "design_rows": 91,
+    "actual_rows": 40,
+    "case_type": "d",
+    "layout": "AAA"
+  }
+]

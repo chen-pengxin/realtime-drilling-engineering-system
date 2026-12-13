@@ -46,6 +46,14 @@ def test_auto_seed_is_generated_once_and_explicit_seed_can_replay():
     assert PlanningInput.model_validate(a.model_dump()).random_seed == a.random_seed
 
 
+def test_configured_solver_seed_is_used_unless_the_request_explicitly_overrides_it():
+    fields = dict(start_md=0, start_north=0, start_east=0, start_tvd=0,
+                  start_inclination=10, start_azimuth=0, target={'north':10,'east':0,'tvd':30},
+                  native_options={'trajectory_mode':'arc','n_segments':3,'solver':{'random_seed':20261112}})
+    assert PlanningInput(**fields).random_seed == 20261112
+    assert PlanningInput(**fields, random_seed=42).random_seed == 42
+
+
 def test_single_straight_seed_projects_target_instead_of_using_bound_midpoint():
     p, _ = constructed()
     cfg = deepcopy(p.cfg)
@@ -138,10 +146,10 @@ def test_nearly_planar_survey_rounding_avoids_unproductive_closure_grid():
         calls.append(problem)
         return [], {'status':'search_failed_not_proof_of_infeasibility', 'attempts':[]}
     starts, log = make_initial(p, physical)
-    assert not starts and calls == [p]
-    assert log['closure_fallback_reason'] == 'near_singular_planar_three_length_chart'
-    assert log['effective_strategy'] == 'physical_feasibility_search'
-    assert not log['closure_search_performed'] and log['geometry_samples_tested'] == 0
+    assert starts and calls == []
+    assert p.check(starts[0],dense=True)['feasible']
+    assert log['effective_strategy'] == 'planar_position_direction_closure'
+    assert not log['closure_search_performed'] and log['geometry_samples_tested'] > 0
     assert log['closure_search_seconds'] >= 0 and log['physical_initialization_seconds'] >= 0
     assert log['closure_search_seconds']+log['physical_initialization_seconds'] == pytest.approx(log['elapsed_seconds'], abs=.001)
 

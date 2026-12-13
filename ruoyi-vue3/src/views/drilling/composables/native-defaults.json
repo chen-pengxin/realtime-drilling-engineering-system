@@ -548,7 +548,7 @@
       "ACTUAL",
       "PREDICTED"
     ],
-    "replanningTriggerMode": "LEVEL",
+    "replanningTriggerMode": "FIRST_CROSSING",
     "replanningConsecutiveResults": 1,
     "alarmSources": [
       "ACTUAL",
@@ -558,7 +558,11 @@
       "INITIAL",
       "UPGRADE"
     ],
-    "trainingEnabled": true
+    "trainingEnabled": true,
+    "replanningCollisionPosition": "NP",
+    "replanningSfThreshold": 1.8,
+    "replanningCenterDistanceM": 5.0,
+    "replanningDeviationEnabled": true
   },
   "neighborScreeningMethod": "aabb2d",
   "neighborScreeningSegmentLengthM": 100.0

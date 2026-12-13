@@ -1,0 +1,37 @@
+package com.ruoyi.web.controller.drilling;
+
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ReplanningCollisionGateTest {
+  @Test void planningResultRetainsItsTriggerInsteadOfReevaluatingTheSafeProposal(){
+    var evidence=Map.<String,Object>of("status","COMPLETED","position","NP","minimum_sf",1.89,"sf_threshold",1.9,"requires_replanning",true);
+    var audit=ReplanningCollisionGate.evaluate("REPLANNING",Map.of("replanning_collision_audit",evidence),scan(point(137,3.,20.)),Map.of());
+    assertEquals(evidence,audit);
+    audit.put("minimum_sf",3.);
+    assertEquals(1.89,evidence.get("minimum_sf"));
+  }
+  Map<String,Object> input(){return Map.of("maximum_md",100.,"prediction_result",Map.of("bit_md",110.,"prediction_window",Map.of("bit_md",110.,"control_end_md",119.,"trend_end_md",137.)));}
+  Map<String,Object> point(double md,double sf,double distance){return Map.of("md",md,"sf",sf,"center_distance",distance,"operating_risk_level","BLUE");}
+  Map<String,Object> scan(Map<String,Object>... points){return Map.of("status","COMPLETED","results",List.of(Map.of("profile",List.of(points))));}
+  @Test void sfTriggerIsStrictAndIndependentOfAlarmColourAndSettings(){
+    var policy=new HashMap<String,Object>(Map.of("replanningSfThreshold",1.8,"alarmMinimumLevel","RED","alarmPositions",List.of(),"alarmRules",List.of()));
+    var safe=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(137,1.8,50)),policy);
+    assertEquals(false,safe.get("requires_replanning"));
+    var hit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(137,1.7999,50)),policy);
+    assertEquals(true,hit.get("requires_replanning"));assertEquals("SF",hit.get("trigger_reason"));
+  }
+  @Test void centerDistanceIsIndependentAndZeroLengthOrHistoryCannotTriggerNp(){
+    var audit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(105,.2,1),point(137,3,5)),Map.of());
+    assertEquals(false,audit.get("sf_exceeded"));assertEquals(true,audit.get("center_distance_exceeded"));
+    audit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(105,.2,1),point(137,3,50)),Map.of());
+    assertEquals(false,audit.get("requires_replanning"));assertEquals(110.,audit.get("from_md"));
+  }
+  @Test void incompleteEvidenceNeverBecomesASafeOrTriggeredState(){
+    assertEquals("NOT_EVALUATED",ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(136,.1,1)),Map.of()).get("status"));
+    var failed=new HashMap<>(scan(point(137,.1,1)));failed.put("failed_pairs",List.of(Map.of("neighbor",4)));
+    assertEquals("NOT_EVALUATED",ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),failed,Map.of()).get("status"));
+    assertEquals("NOT_EVALUATED",ReplanningCollisionGate.evaluate("COLLISION",input(),scan(point(100,.1,1)),Map.of()).get("status"));
+  }
+}

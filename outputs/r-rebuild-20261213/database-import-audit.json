@@ -1,0 +1,462 @@
+[
+  {
+    "case": 1,
+    "ACTUAL": {
+      "vid": 3890,
+      "count": 41,
+      "expected": 41,
+      "error": 5.392357707023621e-06
+    },
+    "DESIGN": {
+      "vid": 3889,
+      "count": 89,
+      "expected": 89,
+      "error": 5.576759576797485e-06
+    },
+    "targets": [
+      {
+        "target_id": 3228,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 2127.593108,
+          "east": 7219623.091066,
+          "name": "T1",
+          "north": 2226142.722224,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 130.05236439460205,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1817.2396129730432
+        }
+      },
+      {
+        "target_id": 3229,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 2254.443108,
+          "east": 7219784.076961,
+          "name": "T2",
+          "north": 2225993.20196,
+          "shape": "无约束终止点",
+          "closure_azimuth": 130.35784265637685,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2036.7106999408609
+        }
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "ACTUAL": {
+      "vid": 3892,
+      "count": 61,
+      "expected": 61,
+      "error": 2.2333720153255854e-06
+    },
+    "DESIGN": {
+      "vid": 3891,
+      "count": 110,
+      "expected": 110,
+      "error": 3.1688250601291656e-06
+    },
+    "targets": [
+      {
+        "target_id": 3230,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 2457.959053,
+          "east": 7220040.225643,
+          "name": "T1",
+          "north": 2225751.398375,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 130.3802434859933,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1827.553940621946
+        }
+      },
+      {
+        "target_id": 3231,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 2591.659053,
+          "east": 7220209.903106,
+          "name": "T2",
+          "north": 2225593.801964,
+          "shape": "无约束终止点",
+          "closure_azimuth": 130.66197818349278,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2058.9326129623437
+        }
+      }
+    ]
+  },
+  {
+    "case": 3,
+    "ACTUAL": {
+      "vid": 3894,
+      "count": 66,
+      "expected": 66,
+      "error": 4.011928012914723e-06
+    },
+    "DESIGN": {
+      "vid": 3893,
+      "count": 117,
+      "expected": 117,
+      "error": 9.091570973396301e-06
+    },
+    "targets": [
+      {
+        "target_id": 3232,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 2085.063219,
+          "east": 7363081.28621,
+          "name": "T1",
+          "north": 2277395.999182,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 163.8229682598985,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1893.436572505883
+        }
+      },
+      {
+        "target_id": 3233,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 2223.805221,
+          "east": 7363173.978348,
+          "name": "T2",
+          "north": 2277169.777975,
+          "shape": "无约束终止点",
+          "closure_azimuth": 163.12587641149617,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2136.683389168481
+        }
+      }
+    ]
+  },
+  {
+    "case": 4,
+    "ACTUAL": {
+      "vid": 3896,
+      "count": 45,
+      "expected": 45,
+      "error": 2.4971875518531306e-06
+    },
+    "DESIGN": {
+      "vid": 3895,
+      "count": 108,
+      "expected": 108,
+      "error": 1.163966953754425e-05
+    },
+    "targets": [
+      {
+        "target_id": 3234,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 1541.254107,
+          "east": 7489820.545384,
+          "name": "T1",
+          "north": 2305616.954538,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 48.16802708428829,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2356.3005191693587
+        }
+      },
+      {
+        "target_id": 3235,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 1569.076451,
+          "east": 7489719.760933,
+          "name": "T2",
+          "north": 2305892.590986,
+          "shape": "无约束终止点",
+          "closure_azimuth": 41.85762995279114,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2480.0675710056157
+        }
+      }
+    ]
+  },
+  {
+    "case": 5,
+    "ACTUAL": {
+      "vid": 3898,
+      "count": 36,
+      "expected": 36,
+      "error": 1.3786175259156153e-06
+    },
+    "DESIGN": {
+      "vid": 3897,
+      "count": 104,
+      "expected": 104,
+      "error": 3.032386302947998e-06
+    },
+    "targets": [
+      {
+        "target_id": 3236,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 1589.567044,
+          "east": 7651654.378471,
+          "name": "T1",
+          "north": 2331473.627809,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 47.86819246974967,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2129.3696992266646
+        }
+      },
+      {
+        "target_id": 3237,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 1648.960071,
+          "east": 7651871.577985,
+          "name": "T2",
+          "north": 2331684.504762,
+          "shape": "无约束终止点",
+          "closure_azimuth": 47.61654236272027,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2431.9334470775743
+        }
+      }
+    ]
+  },
+  {
+    "case": 6,
+    "ACTUAL": {
+      "vid": 3900,
+      "count": 57,
+      "expected": 57,
+      "error": 3.0851049359625904e-06
+    },
+    "DESIGN": {
+      "vid": 3899,
+      "count": 109,
+      "expected": 109,
+      "error": 6.5367894421797246e-06
+    },
+    "targets": [
+      {
+        "target_id": 3238,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 2008.003611,
+          "east": 7848964.800097,
+          "name": "T1",
+          "north": 2355221.135001,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 172.4255981857397,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1929.5071812991969
+        }
+      },
+      {
+        "target_id": 3239,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 2166.456974,
+          "east": 7849030.771287,
+          "name": "T2",
+          "north": 2354948.457218,
+          "shape": "无约束终止点",
+          "closure_azimuth": 171.66153757627,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2208.6980037000544
+        }
+      }
+    ]
+  },
+  {
+    "case": 7,
+    "ACTUAL": {
+      "vid": 3902,
+      "count": 58,
+      "expected": 58,
+      "error": 1.5473924577236176e-06
+    },
+    "DESIGN": {
+      "vid": 3901,
+      "count": 124,
+      "expected": 124,
+      "error": 6.498768925666809e-06
+    },
+    "targets": [
+      {
+        "target_id": 3240,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 1687.407254,
+          "east": 8084398.985542,
+          "name": "T1",
+          "north": 2382679.20993,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 74.02823309377548,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2399.2759780765405
+        }
+      },
+      {
+        "target_id": 3241,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 1721.005988,
+          "east": 8084431.648051,
+          "name": "T2",
+          "north": 2383011.825467,
+          "shape": "无约束终止点",
+          "closure_azimuth": 67.0035995065318,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2541.277014594059
+        }
+      }
+    ]
+  },
+  {
+    "case": 8,
+    "ACTUAL": {
+      "vid": 3904,
+      "count": 40,
+      "expected": 40,
+      "error": 1.0943040251731873e-06
+    },
+    "DESIGN": {
+      "vid": 3903,
+      "count": 95,
+      "expected": 95,
+      "error": 1.9505250747897662e-06
+    },
+    "targets": [
+      {
+        "target_id": 3242,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 1740.721573,
+          "east": 8354082.384979,
+          "name": "T1",
+          "north": 2408865.438712,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 67.00973446326987,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2165.9939875804394
+        }
+      },
+      {
+        "target_id": 3243,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 1811.974591,
+          "east": 8354392.152624,
+          "name": "T2",
+          "north": 2409010.996858,
+          "shape": "无约束终止点",
+          "closure_azimuth": 66.71253966719077,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2508.0422412656726
+        }
+      }
+    ]
+  },
+  {
+    "case": 9,
+    "ACTUAL": {
+      "vid": 3906,
+      "count": 61,
+      "expected": 61,
+      "error": 4.273753575034789e-06
+    },
+    "DESIGN": {
+      "vid": 3905,
+      "count": 112,
+      "expected": 112,
+      "error": 1.2307822544244118e-05
+    },
+    "targets": [
+      {
+        "target_id": 3244,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 2163.25059,
+          "east": 8659630.062705,
+          "name": "T1",
+          "north": 2434050.289512,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 131.9059448514546,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1900.213862410202
+        }
+      },
+      {
+        "target_id": 3245,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 2344.90059,
+          "east": 8659863.515126,
+          "name": "T2",
+          "north": 2433839.362665,
+          "shape": "无约束终止点",
+          "closure_azimuth": 131.933250045927,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2214.8393728267492
+        }
+      }
+    ]
+  },
+  {
+    "case": 10,
+    "ACTUAL": {
+      "vid": 3908,
+      "count": 40,
+      "expected": 40,
+      "error": 1.2386590242385864e-06
+    },
+    "DESIGN": {
+      "vid": 3907,
+      "count": 91,
+      "expected": 91,
+      "error": 1.58604234457016e-06
+    },
+    "targets": [
+      {
+        "target_id": 3246,
+        "target_name": "T1",
+        "geometry_json": {
+          "tvd": 1822.356617,
+          "east": 9000773.55136,
+          "name": "T1",
+          "north": 2461984.647256,
+          "shape": "圆",
+          "radius": 12.0,
+          "closure_azimuth": 20.906925446847424,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2039.0547310176707
+        }
+      },
+      {
+        "target_id": 3247,
+        "target_name": "T2",
+        "geometry_json": {
+          "tvd": 1898.866935,
+          "east": 9000892.653763,
+          "name": "T2",
+          "north": 2462334.060748,
+          "shape": "无约束终止点",
+          "closure_azimuth": 20.587427271459585,
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 2408.0025496647113
+        }
+      }
+    ]
+  }
+]

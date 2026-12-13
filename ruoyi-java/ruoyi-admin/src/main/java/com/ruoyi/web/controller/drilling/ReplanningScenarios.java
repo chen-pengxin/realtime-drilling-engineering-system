@@ -21,6 +21,7 @@ final class ReplanningScenarios {
         standardOptions.putIfAbsent("target_plane_inclination_deg",0.);
         standardOptions.putIfAbsent("target_plane_azimuth_deg",0.);
         standardOptions.putIfAbsent("target_deviation_limits_m",List.of(.5,.5,.001));
+        standardOptions.putIfAbsent("bypass_layout_selection","MANUAL");
         standardOptions.putIfAbsent("collision_scene_method","PREDICTED_INTERVAL_RISK");
         standardOptions.putIfAbsent("obstacle_cylinders",List.of());
         base.put("nativeOptions",standardOptions);
@@ -109,6 +110,7 @@ final class ReplanningScenarios {
                 if(!List.of("SLSQP","ALL","trust-constr","COBYLA","COBYQA","SLSQP_ECI","SLSQP_D2ECI").contains(p.get("solver")))throw new IllegalArgumentException("求解器不正确");
                 if(!List.of("GLOBAL","PER_SEGMENT").contains(p.get("constraintMode")))throw new IllegalArgumentException("约束方式不正确");
                 var options=(Map<?,?>)p.get("nativeOptions");
+                if(!List.of("MANUAL","D2").contains(options.get("bypass_layout_selection")))throw new IllegalArgumentException("绕障段型选择方法不正确");
                 if(!List.of("COORDINATE_CLOSURE","TARGET_PLANE_DEVIATIONS").contains(options.get("target_position_method")))throw new IllegalArgumentException("中靶位置约束方法不正确");
                 if(!List.of("PREDICTED_INTERVAL_RISK","SYT_5435_9_3_4").contains(options.get("collision_scene_method")))throw new IllegalArgumentException("绕障判别方法不正确");
                 double normal=number(options,"target_plane_inclination_deg");if(normal<0||normal>180)throw new IllegalArgumentException("靶面法线井斜须为0～180°");

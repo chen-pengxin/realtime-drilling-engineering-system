@@ -20,7 +20,11 @@ final class AlarmEvaluationRange {
   }
   static String selected(Map<String,Object> policy){var values=policy.get("alarmPositions");return values instanceof List<?> rows&&!rows.isEmpty()?rows.get(rows.size()-1).toString():"NONE";}
   static void validatePredictionScope(Map<String,Object> policy,Map<String,Object> prediction){
-    var selected=selected(policy);if("NONE".equals(selected))return;
+    var selected=selected(policy);
+    var replan=Objects.toString(policy.getOrDefault("replanningCollisionPosition","NP"));
+    var enabledReplan=(List<?>)PredictionAssessmentPolicy.windows(prediction).get("enabled_windows");
+    if(AutomationPolicy.enabled(policy,"replanningEnabled")&&(replan.equals("BIT")&&!enabledReplan.contains("ZERO")||replan.equals("NC")&&!enabledReplan.contains("NC")||replan.equals("NP")&&!enabledReplan.contains("NP")))throw new IllegalArgumentException("再规划评价范围必须包含在当前启用的预测范围内");
+    if("NONE".equals(selected))return;
     var windows=PredictionAssessmentPolicy.windows(prediction);var enabled=(List<?>)windows.get("enabled_windows");
     if(selected.equals("BIT")&&!enabled.contains("ZERO")||selected.equals("NC")&&!enabled.contains("NC")||selected.equals("NP")&&!enabled.contains("NP"))
       throw new IllegalArgumentException("报警评价范围必须包含在当前启用的预测范围内");

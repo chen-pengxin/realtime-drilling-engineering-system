@@ -1852,11 +1852,11 @@ public class AlgorithmGatewayController
         // Confirmed wellGroupId error budgets cannot be silently overridden by a task request.
         payload.put("error_model",TaskCalculationSettings.errorModel(errorModel(defaults),payload));
         trajectoryInputs.bind(path,payload,defaults);
-        if("/trajectory-plan/solve".equals(path)&&payload.get("alarm_id")!=null){
-            var state=replanningProcessing.state(requiredLong(payload,"well_group_id"),requiredLong(payload,"wellbore_id"),requiredLong(payload,"alarm_id"));
+        if("/trajectory-plan/solve".equals(path)&&!Boolean.TRUE.equals(map(payload.get("native_options")).get("design_adjustment"))&&!"SURFACE".equals(map(payload.get("native_options")).get("start_from"))){
+            var state=replanningProcessing.state(requiredLong(payload,"well_group_id"),requiredLong(payload,"wellbore_id"),SourceRegistryController.id(payload.get("alarm_id")));
             if(!Boolean.TRUE.equals(state.get("can_generate")))throw new IllegalArgumentException("该井眼已有再规划作业已提交且尚未结束，请等待完成");
             var audit=map(state.get("scene_audit"));
-            if(!audit.isEmpty()){
+            if(!audit.isEmpty()&&(payload.get("alarm_id")!=null||ReplanningProcessing.sameTriggerVersion(state,payload))){
                 if(state.get("trigger_survey_version_id")!=null&&!state.get("trigger_survey_version_id").toString().equals(payload.get("current_survey_version_id").toString()))throw new IllegalArgumentException("告警触发轨迹版本已变化，请按最新触发记录处理");
                 var options=new LinkedHashMap<>(stringMap(map(payload.get("native_options"))));options.put("trigger_scene_audit",audit);payload.put("native_options",options);
             }

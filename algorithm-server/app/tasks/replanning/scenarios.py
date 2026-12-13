@@ -179,6 +179,19 @@ def resolve(payload):
             raw['target_'+angle]=((raw.get('target_'+angle) if selected_target else target.get(angle,raw.get('target_'+angle))) if constrain_attitude else None)
             options['target_'+angle+'_tolerance_deg']=attitude.get(angle+'ToleranceDeg',.5) if constrain_attitude else (179.9 if angle=='inclination' else 180.)
     audit={**identified,'selected_scene':scene,'selection':selection}
+    layout_selection=options.get('bypass_layout_selection','MANUAL')
+    if layout_selection not in ('MANUAL','D2'):raise ValueError('未知绕障段型选择方法')
+    if scene=='COLLISION' and layout_selection=='D2':
+        from .bypass_layout import select
+        geometry=PlanningInput.model_validate({**raw,'native_options':options})
+        layout=select(geometry)
+        options.update(trajectory_mode=layout['trajectory_mode'],n_segments=3,arc_segment_model='minimum_curvature')
+        if raw.get('constraint_mode')=='PER_SEGMENT':
+            bounds=deepcopy(raw.get('segment_bounds') or [])
+            if len(bounds)!=3:raise ValueError('按d₂选型的逐段约束须包含三个井段')
+            if layout['layout']=='ALA':bounds[1]['dls_deg_per_30m']=[0.,0.]
+            raw['segment_bounds']=bounds
+        audit['bypass_layout']=layout
     options.update(planning_scene=scene,scene_selection=selection,scene_resolution=audit)
     raw['native_options']=options
     return PlanningInput.model_validate(raw),audit

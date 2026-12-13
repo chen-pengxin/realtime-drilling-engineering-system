@@ -94,7 +94,9 @@ def make_initial(problem, fallback):
         log.update(status='feasible', elapsed_seconds=time.perf_counter()-begin,
                    closure_search_seconds=time.perf_counter()-begin,
                    physical_initialization_seconds=0.,
-                   effective_strategy='horizontal_position_direction_closure')
+                   effective_strategy=('horizontal_position_direction_closure'
+                       if abs(problem.pt[2]-problem.p0[2]) < 1e-5 and abs(problem.t0[2]) < 1e-8
+                       else 'planar_position_direction_closure'))
         return starts, log
     reason = _unsupported(problem)
     if reason:

@@ -16,7 +16,9 @@ public final class AutomationPolicy {
     p.put("predictionMinimumNewSamples",1);p.put("predictionMinimumAdvanceM",0.);p.put("predictionMinimumIntervalSeconds",0.);
     p.put("recalculateOnRevision",true);p.put("maximumResultAgeSeconds",5.);
     p.put("replanningSources",new ArrayList<>(List.of("ACTUAL","PREDICTED")));
-    p.put("replanningTriggerMode","LEVEL");p.put("replanningConsecutiveResults",1);
+    p.put("replanningTriggerMode","FIRST_CROSSING");p.put("replanningConsecutiveResults",1);
+    p.put("replanningCollisionPosition","NP");p.put("replanningSfThreshold",1.8);
+    p.put("replanningCenterDistanceM",5.);p.put("replanningDeviationEnabled",true);
     p.put("alarmSources",new ArrayList<>(List.of("ACTUAL","PREDICTED")));
     p.put("alarmPositions",new ArrayList<>(AlarmEvaluationRange.POSITIONS));
     p.put("alarmMinimumLevel","YELLOW");
@@ -33,12 +35,9 @@ public final class AutomationPolicy {
     Object rawRules=p.get("alarmRules");
     if(!(rawRules instanceof List<?> rows)||rows.isEmpty())p.put("alarmRules",defaults().get("alarmRules"));
     else p.put("alarmRules",completeAlarmRules(rows));
-    // The alarm rules and their minimum level now define replanning gates too.
+    // Notification thresholds never control the numerical replanning gate.
     p.remove("replanningMinimumLevel");
-    // Older snapshots stored an independent deviation trigger switch. The
-    // alarm-position actions now own that decision, so discard the obsolete
-    // value when reading them.
-    p.remove("replanningDeviationEnabled");
+    if("UPGRADE".equals(p.get("replanningTriggerMode")))p.put("replanningTriggerMode","FIRST_CROSSING");
     validate(p);AlarmEvaluationRange.normalize(p,original);return p;
   }
   private static List<Map<String,Object>> completeAlarmRules(List<?> supplied){
@@ -48,7 +47,7 @@ public final class AutomationPolicy {
     return new ArrayList<>(merged.values());
   }
   public static void validate(Map<String,Object> p){
-    for(var key:List.of("enabled","collisionEnabled","predictionEnabled","replanningEnabled","trainingEnabled","recalculateOnRevision"))
+    for(var key:List.of("enabled","collisionEnabled","predictionEnabled","replanningEnabled","replanningDeviationEnabled","trainingEnabled","recalculateOnRevision"))
       if(p.containsKey(key)&&!(p.get(key) instanceof Boolean))throw new IllegalArgumentException("后台自动处理开关必须为布尔值："+key);
     if(p.containsKey("alarmMinimumLevel")&&!Set.of("YELLOW","ORANGE","RED").contains(String.valueOf(p.get("alarmMinimumLevel"))))
       throw new IllegalArgumentException("最低报警等级无效");
@@ -65,7 +64,9 @@ public final class AutomationPolicy {
         if(row.get("message")!=null&&String.valueOf(row.get("message")).length()>500)throw new IllegalArgumentException("报警提示内容最多500字");
       }
     }else throw new IllegalArgumentException("报警规则配置必须是列表");
-    if(p.containsKey("replanningTriggerMode")&&!Set.of("LEVEL","UPGRADE").contains(String.valueOf(p.get("replanningTriggerMode"))))throw new IllegalArgumentException("自动再规划触发方式无效");
+    if(p.containsKey("replanningTriggerMode")&&!Set.of("LEVEL","FIRST_CROSSING","UPGRADE").contains(String.valueOf(p.get("replanningTriggerMode"))))throw new IllegalArgumentException("自动再规划触发方式无效");
+    if(p.containsKey("replanningCollisionPosition")&&!AlarmEvaluationRange.POSITIONS.contains(String.valueOf(p.get("replanningCollisionPosition"))))throw new IllegalArgumentException("再规划防碰评价位置无效");
+    range(p,"replanningSfThreshold",.01,100,false);range(p,"replanningCenterDistanceM",.01,1000,false);
     range(p,"eventBatchWindowMs",0,5000,true);range(p,"maximumResultAgeSeconds",0,60,false);
     range(p,"replanningConsecutiveResults",1,100,true);
     for(var prefix:List.of("collision","prediction")){
@@ -97,18 +98,11 @@ public final class AutomationPolicy {
     int level=Set.of("DOWNGRADE","RESOLVED").contains(change)?rank(previous):rank(next);
     if(level<rank(policy.getOrDefault("alarmMinimumLevel","YELLOW")))return false;
     var rule=alarmRule(policy,position,levelName(level));
-    return level>0&&Boolean.TRUE.equals(rule.get("popup"))||level>0&&Boolean.TRUE.equals(rule.get("sound"))||level>0&&Boolean.TRUE.equals(rule.get("autoReplan"));
+    return level>0&&(Boolean.TRUE.equals(rule.get("popup"))||Boolean.TRUE.equals(rule.get("sound")));
   }
   static Map<String,Object> alarmRule(Map<String,Object> policy,String position,String level){
     Object raw=policy.get("alarmRules");if(raw instanceof List<?> rows)for(Object item:rows){var row=SourceRegistryController.obj(item);if(Objects.equals(position,row.get("position"))&&Objects.equals(level,row.get("level")))return row;}
     return Map.of("position",position,"level",level,"popup",false,"sound",false,"autoReplan",false,"message","");
-  }
-  static boolean autoReplan(Map<String,Object> policy,String position,String level){return Boolean.TRUE.equals(alarmRule(policy,position,level).get("autoReplan"));}
-  static boolean autoReplanEligible(Map<String,Object> policy,String position,String level){
-    return rank(level)>=rank(policy.getOrDefault("alarmMinimumLevel","YELLOW"))&&autoReplan(policy,position,level);
-  }
-  static boolean autoReplanningConfigured(Map<String,Object> policy,String position){
-    return List.of("YELLOW","ORANGE","RED").stream().anyMatch(level->autoReplanEligible(policy,position,level));
   }
   private static String levelName(int rank){return switch(rank){case 3->"RED";case 2->"ORANGE";case 1->"YELLOW";default->"BLUE";};}
   public static boolean stageEnabled(Map<String,Object> p,String stage){

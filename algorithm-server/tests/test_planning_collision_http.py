@@ -166,6 +166,22 @@ def test_proxy_review_reserves_planning_capacity_and_release_is_independent():
     assert not controller.acquire('collision')
 
 
+def test_candidate_ranking_normalizes_list_batches_to_numeric_array(monkeypatch):
+    session=collision_client.CollisionSession([],1.,ErrorModelConfig())
+    observed={}
+    def rank(path,payload):
+        observed['path']=path
+        observed['points']=payload['points']
+        return {'scores':[1.]}
+    monkeypatch.setattr(session,'_context_request',rank)
+    scores=session.score_candidates([[[1,2,3],[4,5,6]]],.5)
+    assert scores==[1.]
+    assert observed['path']=='rank'
+    assert isinstance(observed['points'],np.ndarray)
+    assert observed['points'].dtype==np.dtype(float)
+    assert observed['points'].shape==(1,2,3)
+
+
 def test_independent_planning_process_calls_collision_role(collision_http_service,tmp_path):
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     address=f'http://127.0.0.1:{port}'

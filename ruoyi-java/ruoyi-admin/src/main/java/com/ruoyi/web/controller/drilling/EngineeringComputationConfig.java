@@ -19,6 +19,12 @@ final class EngineeringComputationConfig {
         var planning=AutomationInputs.obj(defaults.get("planning"));
         if(planning.containsKey("deviation"))result.put("deviation",planning.get("deviation"));
       }
+      case "REPLANNING_TRIGGER" -> {
+        result.putAll(project(defaults,"REPLANNING_ASSESSMENT"));
+        var gate=new TreeMap<String,Object>();var policy=AutomationPolicy.from(defaults);
+        copy(gate,policy,Set.of("replanningCollisionPosition","replanningSfThreshold","replanningCenterDistanceM","replanningTriggerMode","replanningConsecutiveResults","replanningSources"));
+        result.put("replanning_gate",gate);
+      }
       case "REPLANNING" -> {copy(result,defaults,collision);copy(result,defaults,Set.of("planning","prediction"));}
       case "SURVEY" -> copy(result,defaults,Set.of("reference","geomagneticReference","quantityUnits"));
       default -> {result.putAll(defaults);result.remove("visualization");}

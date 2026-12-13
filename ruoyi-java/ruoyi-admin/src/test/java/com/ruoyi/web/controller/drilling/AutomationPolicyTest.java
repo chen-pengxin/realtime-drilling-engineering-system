@@ -31,7 +31,7 @@ class AutomationPolicyTest {
    p.put("enabled",false);for(var stage:List.of("COLLISION","PREDICTION","LEARNING","REPLANNING"))assertFalse(AutomationPolicy.stageEnabled(p,stage));
  }
  @Test void invalidTriggerConfigurationCannotReachWorkers(){
-   for(var bad:List.of(Map.of("triggerEvents",List.of("SQL")),Map.of("alarmTransitions",List.of("UPGRADE","UPGRADE")),Map.of("collisionMinimumNewSamples",0),Map.of("maxRetries","3"),Map.of("predictionMinimumAdvanceM",Double.NaN),Map.of("maximumResultAgeSeconds",61),Map.of("replanningConsecutiveResults",0),Map.of("replanningTriggerMode","ANYTHING")))
+   for(var bad:List.of(Map.of("triggerEvents",List.of("SQL")),Map.of("alarmTransitions",List.of("UPGRADE","UPGRADE")),Map.of("collisionMinimumNewSamples",0),Map.of("maxRetries","3"),Map.of("predictionMinimumAdvanceM",Double.NaN),Map.of("maximumResultAgeSeconds",61),Map.of("replanningConsecutiveResults",0),Map.of("replanningTriggerMode","ANYTHING"),Map.of("replanningSfThreshold",Double.NaN),Map.of("replanningCenterDistanceM",0),Map.of("replanningCollisionPosition","INVALID")))
      assertThrows(IllegalArgumentException.class,()->AutomationPolicy.from(Map.of("automation",bad)));
    assertEquals(List.of(),AutomationPolicy.from(Map.of("automation",Map.of("triggerEvents",List.of()))).get("triggerEvents"));
  }

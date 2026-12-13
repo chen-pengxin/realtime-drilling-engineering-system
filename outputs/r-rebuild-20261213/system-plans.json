@@ -1,0 +1,1012 @@
+[
+  {
+    "plan_id": 2187,
+    "well_id": 1118,
+    "status": "SUCCESS",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 14.129999690206864,
+      "d2_m": 395.1663478995968,
+      "layout": "ALA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1119,
+      "case_type": "A",
+      "neighbors": [
+        {
+          "d1_m": 14.129999690206864,
+          "d2_m": 395.1663478995968,
+          "well_id": 1119,
+          "obstacle_to_md": 2073.038286,
+          "obstacle_from_md": 2043.038286,
+          "survey_version_id": 3772,
+          "obstacle_segment_type": "STRAIGHT"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 2073.038286,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc-straight",
+      "obstacle_from_md": 2043.038286,
+      "survey_version_id": 3772,
+      "obstacle_segment_type": "STRAIGHT",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.753695016080097,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 7.999359146425042,
+        "maximum_inclination_rate": 1.2385295463168855
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 0.22962114703851697,
+      "position_error_m": 0.48971479222910874,
+      "azimuth_error_deg": -0.4171632378761103,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 35.977243726969796,
+          "offset_chord_index": 2040,
+          "curve_error_bound_m": 0.0006844282987227165,
+          "planned_chord_index": 79,
+          "total_segment_pairs": 5155615,
+          "refined_segment_pairs": 642,
+          "distance_lower_bound_m": 35.97655929867107
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.753695016080097
+        }
+      ],
+      "terminal_distance_m": 0.48971479222910874,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": 0.49999336378606785,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 6.955893289403075,
+      "maximum_inclination_deg": 61.677235,
+      "minimum_inclination_deg": 59.989690282631166,
+      "maximum_segment_bend_deg": 35.66604608889626,
+      "minimum_scaled_constraint": 2.0519279678096258e-07,
+      "final_verification_seconds": 0.04360054199787555,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        0.21099819196388123,
+        -0.4170951284468174,
+        -0.1460547655569826
+      ],
+      "tangent_direction_error_deg": 0.617386728022714,
+      "minimum_centerline_distance_m": 35.97655929867107,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 7.9993591464245855,
+      "maximum_inclination_rate_deg_per_30m": 1.238529546316809
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 29.933507666999503,
+      "timeout_seconds": 30.0,
+      "execution_total_seconds": 29.933507666999503
+    }
+  },
+  {
+    "plan_id": 2179,
+    "well_id": 1120,
+    "status": "SUCCESS",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 14.260002415896256,
+      "d2_m": 392.3430671755412,
+      "layout": "ALA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1119,
+      "case_type": "A",
+      "neighbors": [
+        {
+          "d1_m": 14.260002415896256,
+          "d2_m": 392.3430671755412,
+          "well_id": 1119,
+          "obstacle_to_md": 2733.038286,
+          "obstacle_from_md": 2703.038286,
+          "survey_version_id": 3772,
+          "obstacle_segment_type": "STRAIGHT"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 2733.038286,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc-straight",
+      "obstacle_from_md": 2703.038286,
+      "survey_version_id": 3772,
+      "obstacle_segment_type": "STRAIGHT",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.7695846133405797,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 7.855741244333009,
+        "maximum_inclination_rate": 1.2375004702387988
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 4.7693185041425466e-05,
+      "position_error_m": 0.00017094594539748055,
+      "azimuth_error_deg": -3.874761765132462e-05,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 47.677830574718016,
+          "offset_chord_index": 2675,
+          "curve_error_bound_m": 0.0006733296011757924,
+          "planned_chord_index": 82,
+          "total_segment_pairs": 5317080,
+          "refined_segment_pairs": 737,
+          "distance_lower_bound_m": 47.67715724511684
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.7695846133405797
+        }
+      ],
+      "terminal_distance_m": 0.00017094594539748055,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": 1.5582202195218997e-11,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 6.803275242795646,
+      "maximum_inclination_deg": 61.749677,
+      "minimum_inclination_deg": 59.99999997054339,
+      "maximum_segment_bend_deg": 34.962650491947365,
+      "minimum_scaled_constraint": 1.1705411138435176e-07,
+      "final_verification_seconds": 0.327909167001053,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        6.175599992275238e-05,
+        -0.0001365700736641884,
+        -8.220296649597003e-05
+      ],
+      "tangent_direction_error_deg": 3.3556421211458726e-05,
+      "minimum_centerline_distance_m": 47.67715724511684,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 7.855741244333121,
+      "maximum_inclination_rate_deg_per_30m": 1.2375004702388208
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 5.355037416000414,
+      "timeout_seconds": 30.0,
+      "execution_total_seconds": 5.355037416000414
+    }
+  },
+  {
+    "plan_id": 2194,
+    "well_id": 1122,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 14.389997286429823,
+      "d2_m": 14.389990533943273,
+      "layout": "AAA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1121,
+      "case_type": "B",
+      "neighbors": [
+        {
+          "d1_m": 14.389997286429823,
+          "d2_m": 14.389990533943273,
+          "well_id": 1121,
+          "obstacle_to_md": 1956.147483,
+          "obstacle_from_md": 1926.147483,
+          "survey_version_id": 3776,
+          "obstacle_segment_type": "STRAIGHT"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 1956.147483,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc",
+      "obstacle_from_md": 1926.147483,
+      "survey_version_id": 3776,
+      "obstacle_segment_type": "STRAIGHT",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.659289318265328,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 2.369149995780202,
+        "maximum_inclination_rate": 5.193670587163576
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 4.656615093522911e-10,
+      "position_error_m": 4.656615093522911e-10,
+      "azimuth_error_deg": 2.8421709430404014e-14,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 28.253857442707343,
+          "offset_chord_index": 1923,
+          "curve_error_bound_m": 0.0005421207925494126,
+          "planned_chord_index": 73,
+          "total_segment_pairs": 5178696,
+          "refined_segment_pairs": 411,
+          "distance_lower_bound_m": 28.25331532191479
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.659289318265328
+        }
+      ],
+      "terminal_distance_m": 4.656615093522911e-10,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": 7.105427357601002e-15,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 5.193670587163925,
+      "maximum_inclination_deg": 94.99999013148222,
+      "minimum_inclination_deg": 17.053756484490663,
+      "maximum_segment_bend_deg": 78.27856868166474,
+      "minimum_scaled_constraint": 0.0,
+      "final_verification_seconds": 0.03012404200126184,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        4.656612873077393e-10,
+        0.0,
+        4.547473508864641e-13
+      ],
+      "tangent_direction_error_deg": 2.427453008327154e-14,
+      "minimum_centerline_distance_m": 28.25331532191479,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 2.3691499957804716,
+      "maximum_inclination_rate_deg_per_30m": 5.193670587163983
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 21.833461583002645,
+      "timeout_seconds": 29.0,
+      "execution_total_seconds": 21.833461583002645
+    }
+  },
+  {
+    "plan_id": 2180,
+    "well_id": 1125,
+    "status": "SUCCESS",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 16.87104769913617,
+      "d2_m": 1173.7819654395885,
+      "layout": "ALA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1124,
+      "case_type": "C",
+      "neighbors": [
+        {
+          "d1_m": 16.87104769913617,
+          "d2_m": 1173.7819654395885,
+          "well_id": 1124,
+          "obstacle_to_md": 1265.982238,
+          "obstacle_from_md": 1235.982238,
+          "survey_version_id": 3782,
+          "obstacle_segment_type": "ARC"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 1265.982238,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc-straight",
+      "obstacle_from_md": 1235.982238,
+      "survey_version_id": 3782,
+      "obstacle_segment_type": "ARC",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.8780010276569263,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 7.999999999773432,
+        "maximum_inclination_rate": 0.7967310433860921
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 0.0001372651259635069,
+      "position_error_m": 4.298123329423835e-05,
+      "azimuth_error_deg": 0.000236151873707513,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 18.80428464025455,
+          "offset_chord_index": 1269,
+          "curve_error_bound_m": 0.0007364123562354357,
+          "planned_chord_index": 45,
+          "total_segment_pairs": 4344240,
+          "refined_segment_pairs": 129,
+          "distance_lower_bound_m": 18.80354822789832
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.8780010276569263
+        }
+      ],
+      "terminal_distance_m": 4.298123329423835e-05,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": -3.9485181218879006e-05,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 7.874346368774017,
+      "maximum_inclination_deg": 84.58449651481878,
+      "minimum_inclination_deg": 79.12000016646707,
+      "maximum_segment_bend_deg": 77.64468141070353,
+      "minimum_scaled_constraint": 2.8321012202070503e-11,
+      "final_verification_seconds": 0.2164925420001964,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        -2.0524021238088608e-05,
+        -3.5414472222328186e-05,
+        -1.311358550992736e-05
+      ],
+      "tangent_direction_error_deg": 0.0002383905604220088,
+      "minimum_centerline_distance_m": 18.80354822789832,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 7.99985751242891,
+      "maximum_inclination_rate_deg_per_30m": 0.7967310433857296
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 7.0257317920004425,
+      "timeout_seconds": 30.0,
+      "execution_total_seconds": 7.0257317920004425
+    }
+  },
+  {
+    "plan_id": 2183,
+    "well_id": 1129,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 16.784077873612983,
+      "d2_m": 15.000042948636755,
+      "layout": "AAA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1128,
+      "case_type": "D",
+      "neighbors": [
+        {
+          "d1_m": 16.784077873612983,
+          "d2_m": 15.000042948636755,
+          "well_id": 1128,
+          "obstacle_to_md": 1349.077897,
+          "obstacle_from_md": 1319.077897,
+          "survey_version_id": 3790,
+          "obstacle_segment_type": "ARC"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 1349.077897,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc",
+      "obstacle_from_md": 1319.077897,
+      "survey_version_id": 3790,
+      "obstacle_segment_type": "ARC",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.6603430415902367,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 6.707925717033964,
+        "maximum_inclination_rate": 1.2633770529245838
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 7.474552692180184e-08,
+      "position_error_m": 1.4495827997176162e-08,
+      "azimuth_error_deg": 7.105427357601002e-15,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 17.693021258349834,
+          "offset_chord_index": 1353,
+          "curve_error_bound_m": 0.0006547790998531557,
+          "planned_chord_index": 46,
+          "total_segment_pairs": 4749228,
+          "refined_segment_pairs": 119,
+          "distance_lower_bound_m": 17.69236647924998
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.6603430415902367
+        }
+      ],
+      "terminal_distance_m": 1.4495827997176162e-08,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": -1.4210854715202004e-14,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 6.582439534382948,
+      "maximum_inclination_deg": 89.14143413172691,
+      "minimum_inclination_deg": 78.89999999954651,
+      "maximum_segment_bend_deg": 139.99999999999997,
+      "minimum_scaled_constraint": 5.036721176636531e-11,
+      "final_verification_seconds": 1.195236791998468,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        1.862645149230957e-09,
+        9.313225746154783e-10,
+        -1.4345459931064395e-08
+      ],
+      "tangent_direction_error_deg": 1.6979515609425243e-14,
+      "minimum_centerline_distance_m": 17.69236647924998,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 6.707925717034817,
+      "maximum_inclination_rate_deg_per_30m": 1.2633770529245838
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 13.591342208001151,
+      "timeout_seconds": 30.0,
+      "execution_total_seconds": 13.591342208001151
+    }
+  },
+  {
+    "plan_id": 2185,
+    "well_id": 1134,
+    "status": "SUCCESS",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 14.78000420020437,
+      "d2_m": 14.77998805051134,
+      "layout": "AAA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1133,
+      "case_type": "B",
+      "neighbors": [
+        {
+          "d1_m": 14.78000420020437,
+          "d2_m": 14.77998805051134,
+          "well_id": 1133,
+          "obstacle_to_md": 1773.66322,
+          "obstacle_from_md": 1743.66322,
+          "survey_version_id": 3800,
+          "obstacle_segment_type": "STRAIGHT"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 1773.66322,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc",
+      "obstacle_from_md": 1743.66322,
+      "survey_version_id": 3800,
+      "obstacle_segment_type": "STRAIGHT",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.5469329463478076,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 4.577977942142498,
+        "maximum_inclination_rate": 3.5123279445946176
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 0.48179338390990106,
+      "position_error_m": 0.4897285617560694,
+      "azimuth_error_deg": 0.4873496521749132,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 24.19762191007108,
+          "offset_chord_index": 1774,
+          "curve_error_bound_m": 0.0005142276797110941,
+          "planned_chord_index": 110,
+          "total_segment_pairs": 4554861,
+          "refined_segment_pairs": 1104,
+          "distance_lower_bound_m": 24.19710768239137
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.5469329463478076
+        }
+      ],
+      "terminal_distance_m": 0.4897285617560694,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": 0.12399462616009772,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 4.8856407449891295,
+      "maximum_inclination_deg": 62.053883000000006,
+      "minimum_inclination_deg": 53.9750294966731,
+      "maximum_segment_bend_deg": 11.74175770430841,
+      "minimum_scaled_constraint": 1.999969824741569e-07,
+      "final_verification_seconds": 0.03427062500122702,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        0.370905015617609,
+        -0.31974715273827314,
+        -0.005029105798939781
+      ],
+      "tangent_direction_error_deg": 0.4423363243017221,
+      "minimum_centerline_distance_m": 24.19710768239137,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 4.577977942143157,
+      "maximum_inclination_rate_deg_per_30m": 3.512327944594301
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 17.714079834000586,
+      "timeout_seconds": 30.0,
+      "execution_total_seconds": 17.714079834000586
+    }
+  },
+  {
+    "plan_id": 2182,
+    "well_id": 1140,
+    "status": "SUCCESS",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 16.66353589632747,
+      "d2_m": 1184.4128458466498,
+      "layout": "ALA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1139,
+      "case_type": "C",
+      "neighbors": [
+        {
+          "d1_m": 16.66353589632747,
+          "d2_m": 1184.4128458466498,
+          "well_id": 1139,
+          "obstacle_to_md": 1383.471858,
+          "obstacle_from_md": 1353.471858,
+          "survey_version_id": 3812,
+          "obstacle_segment_type": "ARC"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 1383.471858,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc-straight",
+      "obstacle_from_md": 1353.471858,
+      "survey_version_id": 3812,
+      "obstacle_segment_type": "ARC",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.5784263692411244,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 7.999850920234611,
+        "maximum_inclination_rate": 0.6245731737586756
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 0.0001122191022140712,
+      "position_error_m": 1.139726377908809e-05,
+      "azimuth_error_deg": 7.105427357601002e-15,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 21.479414776438656,
+          "offset_chord_index": 1395,
+          "curve_error_bound_m": 0.0007326163367969182,
+          "planned_chord_index": 55,
+          "total_segment_pairs": 4792895,
+          "refined_segment_pairs": 161,
+          "distance_lower_bound_m": 21.478682160101854
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.5784263692411244
+        }
+      ],
+      "terminal_distance_m": 1.139726377908809e-05,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": 0.0,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 7.860168350580547,
+      "maximum_inclination_deg": 84.259332,
+      "minimum_inclination_deg": 78.46000029640314,
+      "maximum_segment_bend_deg": 82.42059214211669,
+      "minimum_scaled_constraint": 6.36160905910968e-08,
+      "final_verification_seconds": 0.006668957998044789,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        9.23406332731247e-07,
+        2.0852312445640564e-06,
+        -1.1166770036652451e-05
+      ],
+      "tangent_direction_error_deg": 7.991044738720528e-15,
+      "minimum_centerline_distance_m": 21.478682160101854,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 7.999850920233881,
+      "maximum_inclination_rate_deg_per_30m": 0.6245731737586756
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 10.94595487499828,
+      "timeout_seconds": 30.0,
+      "execution_total_seconds": 10.94595487499828
+    }
+  },
+  {
+    "plan_id": 2191,
+    "well_id": 1142,
+    "status": "SUCCESS",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 16.599548987535016,
+      "d2_m": 15.002331651264145,
+      "layout": "AAA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1141,
+      "case_type": "D",
+      "neighbors": [
+        {
+          "d1_m": 16.599548987535016,
+          "d2_m": 15.002331651264145,
+          "well_id": 1141,
+          "obstacle_to_md": 1472.714305,
+          "obstacle_from_md": 1442.714305,
+          "survey_version_id": 3816,
+          "obstacle_segment_type": "ARC"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 1472.714305,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc",
+      "obstacle_from_md": 1442.714305,
+      "survey_version_id": 3816,
+      "obstacle_segment_type": "ARC",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.6457397008091137,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 7.999658885558863,
+        "maximum_inclination_rate": 0.6873008439005328
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 0.0025034613074776265,
+      "position_error_m": 0.0027980264874617666,
+      "azimuth_error_deg": -8.893889489058893e-05,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 21.83896590728298,
+          "offset_chord_index": 1478,
+          "curve_error_bound_m": 0.0007625251630405829,
+          "planned_chord_index": 53,
+          "total_segment_pairs": 3912500,
+          "refined_segment_pairs": 159,
+          "distance_lower_bound_m": 21.83820338211994
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.6457397008091137
+        }
+      ],
+      "terminal_distance_m": 0.0027980264874617666,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": -2.083495317606321e-05,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 7.856092933164613,
+      "maximum_inclination_deg": 79.3617634960705,
+      "minimum_inclination_deg": 78.2399581048766,
+      "maximum_segment_bend_deg": 39.4374944594573,
+      "minimum_scaled_constraint": 2.00910579933715e-07,
+      "final_verification_seconds": 0.03224341600071057,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        -0.0016976529732346537,
+        -0.002223283052444458,
+        -6.276205635913357e-05
+      ],
+      "tangent_direction_error_deg": 8.95300908527767e-05,
+      "minimum_centerline_distance_m": 21.83820338211994,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 7.9996588855585244,
+      "maximum_inclination_rate_deg_per_30m": 0.6873008439005034
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 1.3741467500003637,
+      "timeout_seconds": 29.0,
+      "execution_total_seconds": 1.3741467500003637
+    }
+  },
+  {
+    "plan_id": 2181,
+    "well_id": 1145,
+    "status": "SUCCESS",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 15.17000521280631,
+      "d2_m": 368.9659954956441,
+      "layout": "ALA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1144,
+      "case_type": "A",
+      "neighbors": [
+        {
+          "d1_m": 15.17000521280631,
+          "d2_m": 368.9659954956441,
+          "well_id": 1144,
+          "obstacle_to_md": 2024.116667,
+          "obstacle_from_md": 1994.116667,
+          "survey_version_id": 3822,
+          "obstacle_segment_type": "STRAIGHT"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 2024.116667,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc-straight",
+      "obstacle_from_md": 1994.116667,
+      "survey_version_id": 3822,
+      "obstacle_segment_type": "STRAIGHT",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.5999001725329816,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 7.977614781210824,
+        "maximum_inclination_rate": 1.4293522340794178
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 0.0001329982863406118,
+      "position_error_m": 0.00048699215661614345,
+      "azimuth_error_deg": -0.00013873880087089677,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 32.65069006696619,
+          "offset_chord_index": 2013,
+          "curve_error_bound_m": 0.0006715292501373403,
+          "planned_chord_index": 93,
+          "total_segment_pairs": 5345218,
+          "refined_segment_pairs": 624,
+          "distance_lower_bound_m": 32.65001853771606
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.5999001725329816
+        }
+      ],
+      "terminal_distance_m": 0.00048699215661614345,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": 2.538698140597262e-10,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 6.908821623195916,
+      "maximum_inclination_deg": 62.29701,
+      "minimum_inclination_deg": 59.999999944581006,
+      "maximum_segment_bend_deg": 37.33683630502685,
+      "minimum_scaled_constraint": 3.27390373747935e-07,
+      "final_verification_seconds": 0.042028291998576606,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        0.0001731780357658863,
+        -0.0003900565207004547,
+        -0.00023457757606593077
+      ],
+      "tangent_direction_error_deg": 0.00012015132606045008,
+      "minimum_centerline_distance_m": 32.65001853771606,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 7.977614781210368,
+      "maximum_inclination_rate_deg_per_30m": 1.429352234079344
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 4.31581124999866,
+      "timeout_seconds": 30.0,
+      "execution_total_seconds": 4.31581124999866
+    }
+  },
+  {
+    "plan_id": 2184,
+    "well_id": 1149,
+    "status": "SUCCESS",
+    "feasible": true,
+    "violations": [],
+    "layout": {
+      "d1_m": 15.037958679934224,
+      "d2_m": 4.70885608014776,
+      "layout": "AAA",
+      "method": "D2",
+      "status": "COMPLETED",
+      "well_id": 1148,
+      "case_type": "D",
+      "neighbors": [
+        {
+          "d1_m": 15.037958679934224,
+          "d2_m": 4.70885608014776,
+          "well_id": 1148,
+          "obstacle_to_md": 1567.566491,
+          "obstacle_from_md": 1537.566491,
+          "survey_version_id": 3830,
+          "obstacle_segment_type": "ARC"
+        }
+      ],
+      "d2_boundary_m": 20.0,
+      "segment_count": 3,
+      "obstacle_to_md": 1567.566491,
+      "distance_method": "INFINITE_TANGENT_TO_FINITE_MINIMUM_CURVATURE_TRAJECTORY",
+      "trajectory_mode": "arc",
+      "obstacle_from_md": 1537.566491,
+      "survey_version_id": 3830,
+      "obstacle_segment_type": "ARC",
+      "maximum_sampling_step_m": 1.0
+    },
+    "constraint_audit": {
+      "feasible": true,
+      "minimum_sf": 1.701507102758767,
+      "rate_audit": {
+        "feasible": true,
+        "maximum_azimuth_rate": 3.2815025934036153,
+        "maximum_inclination_rate": 0.2582533576672809
+      },
+      "sf_threshold": 1.5,
+      "verification": "Configured dense separation policy and continuous centerline lower bound",
+      "entry_distance_m": 0.4997070915068322,
+      "position_error_m": 0.4897098218798289,
+      "azimuth_error_deg": -0.4999939996240989,
+      "centerline_details": [
+        {
+          "neighbor": "neighbor-1",
+          "distance_m": 15.04670458971874,
+          "offset_chord_index": 1570,
+          "curve_error_bound_m": 0.0004088522277110589,
+          "planned_chord_index": 43,
+          "total_segment_pairs": 3736020,
+          "refined_segment_pairs": 105,
+          "distance_lower_bound_m": 15.046295737491029
+        }
+      ],
+      "separation_details": [
+        {
+          "policy": "auto",
+          "neighbor": "neighbor-1",
+          "minimum_sf": 1.701507102758767
+        }
+      ],
+      "terminal_distance_m": 0.4897098218798289,
+      "centerline_minimum_m": 5.0,
+      "inclination_error_deg": -0.038412157717203854,
+      "collision_cells_per_arc": 12,
+      "maximum_dls_deg_per_30m": 3.2029892918820915,
+      "maximum_inclination_deg": 78.264611,
+      "minimum_inclination_deg": 77.41418386938336,
+      "maximum_segment_bend_deg": 17.626709167873205,
+      "minimum_scaled_constraint": 2.0001253003646786e-07,
+      "final_verification_seconds": 0.04273316699982388,
+      "target_intersection_status": "INTERSECTION",
+      "position_error_components_m": [
+        -0.25846666004508734,
+        0.4118711967021227,
+        -0.05807592115388616
+      ],
+      "tangent_direction_error_deg": 0.4910597247922309,
+      "minimum_centerline_distance_m": 15.046295737491029,
+      "segment_variable_bounds_satisfied": true
+    },
+    "rate_audit": {
+      "passed": true,
+      "azimuth_limit": 8.0,
+      "inclination_limit": 8.0,
+      "maximum_azimuth_rate_deg_per_30m": 3.281502593403334,
+      "maximum_inclination_rate_deg_per_30m": 0.25825335766731783
+    },
+    "execution": {
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回",
+      "elapsed_seconds": 13.114396584001952,
+      "timeout_seconds": 30.0,
+      "execution_total_seconds": 13.114396584001952
+    }
+  }
+]

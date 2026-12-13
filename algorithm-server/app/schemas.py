@@ -340,6 +340,15 @@ class PlanningInput(BaseModel):
     execution_timeout_seconds: int = Field(default=30, ge=1)
     input_versions: list[dict[str, object]] = Field(default_factory=list, max_length=101)
 
+    @model_validator(mode='before')
+    @classmethod
+    def configured_random_seed(cls, value):
+        if isinstance(value, dict) and 'random_seed' not in value:
+            seed = value.get('native_options', {}).get('solver', {}).get('random_seed')
+            if seed is not None:
+                value = {**value, 'random_seed': seed}
+        return value
+
     @model_validator(mode='after')
     def ordered_bounds(self):
         if self.min_segment_length > self.max_segment_length:

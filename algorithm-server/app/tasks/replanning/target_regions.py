@@ -40,6 +40,10 @@ def plane_intersection(start,direction,target):
     direction=direction/length;n=normal(target);delta=center-start
     den=float(n@direction);distance=float(n@delta)
     roundoff=8*np.finfo(float).eps*max(1.,float(np.max(np.abs(np.r_[center,start]))))
+    # Classify plane distance before dividing by the tangent's normal
+    # component. A grazing tangent otherwise amplifies coordinate roundoff
+    # into an apparent backward intersection at an exact endpoint.
+    if abs(distance)<=roundoff:distance=0.
     if abs(den)<=1e-12:
         if abs(distance)>roundoff:return dict(status='PARALLEL',point=None,extension_m=None)
         along=max(0.,float(delta@direction))

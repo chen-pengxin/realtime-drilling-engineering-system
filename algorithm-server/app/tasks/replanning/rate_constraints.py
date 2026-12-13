@@ -9,6 +9,7 @@ def rates(md,inc,azi):
     return di,da
 
 def install(problem,c,native=False):
+    problem._application_rate_limits=(c.max_inclination_rate_deg_per_30m,c.max_azimuth_rate_deg_per_30m)
     if c.max_inclination_rate_deg_per_30m is None and c.max_azimuth_rate_deg_per_30m is None:return
     from wellpath.anticollision.engine import path_at
     original=problem.evaluate;original_check=problem.check

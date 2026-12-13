@@ -79,3 +79,64 @@ def test_nonhorizontal_and_fixed_toolfaces_keep_existing_search_path():
     cfg['default_segment_bounds']['start_toolface_deg'] = [0., 0.]
     assert candidates(PlanningProblem(cfg)) == []
 
+
+def test_rounded_nearly_planar_seed_still_requires_real_three_dimensional_checks():
+    problem=horizontal_problem();cfg=deepcopy(problem.cfg)
+    cfg['target']['position_m'][2]+=.0002
+    cfg['target']['inclination_deg']+=.00002
+    rounded=PlanningProblem(cfg)
+    pool=candidates(rounded)
+    assert pool
+    starts,log=make_initial(rounded,lambda p: pytest.fail('unexpected fallback'))
+    assert starts and log['attempts'][-1]['final_check']['feasible']
+    assert rounded.check(starts[0],dense=True)['feasible']
+    cfg['target']['position_tolerance_m']=1e-5
+    assert candidates(PlanningProblem(cfg))==[]
+
+
+def test_rounded_circle_seed_retracts_finite_segment_and_passes_entry_and_endpoint_checks():
+    from scipy.spatial.transform import Rotation
+    from wellpath.geometry.arc import angles
+    from app.tasks.replanning.target_regions import install
+    from app.tasks.replanning.trajectory_planning import Target
+    p=horizontal_problem();cfg=deepcopy(p.cfg)
+    rotation=Rotation.from_euler('y',-12.,degrees=True).as_matrix()
+    cfg['target']['position_m']=(p.p0+rotation@(p.pt-p.p0)).tolist()
+    cfg['target']['position_m'][2]-=.0002
+    for key,direction in [('start',p.t0),('target',p.tt)]:
+        inc,azi=angles(rotation@direction)
+        cfg[key].update(inclination_deg=float(inc),azimuth_deg=float(azi))
+    p=PlanningProblem(cfg)
+    target=Target(kind='CIRCLE',**dict(zip(('north','east','tvd'),p.pt)))
+    install(p,target,.5)
+    starts,log=make_initial(p,lambda _:pytest.fail('unexpected fallback'))
+    assert starts and log['attempts'][-1]['final_check']['feasible']
+    check=p.check(starts[0],dense=True)
+    assert check['target_intersection_status']=='INTERSECTION'
+    assert check['terminal_distance_m']<.5 and check['entry_distance_m']<.5
+
+
+@pytest.mark.parametrize('mode', ['arc-straight', 'arc'])
+def test_tilted_plane_closure_keeps_real_depth_difference_and_full_verification(mode):
+    from scipy.spatial.transform import Rotation
+    from wellpath.geometry.arc import angles
+    problem = horizontal_problem()
+    cfg = deepcopy(problem.cfg)
+    cfg['trajectory_mode'] = mode
+    rotation = Rotation.from_euler('y', -12., degrees=True).as_matrix()
+    cfg['target']['position_m'] = (problem.p0+rotation@(problem.pt-problem.p0)).tolist()
+    for key, direction in [('start', problem.t0), ('target', problem.tt)]:
+        inc, azi = angles(rotation@direction)
+        cfg[key].update(inclination_deg=float(inc), azimuth_deg=float(azi))
+    tilted = PlanningProblem(cfg)
+    assert tilted.pt[2]-tilted.p0[2] > 60
+    pool = candidates(tilted)
+    assert pool
+    for packed in pool:
+        evaluation = tilted.evaluate(packed)
+        assert np.linalg.norm(evaluation['position_error']) < 1e-7
+        assert np.max(abs(evaluation['angle_errors'])) < 1e-7
+    starts, log = make_initial(tilted, lambda p: pytest.fail('unexpected fallback'))
+    assert starts and log['effective_strategy'] == 'planar_position_direction_closure'
+    assert tilted.check(starts[0], dense=True)['feasible']
+

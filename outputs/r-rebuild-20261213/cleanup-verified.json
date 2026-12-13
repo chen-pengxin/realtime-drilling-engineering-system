@@ -1,0 +1,30 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "passed": true,
+  "checks": {
+    "drilling_well": {
+      "removed_keys": 10,
+      "remaining": 0
+    },
+    "drilling_trajectory_version": {
+      "removed_keys": 50,
+      "remaining": 0
+    },
+    "drilling_trajectory_station": {
+      "removed_keys": 39664,
+      "remaining": 0
+    },
+    "drilling_target": {
+      "removed_keys": 35,
+      "remaining": 0
+    },
+    "data_file": {
+      "removed_keys": 51,
+      "remaining": 0
+    },
+    "physical_uploaded_files": {
+      "removed": 51,
+      "remaining": 0
+    }
+  }
+}

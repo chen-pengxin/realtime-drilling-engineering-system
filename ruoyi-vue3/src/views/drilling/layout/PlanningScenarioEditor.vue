@@ -16,6 +16,7 @@
       <el-form-item label="求解算法"><el-select v-model="p.solver"><el-option label="全部并行" value="ALL"/><el-option v-for="s in catalog.algorithms" :key="s" :label="s" :value="s"/></el-select></el-form-item>
       <el-form-item label="最大迭代次数"><el-input-number v-model="p.maxIterations" :min="1" :max="5000"/></el-form-item>
       <el-form-item label="最长等待时间"><QuantityInput quantity="realtimeBudgetSeconds" canonical-unit="s" v-model="p.realtimeBudgetSeconds" :min="1"/></el-form-item>
+      <el-form-item v-if="scene==='COLLISION'" label="绕障段型选择"><el-select :model-value="p.nativeOptions.bypass_layout_selection||'MANUAL'" @update:model-value="v=>p.nativeOptions.bypass_layout_selection=v"><el-option label="按d₂自动选择三段圆弧组合" value="D2"/><el-option label="手动指定" value="MANUAL"/></el-select><p v-if="p.nativeOptions.bypass_layout_selection==='D2'">d₂≥20 m采用圆弧—直线—圆弧；d₂＜20 m采用圆弧—圆弧—圆弧。d₂为首靶点切线到有限邻井轨迹的最近距离。</p></el-form-item>
       <el-form-item label="轨迹段组合"><el-select v-model="p.nativeOptions.trajectory_mode"><el-option v-for="(label,value) in modes" :key="value" :label="label" :value="value"/></el-select></el-form-item>
       <el-form-item label="轨迹段数"><el-select v-model="p.nativeOptions.n_segments"><el-option v-for="n in [1,2,3,4,5]" :key="n" :label="`${n}段`" :value="n"/></el-select></el-form-item>
       <el-form-item label="圆弧模型"><el-select v-model="p.nativeOptions.arc_segment_model"><el-option label="最小曲率平面圆弧" value="minimum_curvature"/><el-option label="恒工具面空间曲线" value="constant_toolface"/></el-select></el-form-item>
@@ -55,7 +56,7 @@ const p=computed(()=>props.modelValue.scenarios[scene.value])
 const targetKeys=['optimization_target_radius_m']
 const collisionKeys=['optimization_sf_buffer','centerline_buffer_m','centerline_optimization_buffer_m']
 const samplingKeys=['planned_survey_max_step_m','optimization_offset_scan_step_m','optimization_cells_per_segment']
-const standardKeys=['target_position_method','target_plane_inclination_deg','target_plane_azimuth_deg','target_deviation_limits_m','collision_scene_method','obstacle_cylinders']
+const standardKeys=['bypass_layout_selection','target_position_method','target_plane_inclination_deg','target_plane_azimuth_deg','target_deviation_limits_m','collision_scene_method','obstacle_cylinders']
 const legacyMoved=[...targetKeys,...collisionKeys,...samplingKeys]
 const solverOptions=computed({get:()=>Object.fromEntries(Object.entries(p.value.nativeOptions.solver||{}).filter(([key])=>!['maxiter',...legacyMoved].includes(key))),set:value=>p.value.nativeOptions.solver={...p.value.nativeOptions.solver,...value}})
 function optionGroup(keys){return computed({get:()=>Object.fromEntries(keys.filter(key=>p.value.nativeOptions[key]!==undefined||p.value.nativeOptions.solver?.[key]!==undefined).map(key=>[key,p.value.nativeOptions[key]??p.value.nativeOptions.solver[key]])),set:value=>{Object.assign(p.value.nativeOptions,value);for(const [key,v] of Object.entries(value))if(key in (p.value.nativeOptions.solver||{}))p.value.nativeOptions.solver[key]=v}})}

@@ -136,6 +136,15 @@ def test_reported_well_uses_projected_distance_at_absolute_coordinates():
     assert not audit['passed'] and audit['maximum_distance_m']==.5
 
 
+def test_grazing_tangent_does_not_amplify_absolute_coordinate_roundoff():
+    target=Target(kind='CIRCLE',north=2277395.999182,east=7363081.286210,tvd=2085.063219)
+    start=np.array([target.north,target.east,np.nextafter(target.tvd,math.inf)])
+    hit=plane_intersection(start,[1,0,1e-5],target)
+    assert hit['status']=='INTERSECTION' and hit['extension_m']==0.
+    start[2]=target.tvd+1e-5
+    assert plane_intersection(start,[1,0,1e-5],target)['status']=='BEHIND'
+
+
 def test_circle_position_does_not_override_terminal_attitude_or_segment_bounds():
     problem,target,z=problem_at_tangent_target()
     install(problem,target,.5)

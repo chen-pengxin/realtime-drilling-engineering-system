@@ -1,0 +1,19 @@
+{
+  "cases": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "centerline": 5,
+  "maximumLength": 1800,
+  "maximumDls": 10,
+  "maximumIncRate": 8,
+  "maximumAziRate": 8
+}

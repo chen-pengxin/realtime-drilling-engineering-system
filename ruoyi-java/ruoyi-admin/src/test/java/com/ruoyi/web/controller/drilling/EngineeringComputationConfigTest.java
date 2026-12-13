@@ -15,6 +15,14 @@ class EngineeringComputationConfigTest {
     assertFalse(EngineeringComputationConfig.matches(before,after,"PREDICTION"));
     assertTrue(EngineeringComputationConfig.matches(before,after,"COLLISION"));
   }
+  @Test void replanningThresholdHasIndependentIdentityFromNotifications(){
+    var before=DrillingAlgorithmDefaults.create();var after=DrillingAlgorithmDefaults.merged(before);
+    var policy=AutomationInputs.obj(after.get("automation"));policy.put("alarmMinimumLevel","RED");policy.put("alarmPositions",List.of());after.put("automation",policy);
+    assertTrue(EngineeringComputationConfig.matches(before,after,"REPLANNING_TRIGGER"));
+    policy.put("replanningSfThreshold",1.9);after.put("automation",policy);
+    assertFalse(EngineeringComputationConfig.matches(before,after,"REPLANNING_TRIGGER"));
+    assertTrue(EngineeringComputationConfig.matches(before,after,"COLLISION"));
+  }
   @Test void trainingPolicyChangesAffectLearningOnly(){
     var before=DrillingAlgorithmDefaults.create();var after=DrillingAlgorithmDefaults.merged(before);
     var prediction=AutomationInputs.obj(after.get("prediction"));prediction.put("minimumNewSamples",10001);after.put("prediction",prediction);
