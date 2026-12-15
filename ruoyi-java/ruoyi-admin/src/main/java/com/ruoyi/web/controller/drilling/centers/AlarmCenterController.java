@@ -105,9 +105,22 @@ public class AlarmCenterController {
     try{reportDate=LocalDate.parse(date);}catch(RuntimeException error){throw new IllegalArgumentException("日报日期格式应为 YYYY-MM-DD");}
     Integer eligible=s.jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well_group_wellbore x JOIN drilling_trajectory_version v ON v.wellbore_id=x.wellbore_id WHERE x.well_group_id=? AND x.wellbore_id=? AND v.survey_version_id=? AND v.trajectory_kind='ACTUAL'",Integer.class,wellGroupId,wellboreId,surveyVersionId);
     if(eligible==null||eligible!=1)throw new IllegalArgumentException("日报范围必须是所选井组内的实钻轨迹版本");
-    var rows=s.jdbc.queryForList("SELECT MIN(st.md) from_md,MAX(st.md) to_md,COUNT(*) point_count FROM drilling_trajectory_station st WHERE st.survey_version_id=? AND LEFT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.observed_at')),JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.timestamp')),JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.date')),''),10)=?",surveyVersionId,reportDate.toString());
+    Timestamp from = Timestamp.valueOf(reportDate.atStartOfDay());
+    Timestamp to = Timestamp.valueOf(reportDate.plusDays(1).atStartOfDay());
+    var rows=s.jdbc.queryForList("""
+        SELECT st.md FROM drilling_trajectory_station st WHERE st.survey_version_id=? AND (
+          (st.source_timestamp>=? AND st.source_timestamp<?) OR
+          (st.source_timestamp IS NULL AND LEFT(COALESCE(
+            NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.observed_at')),'null'),''),
+            NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.timestamp')),'null'),''),
+            NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.date')),'null'),''),
+            JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.realtime.timestamp'))),10)=?))
+        ORDER BY st.md
+        """,surveyVersionId,from,to,reportDate.toString());
+    var depths=rows.stream().map(row->row.get("md")).toList();
     Map<String,Object> result=new LinkedHashMap<>();result.put("date",reportDate.toString());result.put("wellboreId",wellboreId);result.put("surveyVersionId",surveyVersionId);
-    if(!rows.isEmpty()){Object from=rows.get(0).get("from_md"),to=rows.get(0).get("to_md");if(from instanceof Number)result.put("fromMd",from);if(to instanceof Number)result.put("toMd",to);result.put("pointCount",rows.get(0).get("point_count"));}
+    result.put("pointCount",depths.size());result.put("stationMds",depths);
+    if(!depths.isEmpty()){result.put("fromMd",depths.get(0));result.put("toMd",depths.get(depths.size()-1));}
     return result;
   }
 

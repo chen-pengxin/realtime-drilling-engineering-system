@@ -55,9 +55,8 @@ export function cylinderRadii(row,thresholds={}){
 
 // Travel the local normal frame along the reference well. Keep every scan row
 // and null gaps, so incomplete geometry cannot join unrelated path sections.
-export function cylinderCurve(profile=[],trajectories=[]){
- const reference=evaluationTrack(trajectories,'replanning'),tracks=reference?[reference]:[]
- return profile.map(row=>{const offset=cylinderOffset(row,scanFrame(tracks,row.md));return offset?{row,radius:Math.hypot(offset.right,offset.high),angle:(Math.atan2(offset.right,offset.high)*180/Math.PI+360)%360}:null})
+export function cylinderCurve(profile=[],trajectories=[],frameFor=md=>scanFrame(trajectories,md)){
+ return profile.map(row=>{const offset=cylinderOffset(row,frameFor(row.md));return offset?{row,radius:Math.hypot(offset.right,offset.high),angle:(Math.atan2(offset.right,offset.high)*180/Math.PI+360)%360}:null})
 }
 
 export function cylinderLabelIndices(curve=[],limit=8){

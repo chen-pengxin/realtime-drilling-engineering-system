@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>防碰报表回归验证</title><div id="app"></div>
+<script type="module">
+import {createApp,h} from 'vue'
+import {createPinia} from 'pinia'
+import {createRouter,createMemoryHistory} from 'vue-router'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import * as icons from '@element-plus/icons-vue'
+import Page from '../../src/views/drilling/tasks/anticollision/index.vue'
+import Pagination from '../../src/components/Pagination/index.vue'
+import QuantityColumn from '../../src/components/QuantityColumn/index.vue'
+import QuantityInput from '../../src/components/QuantityInput/index.vue'
+const router=createRouter({history:createMemoryHistory(),routes:[{path:'/drilling/tasks/anticollision',component:Page}]})
+const app=createApp({setup(){return()=>h(Page)}})
+app.provide('drillingEmbedded',true).use(createPinia()).use(router).use(ElementPlus)
+for(const [name,component] of Object.entries({...icons,Pagination,QuantityColumn,QuantityInput}))app.component(name,component)
+await router.push('/drilling/tasks/anticollision');await router.isReady();app.mount('#app')
+</script></html>

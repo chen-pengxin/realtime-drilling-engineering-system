@@ -557,20 +557,71 @@ def _collision_cell(row,key):
     return _safe_value(value)
 
 
+def _iter_anticollision_full_scan_rows(snapshot):
+    sequence=0
+    for pair in snapshot['collision_evaluation']['pairs']:
+        for point in pair.get('profile') or []:
+            if not isinstance(point,dict):continue
+            sequence+=1
+            method=point.get('distance_method') or 'closest'
+            risk=point.get('risk_level',point.get('operating_risk_level'))
+            yield {
+                'sequence':sequence,
+                'neighbor_name':pair['neighbor_name'],
+                'distance_method':COLLISION_METHODS.get(method,method),
+                'md':point.get('md'),
+                'neighbor_md':point.get('neighbor_md'),
+                'center_distance':point.get('center_distance'),
+                'sf':point.get('sf',point.get('operating_sf')),
+                'risk_level':COLLISION_RISKS.get(risk,risk or '—'),
+            }
+
+
 def _anticollision_headers(snapshot):
     unit=snapshot.get('report_length_unit') or 'm'
     units=snapshot.get('report_column_units') or {}
     return ['序号','井号 / 井眼','扫描方法',f"本井测深（{units.get('md',unit)}）",f"邻井测深（{units.get('neighbor_md',unit)}）",f"两井间中心距离（{units.get('center_distance',unit)}）",'分离系数','风险等级']
 
 
+COLLISION_FIGURES = {
+    'sf': ('邻井防碰安全系数示意图', '暂无可绘制的分离系数扫描数据'),
+    'cylinder': ('安全圆柱防碰扫描图', '暂无可绘制的井对坐标或井眼方向'),
+    'horizontal': ('防碰井网水平投影图', '暂无可绘制的井网轨迹'),
+}
+DAILY_STATION_FIELDS = ('md','inclination','azimuth','tvd','north','east')
+DAILY_STATION_HEADERS = ('测深（m）','井斜角（°）','网格方位角（°）','垂深（m）','北坐标（m）','东坐标（m）')
+
+
+def _collision_report_context(snapshot, pair_count, scan_count):
+    if not snapshot.get('report_content_version'):
+        return []
+    bore=snapshot.get('wellbore') or {}
+    rows=[('井号 / 井眼',' / '.join(str(x) for x in (bore.get('well_name') or bore.get('well_code'),bore.get('wellbore_name') or bore.get('wellbore_code')) if x) or '—'),
+          ('评价版本',snapshot.get('reference_version')),('防碰任务',snapshot.get('task_id')),
+          ('井对数',pair_count),('扫描记录数',scan_count)]
+    if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT':
+        coverage=snapshot.get('daily_coverage')
+        rows.extend([('日报日期',snapshot.get('date')),('当日实钻测点数',snapshot.get('point_count',0))])
+        if coverage=='OBSERVED':
+            rows.extend([('起始测深（m）',snapshot.get('from_md')),('终止测深（m）',snapshot.get('to_md'))])
+            if not scan_count:rows.append(('扫描范围','当日实钻测深范围内暂无防碰扫描记录'))
+        elif coverage=='DESIGN':rows.append(('扫描范围','所选评价使用设计轨迹，无当日实钻测点'))
+        else:rows.append(('扫描范围','所选实钻版本无可归入当日的测点'))
+        rows.append(('井网水平投影范围','所选评价的完整井网，供位置对照'))
+    return rows
+
+
 def _collision_image_files(snapshot,folder):
     import base64
     from PIL import Image
     images=snapshot.get('report_images') or {}
-    if images:
-        paths=[]
-        for key in ('sf','horizontal'):
-            value=images.get(key,'')
+    if images or snapshot.get('report_content_version'):
+        paths={}
+        for key in COLLISION_FIGURES:
+            if key not in images:
+                if not snapshot.get('report_content_version') and key!='cylinder':raise ValueError('防碰报告图形缺失')
+                continue
+            value=images[key]
             if not isinstance(value,str) or not value.startswith('data:image/png;base64,') or len(value)>24_000_000:
                 raise ValueError('防碰报告图形必须为有效 PNG 图片')
             data=base64.b64decode(value.split(',',1)[1],validate=True)
@@ -578,7 +629,7 @@ def _collision_image_files(snapshot,folder):
             with Image.open(path) as image:
                 if image.format!='PNG' or image.width*image.height>20_000_000:raise ValueError('防碰报告图形尺寸无效')
                 image.verify()
-            paths.append(path)
+            paths[key]=path
         return paths
     # Offline/report-center callers have no browser image. Their full profile
     # is still used; browser exports always use the page's Plotly components.
@@ -589,7 +640,7 @@ def _collision_image_files(snapshot,folder):
         for method in methods:curves.append({**pair,'neighbor_name':pair['neighbor_name']+' · '+COLLISION_METHODS.get(method,method),'profile':[r for r in pair['profile'] if (r.get('distance_method') or 'closest')==method]})
     chart_snapshot={**snapshot,'collision_evaluation':{**snapshot['collision_evaluation'],'pairs':curves}}
     _,_,sf=_figures(chart_snapshot,folder)
-    return sf,_collision_horizontal_figure(snapshot,folder/'network-horizontal.png')
+    return {'sf':sf,'horizontal':_collision_horizontal_figure(snapshot,folder/'network-horizontal.png')}
 
 
 def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suffix: str) -> Path:
@@ -599,11 +650,18 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
     pairs=snapshot['collision_evaluation']['pairs']
     scan_rows=_anticollision_scan_rows(snapshot)
     headers=_anticollision_headers(snapshot)
-    section_names=['1. 井轨道防碰扫描数据','2. 邻井防碰安全系数示意图','3. 防碰井网水平投影图']
+    full_headers=_anticollision_headers({})
+    scan_title='1. 井轨道防碰扫描数据'
+    modern=snapshot.get('report_content_version')
+    figure_keys=list(COLLISION_FIGURES) if modern or 'cylinder' in (snapshot.get('report_images') or {}) else ['sf','horizontal']
+    figures=[(key,f'{n}. {COLLISION_FIGURES[key][0]}',*COLLISION_FIGURES[key]) for n,key in enumerate(figure_keys,2)]
+    section_names=[scan_title,*[figure[1] for figure in figures]]
+    context=_collision_report_context(snapshot,len(pairs),sum(len(pair['profile']) for pair in pairs))
+    daily_stations=(snapshot.get('trajectory') or []) if modern and snapshot.get('daily_coverage')=='OBSERVED' else []
     if fmt=='json':
         path.write_text(json.dumps({'title':title,'sections':section_names,'columns':headers,'rows':scan_rows,'payload':snapshot},ensure_ascii=False,indent=2),encoding='utf-8');return path
     with tempfile.TemporaryDirectory(prefix='anticollision-report-') as temp:
-        sf_figure,horizontal_figure=_collision_image_files(snapshot,Path(temp))
+        image_files=_collision_image_files(snapshot,Path(temp))
         if fmt in {'xlsx','excel'}:
             from openpyxl import Workbook
             from openpyxl.styles import Alignment,Font,PatternFill
@@ -618,10 +676,28 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             for col,width in enumerate((10,34,20,20,20,26,18,14),1):scan.column_dimensions[get_column_letter(col)].width=width
             for row in scan.iter_rows(min_row=3,min_col=4,max_col=7):
                 for cell in row:cell.number_format='0.000' if cell.column==7 else '0.##########'
-            for name,figure in zip(section_names[1:],(sf_figure,horizontal_figure)):
-                sheet=workbook.create_sheet(name.split('. ',1)[1]);sheet.append([name])
-                image=Image(str(figure));scale=min(1100/image.width,780/image.height);image.width*=scale;image.height*=scale
-                sheet.add_image(image,'A3')
+            if context:
+                info=workbook.create_sheet('评价与报表范围');info.append(['项目','数值']);info.column_dimensions['A'].width=25;info.column_dimensions['B'].width=55
+                for field,value in context:info.append([field,_safe_value(value) if value is None else value])
+            if daily_stations:
+                stations=workbook.create_sheet('当日实钻测斜数据');stations.append(DAILY_STATION_HEADERS);stations.freeze_panes='A2'
+                for station in daily_stations:stations.append([station.get(field) for field in DAILY_STATION_FIELDS])
+            for key,name,label,note in figures:
+                sheet=workbook.create_sheet(label);sheet.append([name])
+                if key in image_files:
+                    image=Image(str(image_files[key]));scale=min(1100/image.width,780/image.height);image.width*=scale;image.height*=scale
+                    sheet.add_image(image,'A3')
+                else:sheet.append([note])
+            if modern:
+                # A worksheet holds at most 1,048,576 rows including the header.
+                full=None;sequence=0
+                for row in _iter_anticollision_full_scan_rows(snapshot):
+                    if sequence%1048575==0:
+                        suffix=f' {sequence//1048575+1}' if sequence else ''
+                        full=workbook.create_sheet('完整扫描数据'+suffix);full.append(full_headers);full.freeze_panes='A2'
+                        for col,width in enumerate((10,34,20,20,20,26,18,14),1):full.column_dimensions[get_column_letter(col)].width=width
+                    sequence+=1
+                    full.append([row[key] if _finite(row.get(key)) and key in {'sequence','md','neighbor_md','center_distance','sf'} else row[key] for key in COLLISION_COLUMNS])
             sf_data=workbook.create_sheet('SF曲线数据');sf_data.append(['井号 / 井眼','扫描方法','本井测深（m）','分离系数'])
             xy=workbook.create_sheet('井网水平投影数据');xy.append(['井号 / 井眼','北坐标（m）','东坐标（m）'])
             tracks=snapshot.get('report_trajectories') or []
@@ -640,22 +716,39 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             from docx import Document
             from docx.shared import Inches,Pt
             from docx.oxml.ns import qn
+            from docx.oxml import OxmlElement
             document=Document();normal=document.styles['Normal'];normal.font.size=Pt(8)
             for style_name in ('Normal','Title','Heading 1','Heading 2'):
                 style=document.styles[style_name];style.font.name=os.getenv('DRILLING_REPORT_FONT') or ('Arial Unicode MS' if __import__('sys').platform=='darwin' else 'Noto Sans CJK SC')
                 fonts=style._element.get_or_add_rPr().get_or_add_rFonts()
                 for attribute in ('asciiTheme','hAnsiTheme','eastAsiaTheme','cstheme'):fonts.attrib.pop(qn('w:'+attribute),None)
                 for attribute in ('ascii','hAnsi','eastAsia','cs'):fonts.set(qn('w:'+attribute),style.font.name)
-            document.add_heading(title,0);document.add_heading(section_names[0],1)
-            table=document.add_table(rows=1,cols=len(headers));table.style='Table Grid'
-            for cell,label in zip(table.rows[0].cells,headers):cell.text=label
-            for row in scan_rows:
-                for cell,key in zip(table.add_row().cells,COLLISION_COLUMNS):cell.text=_collision_cell(row,key)
-            for name,figure in zip(section_names[1:],(sf_figure,horizontal_figure)):
+            def add_table(labels, rows):
+                table=document.add_table(rows=1,cols=len(labels));table.style='Table Grid'
+                table.rows[0]._tr.get_or_add_trPr().append(OxmlElement('w:tblHeader'))
+                for cell,label in zip(table.rows[0].cells,labels):cell.text=label
+                for row in rows:
+                    for cell,value in zip(table.add_row().cells,row):cell.text=_safe_value(value)
+            document.add_heading(title,0)
+            if context:add_table(('项目','数值'),context)
+            document.add_heading(scan_title,1)
+            if scan_rows or not modern:add_table(headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in scan_rows))
+            else:document.add_paragraph('暂无防碰扫描记录')
+            if modern:
+                document.add_heading('完整扫描数据',1)
+                full_rows=_iter_anticollision_full_scan_rows(snapshot)
+                add_table(full_headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in full_rows))
+            if daily_stations:
+                document.add_heading('当日实钻测斜数据',1)
+                add_table(DAILY_STATION_HEADERS,([_collision_cell(station,key) for key in DAILY_STATION_FIELDS] for station in daily_stations))
+            for key,name,label,note in figures:
                 from PIL import Image
-                document.add_page_break();document.add_heading(name,1)
-                with Image.open(figure) as source:w,h=source.size
-                scale=min(6.4/w,8/h);document.add_picture(str(figure),width=Inches(w*scale),height=Inches(h*scale))
+                if key in image_files:
+                    figure=image_files[key];document.add_page_break();document.add_heading(name,1)
+                    with Image.open(figure) as source:w,h=source.size
+                    scale=min(6.4/w,8/h);document.add_picture(str(figure),width=Inches(w*scale),height=Inches(h*scale))
+                else:
+                    document.add_heading(name,1);document.add_paragraph(note)
             paragraphs=list(document.paragraphs)+[p for table in document.tables for row in table.rows for cell in row.cells for p in cell.paragraphs]
             for paragraph in paragraphs:
                 for run in paragraph.runs:
@@ -673,17 +766,32 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             pdfmetrics.registerFont(UnicodeCIDFont('STSong-Light'));styles=getSampleStyleSheet()
             for style in ('Normal','Title','Heading2'):styles[style].fontName='STSong-Light'
             document=SimpleDocTemplate(str(path),pagesize=landscape(A4),leftMargin=28,rightMargin=28,topMargin=30,bottomMargin=30,title=title)
-            story=[Paragraph(escape(title),styles['Title']),Paragraph(section_names[0],styles['Heading2'])]
+            story=[Paragraph(escape(title),styles['Title'])]
             def cell(value):return Paragraph(escape(_safe_value(value)),styles['Normal'])
-            data=[[cell(h) for h in headers]]+[[cell(_collision_cell(row,key)) for key in COLLISION_COLUMNS] for row in scan_rows]
-            table=LongTable(data,colWidths=[document.width*w for w in (.05,.21,.12,.12,.12,.17,.1,.11)],repeatRows=1,splitInRow=1)
-            table.setStyle(TableStyle([('GRID',(0,0),(-1,-1),.35,colors.grey),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#EAF0F6')),('VALIGN',(0,0),(-1,-1),'TOP')]))
-            story.append(table)
-            for name,figure in zip(section_names[1:],(sf_figure,horizontal_figure)):
-                from PIL import Image as PillowImage
-                with PillowImage.open(figure) as source:w,h=source.size
-                scale=min(document.width/w,(document.height-60)/h)
-                story.extend([PageBreak(),Paragraph(name,styles['Heading2']),Image(str(figure),width=w*scale,height=h*scale)])
+            def add_table(labels,rows,widths):
+                data=[[cell(h) for h in labels]]+[[cell(value) for value in row] for row in rows]
+                table=LongTable(data,colWidths=[document.width*w for w in widths],repeatRows=1,splitInRow=1)
+                table.setStyle(TableStyle([('GRID',(0,0),(-1,-1),.35,colors.grey),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#EAF0F6')),('VALIGN',(0,0),(-1,-1),'TOP')]))
+                story.append(table)
+            if context:add_table(('项目','数值'),context,(.28,.72))
+            story.append(Paragraph(scan_title,styles['Heading2']))
+            if scan_rows or not modern:add_table(headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in scan_rows),(.05,.21,.12,.12,.12,.17,.1,.11))
+            else:story.append(cell('暂无防碰扫描记录'))
+            if modern:
+                story.append(Paragraph('完整扫描数据',styles['Heading2']))
+                full_rows=_iter_anticollision_full_scan_rows(snapshot)
+                add_table(full_headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in full_rows),(.05,.21,.12,.12,.12,.17,.1,.11))
+            if daily_stations:
+                story.append(Paragraph('当日实钻测斜数据',styles['Heading2']))
+                add_table(DAILY_STATION_HEADERS,([_collision_cell(station,key) for key in DAILY_STATION_FIELDS] for station in daily_stations),(1/6,)*6)
+            for key,name,label,note in figures:
+                if key in image_files:
+                    from PIL import Image as PillowImage
+                    figure=image_files[key]
+                    with PillowImage.open(figure) as source:w,h=source.size
+                    scale=min(document.width/w,(document.height-60)/h)
+                    story.extend([PageBreak(),Paragraph(name,styles['Heading2']),Image(str(figure),width=w*scale,height=h*scale)])
+                else:story.extend([Paragraph(name,styles['Heading2']),cell(note)])
             document.build(story);return path
     raise ValueError('不支持的防碰报告格式')
 
@@ -979,7 +1087,7 @@ def export_report(title: str, payload: dict[str, Any], file_format: str) -> Path
             collision_report=payload.get('report_scope') in {'ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'}
             if collision_report:
                 with tempfile.TemporaryDirectory(prefix='collision-bundle-') as folder:
-                    for image,name in zip(_collision_image_files(_anticollision_snapshot(payload),Path(folder)),('collision-sf.png','collision-horizontal.png')):archive.write(image,arcname=name)
+                    for key,image in _collision_image_files(_anticollision_snapshot(payload),Path(folder)).items():archive.write(image,arcname=f'collision-{key}.png')
             profile = None if collision_report else payload.get("profile")
             if isinstance(profile, (list, tuple)) and profile and ('report_sections' not in payload or 'collision' in payload['report_sections']):
                 curve = Path(tempfile.NamedTemporaryFile(suffix=".svg", delete=False).name)
@@ -1008,7 +1116,7 @@ def export_report(title: str, payload: dict[str, Any], file_format: str) -> Path
                 manifest.write_text(json.dumps({
                     "report_scope": payload.get("report_scope", "DRILLING_PROTOTYPE"),
                     "structured_sections": [name for name, _, _ in sections],
-                    "graphics": [name for name in ("collision-profile.svg", "planning-segments.svg", "network-results.svg", "collision-sf.png", "collision-horizontal.png") if name in archive.namelist()],
+                    "graphics": [name for name in ("collision-profile.svg", "planning-segments.svg", "network-results.svg", "collision-sf.png", "collision-cylinder.png", "collision-horizontal.png") if name in archive.namelist()],
                 }, ensure_ascii=False, indent=2), encoding="utf-8")
                 archive.write(manifest, arcname="manifest.json")
     except Exception:

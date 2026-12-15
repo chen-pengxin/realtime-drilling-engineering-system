@@ -12,13 +12,13 @@
     <el-collapse-item title="误差模型与评价规则" name="rules"><el-descriptions :column="1" border><el-descriptions-item v-if="sfParameterKeys.includes('k')" label="不确定度扩展系数 K">{{t.configForm.algorithmDefaults.errorModel.k}}</el-descriptions-item><el-descriptions-item label="轨道不确定性模型">{{errorModelName(t.configForm.algorithmDefaults.errorModel.modelVersion)}}</el-descriptions-item><el-descriptions-item label="分离系数计算公式"><SeparationFactorFormula :model="t.configForm.algorithmDefaults.errorModel" compact/></el-descriptions-item><el-descriptions-item label="评价方法">井间距法和分离系数法</el-descriptions-item><el-descriptions-item label="轨迹计算模型">最小曲率法</el-descriptions-item></el-descriptions><el-button link type="primary" @click="router.push('/drilling/basic/config?tab=errorModel')">修改工程配置</el-button></el-collapse-item>
    </el-collapse></template>
    <template #solutions><el-collapse :model-value="['summary','cache']"><el-collapse-item title="全井网结果" name="summary"><div class="live-status"><el-tag :type="autoRefresh?'success':'info'">{{autoRefresh?'监听数据源更新':'数据跟随已暂停'}}</el-tag><span v-if="lastAutoRefresh">最近更新 {{lastAutoRefresh}}</span><el-switch v-model="autoRefresh" active-text="自动更新" /></div><el-descriptions :column="1" border><el-descriptions-item label="状态">{{displayNetwork?.input_is_current===false?'历史结果待核验':({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[displayNetwork?.status]||'未扫描')}}</el-descriptions-item><el-descriptions-item label="参与邻井">{{displayNetwork?.neighbor_count??'—'}}</el-descriptions-item><el-descriptions-item label="详细计算">{{displayNetwork?.candidate_count??'—'}}</el-descriptions-item><el-descriptions-item label="粗筛排除">{{displayNetwork?.prefiltered_count??'—'}}</el-descriptions-item><el-descriptions-item label="最小中心距">{{fmt(displayNetwork?.min_distance)}} m</el-descriptions-item><el-descriptions-item label="最小 SF">{{fmt(displayNetwork?.minimum_sf)}}</el-descriptions-item><el-descriptions-item label="算法耗时"><span :class="{'sla-breach':timingSummary.algorithm>5}">{{formatCollisionSeconds(timingSummary.algorithm)}}</span></el-descriptions-item><el-descriptions-item label="端到端耗时"><span :class="{'sla-breach':timingSummary.total>5}">{{formatCollisionSeconds(timingSummary.total)}}</span></el-descriptions-item><el-descriptions-item label="计时范围">{{timingSummary.scope}}</el-descriptions-item></el-descriptions></el-collapse-item><el-collapse-item title="耗时明细" name="timing"><el-descriptions :column="1" border><el-descriptions-item v-for="stage in timingSummary.stages" :key="stage.label" :label="stage.label">{{formatCollisionSeconds(stage.seconds)}}</el-descriptions-item><el-descriptions-item label="本次页面更新">{{formatCollisionSeconds(pageUpdateSeconds)}}</el-descriptions-item></el-descriptions><p class="hint">页面更新时间为本次请求至页面数据更新，不替代后台计算的端到端耗时。</p></el-collapse-item><el-collapse-item title="增量计算记录" name="cache"><p>复用 {{displayNetwork?.incremental?.reused_blocks??0}} 块；重算 {{displayNetwork?.incremental?.recomputed_blocks??0}} 块</p><p class="hint">{{displayNetwork?.incremental?.dependency_checked?'增量依赖已校验':['COMPLETED','INCOMPLETE'].includes(displayNetwork?.status)?'计算已结束':'等待计算'}}</p></el-collapse-item></el-collapse></template>
-   <template #collision="viewSettings"><CollisionResults ref="collisionDetails" :selection="viewSettings.selection" @scan-select="viewSettings.selectScan($event)" @visibility-change="viewSettings.setHidden($event)" :loading="t.busy.value" :network="displayNetwork" :neighbors="t.neighbors.value" :trajectories="displayTrajectories" :hidden="viewSettings.hidden" :grid="viewSettings.grid" :legend="viewSettings.legend" :thresholds="threshold" :alarms="alarms" @acknowledge="ack" @resolve="resolve"/></template>
+   <template #collision="viewSettings"><CollisionResults :profile-cache="detailProfileCache" :selection="viewSettings.selection" @scan-select="viewSettings.selectScan($event)" @visibility-change="viewSettings.setHidden($event)" :loading="t.busy.value" :network="displayNetwork" :neighbors="t.neighbors.value" :trajectories="displayTrajectories" :hidden="viewSettings.hidden" :grid="viewSettings.grid" :legend="viewSettings.legend" :thresholds="threshold" :alarms="alarms" @acknowledge="ack" @resolve="resolve"/></template>
    <template #table><el-table :data="t.detail.value?.stations||[]" height="100%" border><el-table-column v-for="(label,key) in columns" :key="key" :prop="key" :label="label" min-width="110"/></el-table></template>
    <template #context><el-collapse :model-value="['source']"><el-collapse-item title="版本与来源" name="source"><el-descriptions :column="1" size="small"><el-descriptions-item label="评价版本">{{t.versionId.value||'—'}}</el-descriptions-item><el-descriptions-item label="设计版本">{{t.design.value?.survey_version_id||'—'}}</el-descriptions-item><el-descriptions-item label="坐标系">{{coordinateReferenceLabel(t.detail.value?.reference)}}</el-descriptions-item><el-descriptions-item label="有效邻井">{{t.selectedNeighbors.value.length}}</el-descriptions-item></el-descriptions></el-collapse-item></el-collapse></template>
    <template #bottom><div class="rules">SF 红色 ≤ {{threshold.redSf}}；橙色 ≤ {{threshold.orangeSf}}；黄色 ≤ {{threshold.yellowSf}}；中心距红线 {{threshold.redDistance}} m。{{displayNetwork?.failed_pairs?.length?`${displayNetwork.failed_pairs.length} 个井对失败，评价不完整`:''}}</div></template>
   </EngineeringWorkspace>
   <div v-if="exportNetwork" class="collision-export-renderer" aria-hidden="true">
-   <CollisionResults report-mode ref="exportRenderer" :network="exportNetwork" :neighbors="exportNeighbors" :trajectories="exportTrajectories" :thresholds="exportThresholds" :hidden="['design']"/>
+   <CollisionResults report-mode ref="exportRenderer" :network="exportNetwork" :neighbors="exportNeighbors" :trajectories="exportTrajectories" :thresholds="exportThresholds"/>
   </div>
   <TaskHistoryDialog :state="t.historyState" title="防碰任务历史" :well-label="t.bore.value?t.label(t.bore.value):''" @view="viewHistory"/>
   <ResizableDialog v-model="historyResultOpen" title="防碰历史结果" destroy-on-close width="min(1200px,calc(100vw - 24px))" append-to-body>
@@ -59,6 +59,9 @@ const automaticError=ref('')
 watch(()=>[t.wellGroupId.value,t.boreId.value,t.versionId.value],()=>{automaticError.value=''})
 const pageUpdateSeconds=ref(null),timingSummary=computed(()=>collisionTiming(displayNetwork.value))
 const network=t.result,displayNetwork=network,displayTrajectories=t.baseTrajectories,threshold=computed(()=>t.configForm.algorithmDefaults.thresholds),nearestPair=computed(()=>displayNetwork.value?.nearest_pair?{reference:displayNetwork.value.nearest_pair.reference_point,neighbor:displayNetwork.value.nearest_pair.neighbor_point,risk_level:displayNetwork.value.nearest_pair.risk_level,neighbor_well_id:displayNetwork.value.nearest_pair.neighbor_well_id,neighbor_survey_version_id:displayNetwork.value.nearest_pair.neighbor_survey_version_id}:null)
+const detailProfileCache={key:null,pairs:null}
+function releaseDetailProfiles(){detailProfileCache.key=null;detailProfileCache.pairs=null}
+watch([t.wellGroupId,t.boreId,()=>network.value?.task_id],releaseDetailProfiles,{flush:'sync'})
 watch(network,value=>{if(value?.status==='COMPLETED'&&value.input_is_current!==false&&!value.failed_pairs?.length)automaticError.value=''})
 const sfParameterKeys=computed(()=>separationFactorParameterKeys(t.configForm.algorithmDefaults.errorModel))
 const referenceEligible=computed(()=>t.detail.value?.reference?.evaluation_eligibility!=='BLOCKED')
@@ -72,39 +75,45 @@ let completedScanKey='',lastAttempt=0
 async function scan(background=false){if(!taskSettings.ready.value){ElMessage.warning(taskSettings.error.value||'任务配置尚未读取完成');return}const pageStarted=performance.now();const issue=t.inputIssue();if(issue){ElMessage.warning(issue);return}if(!t.selectedNeighbors.value.length){ElMessage.warning('请选择邻井');return}t.busy.value=true;try{await taskSettings.save();const key=scanIdentity();lastAttempt=Date.now();const response=await scanAntiCollisionNetwork({well_group_id:t.wellGroupId.value,...t.referencePayload(),step:scanStep.value,mode:'BOTH',error_model:{...t.errorModelPayload(),distance_method:scanMethod.value},thresholds:t.thresholdsPayload(),incremental_from_md:fromMd.value??null,incremental_to_md:toMd.value??null});if(key!==scanIdentity())return;network.value=response;await nextTick();await workspace.value?.whenRendered?.();pageUpdateSeconds.value=(performance.now()-pageStarted)/1000;completedScanKey=key;alarms.value=await listCollisionAlarms(t.wellGroupId.value,'ACTIVE');await t.loadHistory();if(!background)ElMessage[network.value.status==='COMPLETED'?'success':'warning'](network.value.status==='COMPLETED'?'防碰扫描完成':'部分井对计算失败，请查看详情')}catch(e){if(!background)ElMessage.error(e.message||'扫描失败');else automaticError.value=e.message||'自动防碰扫描失败'}finally{t.busy.value=false}}
 function localDate(){const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`}
 function safeExportName(value){return String(value||'防碰评价').replace(/[\\/:*?"<>|]/g,'_')}
-const collisionDetails=ref(),exportNetwork=ref(null),exportRenderer=ref(),exportNeighbors=ref([]),exportTrajectories=ref([]),exportThresholds=ref({}),exportBusy=ref(false)
+const exportNetwork=ref(null),exportRenderer=ref(),exportNeighbors=ref([]),exportTrajectories=ref([]),exportThresholds=ref({}),exportBusy=ref(false)
 async function collisionReportPayload(daily){
  // Freeze the selected evaluation and its input versions before any asynchronous reads.
  const base=JSON.parse(JSON.stringify(displayNetwork.value)),field=t.wellGroupId.value,boreId=t.boreId.value,version=t.versionId.value
- const neighbors=JSON.parse(JSON.stringify(t.selectedNeighbors.value)),wellbore={...t.bore.value},reference={...t.detail.value?.reference},thresholds={...threshold.value}
- let trajectory=JSON.parse(JSON.stringify(t.detail.value?.stations||[])),tracks=JSON.parse(JSON.stringify(displayTrajectories.value))
+ const neighbors=JSON.parse(JSON.stringify(t.selectedNeighbors.value)),wellbore={...t.bore.value},reference={...t.detail.value?.reference},thresholds={...threshold.value,...base.thresholds}
+ const actual=t.referenceKind.value==='ACTUAL',day=localDate()
+ const coveredVersion=base.covered_survey_version_id??base.reference_survey_version_id
+ if(coveredVersion!=null&&Number(coveredVersion)!==Number(version))throw Error('评价结果与当前测斜版本不一致，请刷新评价后再导出')
+ let trajectory=JSON.parse(JSON.stringify(t.detail.value?.stations||[]))
+ const tracks=JSON.parse(JSON.stringify(displayTrajectories.value)).filter(track=>track.points?.length&&(!actual||track.id!=='design'))
  const summaries=base.results||base.pairs||[],pairs=new Array(summaries.length);let cursor=0
  async function worker(){
   while(cursor<summaries.length){
    const index=cursor++,pair=summaries[index]
-   pairs[index]=Array.isArray(pair.profile)?pair:{...pair,...await request({url:`/api/drilling/well-groups/${field}/automation/collision-profile`,params:{taskId:base.task_id,surveyVersionId:pair.neighbor_survey_version_id}})}
+   if(Array.isArray(pair.profile)){pairs[index]=pair;continue}
+   const data=await request({url:`/api/drilling/well-groups/${field}/automation/collision-profile`,params:{taskId:base.task_id,surveyVersionId:pair.neighbor_survey_version_id,chart:true}})
+   if(Array.isArray(data.profile_columns)&&Array.isArray(data.profile_values)){
+    const columns=data.profile_columns
+    pairs[index]={...pair,profile:data.profile_values.map(row=>Object.fromEntries(columns.map((key,i)=>[key,row[i]])))}
+   }else if(Array.isArray(data.profile))pairs[index]={...pair,...data}
+   else throw Error('防碰扫描明细读取失败')
   }
  }
- await Promise.all(Array.from({length:Math.min(3,summaries.length)},worker))
+ const rangeRequest=daily&&actual?collisionDailyReportRange(field,boreId,version,day):Promise.resolve(null)
+ const [dailyData]=await Promise.all([rangeRequest,Promise.all(Array.from({length:Math.min(3,summaries.length)},worker))])
  let range={}
  if(daily){
-  const data=await collisionDailyReportRange(field,boreId,version,localDate()),from=Number(data.fromMd),to=Number(data.toMd),hasRange=data.pointCount>0&&Number.isFinite(from)&&Number.isFinite(to)
-  range={date:data.date||localDate(),from_md:hasRange?from:null,to_md:hasRange?to:null,point_count:Number(data.pointCount||0)}
-  for(const pair of pairs)pair.profile=hasRange?pair.profile.filter(p=>Number(p.md)>=from&&Number(p.md)<=to):[]
-  trajectory=hasRange?trajectory.filter(p=>Number(p.md)>=from&&Number(p.md)<=to):[]
+  const from=dailyData?.fromMd,to=dailyData?.toMd,hasRange=dailyData?.pointCount>0&&from!=null&&to!=null&&Number.isFinite(Number(from))&&Number.isFinite(Number(to))
+  range={date:dailyData?.date||day,from_md:hasRange?from:null,to_md:hasRange?to:null,point_count:Number(dailyData?.pointCount||0),daily_coverage:hasRange?'OBSERVED':actual?'NO_OBSERVATIONS':'DESIGN'}
+  for(let i=0;i<pairs.length;i++)pairs[i]={...pairs[i],profile:hasRange?pairs[i].profile.filter(p=>p.md!=null&&Number(p.md)>=from&&Number(p.md)<=to):[]}
+  const observed=new Set((dailyData?.stationMds||[]).map(Number))
+  trajectory=hasRange?trajectory.filter(p=>observed.size?observed.has(Number(p.md)):Number(p.md)>=from&&Number(p.md)<=to):[]
  }
- const payload={...base,...range,results:pairs,report_scope:daily?'ANTI_COLLISION_DAILY_REPORT':'ANTI_COLLISION_NETWORK_REPORT',reference_version:version,wellbore,neighbors,reference,trajectory,thresholds,report_trajectories:tracks.filter(track=>track.id!=='design')}
- // Both the page and office files use the same Plotly components and data snapshot.
+ const payload={...base,...range,report_content_version:1,results:pairs,report_scope:daily?'ANTI_COLLISION_DAILY_REPORT':'ANTI_COLLISION_NETWORK_REPORT',reference_version:version,wellbore,neighbors,reference,trajectory,thresholds,report_trajectories:tracks}
  exportNeighbors.value=neighbors;exportTrajectories.value=tracks;exportThresholds.value=thresholds;exportNetwork.value=payload
  await nextTick()
- // An empty daily range has no curves; retain the report's explicit empty range.
- if(pairs.length){
-  const renderer=!daily&&collisionDetails.value?.reportReady()&&String(displayNetwork.value?.task_id)===String(base.task_id)?collisionDetails.value:exportRenderer.value
-  Object.assign(payload,await renderer.reportSnapshot())
- }
- // Office files need the full curves, without repeating scan covariance
- // matrices and geometry in every uploaded row. Raw evidence stays in MySQL.
- payload.results=pairs.map(pair=>({neighbor_well_id:pair.neighbor_well_id,neighbor_survey_version_id:pair.neighbor_survey_version_id,neighbor_wellbore_id:pair.neighbor_wellbore_id,neighbor_name:pair.neighbor_name,profile:pair.profile.map(p=>({md:p.md,sf:p.sf??p.operating_sf,distance_method:p.distance_method}))}))
+ Object.assign(payload,await exportRenderer.value.reportSnapshot())
+ // Keep the scan values required by the office tables; covariance and pair geometry stay in the stored evaluation.
+ payload.results=pairs.map(pair=>({neighbor_well_id:pair.neighbor_well_id,neighbor_survey_version_id:pair.neighbor_survey_version_id,neighbor_wellbore_id:pair.neighbor_wellbore_id,neighbor_name:pair.neighbor_name,profile:pair.profile.map(p=>({md:p.md,neighbor_md:p.neighbor_md,center_distance:p.center_distance,sf:p.sf??p.operating_sf,risk_level:p.risk_level,distance_method:p.distance_method}))}))
  delete payload.pairs;delete payload.collision_evaluation;delete payload.profile;delete payload.evaluation_profile
  return {field,payload}
 }
@@ -185,8 +194,8 @@ watch(autoRefresh,value=>{if(value)refreshCollisionVersion()})
 function onSurveyUpdated(event){if(!event?.detail?.wellGroupId||Number(event.detail.wellGroupId)===Number(t.wellGroupId.value))refreshCollisionVersion()}
 onMounted(()=>{window.addEventListener('drilling-survey-updated',onSurveyUpdated);window.addEventListener('drilling-survey-version-changed',onSurveyUpdated);window.addEventListener('drilling-automation-updated',onSurveyUpdated)})
 onActivated(()=>{active=true;refreshCollisionVersion()})
-onDeactivated(()=>{active=false})
-onBeforeUnmount(()=>{active=false;window.removeEventListener('drilling-survey-updated',onSurveyUpdated);window.removeEventListener('drilling-survey-version-changed',onSurveyUpdated);window.removeEventListener('drilling-automation-updated',onSurveyUpdated)})
+onDeactivated(()=>{releaseDetailProfiles();active=false})
+onBeforeUnmount(()=>{releaseDetailProfiles();active=false;window.removeEventListener('drilling-survey-updated',onSurveyUpdated);window.removeEventListener('drilling-survey-version-changed',onSurveyUpdated);window.removeEventListener('drilling-automation-updated',onSurveyUpdated)})
 async function ack(row){await acknowledgeCollisionAlarm(row.alarm_id);alarms.value=await listCollisionAlarms(t.wellGroupId.value,'ACTIVE')}
 async function resolve(row){await resolveCollisionAlarm(row.alarm_id);alarms.value=await listCollisionAlarms(t.wellGroupId.value,'ACTIVE')}
 const historyResultOpen=ref(false),historyResultLoading=ref(false),historyResultError=ref(''),historyResultMeta=ref(null),historyNetwork=ref(null),historyNeighbors=ref([]),historyTrajectories=ref([]),historyThresholds=ref({}),historyHidden=useTrajectoryVisibility(historyTrajectories)

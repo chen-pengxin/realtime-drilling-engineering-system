@@ -9,3 +9,14 @@ const zhCN={moduleType:'locale',name:'zh-CN',dictionary:{
   'Click to enter Colorscale title':'点击编辑色标标题','Toggle Spike Lines':'切换参考线'
 },format:{}}
 export const plotConfig={responsive:true,displaylogo:false,scrollZoom:true,locale:'zh-CN',locales:{'zh-CN':zhCN},toImageButtonOptions:{format:'svg',filename:'trajectory',scale:2}}
+
+export function dragModeButton(Plotly,name,value,icon,attr='dragmode',apply){
+ return {name,attr,val:value,icon:Plotly.Icons[icon],click:target=>{
+  const current=attr==='scene.dragmode'?target._fullLayout?.scene?.dragmode:target._fullLayout?.dragmode
+  const next=current===value?false:value
+  return apply?apply(next):Plotly.relayout(target,{[attr]:next})
+ }}
+}
+export const cartesianDragButtons=Plotly=>[
+ dragModeButton(Plotly,'缩放','zoom','zoombox'),dragModeButton(Plotly,'平移','pan','pan')
+]

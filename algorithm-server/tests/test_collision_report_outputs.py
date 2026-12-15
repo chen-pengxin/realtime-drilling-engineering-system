@@ -176,3 +176,55 @@ def test_report_column_units_follow_each_page_field():
     from app.domain.reports import _anticollision_headers
     headers=_anticollision_headers({'report_column_units':{'md':'ft','neighbor_md':'m','center_distance':'cm'}})
     assert headers[3:6]==['本井测深（ft）','邻井测深（m）','两井间中心距离（cm）']
+
+@pytest.mark.parametrize('fmt',['xlsx','docx','pdf','bundle'])
+def test_complete_collision_delivery_keeps_all_curves_figures_and_exact_daily_stations(fmt):
+    import base64,io,json
+    from PIL import Image
+    from app.domain.reports import COLLISION_FIGURES
+    images={}
+    for index,key in enumerate(COLLISION_FIGURES):
+        png=io.BytesIO();Image.new('RGB',(640,360),('#2563eb','#16a34a','#dc2626')[index]).save(png,format='PNG')
+        images[key]='data:image/png;base64,'+base64.b64encode(png.getvalue()).decode()
+    payload=report_payload('ANTI_COLLISION_DAILY_REPORT')
+    payload.update(report_content_version=1,report_images=images,report_scope='ANTI_COLLISION_DAILY_REPORT',
+        report_scan_rows=[{'sequence':i+1,'neighbor_name':f'页面邻井{i+1}','distance_method':'closest','md':i*10,'neighbor_md':i*10+1,'center_distance':12+i,'sf':2.2+i/10,'risk_level':'BLUE'} for i in range(3)],
+        date='2026-12-15',daily_coverage='OBSERVED',point_count=2,from_md=10,to_md=20,
+        trajectory=[{'md':10,'inclination':20,'azimuth':30,'tvd':9,'north':4,'east':5},{'md':20,'inclination':25,'azimuth':35,'tvd':18,'north':8,'east':9}],
+        report_trajectories=[{'label':'模拟正钻井','points':[{'md':10,'north':4,'east':5},{'md':20,'north':8,'east':9}]}])
+    expected_profile=sum(len(pair['profile']) for pair in payload['results'])
+    path=export_report('2026-12-15 防碰日报',payload,fmt)
+    try:
+        if fmt=='bundle':
+            with ZipFile(path) as archive:
+                assert {'drilling-report.xlsx','drilling-report.docx','drilling-report.pdf','collision-sf.png','collision-cylinder.png','collision-horizontal.png'}<=set(archive.namelist())
+                assert set(json.loads(archive.read('manifest.json'))['graphics']) >= {'collision-sf.png','collision-cylinder.png','collision-horizontal.png'}
+                book=load_workbook(io.BytesIO(archive.read('drilling-report.xlsx')))
+                doc=Document(io.BytesIO(archive.read('drilling-report.docx')))
+                import fitz
+                pdf=fitz.open(stream=archive.read('drilling-report.pdf'),filetype='pdf')
+        else:
+            book=load_workbook(path) if fmt=='xlsx' else None
+            doc=Document(path) if fmt=='docx' else None
+            pdf=__import__('fitz').open(path) if fmt=='pdf' else None
+        if book:
+            assert book['完整扫描数据'].max_row==expected_profile+1
+            assert [book['完整扫描数据'].cell(1,c).value for c in range(1,9)]==['序号','井号 / 井眼','扫描方法','本井测深（m）','邻井测深（m）','两井间中心距离（m）','分离系数','风险等级']
+            assert book['当日实钻测斜数据'].max_row==3
+            assert [book['当日实钻测斜数据'].cell(2,c).value for c in range(1,7)]==[10,20,30,9,4,5]
+            assert len(book['邻井防碰安全系数示意图']._images)==len(book['安全圆柱防碰扫描图']._images)==len(book['防碰井网水平投影图']._images)==1
+            assert '日报日期' in [row[0].value for row in book['评价与报表范围'].iter_rows(min_row=2)]
+        if doc:
+            assert len(doc.inline_shapes)==3
+            assert len(doc.tables)==4
+            assert len(doc.tables[2].rows)==expected_profile+1
+            assert len(doc.tables[3].rows)==3
+            assert [cell.text for cell in doc.tables[2].rows[0].cells]==['序号','井号 / 井眼','扫描方法','本井测深（m）','邻井测深（m）','两井间中心距离（m）','分离系数','风险等级']
+            assert '2026-12-15' in doc.paragraphs[0].text
+        if pdf:
+            assert sum(len(page.get_images()) for page in pdf)==3
+            text=''.join(page.get_text() for page in pdf)
+            assert all(title in text for title in ('井轨道防碰扫描数据','完整扫描数据','邻井防碰安全系数示意图','安全圆柱防碰扫描图','防碰井网水平投影图','当日实钻测斜数据'))
+            assert '2026-12-15' in text and '25' in text and '35' in text
+            pdf.close()
+    finally:Path(path).unlink(missing_ok=True)

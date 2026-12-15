@@ -8,8 +8,8 @@
    <el-descriptions-item v-if="branchPairs.length" label="分支井处理" :span="2"><p v-for="pair in branchPairs" :key="pairKey(pair)">{{name(pair)}}：{{pair.branch_evaluation.status==='VERIFIED_SHARED_PREFIX'?`${pair.branch_evaluation.evidence_kind==='IDENTICAL_CONFIRMED_SURVEY_HISTORY'?'依据原件完全一致的测斜历史核验公共段':'依据原件分支关系核验公共段'} 测深 ${lengthText(pair.branch_evaluation.from_md)}～${lengthText(pair.branch_evaluation.through_md)}，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价`:pair.branch_evaluation.reason}}</p></el-descriptions-item>
   </el-descriptions>
   <el-collapse v-model="openSections" @change="refreshCharts">
-   <el-collapse-item title="井轨道防碰扫描数据" name="scan">
-    <el-table v-loading="tableLoading" :data="scanRows" :row-class-name="({row})=>selectedScan&&Number(row.md)===selectedScan.md&&scanPairKey({...row,scan_method:row.distance_method})===selectedScan.pair_key?'selected-scan-row':''" highlight-current-row @row-click="selectTableRow" border stripe max-height="360" style="width:100%;min-width:0" empty-text="暂无防碰扫描数据">
+   <el-collapse-item v-if="!reportMode" title="井轨道防碰扫描数据" name="scan">
+    <el-table v-loading="tableLoading" :data="scanRows" :row-class-name="({row})=>selectedScan&&Number(row.md)===selectedScan.md&&scanPairKey({...row,scan_method:row.distance_method||'closest'})===selectedScan.pair_key?'selected-scan-row':''" highlight-current-row @row-click="selectTableRow" border stripe max-height="360" style="width:100%;min-width:0" empty-text="暂无防碰扫描数据">
      <el-table-column label="序号" fixed="left" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
      <el-table-column prop="neighbor_name" label="井号 / 井眼" fixed="left" min-width="180" show-overflow-tooltip/>
      <el-table-column label="扫描方法" width="120"><template #default="s">{{distanceMethodNames[s.row.distance_method||'closest']}}</template></el-table-column>
@@ -20,6 +20,7 @@
      <el-table-column prop="risk_level" label="风险等级" width="100"><template #default="s"><el-tag size="small" :style="riskStyle(s.row.risk_level)">{{riskName(s.row.risk_level)}}</el-tag></template></el-table-column>
     </el-table>
     <pagination v-if="filteredScanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="filteredScanTotal" :page-sizes="[20,50,100]" />
+    <el-alert v-if="tableError" :title="tableError" type="error" :closable="false" />
    </el-collapse-item>
    <el-collapse-item title="邻井防碰安全系数示意图" name="sf">
     <div class="chart-toolbar"><span>邻井 / 井眼 {{rows.length}} 个</span><span v-if="profileLoading">正在读取曲线</span></div>
@@ -29,11 +30,14 @@
     <el-alert v-if="chartError" :title="chartError" type="error" :closable="false" />
    </el-collapse-item>
    <el-collapse-item v-if="!reportMode" title="安全圆柱防碰扫描图" name="cylinder">
-    <SafetyCylinderScan v-if="chartPairs.length" :pairs="chartPairs" :pair-label="scanName" :trajectories="trajectories" :selection="selectedScan" :thresholds="thresholds" :hidden="hidden" :grid="grid" :legend="legend" @select="selectScan" @visibility-change="emit('visibility-change',$event)"/>
+    <div v-if="chartPairs.length" ref="cylinderRegion" :class="{'cylinder-placeholder':!cylinderVisible}">
+    <SafetyCylinderScan v-if="cylinderVisible" :pairs="chartPairs" :pair-label="scanName" :trajectories="trajectories" :selection="selectedScan" :thresholds="thresholds" :hidden="hidden" :grid="grid" :legend="legend" @select="selectScan" @visibility-change="emit('visibility-change',$event)"/>
+    </div>
     <el-empty v-else :description="profileLoading?'正在读取扫描数据':'暂无安全圆柱扫描数据'" :image-size="48"/>
    </el-collapse-item>
+   <SafetyCylinderScan v-if="reportMode&&chartPairs.length" ref="reportCylinder" report-mode :pairs="chartPairs" :pair-label="scanName" :trajectories="trajectories" :thresholds="thresholds"/>
    <el-collapse-item title="防碰井网水平投影图" name="projection">
-    <TrajectoryPlot ref="projectionChart" v-if="rows.length" class="projection-chart" aria-label="防碰井网水平投影图" :trajectories="trajectories" :hidden="hidden" :grid="grid" :legend="legend" :markers="false" :selection="selectedScan" :risk-segments="network?.risk_segments||[]" view="horizontal" @visibility-change="emit('visibility-change',$event)"/>
+    <TrajectoryPlot ref="projectionChart" v-if="rows.length||(reportMode&&trajectories.length)" class="projection-chart" aria-label="防碰井网水平投影图" :trajectories="trajectories" :hidden="hidden" :grid="grid" :legend="legend" :markers="false" :selection="selectedScan" :risk-segments="network?.risk_segments||[]" view="horizontal" @visibility-change="emit('visibility-change',$event)"/>
     <el-empty v-else description="执行防碰扫描后显示水平投影" :image-size="48" />
    </el-collapse-item>
   </el-collapse>
@@ -45,27 +49,39 @@ import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {neighborForScan} from '@/utils/neighborSelection'
 import request from '@/utils/request'
-import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
+import {ref,shallowRef,toRaw,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import SafetyCylinderScan from './SafetyCylinderScan.vue'
 import {distanceMethodNames} from '@/utils/engineeringErrorModels'
 import {provideTrajectoryLink} from '../composables/useTrajectoryLink'
 import {scanPairKey,scanSelection,nearestScanRow} from '@/utils/collisionScanGeometry'
 import {referenceFocusPoint} from '@/utils/trajectoryFocus'
-import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
+import {loadPlotly,chartPalette,plotConfig,cartesianDragButtons} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels} from '@/utils/trajectoryColors'
 import {legendVisibility} from '@/utils/trajectoryRendering'
 import {neighborCurveColor} from '@/utils/neighborCurveColors'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {createPlotScheduler} from '@/utils/plotScheduler'
 provideTrajectoryLink({reuse:true})
-const props=defineProps({reportMode:Boolean,loading:Boolean,network:Object,selection:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
+const props=defineProps({reportMode:Boolean,loading:Boolean,network:Object,selection:Object,profileCache:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
 const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
 const openSections=ref(['scan','sf','cylinder','projection'])
-const projectionChart=ref(),scanPage=ref(1),scanLimit=ref(20),sfChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
+const cylinderRegion=ref(),cylinderVisible=ref(false),active=ref(true)
+watch([cylinderRegion,()=>openSections.value.includes('cylinder'),active],([region,open,isActive],_,clean)=>{
+ if(!region||!open||!isActive){cylinderVisible.value=false;return}
+ const observer=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){cylinderVisible.value=true;observer.disconnect()}
+ },{rootMargin:'180px'})
+ observer.observe(region);clean(()=>observer.disconnect())
+},{flush:'post'})
+const projectionChart=ref(),reportCylinder=ref(),scanPage=ref(1),scanLimit=ref(20),sfChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
 const emit=defineEmits(['visibility-change','scan-select'])
 const localSelection=ref(null),selectedScan=computed(()=>props.selection===undefined?localSelection.value:props.selection)
 function selectScan(selection){if(!selection)return;const value={...selection};localSelection.value=value;emit('scan-select',value);refreshCharts()}
-function selectTableRow(row){const pair=chartPairs.value.find(p=>scanPairKey(p)===scanPairKey({...row,scan_method:row.distance_method}))||rows.value.find(p=>scanPairKey(p)===scanPairKey({...row,scan_method:row.distance_method}));if(pair)selectScan(scanSelection(pair,row))}
+function selectTableRow(row){
+ const scan_method=row.distance_method||'closest',key=scanPairKey({...row,scan_method})
+ const pair=chartPairs.value.find(p=>scanPairKey(p)===key)||rows.value.find(p=>scanPairKey(p)===scanPairKey(row))
+ if(pair)selectScan(scanSelection({...pair,scan_method},row))
+}
 
 const {configForm,wellGroupId}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
 const lengthUnit=computed(()=>unitLabel(displayUnit('length',unitPolicy.value)))
@@ -74,63 +90,109 @@ const lengthText=value=>`${fmt(length(value))} ${lengthUnit.value}`
 const rows=computed(()=>props.network?.results||props.network?.pairs||[])
 const branchPairs=computed(()=>rows.value.filter(p=>['VERIFIED_SHARED_PREFIX','UNCONFIRMED_SHARED_PREFIX'].includes(p.branch_evaluation?.status)))
 const pairKey=p=>String(p.neighbor_survey_version_id??p.neighbor_well_id??p.wellbore_id??'pair')
-const loadedPairs=ref([]),remoteRows=ref([]),remoteTotal=ref(0)
-const profileLoading=ref(false),tableLoading=ref(false)
+const loadedPairs=shallowRef([]),remoteRows=shallowRef([]),remoteTotal=ref(0)
+const profileLoading=ref(false),tableLoading=ref(false),tableError=ref('')
 const remote=computed(()=>!!props.network?.task_id&&rows.value.some(p=>!Array.isArray(p.profile)&&Array.isArray(p.profile_blocks)))
+// Metadata updates (for example the timing) do not change a stored task's profiles.
+const detailKey=computed(()=>active.value&&remote.value?`${wellGroupId.value}/${props.network.task_id}`:null)
 const scanName=pair=>`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`
-const chartPairs=computed(()=>(remote.value?loadedPairs.value:rows.value).flatMap(pair=>{const methods=[...new Set((pair.profile||[]).map(r=>r.distance_method||'closest'))];return methods.map(method=>({...pair,scan_method:method,profile:pair.profile.filter(r=>(r.distance_method||'closest')===method)}))}).filter(p=>p.profile?.length))
+const chartPairs=computed(()=>(remote.value?loadedPairs.value:rows.value).flatMap(value=>{
+ const pair=toRaw(value),methods=new Map()
+ for(const row of pair.profile||[]){
+  const method=row.distance_method||'closest'
+  if(!methods.has(method))methods.set(method,[])
+  methods.get(method).push(row)
+ }
+ return Array.from(methods,([scan_method,profile])=>({...pair,scan_method,profile}))
+}))
 function initializeSelection(pairs){const previous=selectedScan.value;if(!previous)return;const pair=pairs.find(p=>scanPairKey(p)===previous.pair_key),row=pair&&nearestScanRow(pair.profile,previous.md);if(row)selectScan(scanSelection(pair,row))}
 watch(chartPairs,initializeSelection)
-let detailRequest=0,tableRequest=0
-async function loadProfiles(){
- const current=++detailRequest;loadedPairs.value=[];profileLoading.value=false;chartError.value=''
- if(!remote.value||disposed)return
- const taskId=props.network.task_id,field=wellGroupId.value,summaries=[...rows.value],results=new Array(summaries.length);let cursor=0,failed=0
- profileLoading.value=true
- const valid=()=>current===detailRequest&&!disposed
+watch(detailKey,async(key,_,clean)=>{
+ loadedPairs.value=[];profileLoading.value=!!key;chartError.value=''
+ if(!key)return
+ const cache=props.profileCache
+ if(cache?.key===key){loadedPairs.value=cache.pairs;profileLoading.value=false;return}
+ const controller=new AbortController();clean(()=>controller.abort())
+ const {signal}=controller,[field,taskId]=key.split('/'),summaries=rows.value,results=new Array(summaries.length);let cursor=0,failed=0
  async function worker(){
-  while(valid()&&cursor<summaries.length){
-   const index=cursor++,summary=summaries[index]
-   try{const pair=await request({url:`/api/drilling/well-groups/${field}/automation/collision-profile`,params:{taskId,surveyVersionId:summary.neighbor_survey_version_id},silentError:true});if(valid())results[index]={...summary,...pair}}
-   catch{if(valid())failed++}
+  while(!signal.aborted&&cursor<summaries.length){
+   const index=cursor++,summary=toRaw(summaries[index])
+   try{
+    if(Array.isArray(summary.profile)){results[index]=summary;continue}
+    const data=await request({url:`/api/drilling/well-groups/${field}/automation/collision-profile`,params:{taskId,surveyVersionId:summary.neighbor_survey_version_id,chart:true},signal,silentError:true})
+    if(signal.aborted)continue
+    const {profile_columns:columns,profile_values:values,profile}=data
+    if(Array.isArray(columns)&&Array.isArray(values)){
+     results[index]={...summary,profile:values.map(row=>{
+      const point={};for(let i=0;i<columns.length;i++)point[columns[i]]=row[i];return point
+     })}
+    }else if(Array.isArray(profile))results[index]={...summary,...data}
+    else throw Error('防碰曲线数据无效')
+   }catch{if(!signal.aborted)failed++}
   }
  }
  await Promise.all(Array.from({length:Math.min(3,summaries.length)},worker))
- if(valid()){loadedPairs.value=results.filter(Boolean);profileLoading.value=false;if(failed)chartError.value=`${failed} 个井眼的安全系数曲线读取失败`;refreshCharts()}
-}
-async function loadScanPage(){
- const revision=++tableRequest
- if(!remote.value||disposed)return
- tableLoading.value=true
- try{const data=await request({url:`/api/drilling/well-groups/${wellGroupId.value}/automation/collision-rows`,params:{taskId:props.network.task_id,page:scanPage.value,limit:scanLimit.value},silentError:true});if(revision===tableRequest&&!disposed){remoteRows.value=data.rows.map(row=>({...row,neighbor_name:name(row)}));remoteTotal.value=data.total}}
- catch(error){if(revision===tableRequest&&!disposed)chartError.value=error.message||'防碰扫描表读取失败'}
- finally{if(revision===tableRequest)tableLoading.value=false}
-}
+ if(!signal.aborted){
+  loadedPairs.value=results.filter(Boolean);profileLoading.value=false
+  if(failed)chartError.value=`${failed} 个井眼的安全系数曲线读取失败`
+  // Reopening the same task can reuse its projected rows. Keep only one
+  // task in this workspace; exceptionally large results are not retained.
+  else if(cache&&results.reduce((n,pair)=>n+(pair.profile?.length||0),0)<=500000){cache.key=key;cache.pairs=results}
+ }
+},{immediate:true})
+watch(()=>remote.value?detailKey.value:props.network,()=>{scanPage.value=1;localSelection.value=null})
+watch([detailKey,scanPage,scanLimit],async([key,page,limit],[previous],clean)=>{
+ tableLoading.value=!!key;tableError.value='';remoteRows.value=[]
+ if(key!==previous)remoteTotal.value=0
+ if(!key)return
+ const controller=new AbortController();clean(()=>controller.abort())
+ const {signal}=controller,[field,taskId]=key.split('/')
+ try{
+  const data=await request({url:`/api/drilling/well-groups/${field}/automation/collision-rows`,params:{taskId,page,limit},signal,silentError:true})
+  if(!signal.aborted){remoteRows.value=data.rows.map(row=>({...row,neighbor_name:name(row)}));remoteTotal.value=data.total}
+ }catch(error){if(!signal.aborted)tableError.value=error.message||'防碰扫描表读取失败'}
+ finally{if(!signal.aborted)tableLoading.value=false}
+},{immediate:true})
 const fmt=(v,precision=3)=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(precision)
 const riskName=v=>riskLabels[v]||({GREEN:'安全'}[v]||v||'—')
 const riskStyle=v=>({color:riskColors[v]||riskColors.BLUE,borderColor:riskColors[v]||riskColors.BLUE})
 const name=p=>{if(p.neighbor_name)return p.neighbor_name;if(p.scope==='REFERENCE')return '正钻井眼';const n=neighborForScan(props.neighbors,p);return n?`${n.well_code||n.well_name||'邻井'} / ${n.wellbore_name||n.wellbore_code||''}`:`邻井 ${p.neighbor_well_id||''}`}
 const reportProfiles=computed(()=>(remote.value?loadedPairs.value:rows.value).map(pair=>{
- const profile=Array.isArray(pair.profile)?pair.profile:[]
- const center=profile.filter(row=>row.center_distance!=null&&Number.isFinite(Number(row.center_distance))&&Number(row.center_distance)<=Number(props.thresholds.redDistance??props.thresholds.red_distance??5))
- const sf=profile.filter(row=>(row.sf??row.operating_sf)!=null&&Number.isFinite(Number(row.sf??row.operating_sf))&&Number(row.sf??row.operating_sf)<=Number(props.thresholds.yellowSf??props.thresholds.yellow_sf??2.5))
- const selected=[...center,...sf]
- const distances=profile.filter(row=>row.center_distance!=null&&Number.isFinite(Number(row.center_distance)))
- if(!center.length&&distances.length)selected.push(distances.reduce((a,b)=>Number(b.center_distance)<Number(a.center_distance)?b:a))
- const factors=profile.filter(row=>(row.sf??row.operating_sf)!=null&&Number.isFinite(Number(row.sf??row.operating_sf)))
- if(!sf.length&&factors.length)selected.push(factors.reduce((a,b)=>Number(b.sf??b.operating_sf)<Number(a.sf??a.operating_sf)?b:a))
- const seen=new Set();return {...pair,profile:selected.filter(row=>{const key=`${row.md}|${row.neighbor_md}|${row.distance_method}`;if(seen.has(key))return false;seen.add(key);return true})}
+ const methods=new Map()
+ for(const row of pair.profile||[]){
+  const key=props.reportMode?(row.distance_method||'closest'):''
+  if(!methods.has(key))methods.set(key,[])
+  methods.get(key).push(row)
+ }
+ const centerLimit=Number(props.thresholds.redDistance??props.thresholds.red_distance??5),sfLimit=Number(props.thresholds.yellowSf??props.thresholds.yellow_sf??2.5)
+ const selected=[],seen=new Set(),add=row=>{const key=`${row.md}|${row.neighbor_md}|${row.distance_method}`;if(!seen.has(key)){seen.add(key);selected.push(row)}}
+ for(const profile of methods.values()){
+  let nearest=null,lowest=null
+  const centers=[],factors=[]
+  for(const row of profile){
+   const distance=row.center_distance,sf=row.sf??row.operating_sf
+   if(distance!=null&&Number.isFinite(Number(distance))){if(distance<=centerLimit)centers.push(row);if(!nearest||Number(distance)<Number(nearest.center_distance))nearest=row}
+   if(sf!=null&&Number.isFinite(Number(sf))){if(sf<=sfLimit)factors.push(row);if(!lowest||Number(sf)<Number(lowest.sf??lowest.operating_sf))lowest=row}
+  }
+  for(const row of centers)add(row)
+  for(const row of factors)add(row)
+  if(!centers.length&&nearest)add(nearest)
+  if(!factors.length&&lowest)add(lowest)
+ }
+ return {...pair,profile:selected}
 }))
 async function reportSnapshot(){
  await nextTick();await renderer.whenIdle();await projectionChart.value?.whenRendered?.()
  if(profileLoading.value||chartError.value)throw Error(chartError.value||'防碰曲线尚未读取完成')
- P=P||await loadPlotly()
- const empty={data:[],layout:{showlegend:false,paper_bgcolor:'white',plot_bgcolor:'white',xaxis:{visible:false},yaxis:{visible:false},annotations:[{text:'暂无安全系数曲线',xref:'paper',yref:'paper',x:.5,y:.5,showarrow:false,font:{size:20,color:'#606266'}}]}}
- const images={sf:await collisionReportImage(P,sfChart.value?._fullLayout?sfChart.value:empty),horizontal:await projectionChart.value.imageData('png',{collisionReport:true})}
+ const images={}
+ if(sfChart.value?._fullLayout&&sfTraces.value.some(trace=>trace.y.some(Number.isFinite)))images.sf=await collisionReportImage(P,sfChart.value)
+ const cylinder=await reportCylinder.value?.imageData()
+ if(cylinder)images.cylinder=cylinder
+ if(projectionChart.value&&props.trajectories.some(track=>track.points?.length))images.horizontal=await projectionChart.value.imageData('png',{collisionReport:true})
  const scan_rows=reportProfiles.value.flatMap(pair=>pair.profile.map(row=>({md:row.md,neighbor_md:row.neighbor_md,center_distance:row.center_distance,sf:row.sf??row.operating_sf,risk_level:row.risk_level,distance_method:row.distance_method,neighbor_name:name(pair)})))
  return {report_images:images,report_length_unit:lengthUnit.value,report_column_units:Object.fromEntries(['md','neighbor_md','center_distance'].map(key=>[key,unitLabel(displayUnit(key,unitPolicy.value))])),report_scan_rows:scan_rows.map(row=>({...row,...Object.fromEntries(['md','neighbor_md','center_distance'].map(key=>[key,row[key]==null?null:displayQuantity(Number(row[key]),key,unitPolicy.value)]))}))}
 }
-defineExpose({reportSnapshot,reportReady:()=>!profileLoading.value&&!chartError.value&&chartPairs.value.length>0})
+defineExpose({reportSnapshot})
 const filteredScanTotal=computed(()=>remote.value?remoteTotal.value:reportProfiles.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))
 // Slice profiles before creating table rows: a full-field scan can contain
 // hundreds of thousands of points, but only one page belongs in the DOM.
@@ -141,29 +203,43 @@ const scanRows=computed(()=>{
  return result
 })
 function focusProfile(){
- const target=referenceFocusPoint(props.trajectories),el=sfChart.value,profile=chartPairs.value.flatMap(pair=>pair.profile||[])
- if(!P||!target||!el?._fullLayout||!profile.length)return
- const local=profile.filter(r=>Math.abs(r.md-target.md)<=50)
- if(!local.length)return
- const values=local.map(r=>Number(r.sf??r.operating_sf)).filter(Number.isFinite)
- if(!values.length)return
- const lo=Math.min(...values),hi=Math.max(...values),pad=Math.max(.1,(hi-lo)*.1)
+ const target=referenceFocusPoint(props.trajectories),el=sfChart.value
+ if(!P||!target||!el?._fullLayout)return
+ let lo=Infinity,hi=-Infinity
+ for(const {profile} of chartPairs.value)for(const row of profile){
+  const value=row.sf??row.operating_sf
+  if(Math.abs(row.md-target.md)>50||value==null||!Number.isFinite(Number(value)))continue
+  lo=Math.min(lo,Number(value));hi=Math.max(hi,Number(value))
+ }
+ if(!Number.isFinite(lo))return
+ const pad=Math.max(.1,(hi-lo)*.1)
  P.relayout(el,{'xaxis.range':[length(target.md-50),length(target.md+50)],'yaxis.range':[Math.max(0,lo-pad),hi+pad]})
 }
+const sfTraces=computed(()=>{
+ const tracks=new Map(props.trajectories.map(t=>[String(t.survey_version_id),t]))
+ return chartPairs.value.map((pair,index)=>{
+   const profile=pair.profile||[],track=tracks.get(String(pair.neighbor_survey_version_id))
+   return {visible:track&&props.hidden.includes(String(track.id))?'legendonly':true,x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`,uid:scanPairKey(pair),type:'scatter',mode:profile.length===1?'lines+markers':'lines',line:{color:neighborCurveColor(index),width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance)]),hovertemplate:`测深 %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井测深 %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra>%{fullData.name}</extra>`}
+  })
+})
+let sfRenderState
 async function renderCharts(){
  const pairs=chartPairs.value,sfTarget=sfChart.value,current=revision;if(!pairs.length||!sfTarget)return
  const valid=()=>!disposed&&current===revision&&sfTarget.isConnected
  try{P=P||await loadPlotly();if(!valid())return;const palette=chartPalette()
   const shapes=[]
   for(const {value,color} of thresholdEntries.value)shapes.push({type:'line',x0:0,x1:1,xref:'paper',y0:Number(value),y1:Number(value),line:{color,dash:'dash',width:1}})
-  if(selectedScan.value)shapes.push({type:'line',xref:'x',yref:'paper',x0:length(selectedScan.value.md),x1:length(selectedScan.value.md),y0:0,y1:1,line:{color:'#0d9488',dash:'dot',width:2}})
-  const sfTraces=pairs.map((pair,index)=>{
-   const profile=pair.profile||[],track=props.trajectories.find(t=>String(t.survey_version_id)===String(pair.neighbor_survey_version_id))
-   return {visible:track&&props.hidden.includes(String(track.id))?'legendonly':true,x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`,uid:scanPairKey(pair),type:'scatter',mode:profile.length===1?'lines+markers':'lines',line:{color:neighborCurveColor(index),width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level,scanPairKey(pair),r.md]),hovertemplate:`测深 %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井测深 %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra>%{fullData.name}</extra>`}
-  })
-  await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`测深（${lengthUnit.value}）`,standoff:14},automargin:true,showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数',standoff:12},automargin:true,showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h',y:-.25,yanchor:'top',itemclick:'toggle',itemdoubleclick:'toggleothers'},uirevision:`${props.network?.task_id||'collision'}-${lengthUnit.value}`,margin:{l:65,r:25,t:20,b:110}},{...plotConfig,modeBarButtons:[['toImage'],['zoom2d','pan2d','zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
-  if(!valid()){P.purge(sfTarget);return}
-  sfTarget.removeAllListeners?.('plotly_click');sfTarget.on('plotly_click',event=>{const data=event.points?.[0]?.customdata,pair=pairs.find(p=>scanPairKey(p)===data?.[3]);if(pair){const row=nearestScanRow(pair.profile,data[4]);selectScan(scanSelection(pair,row))}})
+  const md=selectedScan.value?.md
+  if(md!=null)shapes.push({type:'line',xref:'x',yref:'paper',x0:length(md),x1:length(md),y0:0,y1:1,line:{color:'#0d9488',dash:'dot',width:2}})
+  const traces=sfTraces.value,options=[sfTarget,traces,props.grid,props.legend,thresholdEntries.value,palette.background,palette.text,palette.border,props.network?.task_id,lengthUnit.value]
+  if(sfRenderState?.options.every((value,index)=>value===options[index])&&sfTarget._fullLayout){
+   if(sfRenderState.md!==md){await P.relayout(sfTarget,{shapes});sfRenderState.md=md}
+   return
+  }
+  await P.react(sfTarget,traces,{dragmode:sfTarget.layout?.dragmode??false,paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`测深（${lengthUnit.value}）`,standoff:14},automargin:true,showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数',standoff:12},automargin:true,showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h',y:-.25,yanchor:'top',itemclick:'toggle',itemdoubleclick:'toggleothers'},uirevision:`${props.network?.task_id||'collision'}-${lengthUnit.value}`,margin:{l:65,r:25,t:20,b:110}},{...plotConfig,modeBarButtons:[['toImage'],[...cartesianDragButtons(P),'zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
+  if(!valid()){if(sfTarget._fullLayout)P.purge(sfTarget);return}
+  sfRenderState={options,md}
+  sfTarget.removeAllListeners?.('plotly_click');sfTarget.on('plotly_click',event=>{const point=event.points?.[0],pair=pairs[point?.curveNumber];if(pair)selectScan(scanSelection(pair,pair.profile[point.pointNumber]))})
 
   sfTarget.removeAllListeners?.('plotly_legendclick');sfTarget.removeAllListeners?.('plotly_legenddoubleclick')
   const toggle=(event,isolate)=>{const pair=pairs[event.curveNumber],track=props.trajectories.find(t=>String(t.survey_version_id)===String(pair?.neighbor_survey_version_id));if(!track)return;const ids=[String(track.id)];if(isolate)for(const t of props.trajectories)if(t.kind!=='NEIGHBOR')ids.push(String(t.id));emit('visibility-change',legendVisibility(props.hidden,ids,isolate,props.trajectories.map(t=>String(t.id))));return false}
@@ -175,17 +251,16 @@ async function renderCharts(){
 }
 const renderer=createPlotScheduler(async()=>{await nextTick();if(!disposed)await renderCharts()},{onError:e=>{chartError.value='防碰图形加载失败：'+e.message}})
 function refreshCharts(){renderer.request()}
-watch(()=>props.network,()=>{scanPage.value=1;localSelection.value=null;loadProfiles();refreshCharts()},{immediate:true})
-watch([()=>props.network?.task_id,scanPage,scanLimit],loadScanPage,{immediate:true})
 watch([chartPairs,()=>props.trajectories,()=>props.hidden,()=>props.grid,()=>props.legend,()=>props.thresholds],refreshCharts)
 watch(()=>props.selection,refreshCharts)
 watch(unitPolicy,refreshCharts,{deep:true})
+watch(sfChart,(target,previous)=>{if(previous&&previous!==target){sfRenderState=undefined;resizeObserver?.disconnect();if(previous._fullLayout)P?.purge(previous)}},{flush:'post'})
 onMounted(()=>{initializeSelection(chartPairs.value);refreshCharts()})
-function releaseCharts(){disposed=true;revision++;detailRequest++;tableRequest++;loadedPairs.value=[];remoteRows.value=[];resizeObserver?.disconnect();if(P){if(sfChart.value?._fullLayout)P.purge(sfChart.value);}}
-onActivated(()=>{disposed=false;loadProfiles();loadScanPage();refreshCharts()})
+function releaseCharts(){disposed=true;active.value=false;cylinderVisible.value=false;sfRenderState=undefined;revision++;resizeObserver?.disconnect();if(sfChart.value?._fullLayout)P?.purge(sfChart.value)}
+onActivated(()=>{disposed=false;active.value=true;refreshCharts()})
 onDeactivated(releaseCharts)
 onBeforeUnmount(()=>{renderer.dispose();releaseCharts()})
 </script>
 <style scoped>
-.collision-results :deep(.selected-scan-row){--el-table-tr-bg-color:var(--el-color-primary-light-9)}.collision-results{min-width:0;max-width:100%;width:100%}.threshold-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;padding:4px 0}.threshold-legend span{display:inline-flex;align-items:center;gap:6px}.threshold-legend i{width:24px;border-top:2px dashed}.collision-results :deep(.el-table .cell){overflow-wrap:anywhere;white-space:normal}.collision-results :deep(.pagination-container){height:auto;min-height:42px;overflow-x:auto}.chart-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--el-text-color-secondary)}.curve-chart{height:420px;min-width:0}.projection-chart{height:320px;min-width:0}.el-collapse{margin-top:12px}.el-select{max-width:100%}
+.collision-results :deep(.selected-scan-row){--el-table-tr-bg-color:var(--el-color-primary-light-9)}.collision-results{min-width:0;max-width:100%;width:100%}.threshold-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;padding:4px 0}.threshold-legend span{display:inline-flex;align-items:center;gap:6px}.threshold-legend i{width:24px;border-top:2px dashed}.collision-results :deep(.el-table .cell){overflow-wrap:anywhere;white-space:normal}.collision-results :deep(.pagination-container){height:auto;min-height:42px;overflow-x:auto}.chart-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--el-text-color-secondary)}.cylinder-placeholder{min-height:500px}.curve-chart{height:420px;min-width:0}.projection-chart{height:320px;min-width:0}.el-collapse{margin-top:12px}.el-select{max-width:100%}
 </style>
