@@ -1,0 +1,151 @@
+{
+  "scope": "realtime-drilling-engineering-system report only",
+  "before_sha256": "0408b3ab12d4a60dca696b45766cc317777cb0451d2493a48a1ac1a299b0144c",
+  "after_sha256": "5a49bc2a36b3c63e1c6e3ecd4145829e7a80b22c44b59076a2f3b9091ed3cb33",
+  "statistics": [
+    {
+      "scene": "增斜",
+      "feasible": true,
+      "count": 10,
+      "optimization_recorded": 10,
+      "optimization_pass": 10,
+      "total_pass": 10,
+      "total_over10_cases": [],
+      "mean_optimization_seconds": 0.2890305207991332,
+      "mean_total_seconds": 5.024172612600523
+    },
+    {
+      "scene": "降斜",
+      "feasible": true,
+      "count": 9,
+      "optimization_recorded": 9,
+      "optimization_pass": 9,
+      "total_pass": 9,
+      "total_over10_cases": [],
+      "mean_optimization_seconds": 0.20443093988675778,
+      "mean_total_seconds": 5.009145870558212
+    },
+    {
+      "scene": "降斜",
+      "feasible": false,
+      "count": 1,
+      "optimization_recorded": 0,
+      "optimization_pass": 0,
+      "total_pass": 0,
+      "total_over10_cases": [
+        "G-17"
+      ],
+      "mean_optimization_seconds": null,
+      "mean_total_seconds": 14.013645250000993
+    },
+    {
+      "scene": "扭方位",
+      "feasible": true,
+      "count": 10,
+      "optimization_recorded": 10,
+      "optimization_pass": 10,
+      "total_pass": 10,
+      "total_over10_cases": [],
+      "mean_optimization_seconds": 0.14952067920166884,
+      "mean_total_seconds": 5.551292895699589
+    },
+    {
+      "scene": "稳斜微调",
+      "feasible": true,
+      "count": 10,
+      "optimization_recorded": 10,
+      "optimization_pass": 10,
+      "total_pass": 9,
+      "total_over10_cases": [
+        "G-37"
+      ],
+      "mean_optimization_seconds": 0.5680675123010588,
+      "mean_total_seconds": 6.349004141700425
+    },
+    {
+      "scene": "绕障",
+      "feasible": true,
+      "count": 10,
+      "optimization_recorded": 10,
+      "optimization_pass": 10,
+      "total_pass": 9,
+      "total_over10_cases": [
+        "G-43"
+      ],
+      "mean_optimization_seconds": 0.33447452489926943,
+      "mean_total_seconds": 3.898246391700377
+    },
+    {
+      "scene": "合计",
+      "feasible": true,
+      "count": 49,
+      "optimization_recorded": 49,
+      "optimization_pass": 49,
+      "total_pass": 47,
+      "total_over10_cases": [
+        "G-37",
+        "G-43"
+      ],
+      "mean_optimization_seconds": 0.31124103736718617,
+      "mean_total_seconds": 5.169581086776184
+    },
+    {
+      "scene": "合计",
+      "feasible": false,
+      "count": 1,
+      "optimization_recorded": 0,
+      "optimization_pass": 0,
+      "total_pass": 0,
+      "total_over10_cases": [
+        "G-17"
+      ],
+      "mean_optimization_seconds": null,
+      "mean_total_seconds": 14.013645250000993
+    }
+  ],
+  "changed_package_parts": [
+    "word/document.xml"
+  ],
+  "formatting_preserved_except_authorized_row_expansion": true,
+  "engineering_and_sf_statistics_unchanged": true,
+  "headings_images_equations_headers_footers_unchanged": "Existing items preserved; six native inline equations added to define timing formula symbols.",
+  "code_database_and_experimental_data_modified": false,
+  "formula_symbol_definitions_added": [
+    "n_c",
+    "b_i=1",
+    "I",
+    "T_i",
+    "P_f",
+    "P_10"
+  ],
+  "structural_checks": {
+    "original_package_parts_preserved": true,
+    "original_tables_other_than_timing_preserved": true,
+    "existing_equations_preserved": true,
+    "added_native_inline_equations": 6,
+    "styles_and_outline_levels_preserved": true,
+    "original_cover_and_prediction_sections_preserved": true,
+    "stale_mixed_timing_statistics_removed": true
+  },
+  "visual_review": {
+    "all_pages_reviewed_in_overviews": true,
+    "full_size_modified_pages": [
+      94,
+      95,
+      101,
+      102,
+      145,
+      230,
+      231,
+      232,
+      233
+    ],
+    "final_render_rechecked_pages": "95–130; all remaining final page images are identical to the reviewed first render",
+    "new_clipping_overlap_or_missing_formula_symbols": false
+  },
+  "regression_scope": "DOCX package, original formatting and equations, engineering/SF statistics, case numbering, grouped timing counts and rendered pagination verified; application code and database untouched, application runtime tests not run.",
+  "render": {
+    "directory": "outputs/report-feasibility-timing-20261215/final-render",
+    "pages": 233
+  }
+}
