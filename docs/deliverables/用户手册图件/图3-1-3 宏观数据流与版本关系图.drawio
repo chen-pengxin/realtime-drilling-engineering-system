@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="3-1-3" name="图3-1-3 宏观数据流与版本关系图">
+    <mxGraphModel dx="1440" dy="680" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="680" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="边界和辅助线" parent="0" />
+        <mxCell id="3" value="节点和连线" parent="0" />
+        <mxCell id="4" value="图中文字" parent="0" />
+        <mxCell id="5" value="原始输入&lt;br&gt;区块、井、井眼&lt;br&gt;测斜与设计资料" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=35;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="30" y="35" width="390" height="168" />
+        </mxCell>
+        <mxCell id="6" value="中间数据&lt;br&gt;标准化测站及坐标&lt;br&gt;井眼ID、轨迹版本ID" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=35;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="525" y="35" width="390" height="168" />
+        </mxCell>
+        <mxCell id="7" value="方法计算&lt;br&gt;所用轨迹与模型版本&lt;br&gt;任务ID" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=35;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="1020" y="35" width="390" height="168" />
+        </mxCell>
+        <mxCell id="8" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=1.0;exitY=0.4880952380952381;exitPerimeter=0;entryX=0.0;entryY=0.4880952380952381;entryPerimeter=0;" source="5" target="6">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="9" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=1.0;exitY=0.4880952380952381;exitPerimeter=0;entryX=0.0;entryY=0.4880952380952381;entryPerimeter=0;" source="6" target="7">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="10" value="输出成果&lt;br&gt;防碰评价、预测姿态&lt;br&gt;规划轨迹、报表" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=35;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="1020" y="295" width="390" height="159" />
+        </mxCell>
+        <mxCell id="11" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" source="7" target="10">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="12" value="历史版本保留&lt;br&gt;原版本、原任务、原成果" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=35;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="30" y="520" width="610" height="126" />
+        </mxCell>
+        <mxCell id="13" value="当前任务使用所选有效版本&lt;br&gt;按任务ID查阅对应成果" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=35;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="800" y="520" width="610" height="126" />
+        </mxCell>
+        <mxCell id="14" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.680327868852459;entryY=0.0;entryPerimeter=0;" source="10" target="13">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="15" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.21794871794871795;exitY=1.0;exitPerimeter=0;entryX=0.5245901639344263;entryY=0.0;entryPerimeter=0;" source="10" target="12">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1105" y="493" />
+              <mxPoint x="350" y="493" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="3-1-2" name="图3-1-2 系统功能组成图">
+    <mxGraphModel dx="1440" dy="488" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="488" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="边界和辅助线" parent="0" />
+        <mxCell id="3" value="节点和连线" parent="0" />
+        <mxCell id="4" value="图中文字" parent="0" />
+        <mxCell id="5" value="密集井网防碰&lt;br&gt;等级评价方法" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=38;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="38" y="25" width="424" height="117" />
+        </mxCell>
+        <mxCell id="6" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.5;exitY=1.0;exitPerimeter=0;" source="5">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="targetPoint" x="250" y="234" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" value="井眼轨迹&lt;br&gt;预测方法" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=38;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="508" y="25" width="424" height="117" />
+        </mxCell>
+        <mxCell id="8" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.5;exitY=1.0;exitPerimeter=0;" source="7">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="targetPoint" x="720" y="234" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" value="井眼轨迹&lt;br&gt;规划方法" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=38;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="978" y="25" width="424" height="117" />
+        </mxCell>
+        <mxCell id="10" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.5;exitY=1.0;exitPerimeter=0;" source="9">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="targetPoint" x="1190" y="234" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" value="公共支撑&lt;br&gt;数据接入与解析、用户与权限、任务管理&lt;br&gt;工程参数与模型版本、报警与日志审计" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=40;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="38" y="234" width="1364" height="222" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="3-1-1" name="图3-1-1 系统总体逻辑架构图">
+    <mxGraphModel dx="1440" dy="722" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="722" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="边界和辅助线" parent="0" />
+        <mxCell id="3" value="节点和连线" parent="0" />
+        <mxCell id="4" value="图中文字" parent="0" />
+        <mxCell id="5" value="表示层  浏览器与前端静态页面" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=37;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="110" y="20" width="920" height="95" />
+        </mxCell>
+        <mxCell id="6" value="业务服务层  Java业务服务&lt;br&gt;身份权限、数据接入、任务与工程参数" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=37;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="110" y="200" width="920" height="133" />
+        </mxCell>
+        <mxCell id="7" value="算法内核层  独立算法服务&lt;br&gt;防碰评价、姿态预测、规划求解" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=35;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="110" y="425" width="600" height="133" />
+        </mxCell>
+        <mxCell id="8" value="数据持久层&lt;br&gt;MySQL业务数据与文件存储" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=35;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="810" y="425" width="520" height="133" />
+        </mxCell>
+        <mxCell id="9" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.3858695652173913;exitY=1.0;exitPerimeter=0;entryX=0.3858695652173913;entryY=0.0;entryPerimeter=0;" source="5" target="6">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="10" value="HTTP请求" parent="4" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontFamily=Hiragino Sans GB;fontSize=31;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="270.0" y="133.3" width="150.0" height="43.39999999999998" />
+        </mxCell>
+        <mxCell id="11" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.6521739130434783;exitY=0.0;exitPerimeter=0;entryX=0.6521739130434783;entryY=1.0;entryPerimeter=0;" source="6" target="5">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="12" value="响应与状态" parent="4" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontFamily=Hiragino Sans GB;fontSize=31;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="746.5" y="133.3" width="165.0" height="43.39999999999998" />
+        </mxCell>
+        <mxCell id="13" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.21195652173913043;exitY=1.0;exitPerimeter=0;entryX=0.325;entryY=0.0;entryPerimeter=0;" source="6" target="7">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="14" value="HTTP调用" parent="4" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontFamily=Hiragino Sans GB;fontSize=30;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="144.5" y="353.0" width="145.0" height="42.0" />
+        </mxCell>
+        <mxCell id="15" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.725;exitY=0.0;exitPerimeter=0;entryX=0.47282608695652173;entryY=1.0;entryPerimeter=0;" source="7" target="6">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="16" value="计算结果" parent="4" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontFamily=Hiragino Sans GB;fontSize=30;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="583.0" y="353.0" width="130.0" height="42.0" />
+        </mxCell>
+        <mxCell id="17" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.9130434782608695;exitY=1.0;exitPerimeter=0;entryX=0.2692307692307692;entryY=0.0;entryPerimeter=0;" source="6" target="8">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="18" value="JDBC与文件访问" parent="4" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontFamily=Hiragino Sans GB;fontSize=30;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="964.5" y="352.0" width="235.0" height="42.0" />
+        </mxCell>
+        <mxCell id="19" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=0.5192307692307693;exitY=1.0;exitPerimeter=0;entryX=0.5083333333333333;entryY=1.0;entryPerimeter=0;" source="8" target="7">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1080" y="622" />
+              <mxPoint x="415" y="622" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="预测运行环境按版本读取模型权重" parent="4" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontFamily=Hiragino Sans GB;fontSize=31;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="512.5" y="636.3" width="475.0" height="43.40000000000009" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

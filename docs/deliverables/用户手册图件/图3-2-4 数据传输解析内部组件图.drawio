@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="3-2-4" name="图3-2-4 数据传输解析内部组件图">
+    <mxGraphModel dx="1440" dy="222" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="222" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="边界和辅助线" parent="0" />
+        <mxCell id="3" value="节点和连线" parent="0" />
+        <mxCell id="4" value="图中文字" parent="0" />
+        <mxCell id="5" value="格式识别与映射&lt;br&gt;提取测斜字段" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=33;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="12" y="40" width="331" height="141" />
+        </mxCell>
+        <mxCell id="6" value="质量检查&lt;br&gt;重复与冲突检查" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=33;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="373" y="40" width="331" height="141" />
+        </mxCell>
+        <mxCell id="7" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=1.0;exitY=0.49645390070921985;exitPerimeter=0;entryX=0.0;entryY=0.49645390070921985;entryPerimeter=0;" source="5" target="6">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="8" value="单位与坐标归一&lt;br&gt;统一井间基准" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=33;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="734" y="40" width="331" height="141" />
+        </mxCell>
+        <mxCell id="9" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=1.0;exitY=0.49645390070921985;exitPerimeter=0;entryX=0.0;entryY=0.49645390070921985;entryPerimeter=0;" source="6" target="8">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="10" value="版本登记&lt;br&gt;保存来源与测站" parent="3" vertex="1" style="shape=rectangle;rounded=0;whiteSpace=nowrap;strokeColor=#454545;strokeWidth=3;fillColor=#f1f1f1;fontFamily=Hiragino Sans GB;fontSize=33;fontColor=#1e1e1e;align=center;verticalAlign=middle;spacing=0;html=1;">
+          <mxGeometry as="geometry" x="1095" y="40" width="331" height="141" />
+        </mxCell>
+        <mxCell id="11" value="" parent="3" edge="1" style="edgeStyle=segmentEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;startArrow=none;strokeColor=#454545;strokeWidth=4;endArrow=block;endFill=1;endSize=7;dashed=0;dashPattern=3 3;exitX=1.0;exitY=0.49645390070921985;exitPerimeter=0;entryX=0.0;entryY=0.49645390070921985;entryPerimeter=0;" source="8" target="10">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
