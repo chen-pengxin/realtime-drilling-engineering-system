@@ -15,6 +15,8 @@ const candidate = (id,included) => ({...group,wellbore_id:id,well_id:id,well_nam
 const initial = [candidate(2,true),candidate(3,false)]
 let links = structuredClone(initial), config = structuredClone(defaults), configRevision = 1
 const choices = new Map(), writes = [], errors = [], unexpected = []
+const neighborReads = new Map()
+let designOnly=false, activePlots=0, maxPlots=0, failPlot=false, latestFailures=0, ensureCalls=0, collisionScan
 let rejectNextSave = true, solvePayload, assessmentPayload, configPayload, savedPoint, evaluationState='NO_NEIGHBORS'
 const draft = {wellboreId:1,surveyVersionId:10,designSurveyVersionId:11,sceneContext:'1:10:11',planningDefaultsRevision:999,
   scene_mode:'DEVIATION',sceneDrafts:{DEVIATION:{form:{},segmentConstraints:[],constraintMode:'GLOBAL',mode:'arc-straight',arc:'minimum_curvature',count:3,neighbors:[{id:2,included:true,version:12},{id:3,included:false,version:13}]}}}
@@ -54,7 +56,7 @@ await router.isReady();app.mount('#app');
     await page.route('**/dev-api/**',async route=>{
       const request=route.request(),url=new URL(request.url()),endpoint=url.pathname.replace('/dev-api',''),method=request.method()
       let body
-      if(endpoint.endsWith('/registry/wellbores'))body=[bore]
+      if(endpoint.endsWith('/registry/wellbores'))body=[designOnly?{...bore,actual_version_id:null}:bore]
       else if(endpoint==='/api/drilling/well-groups')body=[group]
       else if(endpoint.endsWith('/engine/catalog'))body={algorithms:['SLSQP'],trajectory_modes:['arc','arc-straight','straight-arc'],segment_counts:[1,2,3,4,5],models:[]}
       else if(endpoint.endsWith('/engineering-config/current'))body={engineering_config_version:configRevision,algorithm_defaults_json:JSON.stringify(config),coordinate_system:'LOCAL_ENU',north_reference:'GRID_NORTH',length_unit:'m',angle_unit:'deg',tvd_positive:'D'}
@@ -64,6 +66,7 @@ await router.isReady();app.mount('#app');
           const patch=configPayload.algorithmDefaultsPatch
           if(patch.planning)config.planning.scenarios={...config.planning.scenarios,...patch.planning.scenarios}
           if(patch.prediction)Object.assign(config.prediction,patch.prediction)
+          if(patch.automation)Object.assign(config.automation,patch.automation)
           configRevision++
           body={code:200}
         }else body=[]
@@ -88,9 +91,19 @@ await router.isReady();app.mount('#app');
           body={code:200}
         }else body=links
       }
-      else if(endpoint.endsWith('/wellbores/1/versions'))body=[{survey_version_id:url.searchParams.get('kind')==='DESIGN'?11:10,version_no:1,is_active:1,quality_status:'READY'}]
+      else if(endpoint.endsWith('/wellbores/1/versions')){
+        const isDesign=url.searchParams.get('kind')==='DESIGN'
+        body=designOnly&&!isDesign?[]:[{survey_version_id:isDesign?11:10,version_no:1,is_active:1,quality_status:'READY'}]
+      }
       else if(/\/versions\/\d+$/.test(endpoint)){
         const id=Number(endpoint.split('/').at(-1))
+        if(designOnly&&id>11){
+          activePlots++;maxPlots=Math.max(activePlots,maxPlots)
+          const reads=(neighborReads.get(id)||0)+1;neighborReads.set(id,reads)
+          await new Promise(resolve=>setTimeout(resolve,40));activePlots--
+          if(id===12&&reads===1)return route.fulfill({status:503,json:{msg:'当前计算资源已满，请稍后重试'}})
+          if(id===12&&failPlot)return route.fulfill({status:422,json:{msg:'测试轨迹不可读'}})
+        }
         body={wellbore_id:id<12?1:id-10,well_id:id<12?1:id-10,survey_version_id:id,quality_status:'READY',trajectory_kind:id===11?'DESIGN':'ACTUAL',version_no:1,
           stations:id===11?[{md:0,north:0,east:0,tvd:0,inclination:10,azimuth:0},
             {md:10,north:0,east:0,tvd:10,inclination:10,azimuth:0},{md:30,north:0,east:0,tvd:30,inclination:10,azimuth:0},
@@ -100,7 +113,16 @@ await router.isReady();app.mount('#app');
       }
       else if(endpoint.endsWith('/trajectory-plan/assess')){assessmentPayload=request.postDataJSON();body={scene_audit:{scene:'DEVIATION',requires_adjustment:true}}}
       else if(endpoint.endsWith('/trajectory-plan/solve')){solvePayload=request.postDataJSON();body={status:'NOT_REQUIRED'}}
-      else if(endpoint.endsWith('/automation/latest'))body={survey_version_id:10,evaluation_state:evaluationState,network_is_current:false,network:{evaluation_state:evaluationState,input_is_current:false,failed_pairs:[{reason:'试验井对计算失败'}]}}
+      else if(endpoint.endsWith('/automation/latest')){
+        if(designOnly){
+          assert.equal(url.searchParams.get('includePredicted'),'false')
+          if(latestFailures===2){latestFailures--;return route.fulfill({status:500,contentType:'text/plain',body:''})}
+          if(latestFailures===1){latestFailures--;return route.abort('failed')}
+          body={survey_version_id:11,evaluation_state:'NOT_SCHEDULED',jobs:[{stage:'PREPARE',status:'WAITING_INPUT',error_message:'测试缺少实钻数据'}]}
+        }else body={survey_version_id:10,evaluation_state:evaluationState,network_is_current:false,network:{evaluation_state:evaluationState,input_is_current:false,failed_pairs:[{reason:'试验井对计算失败'}]}}
+      }
+      else if(endpoint.endsWith('/automation/ensure-collision')){ensureCalls++;body={status:'QUEUED'}}
+      else if(endpoint.endsWith('/anti-collision/network-scan')){collisionScan=request.postDataJSON();body={status:'COMPLETED',neighbor_count:55,task_id:42,reference_survey_version_id:11,results:[]}}
       else if(endpoint.endsWith('/anti-collision/alarms'))body=[]
       else if(endpoint.endsWith('/alerts/processing'))body={}
       else if(endpoint.endsWith('/engineering-data'))body={}
@@ -206,8 +228,64 @@ await router.isReady();app.mount('#app');
     await goto('/config?tab=4');await globalTraining.waitFor()
     await page.waitForFunction(()=>[...document.querySelectorAll('#automationPrediction input')].some(input=>input.value==='12001'))
     assert.equal(await samples.inputValue(),'12001')
+    const alarm=page.locator('#automationAlarm')
+    await alarm.locator('summary').click()
+    const actions=alarm.locator('.alarm-actions'),level=name=>actions.getByText(name,{exact:true})
+    const message=actions.getByRole('textbox',{name:'当前测点提醒内容'})
+    const sound=actions.getByRole('switch',{name:'当前测点声音提醒'})
+    await level('黄色').click()
+    assert.equal(await actions.locator('.el-table__body tbody tr').count(),await alarm.locator('.alarm-position-options input:checked').count())
+    await message.fill('黄色报警测试内容')
+    await level('红色').click()
+    assert.equal(await message.inputValue(),'')
+    await message.fill('红色报警测试内容')
+    await sound.locator('..').locator('.el-switch__core').click()
+    await alarm.getByText('黄色及以上',{exact:true}).filter({visible:true}).click();await page.getByRole('option',{name:'橙色及以上',exact:true}).click()
+    assert.equal(await level('黄色').count(),0)
+    await page.getByRole('button',{name:'保存当前栏目',exact:true}).click()
+    await page.getByText('工程统一参数 v4',{exact:true}).waitFor()
+    assert.equal(config.automation.alarmMinimumLevel,'ORANGE')
+    const rule=level=>config.automation.alarmRules.find(row=>row.position==='MEASURED'&&row.level===level)
+    assert.equal(rule('YELLOW').message,'黄色报警测试内容')
+    assert.equal(rule('RED').message,'红色报警测试内容');assert.equal(rule('RED').sound,false)
+    await goto('/config?tab=4')
+    await alarm.locator('summary').click();await level('红色').click()
+    assert.equal(await message.inputValue(),'红色报警测试内容')
+    assert.equal(await sound.getAttribute('aria-checked'),'false')
+
+    designOnly=true;latestFailures=2
+    links=Array.from({length:55},(_,i)=>candidate(i+2,true))
+    await goto('/collision');await summary('已选 55 / 55')
+    await page.getByText('设计轨迹（钻前防碰）',{exact:true}).waitFor()
+    await page.getByText(/^最近更新 /).waitFor({state:'attached'})
+    assert.equal(neighborReads.size,55);assert.equal(neighborReads.get(12),2)
+    assert.ok(maxPlots<=4,`peak neighbor requests: ${maxPlots}`)
+    assert.equal(ensureCalls,0)
+    assert.equal(await page.locator('.drilling-content > .el-alert').count(),0)
+    assert.equal(await page.getByText(/测试缺少实钻数据|后端接口连接异常/).count(),0)
+    await page.getByRole('button',{name:'视图设置',exact:true}).click()
+    assert.equal(await page.locator('.trajectory-visibility').getByText('邻井实钻轨迹 · v1',{exact:true}).count(),55)
+    await page.getByText('防碰详情',{exact:true}).click()
+    const scan=page.getByRole('button',{name:'执行防碰扫描',exact:true})
+    await scan.click();await page.getByText('防碰扫描完成',{exact:true}).waitFor()
+    assert.equal(collisionScan.reference_survey_version_id,11);assert.equal(collisionScan.neighbors.length,55)
+
+    failPlot=true;await goto('/collision')
+    await page.getByText('1 个邻井的轨迹读取失败，请刷新重试',{exact:true}).waitFor()
+    await page.getByText(/^最近更新 /).waitFor({state:'attached'})
+    assert.equal(await page.locator('.drilling-content > .el-alert').count(),1)
+    assert.equal(await page.locator('.el-message--error').count(),0)
+    failPlot=false
+    await page.getByRole('button',{name:'刷新版本与来源'}).click()
+    await page.getByText(/^最近更新 /).waitFor({state:'attached'})
+    assert.equal(await page.locator('.drilling-content > .el-alert').count(),0)
+
+    designOnly=false;links=structuredClone(initial);evaluationState='NOT_SCHEDULED'
+    await goto('/collision');await page.getByText('实钻轨迹',{exact:true}).last().waitFor()
+    await page.getByText(/^最近更新 /).waitFor({state:'attached'})
+    assert.equal(ensureCalls,1)
     assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[])
-    console.log('PASS: neighbor swap, failed save and retry, cross-page reads, clear, automatic reset, task and engineering defaults reload, invalid range, forward design point and stale draft, empty neighbor and real failure states, global training save/reload (disposable HTTP fixture).')
+    console.log('PASS: neighbor swap, failed save and retry, cross-page reads, clear, automatic reset, task and engineering defaults reload, invalid range, forward design point and stale draft, empty neighbor and real failure states, global training, alarm levels and independent saved actions, design scan with 55 neighbors, transient retry, one permanent failure notice, and actual repair (disposable HTTP fixture).')
   }catch(error){
     const page=browser.contexts()[0]?.pages()[0]
     if(page)console.error((await page.locator('body').innerText()).slice(0,2500))

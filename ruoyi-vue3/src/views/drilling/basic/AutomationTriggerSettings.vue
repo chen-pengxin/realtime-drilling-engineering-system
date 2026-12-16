@@ -63,15 +63,27 @@
       <div class="field-grid">
         <el-form-item label="报警声音"><el-select v-model="prediction.alarmTone"><el-option label="三声高音" value="TRIPLE"/><el-option label="双声中音" value="DOUBLE"/><el-option label="单声低音" value="LOW"/></el-select><el-button class="sound-preview" @click="previewAlarm">试听</el-button></el-form-item>
         <el-form-item label="报警评价范围" class="wide"><div><div class="alarm-position-options"><el-checkbox v-for="position in availableAlarmPositions" :key="position.value" :model-value="selectedPositions.includes(position.value)" @update:model-value="checked=>selectPosition(position.value,checked)">{{position.label}}<span class="alarm-distance">{{positionDistance(position.value)}}</span></el-checkbox></div><p>可选位置受启用的预测范围限制。选择较远位置时自动包含前面的全部位置和中间井段；取消某位置时同时取消更远位置。全部取消后不生成新的防碰报警。</p></div></el-form-item>
-        <el-form-item label="位置与等级动作" class="wide"><el-table :data="alarmRuleRows" border size="small" max-height="380"><el-table-column label="测点位置" min-width="150"><template #default="{row}">{{positionLabel(row.position)}}</template></el-table-column><el-table-column prop="level" label="报警等级" width="90"><template #default="{row}">{{levelLabel(row.level)}}</template></el-table-column><el-table-column label="弹窗提醒" width="90"><template #default="{row}"><el-switch :model-value="row.popup" @update:model-value="v=>setAlarmRule(row,'popup',v)"/></template></el-table-column><el-table-column label="声音提醒" width="90"><template #default="{row}"><el-switch :model-value="row.sound" @update:model-value="v=>setAlarmRule(row,'sound',v)"/></template></el-table-column><el-table-column label="提醒内容" min-width="220"><template #default="{row}"><el-input :model-value="row.message" maxlength="500" show-word-limit placeholder="留空使用系统报警内容" @update:model-value="v=>setAlarmRule(row,'message',v)"/></template></el-table-column></el-table><p>弹窗和声音的触发等级依据本工程防碰阈值及风险变化；提醒位置、最低等级、声音、弹窗和内容由本栏独立设置，与自动再规划阈值分开判定。</p></el-form-item>
         <el-form-item label="最低报警等级"><el-select v-model="policy.alarmMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
-        <el-form-item label="预测 Nₚ 绕障专项提醒 SF 阈值（严格小于）"><el-input-number v-model="policy.alarmNpSfThreshold" :min=".01" :max="100" :step=".1" :precision="3"/></el-form-item>
+        <el-form-item label="Nₚ 段绕障提醒 SF 阈值（严格小于）"><el-input-number v-model="policy.alarmNpSfThreshold" :min=".01" :max="100" :step=".1" :precision="3"/></el-form-item>
+        <el-form-item v-if="selectedPositions.length" label="报警动作" class="wide">
+          <div class="alarm-actions">
+            <el-radio-group v-model="actionLevel" aria-label="报警动作等级" size="small">
+              <el-radio-button v-for="level in eligibleLevels" :key="level" :value="level">{{levelLabels[level]}}</el-radio-button>
+            </el-radio-group>
+            <el-table :data="alarmRuleRows" border size="small" row-key="position">
+              <el-table-column label="测点位置" min-width="110"><template #default="{row}">{{positionLabel(row.position)}}</template></el-table-column>
+              <el-table-column label="弹窗提醒" width="88"><template #default="{row}"><el-switch :aria-label="`${positionLabel(row.position)}弹窗提醒`" :model-value="row.popup" @update:model-value="v=>setAlarmRule(row,'popup',v)"/></template></el-table-column>
+              <el-table-column label="声音提醒" width="88"><template #default="{row}"><el-switch :aria-label="`${positionLabel(row.position)}声音提醒`" :model-value="row.sound" @update:model-value="v=>setAlarmRule(row,'sound',v)"/></template></el-table-column>
+              <el-table-column label="提醒内容" min-width="180"><template #default="{row}"><el-input :aria-label="`${positionLabel(row.position)}提醒内容`" :model-value="row.message" maxlength="500" show-word-limit placeholder="留空使用系统报警内容" @update:model-value="v=>setAlarmRule(row,'message',v)"/></template></el-table-column>
+            </el-table>
+          </div>
+        </el-form-item>
         <el-form-item label="提示的等级变化" class="wide"><el-checkbox-group v-model="policy.alarmTransitions"><el-checkbox value="INITIAL">首次风险</el-checkbox><el-checkbox value="UPGRADE">风险升级</el-checkbox><el-checkbox value="DOWNGRADE">风险降级</el-checkbox><el-checkbox value="RESOLVED">风险解除</el-checkbox></el-checkbox-group></el-form-item>
         <el-form-item label="追加数据时风险升级结果有效时限"><QuantityInput quantity="maximumResultAgeSeconds" canonical-unit="s" v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
       </div>
       <p>此时限仅允许使用追加测点前仍有效的风险升级结果；修订、参数变化和邻井变化均不适用，也不能用旧结果解除风险。0 表示禁用。</p>
       <p>各位置的长度在“自动轨迹预测”中配置。</p>
-      <p>降级和解除按变化前的等级判断最低报警门槛。防碰报警的声音、弹窗、来源、等级变化及提示内容在此配置；Np绕障专项提醒阈值与再规划Np阈值分别设置。常规风险等级报警仍按工程防碰阈值判断。</p>
+      <p>常规报警等级由工程防碰阈值判定；降级和解除按变化前的等级判断是否达到最低报警等级。Nₚ 段绕障提醒阈值独立于再规划阈值。</p>
     </details>
 
     <details class="parameter-group" id="automationReplanning">
@@ -99,9 +111,9 @@
   </section>
 </template>
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {ElMessage} from 'element-plus'
-import {alarmPositions,alarmSelection,toggleAlarmPosition} from '@/utils/alarmScope'
+import {alarmLevels,alarmPositions,alarmSelection,toggleAlarmPosition} from '@/utils/alarmScope'
 import {predictionDistances} from '@/utils/predictionAssessment'
 import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
@@ -117,15 +129,17 @@ const {configForm}=useDrillingContext()
 const selectedPositions=computed(()=>alarmSelection(policy.value))
 const enabledWindows=computed(()=>prediction.value.trajectoryAssessment?.enabledWindows||['ZERO','NC','NP'])
 const availableAlarmPositions=computed(()=>{const enabled=enabledWindows.value;const max=enabled.includes('NP')?3:enabled.includes('NC')?2:1;return alarmPositions.slice(0,max+1)})
-const alarmRuleRows=computed(()=>{const visible=new Set(availableAlarmPositions.value.map(p=>p.value));return (policy.value.alarmRules||[]).filter(row=>visible.has(row.position))})
+const eligibleLevels=computed(()=>alarmLevels.slice(Math.max(0,alarmLevels.indexOf(policy.value.alarmMinimumLevel))))
+const actionLevel=ref(eligibleLevels.value[0])
+watch(eligibleLevels,levels=>{if(!levels.includes(actionLevel.value))actionLevel.value=levels[0]})
+const alarmRuleRows=computed(()=>{const visible=new Set(availableAlarmPositions.value.map(p=>p.value));return (policy.value.alarmRules||[]).filter(row=>row.level===actionLevel.value&&visible.has(row.position)&&selectedPositions.value.includes(row.position))})
 const positionLabels={MEASURED:'当前测点',BIT:'N₀ 零长段',NC:'N꜀ 段轨迹',NP:'Nₚ 段趋势'}
 const levelLabels={YELLOW:'黄色',ORANGE:'橙色',RED:'红色'}
-watch(()=>props.modelValue.alarmRules,rules=>{if(Array.isArray(rules)&&rules.length)return;const alarmRules=alarmPositions.flatMap(position=>['YELLOW','ORANGE','RED'].map(level=>({position:position.value,level,popup:true,sound:true,autoReplan:level!=='YELLOW',message:''})));policy.value={...policy.value,alarmRules}},{immediate:true})
+watch(()=>props.modelValue.alarmRules,rules=>{if(Array.isArray(rules)&&rules.length)return;const alarmRules=alarmPositions.flatMap(position=>alarmLevels.map(level=>({position:position.value,level,popup:true,sound:true,autoReplan:level!=='YELLOW',message:''})));policy.value={...policy.value,alarmRules}},{immediate:true})
 watch(availableAlarmPositions,positions=>{const maximum=positions.at(-1)?.value;if(!maximum)return;const selected=selectedPositions.value;const last=selected.at(-1);if(last&&!positions.some(position=>position.value===last)){policy.value={...policy.value,alarmPositions:positions.map(position=>position.value),alarmSources:['ACTUAL','PREDICTED']}}},{immediate:true})
 function selectPosition(position,checked){policy.value=toggleAlarmPosition(policy.value,position,checked)}
 function setAlarmRule(row,key,value){policy.value={...policy.value,alarmRules:(policy.value.alarmRules||[]).map(item=>item.position===row.position&&item.level===row.level?{...item,[key]:value}:item)}}
 function positionLabel(value){return positionLabels[value]||value}
-function levelLabel(value){return levelLabels[value]||value}
 async function previewAlarm(){try{if(!await enableCollisionAlarmSound())throw Error('当前浏览器不支持声音报警');if(playCollisionAlarm(prediction.value.alarmTone||'TRIPLE')===false)throw Error('请检查浏览器音频权限')}catch(e){ElMessage.warning(e.message||'请检查浏览器音频权限')}}
 function positionDistance(position){if(position==='MEASURED')return '最新有效测点';const d=predictionDistances(prediction.value),value=d.zero+(position==='NC'?d.control:position==='NP'?d.trend:0),units=configForm.algorithmDefaults.quantityUnits;return `测点前方 ${Number(displayQuantity(value,'length',units).toPrecision(8))} ${unitLabel(displayUnit('length',units))}` }
 const selectedModelKey=computed(()=>builtinModel.value?String(props.models.find(m=>m.model_source==='ATTITUDE_V1'&&m.is_active)?.model_version_id||''):String(prediction.value.modelVersionId||''))
@@ -134,5 +148,5 @@ function setMinimumNewSamples(value){if(/^\d*$/.test(value))prediction.value={..
 const builtinModel=computed(()=>prediction.value.modelSource==='ATTITUDE_V1')
 </script>
 <style scoped>
-.alarm-position-options{display:flex;flex-wrap:wrap;gap:6px 24px}.alarm-distance{margin-left:8px;color:var(--el-text-color-secondary);font-size:12px}.automation-trigger-settings{min-width:0}.parameter-group{border:1px solid var(--el-border-color-light);border-radius:4px;padding:0 14px;margin-bottom:12px;min-width:0}.parameter-group>summary{padding:12px 0;cursor:pointer;font-weight:600;line-height:1.5}.parameter-group[open]>summary{border-bottom:1px solid var(--el-border-color-lighter);margin-bottom:12px}.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 16px}.field-grid :deep(.el-select),.field-grid :deep(.el-input-number){width:100%}.field-grid :deep(.el-form-item){min-width:0}.field-grid :deep(.el-checkbox-group){display:flex;flex-wrap:wrap;gap:0 18px}.field-grid :deep(.el-checkbox){margin-right:0;max-width:100%;height:auto;min-height:32px}.field-grid :deep(.el-checkbox__label){white-space:normal;line-height:1.5}.field-grid :deep(.el-tag){height:auto;white-space:normal;line-height:1.6}.wide{grid-column:1/-1}.parameter-group h4{margin:14px 0 12px;font-size:14px;color:var(--el-text-color-primary)}.parameter-group p{font-size:13px;line-height:1.7;color:var(--el-text-color-secondary)}.parameter-group>.el-button{margin-bottom:14px}.section-link{margin-top:0}
+.alarm-actions{display:grid;gap:8px;min-width:0;width:100%}.alarm-position-options{display:flex;flex-wrap:wrap;gap:6px 24px}.alarm-distance{margin-left:8px;color:var(--el-text-color-secondary);font-size:12px}.automation-trigger-settings{min-width:0}.parameter-group{border:1px solid var(--el-border-color-light);border-radius:4px;padding:0 14px;margin-bottom:12px;min-width:0}.parameter-group>summary{padding:12px 0;cursor:pointer;font-weight:600;line-height:1.5}.parameter-group[open]>summary{border-bottom:1px solid var(--el-border-color-lighter);margin-bottom:12px}.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 16px}.field-grid :deep(.el-select),.field-grid :deep(.el-input-number){width:100%}.field-grid :deep(.el-form-item){min-width:0}.field-grid :deep(.el-checkbox-group){display:flex;flex-wrap:wrap;gap:0 18px}.field-grid :deep(.el-checkbox){margin-right:0;max-width:100%;height:auto;min-height:32px}.field-grid :deep(.el-checkbox__label){white-space:normal;line-height:1.5}.field-grid :deep(.el-tag){height:auto;white-space:normal;line-height:1.6}.wide{grid-column:1/-1}.parameter-group h4{margin:14px 0 12px;font-size:14px;color:var(--el-text-color-primary)}.parameter-group p{font-size:13px;line-height:1.7;color:var(--el-text-color-secondary)}.parameter-group>.el-button{margin-bottom:14px}.section-link{margin-top:0}
 </style>

@@ -15,6 +15,8 @@ import {isEvaluationNeighbor,neighborChanges,hasIncompatibleNeighborSelection} f
 import {liveRequestMessage as readRequestMessage} from '@/utils/liveDrillingSelection'
 import {isPlanningTarget,noPlanningTargetMessage,evaluationTrajectoryKind,drillingStageNotice} from '@/utils/drillingTarget'
 import {latestUpdateQueue} from '@/utils/drillingUpdates'
+import {retryDrillingRead} from '@/utils/retryDrillingRead'
+import {readNeighborTrajectory} from '@/api/drillingNeighborTrajectories'
 
 export function useTrajectoryTask(task){
   const context=useDrillingContext(),route=useRoute(),bores=ref([]),boreId=ref(),versions=ref([]),versionId=ref(),detail=shallowRef(),design=shallowRef(),neighbors=ref([]),neighborDetails=shallowRef([]),busy=ref(false),result=shallowRef(),title=ref(task==='anticollision'?'防碰评价':'轨迹再规划')
@@ -35,6 +37,7 @@ export function useTrajectoryTask(task){
   const silent={silentError:true},settled=promise=>promise.then(value=>({value}),error=>({error}))
   let serial=0,versionSerial=0,neighborSerial=0,disposed=false,hydrating=false,pendingSourceUpdate=null
   let neighborSaveRevision=0,designTargetSerial=0
+  function readNeighbors(p,b,valid){return settled(retryDrillingRead(()=>boreNeighbors(p,b,silent),valid))}
   const neighborSaveVersion=()=>neighborSaveRevision
   watch([context.wellGroupId,boreId],async([well_group,bore])=>{
     const current=++designTargetSerial;designTargets.value=[];designTargetsReady.value=false
@@ -121,16 +124,17 @@ export function useTrajectoryTask(task){
     neighborSerial++;versions.value=[];versionId.value=null;detail.value=null;design.value=null;result.value=null;historySnapshot.value=null;neighbors.value=[];neighborDetails.value=[]
     loadError.value='';neighborError.value='';neighborRelationsLoaded.value=false;versionLoading.value=!!(p&&b&&(task!=='replanning'||targetEligible.value));neighborLoading.value=false
     if(!p||!b||(task==='replanning'&&!targetEligible.value))return
-    const designRequest=settled(boreVersions(p,b,'DESIGN',silent))
-    const linksRequest=settled(boreNeighbors(p,b,silent))
+    const kind=referenceKind.value
+    const designRequest=kind==='DESIGN'?null:settled(boreVersions(p,b,'DESIGN',silent))
+    const linksRequest=readNeighbors(p,b,valid)
     try{
-      const vs=await boreVersions(p,b,referenceKind.value,silent)
+      const vs=await retryDrillingRead(()=>boreVersions(p,b,kind,silent),valid)
       if(!valid())return
       versions.value=vs
       const current=vs.find(v=>Number(v.survey_version_id)===Number(draft?.surveyVersionId))||vs.find(v=>Number(v.is_active))||vs[0]
       versionId.value=current?.survey_version_id
       if(current){
-        const row=await trajectoryVersion(p,current.survey_version_id,undefined,silent)
+        const row=await retryDrillingRead(()=>trajectoryVersion(p,current.survey_version_id,undefined,silent),valid)
         if(!valid())return
         detail.value=row
       }
@@ -147,6 +151,7 @@ export function useTrajectoryTask(task){
     const response=await request
     if(!valid())return
     if(detail.value?.trajectory_kind==='DESIGN'){design.value=task==='replanning'?detail.value:null;return}
+    if(!response)return
     if(response.error){loadError.value='设计版本读取失败：'+readRequestMessage(response.error);return}
     const selected=response.value.find(v=>Number(v.is_active))||response.value[0]
     await loadDesign(p,selected,valid)
@@ -166,30 +171,32 @@ export function useTrajectoryTask(task){
     if(!options.preserve)neighborRelationsLoaded.value=false
     versionLoading.value=!!(p&&v);neighborLoading.value=false
     if(!p||!v)return
-    const linksRequest=settled(boreNeighbors(p,b,silent))
-    const designRequest=settled(boreVersions(p,b,'DESIGN',silent))
+    const kind=referenceKind.value
+    const linksRequest=readNeighbors(p,b,valid)
+    const designRequest=kind==='DESIGN'?null:settled(boreVersions(p,b,'DESIGN',silent))
     try{
-      const row=await trajectoryVersion(p,v,undefined,silent)
+      const row=await retryDrillingRead(()=>trajectoryVersion(p,v,undefined,silent),valid)
       if(!valid())return
       detail.value=row
       versionLoading.value=false
       const reloadLinks=saveVersion===neighborSaveVersion()&&!neighborSaving.value&&!neighbors.value.some(n=>n.selection_dirty)
       await Promise.all([loadCurrentDesign(p,designRequest,valid),reloadLinks?loadNeighborRelations(linksRequest):null])
-    }catch(e){if(valid())loadError.value='实钻轨迹读取失败：'+readRequestMessage(e)}
+    }catch(e){if(valid())loadError.value='评价轨迹读取失败：'+readRequestMessage(e)}
     finally{if(valid())versionLoading.value=false}
   }
   async function readNeighborDetails(p,v,valid){
-    const rows=await Promise.all(selectedNeighbors.value.map(x=>settled(trajectoryVersion(p,x.survey_version_id,v,silent))))
+    const rows=await Promise.all(selectedNeighbors.value.map(row=>settled(readNeighborTrajectory(p,row.survey_version_id,v,valid))))
     if(!valid())return
     neighborDetails.value=rows.filter(row=>!row.error).map(row=>row.value)
-    if(rows.some(row=>row.error))neighborError.value='部分邻井轨迹读取失败，请刷新重试'
+    const failures=rows.length-neighborDetails.value.length
+    if(failures)neighborError.value=`${failures} 个邻井的轨迹读取失败，请刷新重试`
   }
   async function loadNeighborRelations(request){
     const n=++neighborSerial,p=context.wellGroupId.value,b=boreId.value,v=versionId.value
     const valid=()=>!disposed&&n===neighborSerial&&p===context.wellGroupId.value&&b===boreId.value&&v===versionId.value
     neighborLoading.value=true;neighborRelationsLoaded.value=false;neighborError.value='';neighborDetails.value=[]
     try{
-      const response=await request
+      const response=await (request||readNeighbors(p,b,valid))
       if(!valid())return
       if(response.error){neighborError.value='邻井关系读取失败：'+readRequestMessage(response.error);return}
       neighbors.value=response.value.map(row=>({...row,selection_dirty:false}))
@@ -198,13 +205,11 @@ export function useTrajectoryTask(task){
     }finally{if(valid())neighborLoading.value=false}
   }
   async function loadNeighborDetails(){
+    // A failed discovery must be retried before an empty selection is usable.
+    if(!neighborRelationsLoaded.value){result.value=null;return loadNeighborRelations()}
     const n=++neighborSerial,p=context.wellGroupId.value,b=boreId.value,v=versionId.value
     const valid=()=>!disposed&&n===neighborSerial&&p===context.wellGroupId.value&&b===boreId.value&&v===versionId.value
     neighborLoading.value=true;neighborDetails.value=[];result.value=null
-    // A failed discovery must be retried before an empty selection is usable.
-    if(!neighborRelationsLoaded.value){
-      return loadNeighborRelations(settled(boreNeighbors(p,b,silent)))
-    }
     neighborError.value=''
     try{await readNeighborDetails(p,v,valid)}finally{if(valid())neighborLoading.value=false}
   }
@@ -212,8 +217,8 @@ export function useTrajectoryTask(task){
     if(inputsLoading.value)return '轨迹数据正在加载'
     if(!targetEligible.value)return targetNotice.value||'仅正钻井眼可执行预测和再规划'
     if(task==='replanning'&&historySnapshot.value)return '历史结果仅供查看，请刷新并选择正钻井眼后再规划'
-    if(!detail.value)return '请选择实钻轨迹版本'
-    if(detail.value.reference?.evaluation_eligibility==='BLOCKED')return detail.value.reference.evaluation_message||'请确认实钻版本的坐标基准'
+    if(!detail.value)return '请选择评价轨迹版本'
+    if(detail.value.reference?.evaluation_eligibility==='BLOCKED')return detail.value.reference.evaluation_message||'请确认评价轨迹的坐标基准'
     if(neighborError.value)return neighborError.value
     if(!neighborRelationsLoaded.value)return '邻井关系尚未读取'
     if(neighbors.value.some(row=>row.selection_dirty))return '请先保存邻井关系'

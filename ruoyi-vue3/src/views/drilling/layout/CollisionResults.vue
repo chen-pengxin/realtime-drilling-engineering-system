@@ -62,7 +62,7 @@ import {neighborCurveColor} from '@/utils/neighborCurveColors'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {createPlotScheduler} from '@/utils/plotScheduler'
 provideTrajectoryLink({reuse:true})
-const props=defineProps({reportMode:Boolean,loading:Boolean,network:Object,selection:Object,profileCache:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
+const props=defineProps({reportMode:Boolean,loading:Boolean,network:Object,selection:Object,profileCache:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})}})
 const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
 const openSections=ref(['scan','sf','cylinder','projection'])
 const cylinderRegion=ref(),cylinderVisible=ref(false),active=ref(true)
