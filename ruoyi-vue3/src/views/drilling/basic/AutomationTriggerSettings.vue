@@ -98,13 +98,13 @@
         </div>
         <div class="field-grid">
           <el-form-item label="预测轨迹再规划范围"><el-tag>Nₚ 段（钻头位置至 Nₚ 终点）</el-tag></el-form-item>
-          <el-form-item label="预测 Nₚ 再规划 SF 阈值（严格小于）"><el-input-number v-model="policy.replanningNpSfThreshold" :min=".01" :max="100" :step=".1" :precision="3"/></el-form-item>
+          <el-form-item label="预测 Nₚ 再规划 SF 阈值（小于等于）"><el-input-number v-model="policy.replanningNpSfThreshold" :min=".01" :max="100" :step=".1" :precision="3"/></el-form-item>
           <el-form-item label="实测轨迹再规划SF下限（严格小于）"><el-input-number v-model="policy.replanningSfThreshold" :min=".01" :max="100" :step=".1" :precision="3"/></el-form-item>
           <el-form-item label="实测轨迹再规划中心距上限（小于等于）"><QuantityInput quantity="length" canonical-unit="m" v-model="policy.replanningCenterDistanceM" :min=".01" :max="1000" :precision="2"/></el-form-item>
           <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="首次越限，恢复安全后重新判定" value="FIRST_CROSSING"/><el-option label="每次满足条件" value="LEVEL"/></el-select></el-form-item>
           <el-form-item label="启用预测轨迹偏离再规划"><el-switch v-model="policy.replanningDeviationEnabled"/></el-form-item>
         </div>
-        <p>预测轨迹在 Nₚ 段首次满足 SF 严格小于上方独立阈值时触发再规划；再规划提示只弹窗，不播放声音。中心距不单独触发预测再规划。实测轨迹再规划沿用实测 SF 和中心距条件。若同一风险另行触发防碰报警，该报警仍按上方防碰阈值和报警规则执行弹窗及声音提醒。</p>
+        <p>预测轨迹在 Nₚ 段首次满足 SF 小于等于上方独立阈值时触发再规划；再规划提示只弹窗，不播放声音。中心距不单独触发预测再规划。实测轨迹再规划沿用实测 SF 和中心距条件。若同一风险另行触发防碰报警，该报警仍按上方防碰阈值和报警规则执行弹窗及声音提醒。</p>
       </div>
       <p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
     </details>

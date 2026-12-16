@@ -34,7 +34,8 @@ final class ReplanningCollisionGate {
         double value=number(point.get("sf")),spacing=number(point.get("center_distance"));
         if(!Double.isFinite(value)||!Double.isFinite(spacing))return pending;
         sf=Math.min(sf,value);distance=Math.min(distance,spacing);pointCount++;any=true;
-        if(value<sfLimit&&md<firstSfHitMd){firstSfHitMd=md;firstSfHit=value;}
+        boolean sfHit=forecast?value<=sfLimit:value<sfLimit;
+        if(sfHit&&md<firstSfHitMd){firstSfHitMd=md;firstSfHit=value;}
         endpoint|=Math.abs(md-end)<1e-6;
       }
       if(!any||!endpoint)return pending;
@@ -47,7 +48,7 @@ final class ReplanningCollisionGate {
     var audit=new LinkedHashMap<String,Object>();audit.put("status","COMPLETED");audit.put("position",position);
     audit.put("from_md",from);audit.put("through_md",end);audit.put("minimum_sf",sf);audit.put("minimum_center_distance_m",distance);
     audit.put("sf_threshold",sfLimit);audit.put("center_distance_threshold_m",distanceLimit);
-    audit.put("sf_comparison","<");audit.put("center_distance_comparison","<=");
+    audit.put("sf_comparison",forecast?"<=":"<");audit.put("center_distance_comparison","<=");
     audit.put("sf_exceeded",sfHit);audit.put("center_distance_exceeded",distanceHit);audit.put("requires_replanning",requiresReplanning);
     if(sfHit){audit.put("first_sf_hit_md",firstSfHitMd);audit.put("first_sf_hit",firstSfHit);}
     audit.put("evaluated_pairs",pairCount);audit.put("evaluated_points",pointCount);

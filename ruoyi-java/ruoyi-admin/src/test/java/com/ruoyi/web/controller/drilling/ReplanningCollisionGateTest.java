@@ -15,16 +15,45 @@ class ReplanningCollisionGateTest {
   Map<String,Object> input(){return Map.of("maximum_md",100.,"prediction_result",Map.of("bit_md",110.,"prediction_window",Map.of("bit_md",110.,"control_end_md",119.,"trend_end_md",137.)));}
   Map<String,Object> point(double md,double sf,double distance){return Map.of("md",md,"sf",sf,"center_distance",distance,"operating_risk_level","BLUE");}
   Map<String,Object> scan(Map<String,Object>... points){return Map.of("status","COMPLETED","results",List.of(Map.of("profile",List.of(points))));}
-  @Test void predictedNpUsesItsOwnStrictSfThresholdIndependentOfMeasuredAndPopupSettings(){
+  @Test void predictedNpUsesItsOwnSfThresholdIndependentOfMeasuredAndPopupSettings(){
     var policy=new HashMap<String,Object>(Map.of("replanningSfThreshold",1.8,"replanningNpSfThreshold",1.5,"alarmMinimumLevel","RED","alarmPositions",List.of(),"alarmRules",List.of()));
-    var safe=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(137,1.5,50)),policy);
+    var safe=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(137,1.5001,50)),policy);
     assertEquals(false,safe.get("requires_replanning"));
-    var hit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(137,1.4999,50)),policy);
+    var hit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(137,1.5,50)),policy);
     assertEquals(true,hit.get("requires_replanning"));assertEquals("SF",hit.get("trigger_reason"));
-    assertEquals(1.5,hit.get("sf_threshold"));
+    assertEquals(1.5,hit.get("sf_threshold"));assertEquals("<=",hit.get("sf_comparison"));
     policy.put("replanningNpSfThreshold",1.7);
     var configured=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(137,1.6,50)),policy);
     assertEquals(true,configured.get("requires_replanning"));assertEquals(1.7,configured.get("sf_threshold"));
+  }
+  @Test void predictedNpTriggersAtThresholdEqualityAndRecordsTheFirstCrossing(){
+    var policy=Map.<String,Object>of("replanningNpSfThreshold",1.9);
+    var hit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),
+        scan(point(119,2.1,20),point(121,1.9,18),point(122,1.8,16),point(137,2.2,20)),policy);
+    assertEquals(true,hit.get("requires_replanning"));
+    assertEquals("<=",hit.get("sf_comparison"));
+    assertEquals(121.,hit.get("first_sf_hit_md"));
+    assertEquals(1.9,hit.get("first_sf_hit"));
+  }
+  @Test void npThresholdCanTriggerWithMoreThanTenMetersOfCenterlineClearance(){
+    var input=Map.<String,Object>of("maximum_md",510.,"prediction_result",Map.of("bit_md",520.,
+        "prediction_window",Map.of("bit_md",520.,"control_end_md",529.,"trend_end_md",547.)));
+    var audit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input,
+        scan(point(520,2.1,12.),point(546,1.8956,10.072),point(547,2.0,10.2)),
+        Map.of("replanningNpSfThreshold",1.9,"replanningCenterDistanceM",5.));
+    assertEquals(true,audit.get("requires_replanning"));
+    assertEquals("SF",audit.get("trigger_reason"));
+    assertEquals(546.,audit.get("first_sf_hit_md"));
+    assertEquals(10.072,audit.get("minimum_center_distance_m"));
+    assertEquals(false,audit.get("center_distance_exceeded"));
+  }
+  @Test void measuredReplanningRetainsItsExistingStrictSfComparison(){
+    var hit=ReplanningCollisionGate.evaluate("COLLISION",Map.<String,Object>of("maximum_md",100.),
+        Map.<String,Object>of("status","COMPLETED","results",List.<Map<String,Object>>of(
+            Map.<String,Object>of("profile",List.<Map<String,Object>>of(point(100,1.8,20))))),
+        Map.of("replanningSfThreshold",1.8));
+    assertEquals(false,hit.get("requires_replanning"));
+    assertEquals("<",hit.get("sf_comparison"));
   }
   @Test void centerDistanceIsIndependentAndZeroLengthOrHistoryCannotTriggerNp(){
     var audit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(105,.2,1),point(137,3,4.9)),Map.of());

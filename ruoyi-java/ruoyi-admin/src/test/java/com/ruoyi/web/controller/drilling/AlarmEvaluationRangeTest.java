@@ -61,7 +61,7 @@ class AlarmEvaluationRangeTest {
 
  @Test void popupAlarmThresholdsRemainSeparateFromNpReplanningThreshold(){
   var request=Map.<String,Object>of("reference",Map.of("stations",List.of(Map.of("md",580),Map.of("md",590,"source","TRAINED_MODEL"),Map.of("md",617,"source","PREDICTED_TRAINED_MODEL"))));
-  var scan=Map.of("risk_level","RED","profile",List.of(profile(590,1.9,4.9,"RED"),profile(617,1.9,4.8,"RED")));
+  var scan=Map.of("risk_level","RED","profile",List.of(profile(590,1.9001,4.9,"RED"),profile(617,1.9001,4.8,"RED")));
   var settings=DrillingAlgorithmDefaults.merged(Map.of("automation",Map.of("alarmPositions",List.of("NP"),"alarmNpSfThreshold",1.4,"replanningNpSfThreshold",1.9)));
   var audit=AlarmEvaluationRange.futureRisk(request,scan,settings);
   assertEquals("RED",audit.get("risk_level"));
