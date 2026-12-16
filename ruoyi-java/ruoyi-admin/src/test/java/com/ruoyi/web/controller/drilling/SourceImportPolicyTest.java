@@ -49,4 +49,17 @@ class SourceImportPolicyTest {
     assertFalse(SourceImportPolicy.currentParser(Map.of("business_parser_version","source-business-2026.12.08.3")));
     assertTrue(SourceImportPolicy.currentParser(Map.of("business_parser_version",SourceImportPolicy.PARSER_VERSION)));
   }
+
+  @Test void differentSurveySourcesRemainDistinctEvenWhenEveryStationMatches(){
+    var measured=Map.<String,Object>of("survey_source","SURVEY_RECORD","survey_source_label","测斜记录 · 无线随钻");
+    var daily=Map.<String,Object>of("survey_source","DRILLING_LOG","survey_source_label","钻井日志 · 测斜点");
+    assertTrue(SourceImportPolicy.fullSnapshot(measured,Map.of()));
+    assertTrue(SourceImportPolicy.fullSnapshot(Map.of(),Map.of("full_snapshot",true)));
+    assertFalse(SourceImportPolicy.fullSnapshot(Map.of(),Map.of()));
+    assertTrue(SourceImportPolicy.independentSurvey(measured));
+    assertTrue(SourceImportPolicy.independentSurvey(daily));
+    assertFalse(SourceImportPolicy.independentSurvey(Map.of()));
+    assertEquals("钻井日志 · 测斜点",SourceImportPolicy.surveyLabel(daily,"实钻"));
+    assertNotEquals(SurveyVersionMetadata.identity(measured),SurveyVersionMetadata.identity(daily));
+  }
 }

@@ -62,18 +62,28 @@ def _compass_slots(pdf,extraction):
 
 
 def _table_slots(pdf,extraction):
-    match=re.fullmatch(r'page:(\d+):table:(\d+):header:\d+',extraction['locator'])
-    if not match:raise ValueError('该PDF来源表缺少可核验的表格位置，已停止导出')
-    page_id,table_id=(int(v)-1 for v in match.groups());tables=pdf.pages[page_id].find_tables()
-    if table_id>=len(tables):raise ValueError('PDF来源表位置已变化')
-    table=tables[table_id];slots=[]
-    mapping=extraction['mapping']
-    for source in extraction['rows']:
+    from .paged_surveys import physical_rows
+    slots = []
+    pages = {}
+    for _, source in physical_rows(extraction):
+        locator = source.get('source_locator', extraction['locator'])
+        match = re.fullmatch(r'page:(\d+):table:(\d+)(?::header:\d+)?', locator)
+        if not match:
+            raise ValueError('该PDF来源表缺少可核验的表格位置，已停止导出')
+        page_id, table_id = (int(v)-1 for v in match.groups())
+        if page_id not in pages:
+            pages[page_id] = pdf.pages[page_id].find_tables()
+        if table_id >= len(pages[page_id]):
+            raise ValueError('PDF来源表位置已变化')
+        table = pages[page_id][table_id]
+        mapping = source.get('source_mapping', extraction['mapping'])
         index=int(source['source_row'])-1
         if index>=len(table.rows):raise ValueError('PDF来源行位置已变化')
-        cells=table.rows[index].cells;values=extraction.get('rows',[])[len(slots)].get('raw_cells',[])
+        cells=table.rows[index].cells;values=source.get('raw_cells',[])
         entries=[]
         for key,column in mapping.items():
+            if key == 'true_azimuth' and column == mapping.get('azimuth'):
+                continue
             if column>=len(cells) or cells[column] is None:raise ValueError('PDF来源单元格无法定位')
             box=cells[column];interior=(box[0]+.6,box[1]+.6,box[2]-.6,box[3]-.6)
             entries.append((key,interior,str(values[column]) if column<len(values) else '0.00'))
@@ -137,6 +147,9 @@ def patch_pdf(data,stations,extraction,reference):
             for key in ('build_rate','turn_rate'):
                 if old.get(key) is not None:record.setdefault(key,old[key])
         prepared.append(record);last=row
+    if not compass:
+        from .paged_surveys import physical_rows
+        prepared = [prepared[i] if i < len(prepared) else {} for i, _ in physical_rows(extraction)] + prepared[len(extraction['rows']):]
     doc=pymupdf.open(stream=data,filetype='pdf')
     by_page=defaultdict(list)
     for slot in slots:by_page[slot[0]].append(slot)

@@ -22,6 +22,9 @@ final class AlarmNotifications {
     var payload=db.queryForMap("SELECT alarm_id,well_id,alarm_code,status,message,reference_wellbore_id,neighbor_wellbore_id,neighbor_trajectory_kind,rule_snapshot_json FROM drilling_alarm WHERE alarm_id=?",alarm);
     if(!Set.of("ANTI_COLLISION_RISK","ANTI_COLLISION_RED","PREDICTED_COLLISION","DESIGN_COLLISION_NOTICE","DEVIATION_REPLANNING").contains(String.valueOf(payload.get("alarm_code")))) return;
     var rules=SourceRegistryController.obj(payload.get("rule_snapshot_json"));payload.put("alarm_position",rules.get("alarm_position"));payload.put("alarm_end_md",rules.get("alarm_end_md"));payload.put("alarm_positions",rules.get("alarm_positions"));
+    if("PREDICTED_COLLISION".equals(payload.get("alarm_code"))&&!"BLUE".equals(next))
+      for(String key:List.of("measured_md","bit_md","risk_md","avoidance_md","min_sf","min_distance"))
+        if(rules.get(key)!=null)payload.put(key,rules.get(key));
     payload.put("well_group_id",field);
     payload.put("evaluation_scope",source);payload.put("notification_kind","ACTUAL".equals(source)?"ALARM":"NOTICE");
     payload.put("previous_level",previous);payload.put("current_level",next);

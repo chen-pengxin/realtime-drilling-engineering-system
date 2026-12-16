@@ -1,5 +1,10 @@
 const present = value => value !== null && value !== undefined && value !== ''
 
+export function confirmedSurveyReference(confirmation = {}, extractionId) {
+  const match=confirmation.associations?.find(a=>Number(a.selected_extraction_id)===Number(extractionId))
+  return match?.reference || confirmation.reference || {}
+}
+
 /** Review values override parser defaults; absolute MD=0 coordinates are tie-on coordinates. */
 export function surveyImportReference(defaultReference = {}, source = {}, confirmed = {}, first = {}) {
   const reviewed = Object.fromEntries(Object.entries(confirmed).filter(([, value]) => present(value)))
@@ -8,6 +13,12 @@ export function surveyImportReference(defaultReference = {}, source = {}, confir
     magnetic_declination: 0, meridian_convergence: 0,
     origin_north: 0, origin_east: 0, origin_tvd: 0,
     ...defaultReference, ...source, ...reviewed
+  }
+  if (source.survey_source) {
+    // A daily report does not imply grid north, or zero convergence.
+    for (const key of ['north_reference','meridian_convergence','magnetic_declination']) {
+      if (!present(source[key]) && !present(reviewed[key])) delete reference[key]
+    }
   }
   if (Number(first.md) === 0 && source.coordinates_are_offsets !== true) {
     for (const axis of ['north', 'east']) {

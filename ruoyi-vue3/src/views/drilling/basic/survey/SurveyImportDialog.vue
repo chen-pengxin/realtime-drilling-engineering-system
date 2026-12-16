@@ -12,7 +12,7 @@
         <el-button icon="Upload" @click="fileInput.click()">选择文件</el-button><span class="source-name">{{ sourceName || '支持 Excel、CSV、TXT、WITSML 和含测斜表的工程文档' }}</span>
         <input ref="fileInput" type="file" hidden accept=".las,.wits,.lis,.wbp,.sqlite,.sqlite3,.db,.xls,.xlsx,.csv,.tsv,.txt,.xml,.witsml,.dat,.asc,.mwd,.doc,.docx,.pdf" @change="selectFile" />
       </el-form-item>
-      <el-form-item v-if="tables.length" label="源表 / 工作表" required><el-select v-model="extractionId" filterable><el-option v-for="t in tables" :key="t.extraction_id" :value="t.extraction_id" :label="`${t.locator} · ${t.payload.rows?.length||0} 个原始测点`" /></el-select></el-form-item>
+      <el-form-item v-if="tables.length" label="源表 / 工作表" required><el-select v-model="extractionId" filterable><el-option v-for="t in tables" :key="t.extraction_id" :value="t.extraction_id" :label="`${t.payload.reference?.survey_source_label || t.locator} · ${t.payload.rows?.length||0} 个原始测点`" /></el-select></el-form-item>
       <el-alert v-if="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)" class="mb16" title="按测深替换本次复测点，保留其他测点；复测及续测同时追加新增井段。" type="info" :closable="false" />
       <el-row v-if="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)" :gutter="20">
         <el-col :sm="12" :xs="24"><el-form-item label="复测起点测深" required><el-input-number v-model="form.replaceFromMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
@@ -67,7 +67,7 @@
 </template>
 <script setup>
 import {withGeomagneticReference} from '@/utils/geomagneticReference'
-import {surveyImportReference} from '@/utils/surveyImportReference'
+import {surveyImportReference,confirmedSurveyReference} from '@/utils/surveyImportReference'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {
   computed,
@@ -180,7 +180,7 @@ function resetReference() {
   const base = parentData.value?.reference || {};
   for (const k of Object.keys(reference)) delete reference[k];
   Object.assign(reference, surveyImportReference(props.defaultReference, source,
-    confirmedSourceReference.value, table?.payload.rows?.[0]));
+    confirmedSurveyReference(confirmedSourceReference.value,extractionId.value), table?.payload.rows?.[0]));
   const inherited=form.importMode!=='FULL'?base:null
   const defaults=configForm.algorithmDefaults.errorModel
   reference.survey_tool=JSON.parse(JSON.stringify(source.survey_tool||inherited?.survey_tool||{}))
@@ -207,7 +207,9 @@ function resetReference() {
 }
 function detectImportMode() {
   if (!autoMode.value || !parentData.value || !tables.value.length) return
-  const rows = tables.value.find(t => Number(t.extraction_id) === Number(extractionId.value))?.payload?.rows || []
+  const payload = tables.value.find(t => Number(t.extraction_id) === Number(extractionId.value))?.payload
+  if(payload?.reference?.survey_source||payload?.reference?.complete_simulation){form.importMode='FULL';return}
+  const rows = payload?.rows || []
   const scale = reference.length_unit === 'ft' ? 0.3048 : 1
   const depths = rows.map(r => Number(r.md) * scale).filter(Number.isFinite)
   if (!depths.length) return
@@ -256,7 +258,7 @@ watch(() => [form.replaceFromMd, form.replaceToMd, JSON.stringify(reference)], (
 watch(policy,invalidate,{deep:true})
 async function loadSource(source){
   invalidate();tables.value=[];extractionId.value=null;sourceName.value=fileDisplayName(source);busy.value=true
-  try{const review=await sourceReview(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);confirmedSourceReference.value=review.confirmed?.reference||{};if(review.status!=='CONFIRMED'){pendingSource.value=source;sourceReviewDialog.value?.show(source);error.value='该资料需要先完成工程确认';return}const entries=await sourceExtractions(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);tables.value=entries.map(t=>({...t,payload:typeof t.payload_json==='string'?JSON.parse(t.payload_json):t.payload_json}));if(!tables.value.length)throw Error('资料中未识别到测斜表，请在资料库中使用字段映射核对原件行列');extractionId.value=source.extractionId||(props.tableRole==='designDetails'?[...tables.value].sort((a,b)=>(b.payload.rows?.length||0)-(a.payload.rows?.length||0))[0]:tables.value[0]).extraction_id;resetReference();detectImportMode()}
+  try{const review=await sourceReview(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);confirmedSourceReference.value=review.confirmed||{};if(review.status!=='CONFIRMED'){pendingSource.value=source;sourceReviewDialog.value?.show(source);error.value='该资料需要先完成工程确认';return}const entries=await sourceExtractions(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);tables.value=entries.map(t=>({...t,payload:typeof t.payload_json==='string'?JSON.parse(t.payload_json):t.payload_json}));if(!tables.value.length)throw Error('资料中未识别到测斜表，请在资料库中使用字段映射核对原件行列');extractionId.value=source.extractionId||(props.tableRole==='designDetails'?[...tables.value].sort((a,b)=>(b.payload.rows?.length||0)-(a.payload.rows?.length||0))[0]:tables.value[0]).extraction_id;resetReference();detectImportMode()}
   catch(e){error.value=e.response?.data?.msg||e.message}finally{busy.value=false}
 }
 async function onSourceConfirmed(){const source=pendingSource.value;pendingSource.value=null;if(source)await loadSource(source)}
@@ -279,6 +281,14 @@ async function selectFile(event) {
   }
 }
 async function calculatePreview() {
+  if(reference.survey_source && !reference.north_reference){
+    error.value='请核对所选测斜来源的指北方向'
+    return
+  }
+  if(reference.survey_source && reference.north_reference==='MAGNETIC_NORTH' && reference.magnetic_declination==null){
+    error.value='请填写磁偏角'
+    return
+  }
   if (form.importMode !== 'FULL' && !form.parentVersionId) {
     error.value = '请选择父版本';
     return

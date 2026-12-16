@@ -53,9 +53,31 @@
         <el-form-item label="文件修订原因" class="wide-field"><el-input v-model="editForm.revisionReason" type="textarea" :rows="3" maxlength="1000" show-word-limit /></el-form-item>
       <el-form-item v-if="datasetOptions(editForm).length" label="导入轨迹与测量数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select><span class="field-hint">默认全选；取消选择的数据仅保留在解析结果中，不写入工程业务表。</span></el-form-item>
       <el-form-item v-if="importCategoryOptions(editForm).length" label="导入数据类别" class="wide-field"><el-select v-model="editForm.importCategories" multiple filterable><el-option v-for="item in importCategoryOptions(editForm)" :key="item.key" :value="item.key" :label="`${item.label} · ${item.count} 条`" /></el-select><span class="field-hint">默认全选。原始文件始终保留，取消的类别不写入工程业务表。</span></el-form-item>
+      <el-form-item v-if="historySurveys(editForm).length>1" label="当前实钻测斜版本" class="wide-field">
+        <el-select v-model="editForm.currentSurveyId" @change="editForm.surveySelectionEdited=true">
+          <el-option v-for="entry in historySurveys(editForm)" :key="entry.selected_extraction_id" :value="entry.selected_extraction_id" :label="entry.label" />
+        </el-select>
+        <span class="field-hint">同一井眼的其他测斜来源保存为独立历史版本。</span>
+      </el-form-item>
       <section v-for="(entry,index) in (editForm.reviewItems || [editForm.review])" :key="entry.selected_extraction_id || index" class="association-fields wide-field">
         <h4 v-if="entry.label">{{ entry.label }}</h4>
         <div class="file-edit-form">
+          <el-form-item v-if="entry.trajectory_kind==='ACTUAL'&&!entry.reference?.survey_source" label="测斜版本">
+            <el-checkbox v-model="entry.full_snapshot">完整新版本（不合并历史测点）</el-checkbox>
+          </el-form-item>
+          <template v-if="entry.reference?.survey_source">
+            <el-form-item label="来源指北方向" required>
+              <el-select v-model="entry.reference.north_reference" @change="entry.referenceEdited=true">
+                <el-option label="网格北" value="GRID_NORTH"/><el-option label="真北" value="TRUE_NORTH"/><el-option label="磁北" value="MAGNETIC_NORTH"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item v-if="entry.reference.north_reference && entry.reference.north_reference!=='GRID_NORTH'" label="子午线收敛角（°）">
+              <el-input-number v-model="entry.reference.meridian_convergence" :precision="6" :min="-180" :max="180" :controls="false" @change="entry.referenceEdited=true"/>
+            </el-form-item>
+            <el-form-item v-if="entry.reference.north_reference==='MAGNETIC_NORTH'" label="磁偏角（°）" required>
+              <el-input-number v-model="entry.reference.magnetic_declination" :precision="6" :min="-180" :max="180" :controls="false" @change="entry.referenceEdited=true"/>
+            </el-form-item>
+          </template>
           <el-form-item label="区块" required><el-input v-model="entry.block" :disabled="editForm.reviewLocks.block" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井组" required><el-input v-model="entry.well_group" :disabled="editForm.reviewLocks.well_group" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井" required><el-input v-model="entry.well" :disabled="editForm.reviewLocks.well" @change="refreshEditedDefaults" /></el-form-item>
@@ -81,7 +103,7 @@ import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
 import { libraryDocument, proposeLibraryFile, discardStagedDocument } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
-import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
+import {historySurveys,currentSurvey,sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
 import { mergeImportFiles, importSelectionTree, selectedImportFiles } from '@/utils/importFileSelection'
 import { isUnconfirmedSource, stagedSourceRow } from '@/utils/stagedSources'
@@ -306,7 +328,26 @@ function boreOptions(entry){
 const categoryNames={basic:'基础信息',targets:'靶区数据',design_nodes:'设计轨道节点',design_details:'设计轨道测点',survey:'实钻轨迹测点',target_points:'实钻入靶记录',formations:'地层数据',bha_runs:'钻具组合',stabilizers:'稳定器',motors:'螺杆数据',bits:'钻头数据',drilling_time:'钻时数据',mud_performance:'钻井液性能',drilling_logs:'钻井日志',drilling_reports:'钻井报表',drilling_activities:'作业记录',business_measurements:'随钻参数',trajectories:'轨迹数据'}
 function importCategoryOptions(row){const metadata=row?.reviewData?.metadata||row?.source?.parsed_metadata||{},tables=metadata.engineering_tables||{},options=[];const summary=row?.reviewData?.import_categories;if(Array.isArray(summary)){for(const item of summary)options.push({key:item.key,label:categoryNames[item.key]||item.key,count:Number(item.count||0)})}else{for(const [key,value] of Object.entries(tables)){if(['locators','unit_metadata','source_metadata'].includes(key))continue;const count=Array.isArray(value)?value.length:value&&typeof value==='object'?1:0;if(count)options.push({key,label:categoryNames[key]||key,count})}if((metadata.business_measurements?.records||[]).length)options.push({key:'business_measurements',label:categoryNames.business_measurements,count:metadata.business_measurements.records.length})}if(datasetOptions(row).some(item=>typeof item.extraction_id==='number'))options.push({key:'trajectories',label:categoryNames.trajectories,count:datasetOptions(row).filter(item=>typeof item.extraction_id==='number').reduce((sum,item)=>sum+Number(item.row_count||0),0)});return options}
 function multipleDatasets(row){return datasetOptions(row).length>1}
-function selectExtractions(row){row.reviewItems=(row.extractionIds||[]).map(id=>{const table=datasetOptions(row).find(t=>String(t.extraction_id)===String(id));if(!table)return null;const reference=table.reference||{},form={...row.review};if(!row.reviewLocks.well&&reference.well_name)form.well=reference.well_name;if(!row.reviewLocks.wellbore&&reference.wellbore_name)form.wellbore=reference.wellbore_name;return {...form,label:table.label,selected_extraction_id:typeof id==='number'?id:undefined,measurement_locator:table.measurement_locator||reference.source_log_locator,trajectory_kind:table.kind,document_role:table.measurement_locator?'PRODUCTION_DATA':table.kind==='DESIGN'?'ENGINEERING_REPORT':'TRAJECTORY_DATA',import_categories:[...(row.importCategories||[])],reference}}).filter(Boolean)}
+function selectExtractions(row){
+  const previous=new Map((row.reviewItems||[]).filter(entry=>entry.selected_extraction_id).map(entry=>[entry.selected_extraction_id,entry]))
+  row.reviewItems=(row.extractionIds||[]).map(id=>{
+    const table=datasetOptions(row).find(t=>String(t.extraction_id)===String(id))
+    if(!table)return null
+    if(previous.has(id))return previous.get(id)
+    const saved=row.reviewData.confirmed?.associations?.find(a=>a.selected_extraction_id===id)
+    const reference={...table.reference,...saved?.reference},form={...row.review}
+    if(!row.reviewLocks.well&&reference.well_name)form.well=reference.well_name
+    if(!row.reviewLocks.wellbore&&reference.wellbore_name)form.wellbore=reference.wellbore_name
+    return {...form,label:table.label,selected_extraction_id:typeof id==='number'?id:undefined,
+      measurement_locator:table.measurement_locator||reference.source_log_locator,
+      trajectory_kind:table.kind,full_snapshot:!!reference.complete_simulation,
+      document_role:table.measurement_locator?'PRODUCTION_DATA':table.kind==='DESIGN'?'ENGINEERING_REPORT':'TRAJECTORY_DATA',
+      import_categories:[...(row.importCategories||[])],reference}
+  }).filter(Boolean)
+  const versions=historySurveys(row)
+  if(versions.length&&!versions.some(item=>item.selected_extraction_id===row.currentSurveyId))
+    row.currentSurveyId=currentSurvey(row,versions[0])?.selected_extraction_id
+}
 async function loadReview(row) {
   try {
     const well_group=Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value)
@@ -329,7 +370,23 @@ async function loadReview(row) {
     row.scopeConflict=multipleDatasets(row)?'':catalogBoreConflict(scopeType,e.wellbore||p.wellbore,row.review.wellbore)
     const categoryOptions=importCategoryOptions(row),confirmedCategories=review.confirmed?.import_categories
     row.importCategories=Array.isArray(confirmedCategories)?[...confirmedCategories]:categoryOptions.map(item=>item.key)
-    if(multipleDatasets(row)){const confirmedIds=(review.confirmed?.associations||[]).map(a=>a.selected_extraction_id).filter(value=>value!=null);row.extractionIds=confirmedIds.length?confirmedIds:datasetOptions(row).map(item=>item.extraction_id);selectExtractions(row)}else if(datasetOptions(row).length===1){const item=datasetOptions(row)[0];row.review.selected_extraction_id=typeof item.extraction_id==='number'?item.extraction_id:undefined;row.review.measurement_locator=item.measurement_locator||'';row.review.trajectory_kind=item.kind||'';if(!row.reviewLocks.well&&item.reference?.well_name)row.review.well=item.reference.well_name;if(!row.reviewLocks.wellbore&&item.reference?.wellbore_name)row.review.wellbore=item.reference.wellbore_name;if(item.measurement_locator){row.role='PRODUCTION_DATA';row.kind=''}}
+    if(multipleDatasets(row)){
+      const saved=review.confirmed?.associations||[]
+      row.currentSurveyId=saved.find(a=>a.activate_trajectory&&a.reference?.survey_source)?.selected_extraction_id
+      const confirmedIds=saved.map(a=>a.selected_extraction_id).filter(value=>value!=null)
+      row.extractionIds=confirmedIds.length?confirmedIds:datasetOptions(row).map(item=>item.extraction_id)
+      selectExtractions(row)
+    }else if(datasetOptions(row).length===1){
+      const item=datasetOptions(row)[0]
+      row.review.selected_extraction_id=typeof item.extraction_id==='number'?item.extraction_id:undefined
+      row.review.measurement_locator=item.measurement_locator||''
+      row.review.trajectory_kind=item.kind||''
+      row.review.full_snapshot=!!item.reference?.complete_simulation
+      if(item.reference?.survey_source){row.review.reference={...item.reference};row.review.label=item.label}
+      if(!row.reviewLocks.well&&item.reference?.well_name)row.review.well=item.reference.well_name
+      if(!row.reviewLocks.wellbore&&item.reference?.wellbore_name)row.review.wellbore=item.reference.wellbore_name
+      if(item.measurement_locator){row.role='PRODUCTION_DATA';row.kind=''}
+    }
   } catch(e) { row.error=e.response?.data?.msg||e.message||'解析结果读取失败';throw e }
 }
 async function confirmAllInlineReviews() {
@@ -340,6 +397,14 @@ async function confirmAllInlineReviews() {
       if(multipleDatasets(row)&&!row.reviewItems?.length)throw Error(`${row.file.name}：请选择需要导入的轨迹数据表`)
       const associations=(row.reviewItems||[row.review]).map(f=>{
         const kind=f.trajectory_kind||row.kind||'',role=f.document_role||row.role
+        if(f.reference?.survey_source&&row.fileState==='ACTIVE'&&row.importCategories?.includes('trajectories')){
+          const ref=f.reference
+          if(!ref.north_reference)throw Error(`${row.file.name}：请在“修改”中核对${f.label}的来源指北方向`)
+          if(ref.north_reference!=='GRID_NORTH'&&ref.meridian_convergence==null&&!ref.crs)
+            throw Error(`${row.file.name}：请在“修改”中填写${f.label}的子午线收敛角`)
+          if(ref.north_reference==='MAGNETIC_NORTH'&&ref.magnetic_declination==null)
+            throw Error(`${row.file.name}：请在“修改”中填写${f.label}的磁偏角`)
+        }
         if(['TRAJECTORY_DATA','TRAJECTORY_REPORT'].includes(role)&&!['DESIGN','ACTUAL'].includes(kind))throw Error(`${row.file.name}：请选择设计方案或实钻测斜`)
         f.import_categories=[...(row.importCategories||[])]
         return sourceConfirmation(row,f,multipleDatasets(row))

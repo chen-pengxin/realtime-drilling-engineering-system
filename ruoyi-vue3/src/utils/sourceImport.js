@@ -28,15 +28,25 @@ export function normalizeSourceIdentity(value = {}) {
 // Preserve source business identity separately from the editable file edition.
 export function sourceDatasets(review={}) {
   const locators=review.metadata?.engineering_tables?.locators||{}
-  const trajectories=(review.extractions||[]).map(table=>({...table,label:table.locator&&table.locator===locators.design_nodes?'设计轨道节点数据':table.kind==='DESIGN'?'设计轨道详细数据':'实际轨迹测斜数据'}))
+  const trajectories=(review.extractions||[]).map(table=>({...table,label:table.reference?.survey_source_label||(table.locator&&table.locator===locators.design_nodes?'设计轨道节点数据':table.kind==='DESIGN'?'设计轨道详细数据':'实际轨迹测斜数据')}))
   const catalogue=review.metadata?.business_measurements?.catalogue||[]
   // A survey can also supply MWD values. Its one source table is reviewed
   // once; separate MWD/log tables remain independently selectable.
   const measurements=catalogue.filter(item=>!trajectories.some(table=>
-    table.locator===item.locator||table.reference?.source_log_locator===item.locator||
+    table.reference?.source_tables?.includes(item.locator)||table.locator===item.locator||table.reference?.source_log_locator===item.locator||
     (table.locator?.replace(/:header:\d+$/,'')===item.locator&&Number(table.row_count)===Number(item.point_count))))
     .map(item=>({extraction_id:'measurement:'+item.locator,label:'钻井参数数据',source_table_name:item.name||item.locator,row_count:item.point_count,kind:'',measurement_locator:item.locator,reference:{well_name:item.well,wellbore_name:item.wellbore}}))
   return [...trajectories,...measurements]
+}
+
+export function historySurveys(row) {
+  return (row.reviewItems || []).filter(entry=>entry.reference?.survey_source)
+}
+
+export function currentSurvey(row, entry) {
+  const versions=historySurveys(row).filter(item=>['block','well_group','well','wellbore'].every(key=>item[key]===entry[key]))
+  return versions.find(item=>item.selected_extraction_id===row.currentSurveyId)
+    || versions.find(item=>item.reference.survey_source==='SURVEY_RECORD') || versions[0]
 }
 
 export function initialSourceState(row, proposal) {
@@ -58,6 +68,13 @@ export function sourceConfirmation(row, entry, multiple=false) {
     reference:entry.reference||row.reviewData?.proposed?.reference||{},...file}
   for(const key of ['outcome_name','series_name','business_revision','phase'])if(identity[key]!=null)result[key]=identity[key]
   result.activate_trajectory=file.file_usage_state==='ACTIVE'
+  if(entry.full_snapshot)result.full_snapshot=true
+  if(entry.reference?.survey_source){
+    result.activate_trajectory &&= !multiple || currentSurvey(row,entry)?.selected_extraction_id===entry.selected_extraction_id
+    if(row.surveySelectionEdited&&row.currentSurveyId===entry.selected_extraction_id)result.select_current_survey=true
+    result.reference_edited=!!entry.referenceEdited
+    result.outcome_name=entry.reference.survey_source_label
+  }
   return result
 }
 

@@ -53,4 +53,32 @@ class AlarmScopePersistenceTest {
    assertEquals("RED",pair.get("operating_risk_level"),"较长范围的再规划扫描结果不可被报警筛选改写");
   }
  }
+
+ @Test void npEvidenceAndConfiguredSoundReachTheCommittedNotification(){
+   for(boolean sound:List.of(true,false)){
+     var delivered=new ArrayList<Map<String,Object>>();
+     var db=new Db(){
+       @Override public <T>T queryForObject(String sql,Class<T> type){
+         if(!sql.contains("algorithm_defaults_json"))return super.queryForObject(sql,type);
+         return type.cast(com.alibaba.fastjson.JSON.toJSONString(Map.of("automation",Map.of(
+             "alarmRules",List.of(Map.of("position","NP","level","RED","popup",true,"sound",sound))))));
+       }
+       @Override public Map<String,Object> queryForMap(String sql,Object... args){
+         var value=super.queryForMap(sql,args);
+         if(sql.contains("SELECT alarm_id,well_id,alarm_code"))value.put("rule_snapshot_json",alarms.get(0)[8]);
+         return value;
+       }
+       @Override public int update(String sql,Object... args){
+         if(sql.startsWith("INSERT INTO drilling_alarm_notification"))delivered.add(SourceRegistryController.obj(args[4]));
+         return super.update(sql,args);
+       }
+     };
+     var rules=Map.of("alarm_position","NP","measured_md",580,"bit_md",590,"avoidance_md",616,"alarm_end_md",617);
+     CollisionAlarmWriter.write(db,1L,1L,1L,1L,2L,"RED",4.90,com.alibaba.fastjson.JSON.toJSONString(rules),"PREDICTED_COLLISION","test",false);
+     assertEquals(1,delivered.size());
+     assertEquals(sound,delivered.get(0).get("sound_requested"));
+     assertEquals(true,delivered.get(0).get("popup_requested"));
+     for(var key:rules.keySet())assertEquals(rules.get(key),delivered.get(0).get(key));
+   }
+ }
 }

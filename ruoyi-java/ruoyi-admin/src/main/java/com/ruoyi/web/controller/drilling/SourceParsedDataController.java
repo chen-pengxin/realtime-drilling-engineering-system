@@ -82,6 +82,7 @@ public class SourceParsedDataController {
         String title="DESIGN".equals(payload.get("kind"))?"设计轨道详细数据":"实际轨迹测斜数据";
         if(payload.get("locator")!=null&&"DESIGN".equals(payload.get("kind"))&&Objects.equals(SourceRegistryController.obj(tables.get("locators")).get("design_nodes"),payload.get("locator")))title="设计轨道节点数据";
         var reference=new LinkedHashMap<String,Object>(metadata);reference.putAll(SourceRegistryController.obj(payload.get("reference")));
+        title=SourceImportPolicy.surveyLabel(reference,title);
         add(groups,titles,key,title,rows.stream().map(SourceRegistryController::obj).map(row->EngineeringUnits.sourceRow(row,reference)).toList());
       }
     }

@@ -784,6 +784,13 @@ public class SourceRegistryController {
       var previous=db.queryForList("SELECT DISTINCT t.survey_version_id,t.trajectory_version_no AS version_no,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current FROM "+FileSql.FILE_CONSTRAINTS+" i JOIN "+FileSql.DIRECTORIES+" n ON n.node_id=i.node_id JOIN "+FileSql.DOCUMENT_FILES+" df ON df.document_file_id=i.document_file_id JOIN "+FileSql.SOURCES+" original ON original.source_id=df.source_id JOIN "+FileSql.SOURCES+" reviewed ON reviewed.source_id=original.source_id AND reviewed.status='CONFIRMED' JOIN drilling_trajectory_version s ON s.source_file_id=original.file_id JOIN drilling_trajectory_version t ON t.survey_version_id=s.survey_version_id AND t.wellbore_id=n.wellbore_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind WHERE n.wellbore_id=? AND i.document_role=? AND i.content_sha256=? AND t.trajectory_kind=? AND t.quality_status='READY' AND t.source_locator <=> ? AND JSON_UNQUOTE(JSON_EXTRACT(t.reference_json,'$.business_parser_version'))=? ORDER BY is_current DESC,version_no DESC",target.get("wellbore_id"),role,hash,kind,chosen.get("locator"),SourceImportPolicy.PARSER_VERSION);
       if(!previous.isEmpty()){
         var reused=new LinkedHashMap<String,Object>(previous.get(0));reused.put("duplicate",true);reused.put("unchanged",true);
+        if(Boolean.TRUE.equals(confirmed.get("select_current_survey"))&&Boolean.TRUE.equals(confirmed.get("activate_trajectory"))
+            &&SourceImportPolicy.independentSurvey(obj(chosen.get("reference")))){
+          Long well=id(target.get("well_id"));
+          trajectories.lockWell(well);
+          trajectories.setHead(id(target.get("wellbore_id")),kind,id(reused.get("survey_version_id")),well);
+          reused.put("is_current",1);
+        }
         sourceContents.imported(extractionId,reused.get("survey_version_id"));
         return reused;
       }
@@ -805,7 +812,8 @@ public class SourceRegistryController {
     uncertainty.put("confirmed",true);reference.put("uncertainty",uncertainty);
     var boreRow=bore(wellGroupId,id(target.get("wellbore_id")));trajectories.lockWell(id(boreRow.get("well_id")));
     var body=new LinkedHashMap<String,Object>();body.put("automaticPublication",true);body.put("wellboreId",target.get("wellbore_id"));body.put("kind",kind);Long parent=trajectories.head(id(target.get("wellbore_id")),kind);
-    String mode="FULL";if(parent!=null&&"ACTUAL".equals(kind)){
+    // Independently sampled histories must not inherit missing stations from another method.
+    String mode="FULL";if(parent!=null&&"ACTUAL".equals(kind)&&!SourceImportPolicy.fullSnapshot(reference,confirmed)){
       double max=db.queryForObject("SELECT max_md FROM drilling_trajectory_version WHERE survey_version_id=?",Double.class,parent);
       double min=db.queryForObject("SELECT MIN(md) FROM drilling_trajectory_station WHERE survey_version_id=?",Double.class,parent);
       double scale="ft".equals(reference.get("length_unit"))?.3048:1.;
@@ -816,7 +824,7 @@ public class SourceRegistryController {
     }
     var identity=SourceImportPolicy.identity(obj(review.get("metadata")),confirmed);
     reference.put("source_business_identity",identity);
-    body.put("parentVersionId",parent);body.put("expectedCurrentVersionId",parent);body.put("importMode",mode);body.put("reference",reference);body.put("policy",Map.of("duplicate_tolerance",0.000001,"max_dls_deg_per_30m",30,"remove_anomalies",false));body.put("activate",SourceImportPolicy.activate(identity,confirmed));body.put("label",Objects.toString(identity.get("outcome_name"),""));body.put("businessRevision",Objects.toString(identity.get("business_revision"),""));body.put("note",Objects.toString(confirmed.get("file_revision_reason"),"文件导入自动生成轨迹版本"));body.put("documentRole",Objects.toString(confirmed.get("document_role"),"TRAJECTORY_DATA"));
+    body.put("parentVersionId",parent);body.put("expectedCurrentVersionId",parent);body.put("importMode",mode);body.put("reference",reference);body.put("policy",Map.of("duplicate_tolerance",0.000001,"max_dls_deg_per_30m",30,"remove_anomalies",false));body.put("activate",SourceImportPolicy.activate(identity,confirmed));body.put("label",SourceImportPolicy.surveyLabel(reference,Objects.toString(identity.get("outcome_name"),"")));body.put("businessRevision",Objects.toString(identity.get("business_revision"),""));body.put("note",Objects.toString(confirmed.get("file_revision_reason"),"文件导入自动生成轨迹版本"));body.put("documentRole",Objects.toString(confirmed.get("document_role"),"TRAJECTORY_DATA"));
     var published=commitFromSource(wellGroupId,storageWellGroup,extractionId,body);
     if("DESIGN".equals(kind))for(var entry:entries){var payload=obj(entry.get("payload_json"));if("DESIGN".equals(payload.get("kind"))&&obj(sourceTables.get("locators")).containsValue(payload.get("locator")))sourceContents.imported(entry.get("extraction_id"),published.get("survey_version_id"));}
     return published;
@@ -1285,6 +1293,7 @@ public class SourceRegistryController {
       summary.put("import_status", extraction.get("import_status"));
       summary.put("kind", payload.get("kind"));
       summary.put("label", payload.get("label"));
+      if(payload.get("_survey_version_id")!=null)summary.put("survey_version_id",payload.get("_survey_version_id"));
       summary.put("mapping", payload.get("mapping"));
       summary.put("reference", payload.get("reference"));
       Object rowsValue = payload.get("rows");
@@ -1822,6 +1831,12 @@ public class SourceRegistryController {
     var review = sourceReview(id(entry.get("source_well_group_id")), id(entry.get("source_id")));
     if ("CONFIRMED".equalsIgnoreCase(Objects.toString(review.get("status"), ""))) {
       var confirmed = obj(review.get("confirmed"));
+      if(confirmed.get("associations") instanceof List<?> associations){
+        for(Object value:associations){
+          var item=obj(value);
+          if(extractionId.equals(id(item.get("selected_extraction_id")))){confirmed=item;break;}
+        }
+      }
       var confirmedReference = obj(confirmed.get("reference"));
       var sourceReference = obj(payload.get("reference"));
       sourceReference.putAll(confirmedReference);
@@ -2018,6 +2033,7 @@ public class SourceRegistryController {
     var config = engine.config(wellGroupId);
     double max = ((Number) stations.get(stations.size() - 1).get("md")).doubleValue();
     String label = text(body, "label", "").trim();
+    if (label.isEmpty()) label=SourceImportPolicy.surveyLabel(ref,"");
     if (label.length() > 255) throw new IllegalArgumentException("版本名称最长255字");
     int trajectoryNumber=trajectories.nextNumber(bid,kind);
     if (label.isEmpty()) label = ("ACTUAL".equals(kind) ? "实钻" : "设计") + " v" + trajectoryNumber;

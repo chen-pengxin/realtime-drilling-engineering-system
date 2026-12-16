@@ -32,4 +32,28 @@ class AlarmEvaluationRangeTest {
   assertEquals(1030.,AlarmEvaluationRange.end(AutomationPolicy.from(d),SourceRegistryController.obj(d.get("prediction")),1000,1012));
   assertEquals(1048.,AlarmEvaluationRange.end(AutomationPolicy.from(d),SourceRegistryController.obj(d.get("prediction")),1000,1030));
  }
+
+ @Test void firstAvoidanceInTheLastRodUsesTheLatestMeasurementAndConfiguredSound(){
+  var request=Map.<String,Object>of("reference",Map.of("stations",List.of(
+      Map.of("md",570),Map.of("md",580),Map.of("md",590,"source","TRAINED_MODEL"),
+      Map.of("md",617,"source","PREDICTED_TRAINED_MODEL"))));
+  var scan=Map.of("profile",List.of(Map.of("md",570,"risk_level","RED","center_distance",1,"sf",0.5),
+      Map.of("md",590,"risk_level","BLUE","center_distance",7,"sf",3.4),
+      Map.of("md",599,"risk_level","BLUE","center_distance",6.16,"sf",3.2),
+      Map.of("md",615,"risk_level","RED","center_distance",5.0,"sf",2.6),
+      Map.of("md",617,"risk_level","RED","center_distance",4.83,"sf",2.45)));
+  var settings=DrillingAlgorithmDefaults.merged(Map.of("automation",Map.of("alarmPositions",List.of("NP"),"replanningSfThreshold",1.9)));
+  var audit=AlarmEvaluationRange.futureRisk(request,scan,settings);
+  assertEquals(580.,audit.get("measured_md"));assertEquals(617.,audit.get("alarm_end_md"));
+  assertEquals(615.,audit.get("avoidance_md"));assertEquals("RED",audit.get("risk_level"));
+  var policy=AutomationPolicy.from(settings);
+  assertTrue(AutomationPolicy.notify(policy,Map.of(),"PREDICTED",null,"RED","NP"));
+  var rule=AutomationPolicy.alarmRule(policy,"NP","RED");
+  assertEquals(true,rule.get("sound"));assertEquals(true,rule.get("popup"));
+  var nc=AlarmEvaluationRange.futureRisk(request,scan,Map.of("automation",Map.of("alarmPositions",List.of("NC"))));
+  assertEquals("BLUE",nc.get("risk_level"));assertFalse(nc.containsKey("avoidance_md"));
+  var input=Map.<String,Object>of("maximum_md",580,"prediction_result",Map.of("prediction_window",Map.of("bit_md",590,"trend_end_md",617)));
+  var gate=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input,Map.of("status","COMPLETED","results",List.of(scan)),policy);
+  assertTrue(Boolean.TRUE.equals(gate.get("requires_replanning")));assertEquals("CENTER_DISTANCE",gate.get("trigger_reason"));
+ }
 }

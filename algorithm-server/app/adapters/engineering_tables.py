@@ -262,22 +262,14 @@ def engineering_tables(document, text, metadata, *, extractions=None):
         if label_row_index is None:
             return [], []
         header = rows[label_row_index + 1]
-        value_row = next((row for row in rows[label_row_index + 2:] if any(str(value or '').strip() for value in row)), None)
-        if value_row is None:
-            return [], []
         md_columns = [i for i, value in enumerate(header) if '井深' in _compact_header(value) or '测深' in _compact_header(value)]
         if len(md_columns) < 2:
             return [], []
-        design_start, actual_start = md_columns[0], md_columns[1]
-        def num_at(index):
-            return _first_number(value_row[index]) if index is not None and index < len(value_row) else None
-        def index_after(start, patterns):
-            return next((i for i in range(start, min(len(header), actual_start if start == design_start else len(header)))
-                         if any(re.search(pattern, _compact_header(header[i]), re.I) for pattern in patterns)), None)
+        actual_start = md_columns[1]
         def index_range(start, end, patterns):
             return next((i for i in range(start, min(end, len(header)))
                          if any(re.search(pattern, _compact_header(header[i]), re.I) for pattern in patterns)), None)
-        def make(prefix, start, end):
+        def make(value_row, start, end):
             indices = {
                 'md': index_range(start, end, (r'井深', r'测深')),
                 'tvd': index_range(start, end, (r'垂深', r'垂直深度')),
@@ -291,15 +283,21 @@ def engineering_tables(document, text, metadata, *, extractions=None):
             target_name = str(value_row[0]).strip() or '靶点1'
             item = {'target_no': target_name, 'name': target_name, 'source_locator': locator}
             for key, index in indices.items():
-                value = num_at(index)
+                value = _first_number(value_row[index]) if index is not None and index < len(value_row) else None
                 if value is not None:
                     item[key] = value
             return item if item.get('md') is not None else None
-        design = make('design', 0, actual_start)
-        actual = make('actual', actual_start, len(header))
-        if design:
-            design['coordinate_type'] = 'RELATIVE'
-        return ([design] if design else []), ([actual] if actual else [])
+        designs, actuals = [], []
+        for source_row, row in enumerate(rows[label_row_index + 2:], label_row_index + 3):
+            if not row:
+                continue
+            design = make(row, 0, actual_start)
+            actual = make(row, actual_start, len(header))
+            if design:
+                designs.append({**design, 'coordinate_type':'RELATIVE', 'source_row':source_row})
+            if actual:
+                actuals.append({**actual, 'source_row':source_row})
+        return designs, actuals
 
     def _parse_summary_target_table(rows, locator):
         """Fallback for the design/actual summary tables in a well history."""
@@ -419,12 +417,12 @@ def engineering_tables(document, text, metadata, *, extractions=None):
                 values=[]
                 for source in extraction.rows:
                     row={k:v for k,v in source.items() if k not in ('raw_cells',)}
-                    label_index=next((i for i,c in enumerate(extraction.headers) if re.fullmatch(r'站点|节点名称|节点|名称|Station|Name',str(c).strip(),re.I)),None)
+                    label_index=next((i for i,c in enumerate(extraction.headers) if re.fullmatch(r'站点|节点名称|节点|名称|描述|Station|Name',str(c).strip(),re.I)),None)
                     if label_index is not None and label_index<len(source.get('raw_cells',[])):
                         row['source_label']=str(source['raw_cells'][label_index]).strip()
                     remark_index=next((i for i,c in enumerate(extraction.headers) if re.search('备注|说明|Comment',str(c),re.I)),None)
                     if remark_index is not None and remark_index<len(source['raw_cells']):row['remark']=source['raw_cells'][remark_index]
-                    row['source_locator']=extraction.locator
+                    row.setdefault('source_locator',extraction.locator)
                     if semantic=='DESIGN_NODES':
                         row['is_key_node']=True
                         row['remark']=row.get('remark') or row.get('source_label','')

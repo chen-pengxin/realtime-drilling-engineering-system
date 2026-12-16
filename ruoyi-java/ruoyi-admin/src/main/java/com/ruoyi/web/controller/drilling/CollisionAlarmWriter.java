@@ -63,7 +63,7 @@ final class CollisionAlarmWriter {
     var condition=new LinkedHashMap<String,Object>(SourceRegistryController.obj(rules));
     var evidence=db.queryForMap("SELECT r.sf,JSON_EXTRACT(r.result_json,'$.operating_sf') operating_sf,r.reference_md,r.neighbor_md,t.reference_survey_version_id,v.trajectory_version_no,f.original_name FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id LEFT JOIN data_file f ON f.file_id=v.source_file_id WHERE r.result_id=?",result);
     condition.put("risk_level",risk);condition.put("min_distance",distance);
-    Object sf=evidence.get("operating_sf");if(sf!=null&&!"null".equals(sf.toString()))condition.put("min_sf",com.alibaba.fastjson.JSON.parse(sf.toString()));else if(evidence.get("sf")!=null)condition.put("min_sf",evidence.get("sf"));
+    Object sf=evidence.get("operating_sf");if(sf!=null&&!"null".equals(sf.toString()))condition.putIfAbsent("min_sf",com.alibaba.fastjson.JSON.parse(sf.toString()));else if(evidence.get("sf")!=null)condition.putIfAbsent("min_sf",evidence.get("sf"));
     for(String key:List.of("reference_md","neighbor_md","reference_survey_version_id"))if(evidence.get(key)!=null)condition.put(key,evidence.get(key));
     rules=com.alibaba.fastjson.JSON.toJSONString(condition);
     String dataSource=("PREDICTED_COLLISION".equals(code)?"预测防碰":"实钻防碰")+"任务 "+task+"；基线轨迹 v"+evidence.get("trajectory_version_no")+"；"+Objects.toString(evidence.get("original_name"),"实时连接器或经确认的编辑版本");
@@ -75,6 +75,8 @@ final class CollisionAlarmWriter {
     String message=description(code,distance);
     var interval=SourceRegistryController.obj(rules);
     if(source.equals("PREDICTED")&&interval.get("alarm_position")!=null)message+="；评价范围："+switch(interval.get("alarm_position").toString()){case "BIT"->"延拓钻头位置";case "NC"->"未来 Nc 位置";case "NP"->"未来 Np 位置";default->"测点位置";};
+    if("PREDICTED".equals(source)&&!"BLUE".equals(risk)&&interval.get("avoidance_md") instanceof Number md)
+      message+=String.format(Locale.ROOT,"。测深 %.2f m 达到绕障判据",md.doubleValue());
     if(escalateOnly&&AutomationPolicy.rank(risk)<=AutomationPolicy.rank(previous))return;
     if("BLUE".equals(risk)){
       if(!active.isEmpty()){

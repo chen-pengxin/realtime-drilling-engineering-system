@@ -4,7 +4,16 @@ import java.util.*;
 
 /** Source business identity and publication are independent of file editions. */
 final class SourceImportPolicy {
-  static final String PARSER_VERSION="source-business-2026.12.12.1";
+  static final String PARSER_VERSION="source-business-2026.12.16.1";
+  static boolean independentSurvey(Map<String,Object> reference){
+    return Set.of("SURVEY_RECORD","DRILLING_LOG").contains(Objects.toString(reference.get("survey_source"),""));
+  }
+  static boolean fullSnapshot(Map<String,Object> reference,Map<String,Object> confirmed){
+    return independentSurvey(reference)||Boolean.TRUE.equals(confirmed.get("full_snapshot"));
+  }
+  static String surveyLabel(Map<String,Object> reference,String fallback){
+    return independentSurvey(reference)?Objects.toString(reference.get("survey_source_label"),fallback):fallback;
+  }
   static String constructionStatus(Object value){
     String status=Objects.toString(value,"").trim().toUpperCase(Locale.ROOT);
     return Map.ofEntries(

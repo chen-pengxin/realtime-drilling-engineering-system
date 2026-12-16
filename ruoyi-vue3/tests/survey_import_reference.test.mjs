@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {surveyImportReference} from '../src/utils/surveyImportReference.js'
+import {surveyImportReference,confirmedSurveyReference} from '../src/utils/surveyImportReference.js'
 
 test('reviewed coordinates and CRS survive parser zero and blank defaults', () => {
   const reference = surveyImportReference({}, {origin_north:0, origin_east:0, crs:''},
@@ -39,4 +39,18 @@ test('source local frame and wellhead units are retained', () => {
   assert.equal(r.origin_east,2000)
   assert.equal(r.local_frame_explicit,true)
   assert.equal(r.local_frame_id,'模拟平面坐标')
+})
+
+test('history versions restore the confirmed direction of the selected extraction only',()=>{
+  const confirmation={associations:[
+    {selected_extraction_id:10,reference:{north_reference:'TRUE_NORTH',meridian_convergence:0.61}},
+    {selected_extraction_id:11,reference:{north_reference:'GRID_NORTH'}}]}
+  const source={survey_source:'DRILLING_LOG'}
+  assert.equal(surveyImportReference({},source).north_reference,undefined)
+  const daily=surveyImportReference({},source,confirmedSurveyReference(confirmation,11))
+  assert.equal(daily.north_reference,'GRID_NORTH')
+  assert.equal(daily.meridian_convergence,undefined)
+  const record=surveyImportReference({},{survey_source:'SURVEY_RECORD'},confirmedSurveyReference(confirmation,10))
+  assert.equal(record.meridian_convergence,0.61)
+  assert.equal(record.north_reference,'TRUE_NORTH')
 })

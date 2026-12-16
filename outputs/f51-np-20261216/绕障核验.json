@@ -1,0 +1,55 @@
+{
+  "model": "att_t2_des_v1",
+  "windows": {
+    "zero_length_m": 10.0,
+    "rod_length_m": 9.0,
+    "control_rods": 1,
+    "trend_rods": 3
+  },
+  "neighbor_count": 55,
+  "actual_level": "BLUE",
+  "previous": {
+    "measured_md": 570.0,
+    "alarm_end_md": 607.0,
+    "level": "BLUE",
+    "minimum_sf": 3.141501137091372,
+    "min_distance": 6.01190703791239
+  },
+  "latest": {
+    "measured_md": 580.0,
+    "alarm_end_md": 617.0,
+    "level": "RED",
+    "minimum_sf": 2.451703855866782,
+    "min_distance": 4.831570923917727
+  },
+  "forecast_count": 132,
+  "neighbor_well_id": 538,
+  "bit_md": 590.0,
+  "nc_md": 599.0,
+  "first_hit_md": 615.0,
+  "trigger": "CENTER_DISTANCE",
+  "threshold_m": 5.0,
+  "deviation_planes": {
+    "horizontal": {
+      "enabled": true,
+      "threshold_m": 20.0,
+      "value_m": 7.229365628129493,
+      "md": 617.0,
+      "exceeded": false
+    },
+    "vertical": {
+      "enabled": true,
+      "threshold_m": 20.0,
+      "value_m": 11.704469932765846,
+      "md": 617.0,
+      "exceeded": false
+    },
+    "normal": {
+      "enabled": true,
+      "threshold_m": 20.0,
+      "value_m": 8.263718510907117,
+      "md": 617.0,
+      "exceeded": false
+    }
+  }
+}

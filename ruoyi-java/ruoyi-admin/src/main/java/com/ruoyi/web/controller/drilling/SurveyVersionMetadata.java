@@ -74,6 +74,10 @@ final class SurveyVersionMetadata {
 
   static Map<String,Object> identity(Map<String,Object> reference) {
     var result=new TreeMap<String,Object>();
+    if(SourceImportPolicy.independentSurvey(reference)){
+      result.put("survey_source",reference.get("survey_source"));
+      result.put("survey_source_label",reference.get("survey_source_label"));
+    }
     result.put("survey_tool",reference.get("survey_tool"));
     for(String key:List.of("crs","depth_datum","depth_datum_elevation_m","origin_md","origin_north","origin_east","origin_tvd","wellhead_north","wellhead_east","meridian_convergence","magnetic_declination","magnetic_dip","magnetic_field_strength","latitude","longitude"))
       result.put(key,reference.get(key));

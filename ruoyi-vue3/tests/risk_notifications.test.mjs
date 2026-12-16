@@ -58,3 +58,17 @@ test('a header-only survey retains the selected wellbore identity before its fir
  assert.equal(reviewScopeIdentity({metadata:{import_scope_type:'WELLBORE',import_scope_wellbore_id:646},neighbor_options:[{wellbore_id:645},selected]}),selected)
  assert.deepEqual(reviewScopeIdentity({metadata:{import_scope_type:'WELLBORE'},neighbor_options:[selected]}),{})
 })
+
+test('predicted avoidance is distinguished from a general warning and retains its exact interval',()=>{
+ const row={notification_id:9,alarm_code:'PREDICTED_COLLISION',well_group_id:71,reference_wellbore_id:740,neighbor_wellbore_id:732,
+   current_level:'RED',transition_type:'INITIAL',alarm_position:'NP',measured_md:580,avoidance_md:615,alarm_end_md:617,sound_requested:true}
+ const [notice]=riskNotificationBatch([row])
+ assert.equal(notificationTitle(notice),'预测防碰 · 绕障提醒')
+ assert.equal(notice.measured_md,580)
+ assert.equal(notice.alarm_end_md,617)
+ assert.equal(notice.sound_requested,true)
+ assert.equal(notificationTitle({...notice,avoidance_md:null}),'预测防碰提示')
+ assert.equal(notificationTitle({...notice,latest_status:'RESOLVED'}),'预测防碰提示')
+ const [updated]=riskNotificationBatch([row,{...row,notification_id:10,avoidance_md:undefined,transition_type:'DOWNGRADE',current_level:'YELLOW'}])
+ assert.equal(notificationTitle(updated),'预测防碰提示')
+})

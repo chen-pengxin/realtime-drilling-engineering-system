@@ -31,8 +31,11 @@ final class AlarmEvaluationRange {
   }
   static boolean future(Map<String,Object> policy){return POSITIONS.indexOf(selected(policy))>0;}
   static double end(Map<String,Object> policy,Map<String,Object> prediction,double measuredMd,double bitMd){
+    return end(selected(policy),prediction,measuredMd,bitMd);
+  }
+  private static double end(String position,Map<String,Object> prediction,double measuredMd,double bitMd){
     var window=PredictionAssessmentPolicy.windows(prediction);
-    return switch(selected(policy)){case "BIT"->bitMd;case "NC"->bitMd+((Number)window.get("control_length_m")).doubleValue();case "NP"->bitMd+((Number)window.get("trend_length_m")).doubleValue();default->measuredMd;};
+    return switch(position){case "BIT"->bitMd;case "NC"->bitMd+((Number)window.get("control_length_m")).doubleValue();case "NP"->bitMd+((Number)window.get("trend_length_m")).doubleValue();default->measuredMd;};
   }
   static Map<String,Object> measuredRisk(Map<String,Object> payload,Map<?,?> scan,Map<String,Object> defaults){
     var policy=AutomationPolicy.from(defaults);if(!AutomationPolicy.contains(policy,"alarmPositions","MEASURED"))return Map.of();
@@ -56,14 +59,30 @@ final class AlarmEvaluationRange {
     var profile=AutomationInputs.rows(scan.get("profile"));
     if(profile.stream().noneMatch(row->Math.abs(number(row.get("md"),-1)-end)<1e-6))return Map.of(); // Require an evaluated exact endpoint.
     String risk="BLUE";double distance=Double.POSITIVE_INFINITY,worstMd=end;
+    double minimumSf=Double.POSITIVE_INFINITY;
+    double avoidanceMd=Double.POSITIVE_INFINITY;
+    // Keep the notification scope separate from the configured numerical gate.
+    // Only mark this pair if a point is also inside the replanning interval.
+    String position=Objects.toString(policy.get("replanningCollisionPosition"),"NP");
+    double from=position.equals("BIT")?measured:bit;
+    double through=end(position,prediction,measured,bit);
+    double sfLimit=number(policy.get("replanningSfThreshold"),1.8);
+    double distanceLimit=number(policy.get("replanningCenterDistanceM"),5.);
     for(var row:profile){double md=number(row.get("md"),-1);if(md<=measured+1e-7||md>end+1e-7)continue;
       String level=Objects.toString(row.getOrDefault("operating_risk_level",row.getOrDefault("risk_level","UNKNOWN")));
       if(AutomationPolicy.rank(level)<0)return Map.of();
       if(AutomationPolicy.rank(level)>AutomationPolicy.rank(risk)){risk=level;worstMd=md;}
-      distance=Math.min(distance,number(row.get("center_distance"),Double.POSITIVE_INFINITY));
+      double spacing=number(row.get("center_distance"),Double.POSITIVE_INFINITY);
+      double sf=number(row.get("sf"),Double.POSITIVE_INFINITY);
+      distance=Math.min(distance,spacing);
+      minimumSf=Math.min(minimumSf,sf);
+      if(md>=from-1e-6&&md<=through+1e-6&&(sf<sfLimit||spacing<=distanceLimit))
+        avoidanceMd=Math.min(avoidanceMd,md);
     }
     if(!Double.isFinite(distance))return Map.of();
     var audit=new LinkedHashMap<String,Object>();audit.put("risk_level",risk);audit.put("min_distance",distance);audit.put("risk_md",worstMd);
+    if(Double.isFinite(minimumSf))audit.put("min_sf",minimumSf);
+    if(Double.isFinite(avoidanceMd))audit.put("avoidance_md",avoidanceMd);
     audit.put("measured_md",measured);audit.put("bit_md",bit);audit.put("predicted_md",predicted);audit.put("alarm_end_md",end);audit.put("alarm_position",selected(policy));audit.put("alarm_positions",policy.get("alarmPositions"));return audit;
   }
   static boolean predicted(Map<String,Object> row){return Set.of("TRAINED_MODEL","PREDICTED_TRAINED_MODEL").contains(Objects.toString(row.get("source"),""));}

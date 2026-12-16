@@ -96,6 +96,7 @@ async function showQueuedAlarms(){
         h('p',notificationLocation(row)),
         h('p',`${row.changes.join('、')}${row.latest_status==='RESOLVED'?'；当前已解除':''}`),
         h('p',row.message||'防碰评价发现风险'),
+        ...(row.avoidance_md!=null&&row.measured_md!=null&&row.latest_status!=='RESOLVED'?[h('p',`最新测点 ${Number(row.measured_md).toFixed(2)} m，钻头位置 ${Number(row.bit_md).toFixed(2)} m`)]:[]),
         ...(row.alarm_end_md!=null?[h('p',`评价至测深 ${Number(row.alarm_end_md).toFixed(2)} m`)]:[])
       ]))
     ])}
