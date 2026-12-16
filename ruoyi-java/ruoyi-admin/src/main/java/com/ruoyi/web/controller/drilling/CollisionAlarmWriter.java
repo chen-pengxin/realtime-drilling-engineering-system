@@ -75,8 +75,10 @@ final class CollisionAlarmWriter {
     String message=description(code,distance);
     var interval=SourceRegistryController.obj(rules);
     if(source.equals("PREDICTED")&&interval.get("alarm_position")!=null)message+="；评价范围："+switch(interval.get("alarm_position").toString()){case "BIT"->"延拓钻头位置";case "NC"->"未来 Nc 位置";case "NP"->"未来 Np 位置";default->"测点位置";};
-    if("PREDICTED".equals(source)&&!"BLUE".equals(risk)&&interval.get("avoidance_md") instanceof Number md)
-      message+=String.format(Locale.ROOT,"。测深 %.2f m 达到绕障判据",md.doubleValue());
+    if("PREDICTED".equals(source)&&interval.get("avoidance_md") instanceof Number md){
+      message+=String.format(Locale.ROOT,"；Np 测段测深 %.2f m 首次达到弹窗 SF 阈值 < %.2f",md.doubleValue(),number(interval.get("sf_threshold"),1.5));
+      double avoidanceSf=number(interval.get("avoidance_sf"),Double.NaN);if(Double.isFinite(avoidanceSf))message+=String.format(Locale.ROOT,"（SF %.3f）",avoidanceSf);
+    }
     if(escalateOnly&&AutomationPolicy.rank(risk)<=AutomationPolicy.rank(previous))return;
     if("BLUE".equals(risk)){
       if(!active.isEmpty()){
@@ -105,4 +107,5 @@ final class CollisionAlarmWriter {
     return Set.of("ANTI_COLLISION_RISK","ANTI_COLLISION_RED").contains(code)
         && !"ACTUAL".equals(String.valueOf(neighborKind)) ? "DESIGN_COLLISION_NOTICE" : code;
   }
+  private static double number(Object value,double fallback){return value instanceof Number n&&Double.isFinite(n.doubleValue())?n.doubleValue():fallback;}
 }

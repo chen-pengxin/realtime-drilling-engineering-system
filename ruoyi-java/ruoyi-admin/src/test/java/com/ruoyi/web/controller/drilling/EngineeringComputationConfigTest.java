@@ -19,9 +19,16 @@ class EngineeringComputationConfigTest {
     var before=DrillingAlgorithmDefaults.create();var after=DrillingAlgorithmDefaults.merged(before);
     var policy=AutomationInputs.obj(after.get("automation"));policy.put("alarmMinimumLevel","RED");policy.put("alarmPositions",List.of());after.put("automation",policy);
     assertTrue(EngineeringComputationConfig.matches(before,after,"REPLANNING_TRIGGER"));
+    policy.put("alarmNpSfThreshold",1.4);after.put("automation",policy);
+    assertTrue(EngineeringComputationConfig.matches(before,after,"REPLANNING_TRIGGER"));
     policy.put("replanningSfThreshold",1.9);after.put("automation",policy);
     assertFalse(EngineeringComputationConfig.matches(before,after,"REPLANNING_TRIGGER"));
     assertTrue(EngineeringComputationConfig.matches(before,after,"COLLISION"));
+    var npChanged=DrillingAlgorithmDefaults.merged(before);var npPolicy=AutomationInputs.obj(npChanged.get("automation"));
+    npPolicy.put("replanningNpSfThreshold",1.6);npChanged.put("automation",npPolicy);
+    assertFalse(EngineeringComputationConfig.matches(before,npChanged,"REPLANNING_TRIGGER"));
+    assertTrue(EngineeringComputationConfig.matches(before,npChanged,"REPLANNING_ASSESSMENT"));
+    assertTrue(EngineeringComputationConfig.matches(before,npChanged,"COLLISION"));
   }
   @Test void trainingPolicyChangesAffectLearningOnly(){
     var before=DrillingAlgorithmDefaults.create();var after=DrillingAlgorithmDefaults.merged(before);

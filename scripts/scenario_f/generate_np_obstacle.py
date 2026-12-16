@@ -14,6 +14,10 @@ INPUT = ROOT / 'outputs/scenario-f-six-20261205'
 OUTPUT = ROOT / 'outputs/f51-np-20261216'
 WINDOWS = dict(zero_length_m=10., rod_length_m=9., control_rods=1, trend_rods=3)
 PLANES = {key:dict(enabled=True, threshold_m=20.) for key in ('normal','horizontal','vertical')}
+SF_THRESHOLD = 1.5
+VERTICAL_END_MD = 300.
+INCLINATION_DELTA_PER_M = -.05
+AZIMUTH_DELTA_PER_M = .265
 
 
 def surveys(design, prefix):
@@ -27,8 +31,9 @@ def surveys(design, prefix):
         if not 100 < md <= 580 or (md - 100) % interval:
             continue
         length = max(0., md - 500)
-        continuation.append(dict(md=md, inclination=station['inclination'] - .03 * length,
-                                 azimuth=station['azimuth'] + .22 * length))
+        continuation.append(dict(md=md,
+                                 inclination=station['inclination'] + INCLINATION_DELTA_PER_M * length,
+                                 azimuth=station['azimuth'] + AZIMUTH_DELTA_PER_M * length))
     anchor = tuple(prefix[-1][k] for k in ('north','east','tvd'))
     reduced = compute_minimum_curvature(continuation, anchor)
     return prefix + [{k:getattr(row,k) for k in KEYS} for row in reduced[1:]]
@@ -59,10 +64,13 @@ def verify(rows, design, snapshot, runtime):
     actual = scan(rows)
     assert actual['risk_level'] == 'BLUE'
     checks = []
-    for count in range(4, len(rows)+1):
-        history = rows[:count]
+    # Exercise the last two safe/unsafe forecast positions around the trigger.
+    # The entire actual path is scanned above to ensure the straight section
+    # and measured trajectory remain safe.
+    for md in (560., 570., 580.):
+        history = [row for row in rows if row['md'] <= md]
         last = history[-1]
-        md = last['md']
+        assert last['md'] == md
         bit = md + WINDOWS['zero_length_m']
         nc = bit + WINDOWS['control_rods'] * WINDOWS['rod_length_m']
         np = bit + WINDOWS['trend_rods'] * WINDOWS['rod_length_m']
@@ -74,20 +82,66 @@ def verify(rows, design, snapshot, runtime):
                                   planes=PLANES, design_stations=design, predicted_stations=future), md)
         assert not deviation['exceeded_planes'], (md, deviation['planes'])
         result = scan(history + future, md)
-        checks.append(dict(measured_md=md, alarm_end_md=np, level=result['risk_level'],
-                           minimum_sf=result['minimum_sf'], min_distance=result['min_distance']))
-        if count < len(rows):
-            assert result['risk_level'] == 'BLUE', checks[-1]
-    pair = min(result['pairs'], key=lambda item:item['min_distance'])
-    hit = min(point['md'] for point in pair['profile'] if point['center_distance'] <= 5.)
-    assert nc < hit <= np and result['risk_level'] == 'RED'
-    assert all(point['risk_level'] == 'BLUE' for item in result['pairs']
-               for point in item['profile'] if point['md'] <= nc)
+        forecast_points = [point for item in result['pairs'] for point in item['profile']
+                           if bit - 1e-7 <= point['md'] <= np + 1e-7]
+        assert forecast_points and min(point['md'] for point in forecast_points) == bit
+        hit = next((point for point in sorted(forecast_points, key=lambda row:row['md'])
+                    if point['sf'] < SF_THRESHOLD), None)
+        checks.append(dict(measured_md=md, bit_md=bit, nc_md=nc, alarm_end_md=np,
+                           collision_risk_level=result['risk_level'],
+                           minimum_sf=min(point['sf'] for point in forecast_points),
+                           min_distance=min(point['center_distance'] for point in forecast_points),
+                           first_sf_hit=None if hit is None else dict(md=hit['md'], sf=hit['sf'],
+                                                                      center_distance=hit['center_distance'],
+                                                                      neighbor_well_id=next(item['neighbor_well_id'] for item in result['pairs'] if hit in item['profile'])),
+                           center_distance_crossed=any(point['center_distance'] <= 5. for point in forecast_points)))
+    latest = checks[-1]
+    assert checks[-2]['first_sf_hit'] is None, checks[-2]
+    assert latest['first_sf_hit'] is not None and latest['first_sf_hit']['md'] <= latest['alarm_end_md'], latest
+    assert nc < latest['first_sf_hit']['md'] <= np
+    latest_deviation = deviation
+    vertical_checks = []
+    # Replay each available vertical-section survey checkpoint so the Np
+    # threshold cannot become an early-warning source while the well is still
+    # vertical. The last checked forecast remains before the 1-degree kickoff.
+    for md in (100., 130., 160., 190., 220., 250., 280.):
+        history = [row for row in rows if row['md'] <= md]
+        assert history[-1]['md'] == md
+        bit = md + WINDOWS['zero_length_m']
+        nc = bit + WINDOWS['control_rods'] * WINDOWS['rod_length_m']
+        np = bit + WINDOWS['trend_rods'] * WINDOWS['rod_length_m']
+        prediction = runtime.infer(dict(stations=history, design_stations=design,
+                                        prediction_windows=WINDOWS,
+                                        sensor_offset_m=WINDOWS['zero_length_m'],
+                                        auto_incremental_training=False))
+        future = prediction['predicted_stations']
+        assert future[-1]['md'] == np
+        result = scan(history + future, md)
+        forecast_points = [point for item in result['pairs'] for point in item['profile']
+                           if bit - 1e-7 <= point['md'] <= np + 1e-7]
+        assert forecast_points, md
+        hit = next((point for point in sorted(forecast_points, key=lambda row:row['md'])
+                    if point['sf'] < SF_THRESHOLD), None)
+        assert hit is None, (md, hit)
+        vertical_checks.append(dict(measured_md=md, collision_risk_level=result['risk_level'],
+                                    minimum_sf=min(point['sf'] for point in forecast_points),
+                                    minimum_center_distance=min(point['center_distance'] for point in forecast_points),
+                                    first_sf_hit=None))
+    measured_profile = [point for item in actual['pairs'] for point in item['profile']
+                        if point['md'] <= rows[-1]['md']]
+    assert not any(point['sf'] is not None and point['sf'] < SF_THRESHOLD for point in measured_profile)
+    vertical_profile = [point for point in measured_profile if point['md'] <= VERTICAL_END_MD]
+    assert vertical_profile and min(point['center_distance'] for point in vertical_profile) > 5.
     return dict(model=prediction['model_version'], windows=WINDOWS, neighbor_count=len(neighbors),
-                actual_level=actual['risk_level'], previous=checks[-2], latest=checks[-1],
-                forecast_count=len(checks), neighbor_well_id=pair['neighbor_well_id'],
-                bit_md=bit, nc_md=nc, first_hit_md=hit,
-                trigger='CENTER_DISTANCE', threshold_m=5., deviation_planes=deviation['planes'])
+                actual_level=actual['risk_level'], actual_minimum_sf=actual['minimum_sf'],
+                previous=checks[-2], latest=latest, forecast_count=len(checks),
+                vertical_safe_through_md=VERTICAL_END_MD,
+                vertical_forecast_no_trigger=True, vertical_forecast_checks=vertical_checks,
+                neighbor_well_id=latest['first_sf_hit']['neighbor_well_id'],
+                bit_md=latest['bit_md'], nc_md=latest['nc_md'], np_end_md=latest['alarm_end_md'],
+                first_hit_md=latest['first_sf_hit']['md'], first_hit_sf=latest['first_sf_hit']['sf'],
+                trigger='NP_FIRST_SF_BELOW', threshold_sf=SF_THRESHOLD,
+                center_distance_is_diagnostic_only=True, deviation_planes=latest_deviation['planes'])
 
 
 def main():

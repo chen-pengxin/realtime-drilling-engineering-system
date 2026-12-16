@@ -17,11 +17,12 @@ public final class AutomationPolicy {
     p.put("recalculateOnRevision",true);p.put("maximumResultAgeSeconds",5.);
     p.put("replanningSources",new ArrayList<>(List.of("ACTUAL","PREDICTED")));
     p.put("replanningTriggerMode","FIRST_CROSSING");p.put("replanningConsecutiveResults",1);
-    p.put("replanningCollisionPosition","NP");p.put("replanningSfThreshold",1.8);
+    p.put("replanningSfThreshold",1.8);p.put("replanningNpSfThreshold",1.5);
     p.put("replanningCenterDistanceM",5.);p.put("replanningDeviationEnabled",true);
     p.put("alarmSources",new ArrayList<>(List.of("ACTUAL","PREDICTED")));
     p.put("alarmPositions",new ArrayList<>(AlarmEvaluationRange.POSITIONS));
     p.put("alarmMinimumLevel","YELLOW");
+    p.put("alarmNpSfThreshold",1.5);
     p.put("alarmTransitions",new ArrayList<>(List.of("INITIAL","UPGRADE")));
     var alarmRules=new ArrayList<Map<String,Object>>();
     for(String position:AlarmEvaluationRange.POSITIONS)for(String level:List.of("YELLOW","ORANGE","RED"))
@@ -37,6 +38,8 @@ public final class AutomationPolicy {
     else p.put("alarmRules",completeAlarmRules(rows));
     // Notification thresholds never control the numerical replanning gate.
     p.remove("replanningMinimumLevel");
+    // Forecast replanning always evaluates Np. Ignore the legacy selectable position.
+    p.remove("replanningCollisionPosition");
     if("UPGRADE".equals(p.get("replanningTriggerMode")))p.put("replanningTriggerMode","FIRST_CROSSING");
     validate(p);AlarmEvaluationRange.normalize(p,original);return p;
   }
@@ -51,6 +54,7 @@ public final class AutomationPolicy {
       if(p.containsKey(key)&&!(p.get(key) instanceof Boolean))throw new IllegalArgumentException("后台自动处理开关必须为布尔值："+key);
     if(p.containsKey("alarmMinimumLevel")&&!Set.of("YELLOW","ORANGE","RED").contains(String.valueOf(p.get("alarmMinimumLevel"))))
       throw new IllegalArgumentException("最低报警等级无效");
+    range(p,"alarmNpSfThreshold",.01,100,false);
     range(p,"maxRetries",0,20,true);range(p,"replanningCooldownSeconds",0,86400,true);
     choices(p,"triggerEvents",Set.of("VERSION_CHANGED","CONFIG_CHANGED","SCOPE_CHANGED","STARTUP"));
     choices(p,"replanningSources",Set.of("ACTUAL","PREDICTED"));choices(p,"alarmSources",Set.of("ACTUAL","PREDICTED"));
@@ -65,8 +69,7 @@ public final class AutomationPolicy {
       }
     }else throw new IllegalArgumentException("报警规则配置必须是列表");
     if(p.containsKey("replanningTriggerMode")&&!Set.of("LEVEL","FIRST_CROSSING","UPGRADE").contains(String.valueOf(p.get("replanningTriggerMode"))))throw new IllegalArgumentException("自动再规划触发方式无效");
-    if(p.containsKey("replanningCollisionPosition")&&!AlarmEvaluationRange.POSITIONS.contains(String.valueOf(p.get("replanningCollisionPosition"))))throw new IllegalArgumentException("再规划防碰评价位置无效");
-    range(p,"replanningSfThreshold",.01,100,false);range(p,"replanningCenterDistanceM",.01,1000,false);
+    range(p,"replanningSfThreshold",.01,100,false);range(p,"replanningNpSfThreshold",.01,100,false);range(p,"replanningCenterDistanceM",.01,1000,false);
     range(p,"eventBatchWindowMs",0,5000,true);range(p,"maximumResultAgeSeconds",0,60,false);
     range(p,"replanningConsecutiveResults",1,100,true);
     for(var prefix:List.of("collision","prediction")){
