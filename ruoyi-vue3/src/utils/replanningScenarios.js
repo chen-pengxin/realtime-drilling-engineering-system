@@ -3,6 +3,15 @@ import {rayHitsTarget,targetRegion} from './targetRegions.js'
 export const planningScenes=[{value:'DEVIATION',label:'偏离'},{value:'COLLISION',label:'防碰'}]
 export const normalizeScene=scene=>({BUILD:'DEVIATION',DROP:'DEVIATION',TURN:'DEVIATION',HOLD:'DEVIATION',OBSTACLE:'COLLISION'}[scene]||scene)
 export const defaultChangeRateForScene=scene=>normalizeScene(scene)==='COLLISION'?8:6
+export function changeRateBoundsIssue(form,suffix=''){
+  for(const [angle,label] of Object.entries({Inclination:'井斜角',Azimuth:'方位角'})){
+    const lower=form[`min${angle}Rate${suffix}`],upper=form[`max${angle}Rate${suffix}`]
+    if(lower!=null&&(!Number.isFinite(lower)||lower<0))return `${label}变化率下限必须为非负有限数`
+    if(upper!=null&&(!Number.isFinite(upper)||upper<=0))return `${label}变化率上限必须为正有限数`
+    if(lower!=null&&upper!=null&&lower>upper)return `${label}变化率下限不能大于上限`
+  }
+  return ''
+}
 const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v))
 const merge=(base,override)=>{
   const out=clone(base)
@@ -29,6 +38,8 @@ export function sceneProfiles(planning={}) {
     // Explicit null means disabled; do not turn it back into a default.
     if(!saved||!Object.hasOwn(saved,'maxInclinationRateDegPer30m'))p.maxInclinationRateDegPer30m=defaultChangeRateForScene(value)
     if(!saved||!Object.hasOwn(saved,'maxAzimuthRateDegPer30m'))p.maxAzimuthRateDegPer30m=defaultChangeRateForScene(value)
+    p.minInclinationRateDegPer30m??=null
+    p.minAzimuthRateDegPer30m??=null
     return [value,p]
   }))
 }

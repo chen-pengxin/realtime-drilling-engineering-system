@@ -45,6 +45,42 @@ class ReplanningScenesTest(unittest.TestCase):
         di,da=rates(np.array([0,30]),np.array([45,54]),np.array([359,1]));self.assertEqual(di[0],9);self.assertEqual(da[0],2)
         r={'trajectory':[dict(md=0,inclination=45,azimuth=0),dict(md=30,inclination=54,azimuth=0)],'status':'SUCCESS','feasible_solution':True}
         audit_result(r,PlanningConstraints(max_inclination_rate_deg_per_30m=8));self.assertFalse(r['feasible_solution'])
+    def test_rate_range_is_applied_per_interval_with_azimuth_wrap_and_vertical_exclusion(self):
+        rows=[dict(md=0,inclination=0,azimuth=180),dict(md=30,inclination=3,azimuth=359),
+              dict(md=60,inclination=5,azimuth=1),dict(md=90,inclination=7,azimuth=5)]
+        bounds=dict(min_inclination_rate_deg_per_30m=2,max_inclination_rate_deg_per_30m=3,
+                    min_azimuth_rate_deg_per_30m=2,max_azimuth_rate_deg_per_30m=4)
+        result=dict(trajectory=rows,feasible_solution=True)
+        audit_result(result,PlanningConstraints(**bounds))
+        self.assertTrue(result['rate_audit']['passed'])
+        self.assertEqual(result['rate_audit']['minimum_azimuth_rate_deg_per_30m'],2)
+        self.assertEqual(result['rate_audit']['maximum_azimuth_rate_deg_per_30m'],4)
+        # The maximum remains inside the range even though one interval is too slow.
+        rows[2]=dict(rows[2],inclination=4.5,azimuth=0.5)
+        bounds.update(max_azimuth_rate_deg_per_30m=None)
+        audit_result(result,PlanningConstraints(**bounds))
+        self.assertFalse(result['feasible_solution'])
+        self.assertEqual(len(result['constraint_violations']),2)
+        self.assertTrue(all('低于场景下限' in reason for reason in result['constraint_violations']))
+
+    def test_rate_bounds_are_validated_and_loaded_from_the_resolved_scene(self):
+        from pydantic import ValidationError
+        from app.schemas import PlanningInput
+        p=self.payload('BUILD')
+        p.update(min_azimuth_rate_deg_per_30m=3,max_azimuth_rate_deg_per_30m=2)
+        with self.assertRaisesRegex(ValidationError,'方位角变化率下限不能大于上限'):
+            PlanningInput.model_validate(p)
+        p['target']={'north':200,'east':0,'tvd':1050}
+        p['native_options'].update(scene_selection='AUTO',scenario_profiles={'BUILD':{
+            'minInclinationRateDegPer30m':1.5,'maxInclinationRateDegPer30m':6,
+            'minAzimuthRateDegPer30m':None,'maxAzimuthRateDegPer30m':8,
+            'nativeOptions':{'trajectory_mode':'arc','n_segments':1}}})
+        p['max_azimuth_rate_deg_per_30m']=5
+        selected,_=resolve(p)
+        self.assertEqual(selected.min_inclination_rate_deg_per_30m,1.5)
+        self.assertIsNone(selected.min_azimuth_rate_deg_per_30m)
+        self.assertEqual(selected.max_azimuth_rate_deg_per_30m,8)
+
     def test_obstacle_profile_background(self):
         p=self.payload();p['native_options'].update(planning_scene='OBSTACLE',known_collision_risk=True);q,a=resolve(p);self.assertEqual(a['selected_scene'],'COLLISION')
 

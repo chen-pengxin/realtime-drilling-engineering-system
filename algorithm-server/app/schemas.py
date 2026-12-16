@@ -301,7 +301,9 @@ class PlanningInput(BaseModel):
     min_segment_length: float = Field(default=3.0, gt=0)
     max_segment_length: float = Field(default=30.0, gt=0)
     constraint_mode: str = Field(default="GLOBAL", pattern="^(GLOBAL|PER_SEGMENT)$")
+    min_inclination_rate_deg_per_30m: float | None = Field(default=None, ge=0)
     max_inclination_rate_deg_per_30m: float | None = Field(default=None, gt=0)
+    min_azimuth_rate_deg_per_30m: float | None = Field(default=None, ge=0)
     max_azimuth_rate_deg_per_30m: float | None = Field(default=None, gt=0)
     max_toolface_change_deg: float = Field(default=180.0, ge=0, le=360)
     scan_step: float = Field(default=1.0, gt=0)
@@ -355,6 +357,12 @@ class PlanningInput(BaseModel):
             raise ValueError('最小段长不能大于最大段长')
         if self.min_dogleg_deg_per_30m > self.max_dogleg_deg_per_30m:
             raise ValueError('最小狗腿度不能大于最大狗腿度')
+        for name, lower, upper in (
+            ('井斜角', self.min_inclination_rate_deg_per_30m, self.max_inclination_rate_deg_per_30m),
+            ('方位角', self.min_azimuth_rate_deg_per_30m, self.max_azimuth_rate_deg_per_30m),
+        ):
+            if lower is not None and upper is not None and lower > upper:
+                raise ValueError(f'{name}变化率下限不能大于上限')
         if self.constraint_mode == 'GLOBAL' and self.segment_bounds:
             raise ValueError('全局约束模式不能同时提交分段约束')
         mode = self.native_options.get('trajectory_mode')

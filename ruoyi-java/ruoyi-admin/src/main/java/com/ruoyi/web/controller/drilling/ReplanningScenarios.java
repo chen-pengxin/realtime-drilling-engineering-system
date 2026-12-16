@@ -57,6 +57,8 @@ final class ReplanningScenarios {
             }
             if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxInclinationRateDegPer30m"))p.put("maxInclinationRateDegPer30m",scene.equals("COLLISION")?8.0:6.0);
             if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxAzimuthRateDegPer30m"))p.put("maxAzimuthRateDegPer30m",scene.equals("COLLISION")?8.0:6.0);
+            p.putIfAbsent("minInclinationRateDegPer30m",null);
+            p.putIfAbsent("minAzimuthRateDegPer30m",null);
             result.put(scene,p);
         }
         planning.put("scenarios",result);
@@ -98,7 +100,7 @@ final class ReplanningScenarios {
         for(String scene:SCENES){
             var p=select(normalized,scene);
             try{
-                for(String key:List.of("maxInclinationRateDegPer30m","maxAzimuthRateDegPer30m"))if(p.get(key)!=null&&number(p,key)<=0)throw new IllegalArgumentException("变化率必须大于0");
+                validateRateBounds(p,"DegPer30m");
                 double lo=number(p,"minSegmentLength"),hi=number(p,"maxSegmentLength");
                 if(lo<=0||hi<lo)throw new IllegalArgumentException("段长上下限不正确");
                 validateDrillingResponse(p);
@@ -129,6 +131,17 @@ final class ReplanningScenarios {
                 var attitude=(Map<?,?>)p.get("targetConstraints");
                 if(number(attitude,"inclinationToleranceDeg")<=0||number(attitude,"azimuthToleranceDeg")<=0)throw new IllegalArgumentException("终端姿态容差必须大于0");
             }catch(RuntimeException ex){throw new IllegalArgumentException(scene+"场景配置错误："+ex.getMessage(),ex);}
+        }
+    }
+    static void validateRateBounds(Map<?,?> values,String suffix){
+        for(String angle:List.of("Inclination","Azimuth")){
+            String label=angle.equals("Inclination")?"井斜角变化率":"方位角变化率";
+            String min="min"+angle+"Rate"+suffix,max="max"+angle+"Rate"+suffix;
+            Double lower=values.get(min)==null?null:number(values,min);
+            Double upper=values.get(max)==null?null:number(values,max);
+            if(lower!=null&&lower<0)throw new IllegalArgumentException(label+"下限不能为负数");
+            if(upper!=null&&upper<=0)throw new IllegalArgumentException(label+"上限必须大于0");
+            if(lower!=null&&upper!=null&&lower>upper)throw new IllegalArgumentException(label+"下限不能大于上限");
         }
     }
     static void validateDrillingResponse(Map<?,?> planning){

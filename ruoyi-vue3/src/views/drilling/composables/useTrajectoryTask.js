@@ -29,12 +29,13 @@ export function useTrajectoryTask(task){
     try{const kind=value.trajectory_kind||'ACTUAL',points=kind==='DESIGN'?await listTargets(context.wellGroupId.value,value.wellbore_id):await listTrajectoryTargetPoints(context.wellGroupId.value,value.wellbore_id,value.survey_version_id);if(!disposed&&current===targetSerial)targetPoints.value=bindTrajectoryTargets(kind,points||[])}
     catch(e){if(!disposed&&current===targetSerial)loadError.value='靶点读取失败：'+readRequestMessage(e)}
   })
-  const listLoading=ref(false),versionLoading=ref(false),neighborLoading=ref(false),neighborRelationsLoaded=ref(false),loadError=ref(''),neighborError=ref('')
-  const inputsLoading=computed(()=>listLoading.value||versionLoading.value||neighborLoading.value)
+  const listLoading=ref(false),versionLoading=ref(false),neighborLoading=ref(false),neighborSaving=ref(false),neighborRelationsLoaded=ref(false),loadError=ref(''),neighborError=ref('')
+  const inputsLoading=computed(()=>listLoading.value||versionLoading.value||neighborLoading.value||neighborSaving.value)
   const dataError=computed(()=>loadError.value||neighborError.value||(hasIncompatibleNeighborSelection(neighbors.value)?'已选邻井坐标基准不一致，请调整邻井关系':''))
   const silent={silentError:true},settled=promise=>promise.then(value=>({value}),error=>({error}))
   let serial=0,versionSerial=0,neighborSerial=0,disposed=false,hydrating=false,pendingSourceUpdate=null
-  let designTargetSerial=0
+  let neighborSaveRevision=0,designTargetSerial=0
+  const neighborSaveVersion=()=>neighborSaveRevision
   watch([context.wellGroupId,boreId],async([well_group,bore])=>{
     const current=++designTargetSerial;designTargets.value=[];designTargetsReady.value=false
     if(!well_group||!bore)return
@@ -159,10 +160,11 @@ export function useTrajectoryTask(task){
     }catch(e){if(valid()){design.value=null;loadError.value='设计轨道读取失败：'+readRequestMessage(e)}}
   }
   async function loadDetail(options={}){
-    const n=++versionSerial,p=context.wellGroupId.value,b=boreId.value,v=versionId.value
+    const n=++versionSerial,p=context.wellGroupId.value,b=boreId.value,v=versionId.value,saveVersion=neighborSaveVersion()
     const valid=()=>!disposed&&n===versionSerial&&p===context.wellGroupId.value&&b===boreId.value&&v===versionId.value
     neighborSerial++;if(!options.preserve){detail.value=null;design.value=null;neighborDetails.value=[];neighbors.value=[]}result.value=null;historySnapshot.value=null;loadError.value='';neighborError.value=''
-    neighborRelationsLoaded.value=false;versionLoading.value=!!(p&&v);neighborLoading.value=false
+    if(!options.preserve)neighborRelationsLoaded.value=false
+    versionLoading.value=!!(p&&v);neighborLoading.value=false
     if(!p||!v)return
     const linksRequest=settled(boreNeighbors(p,b,silent))
     const designRequest=settled(boreVersions(p,b,'DESIGN',silent))
@@ -171,7 +173,8 @@ export function useTrajectoryTask(task){
       if(!valid())return
       detail.value=row
       versionLoading.value=false
-      await Promise.all([loadCurrentDesign(p,designRequest,valid),loadNeighborRelations(linksRequest)])
+      const reloadLinks=saveVersion===neighborSaveVersion()&&!neighborSaving.value&&!neighbors.value.some(n=>n.selection_dirty)
+      await Promise.all([loadCurrentDesign(p,designRequest,valid),reloadLinks?loadNeighborRelations(linksRequest):null])
     }catch(e){if(valid())loadError.value='实钻轨迹读取失败：'+readRequestMessage(e)}
     finally{if(valid())versionLoading.value=false}
   }
@@ -218,19 +221,26 @@ export function useTrajectoryTask(task){
     return ''
   }
   async function saveNeighbors(){
+    if(neighborSaving.value)return
     const changes=neighborChanges(neighbors.value)
     if(!changes.length)return
     if(changes.some(n=>n.versionPolicy==='PINNED'&&n.included&&!n.pinnedVersionId))return ElMessage.warning('请选择固定版本')
     const p=context.wellGroupId.value,b=boreId.value
+    const valid=()=>!disposed&&p===context.wellGroupId.value&&b===boreId.value
+    neighborSaving.value=true;neighborSaveRevision++;neighborSerial++;neighborLoading.value=false
+    let persisted=false
     try{
-      await registry(p,`/wellbores/${b}/neighbors`,'put',changes,undefined,silent)
+      await registry(p,`/wellbores/${b}/neighbors`,'put',changes,undefined,{...silent,headers:{repeatSubmit:false}})
+      persisted=true
       const rows=await boreNeighbors(p,b,silent)
-      if(disposed||p!==context.wellGroupId.value||b!==boreId.value)return
-      neighbors.value=rows.map(r=>({...r,selection_dirty:false}));result.value=null;neighborError.value='';neighborRelationsLoaded.value=true
+      if(!valid())return
+      neighbors.value=rows.map(r=>({...r,selection_dirty:false}));neighborRelationsLoaded.value=true
       await loadNeighborDetails()
+      if(!valid())return
       window.dispatchEvent(new CustomEvent('drilling-neighbors-changed',{detail:{wellGroupId:p,wellboreId:b}}))
       ElMessage.success('邻井关系已保存')
-    }catch(e){if(!disposed&&p===context.wellGroupId.value&&b===boreId.value)ElMessage.error(readRequestMessage(e,'保存失败'))}
+    }catch(e){if(valid())ElMessage.error(persisted?'邻井关系已写入，回读失败：'+readRequestMessage(e):readRequestMessage(e,'保存失败'))}
+    finally{neighborSaving.value=false}
   }
   async function save(payload={}){
     if(inputsLoading.value||!context.wellGroupId.value||!boreId.value||!versionId.value)throw new Error('请等待井眼和测斜版本加载完成后保存')
@@ -252,6 +262,7 @@ export function useTrajectoryTask(task){
       if(JSON.stringify(next)!==JSON.stringify(bores.value))bores.value=next
       if(boreId.value&&!targetEligible.value&&!historySnapshot.value)boreId.value=undefined
       if(!boreId.value&&context.selectedWellboreId.value){await loadBores();return}
+      if(neighborSaving.value||neighbors.value.some(n=>n.selection_dirty))return
       const latest=referenceKind.value==='DESIGN'?bore.value?.design_version_id:bore.value?.actual_version_id
       if(latest&&Number(latest)!==Number(versionId.value)){
         const vs=await boreVersions(p,boreId.value,referenceKind.value,silent)
@@ -262,8 +273,9 @@ export function useTrajectoryTask(task){
           await loadCurrentDesign(p,settled(boreVersions(p,boreId.value,'DESIGN',silent)),valid)
           if(!valid())return
         }
+        const saveVersion=neighborSaveVersion()
         const links=await boreNeighbors(p,boreId.value,silent)
-        if(!valid()||neighbors.value.some(n=>n.selection_dirty))return
+        if(!valid()||neighborSaving.value||saveVersion!==neighborSaveVersion()||neighbors.value.some(n=>n.selection_dirty))return
         const current=neighbors.value.map(({selection_dirty,...row})=>row)
         if(JSON.stringify(links)!==JSON.stringify(current))await loadNeighborRelations(Promise.resolve({value:links}))
       }
@@ -271,9 +283,15 @@ export function useTrajectoryTask(task){
   }
   const sourceUpdates=latestUpdateQueue(refreshSourceInputs)
   function onSourceUpdate(event){if(Number(event.detail?.wellGroupId)===Number(context.wellGroupId.value))sourceUpdates.push(event.detail)}
+  function onNeighborsChanged(event){
+    const update=event.detail
+    if(!neighborSaving.value&&Number(update?.wellGroupId)===Number(context.wellGroupId.value)&&Number(update?.wellboreId)===Number(boreId.value))
+      sourceUpdates.push({inputsChanged:true})
+  }
   window.addEventListener('drilling-automation-updated',onSourceUpdate)
+  window.addEventListener('drilling-neighbors-changed',onNeighborsChanged)
   watch([context.wellGroupId,context.selectedWellboreId],loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
-  onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate)})
-  return {...context,bores,boreId,bore,borePath,wellboreOptions,targetEligible,targetNotice,stageNotice,referenceKind,versions,versionId,detail,design,targetPoints,designTargets,designTargetsReady,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,loadHistory:loadHistoryForField,historyState,exportReport,referencePayload}
+  onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate);window.removeEventListener('drilling-neighbors-changed',onNeighborsChanged)})
+  return {...context,bores,boreId,bore,borePath,wellboreOptions,targetEligible,targetNotice,stageNotice,referenceKind,versions,versionId,detail,design,targetPoints,designTargets,designTargetsReady,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,neighborSaving,neighborSaveVersion,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,loadHistory:loadHistoryForField,historyState,exportReport,referencePayload}
 }
 export function input(v){const rows=v.stations||[],p=rows[0]||{};return {stations:rows.map(r=>({md:r.md,inclination:r.inclination,azimuth:r.azimuth})),origin_north:Number(p.north||0),origin_east:Number(p.east||0),origin_tvd:Number(p.tvd||0)}}

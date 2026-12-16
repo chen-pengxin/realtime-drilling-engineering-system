@@ -116,6 +116,8 @@ class PlanningConstraints:
     target_tolerance_m:float=.5
     sliding_curvature_deg_per_30m:float=10.
     composite_curvature_deg_per_30m:float=1.
+    min_inclination_rate_deg_per_30m:float|None=None
+    min_azimuth_rate_deg_per_30m:float|None=None
 class PlanningResult:
     def __init__(self,payload):self.payload=payload
     def to_dict(self):return clean_json(self.payload)

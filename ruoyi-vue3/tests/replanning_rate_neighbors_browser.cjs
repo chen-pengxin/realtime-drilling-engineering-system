@@ -1,0 +1,177 @@
+// Run the production Vue pages in a browser against a disposable in-memory API.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const base = process.env.DRILLING_FRONTEND_URL || 'http://127.0.0.1:5173'
+const local = filename => path.join(__dirname, '..', filename)
+const defaults = JSON.parse(fs.readFileSync(local('src/views/drilling/composables/native-defaults.json')))
+const hash = JSON.parse(fs.readFileSync(local('node_modules/.vite/deps/_metadata.json'))).browserHash
+const group = {well_group_id:1,well_group_name:'试验井组',block_id:1,block_name:'试验区块'}
+const bore = {...group,wellbore_id:1,well_id:1,well_name:'测试主井',wellbore_name:'主井眼',engineering_status:'DRILLING',actual_version_id:10,design_version_id:11}
+const candidate = (id,included) => ({...group,wellbore_id:id,well_id:id,well_name:`试验井${id}`,wellbore_name:`邻井${id}`,
+  survey_version_id:id+10,included,auto_candidate:included,relationship_confirmed:included,relationship_source:included?'AUTO':'AVAILABLE',
+  usable:true,coordinate_compatible:true,quality_status:'READY',source_review_status:'CONFIRMED',version_policy:'CURRENT_ACTUAL'})
+const initial = [candidate(2,true),candidate(3,false)]
+let links = structuredClone(initial), config = structuredClone(defaults), configRevision = 1
+const choices = new Map(), writes = [], errors = [], unexpected = []
+let rejectNextSave = true, solvePayload, assessmentPayload, configPayload
+const draft = {wellboreId:1,surveyVersionId:10,designSurveyVersionId:11,sceneContext:'1:10:11',planningDefaultsRevision:999,
+  scene_mode:'DEVIATION',sceneDrafts:{DEVIATION:{form:{},segmentConstraints:[],constraintMode:'GLOBAL',mode:'arc-straight',arc:'minimum_curvature',count:3,neighbors:[{id:2,included:true,version:12},{id:3,included:false,version:13}]}}}
+const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="stylesheet" href="/node_modules/element-plus/dist/index.css">
+<div id="app"></div><script type="module">
+import {createApp,h} from '/node_modules/.vite/deps/vue.js?v=${hash}';
+import {createPinia} from '/node_modules/.vite/deps/pinia.js?v=${hash}';
+import {createRouter,createMemoryHistory,RouterView} from '/node_modules/.vite/deps/vue-router.js?v=${hash}';
+import ElementPlus from '/node_modules/.vite/deps/element-plus.js?v=${hash}';
+import * as icons from '/node_modules/.vite/deps/@element-plus_icons-vue.js?v=${hash}';
+import {useDrillingContext} from '/src/views/drilling/composables/useDrillingContext.js';
+import useUserStore from '/src/store/modules/user.js';
+import QuantityInput from '/src/components/QuantityInput/index.vue';
+import QuantityColumn from '/src/components/QuantityColumn/index.vue';
+import Pagination from '/src/components/Pagination/index.vue';
+const context=useDrillingContext();context.wellGroupId.value=1;context.selectedWellboreId.value=1;
+const routes=[{path:'/plan',component:()=>import('/src/views/drilling/tasks/replanning/index.vue')},
+ {path:'/collision',component:()=>import('/src/views/drilling/tasks/anticollision/index.vue')},
+ {path:'/config',component:()=>import('/src/views/drilling/basic/ConfigPage.vue')}];
+const router=createRouter({history:createMemoryHistory(),routes});
+const app=createApp({render:()=>h(RouterView)}).use(createPinia()).use(router).use(ElementPlus);
+for(const [key,value] of Object.entries(icons))app.component(key,value);
+app.component('QuantityInput',QuantityInput).component('QuantityColumn',QuantityColumn).component('pagination',Pagination);
+app.directive('hasPermi',{});const user=useUserStore();user.id='rate-neighbor-test';user.token='fixture';user.permissions=['*:*:*'];user.roles=['admin'];
+window.navigate=path=>router.push(path);await router.push(new URL(location.href).searchParams.get('page')||'/plan');
+await router.isReady();app.mount('#app');
+</script></html>`
+
+;(async()=>{
+  const browser = await chromium.launch({headless:process.env.DRILLING_BROWSER_HEADLESS==='1',executablePath:process.env.DRILLING_BROWSER_EXECUTABLE,
+    args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+  try{
+    const page=await browser.newPage({viewport:{width:1600,height:1050}})
+    page.setDefaultTimeout(12000)
+    page.on('pageerror',e=>errors.push(String(e)))
+    await page.route(url=>url.pathname==='/__replanning_rate_neighbors__',route=>route.fulfill({contentType:'text/html',body:html}))
+    await page.route('**/dev-api/**',async route=>{
+      const request=route.request(),url=new URL(request.url()),endpoint=url.pathname.replace('/dev-api',''),method=request.method()
+      let body
+      if(endpoint.endsWith('/registry/wellbores'))body=[bore]
+      else if(endpoint==='/api/drilling/well-groups')body=[group]
+      else if(endpoint.endsWith('/engine/catalog'))body={algorithms:['SLSQP'],trajectory_modes:['arc','arc-straight','straight-arc'],segment_counts:[1,2,3,4,5],models:[]}
+      else if(endpoint.endsWith('/engineering-config/current'))body={engineering_config_version:configRevision,algorithm_defaults_json:JSON.stringify(config),coordinate_system:'LOCAL_ENU',north_reference:'GRID_NORTH',length_unit:'m',angle_unit:'deg',tvd_positive:'D'}
+      else if(endpoint.endsWith('/engineering-config')){
+        if(method==='PATCH'){
+          configPayload=request.postDataJSON()
+          config.planning.scenarios={...config.planning.scenarios,...configPayload.algorithmDefaultsPatch.planning.scenarios}
+          configRevision++
+          body={code:200}
+        }else body=[]
+      }
+      else if(endpoint.endsWith('/workspace/replanning'))body=method==='GET'?{payload:draft}:{code:200}
+      else if(endpoint.endsWith('/workspace/anticollision'))body={}
+      else if(endpoint.includes('/task-settings/')){
+        const name=endpoint.split('/').at(-1)+':'+url.searchParams.get('scene')
+        if(method==='PUT'){choices.set(name,request.postDataJSON());body={code:200}}
+        else body=choices.get(name)||{}
+      }
+      else if(endpoint.endsWith('/wellbores/1/neighbors')){
+        if(method==='PUT'){
+          if(rejectNextSave){rejectNextSave=false;return route.fulfill({status:400,json:{msg:'测试保存失败'}})}
+          const changes=request.postDataJSON();writes.push(changes)
+          links=links.map(row=>{
+            const change=changes.find(item=>item.wellboreId===row.wellbore_id)
+            if(!change)return row
+            if(change.resetAutomatic)return initial.find(item=>item.wellbore_id===row.wellbore_id)
+            return {...row,included:change.included,relationship_confirmed:true,relationship_source:'MANUAL'}
+          })
+          body={code:200}
+        }else body=links
+      }
+      else if(endpoint.endsWith('/wellbores/1/versions'))body=[{survey_version_id:url.searchParams.get('kind')==='DESIGN'?11:10,version_no:1,is_active:1,quality_status:'READY'}]
+      else if(/\/versions\/\d+$/.test(endpoint)){
+        const id=Number(endpoint.split('/').at(-1))
+        body={wellbore_id:id<12?1:id-10,well_id:id<12?1:id-10,survey_version_id:id,quality_status:'READY',trajectory_kind:id===11?'DESIGN':'ACTUAL',version_no:1,
+          stations:[{md:0,north:0,east:id>11?id*2:0,tvd:0,inclination:10,azimuth:0},{md:id===11?150:30,north:id===11?50:5,east:id>11?id*2:0,tvd:id===11?140:29,inclination:12,azimuth:0}]}
+      }
+      else if(endpoint.endsWith('/trajectory-plan/assess')){assessmentPayload=request.postDataJSON();body={scene_audit:{scene:'DEVIATION',requires_adjustment:true}}}
+      else if(endpoint.endsWith('/trajectory-plan/solve')){solvePayload=request.postDataJSON();body={status:'NOT_REQUIRED'}}
+      else if(endpoint.endsWith('/automation/latest'))body={survey_version_id:10,evaluation_state:'NO_NEIGHBORS'}
+      else if(endpoint.endsWith('/alerts/processing'))body={}
+      else if(endpoint.endsWith('/engineering-data'))body={}
+      else if(endpoint.endsWith('/engine-confirmation'))body={confirmed:true}
+      else if(/\/task-history\/|\/targets$|\/(?:trajectory-)?target-points$|\/wells$|\/files$|\/training\/templates$|\/models$/.test(endpoint))body=[]
+      else{unexpected.push(`${method} ${endpoint}`);return route.fulfill({status:404,json:{msg:'测试接口未定义'}})}
+      await route.fulfill({json:body})
+    })
+    async function summary(text){await page.locator('.neighbor-summary').getByText(text,{exact:true}).waitFor()}
+    async function number(label,value){const input=page.getByRole('spinbutton',{name:label,exact:true});await input.fill(String(value));await input.press('Tab')}
+    const toggle=label=>page.getByRole('switch',{name:`启用${label}`,exact:true}).locator('..').locator('.el-switch__core').click()
+    const saveNeighbors=()=>page.getByRole('button',{name:'保存邻井关系',exact:true})
+    async function go(route){
+      await page.evaluate(route=>{window.navigate(route)},route)
+      await page.getByRole('heading',{name:{'/plan':'轨迹再规划','/collision':'防碰评价','/config':'工程参数管理'}[route],exact:true}).waitFor()
+    }
+    const goto=route=>page.goto(`${base}/__replanning_rate_neighbors__?page=${route}`)
+    await goto('/plan')
+    await summary('已选 1 / 2')
+    for(let i=0;i<4;i++)await page.locator('.neighbor-picker .el-tree-node__expand-icon:not(.is-leaf):not(.expanded)').first().click()
+    const leaf=id=>page.getByText(`邻井${id}`,{exact:true}).locator('..')
+    const checkbox=id=>leaf(id).getByRole('checkbox')
+    assert.equal(await checkbox(2).isChecked(),true)
+    await leaf(2).locator('.el-checkbox').click();await leaf(3).locator('.el-checkbox').click()
+    await saveNeighbors().click()
+    await page.getByText('测试保存失败',{exact:true}).waitFor()
+    assert.equal(await checkbox(2).isChecked(),false);assert.equal(await checkbox(3).isChecked(),true)
+    await saveNeighbors().click()
+    await page.getByText('邻井关系已保存',{exact:true}).waitFor()
+    assert.equal(await saveNeighbors().isDisabled(),true)
+    assert.equal(await checkbox(2).isChecked(),false);assert.equal(await checkbox(3).isChecked(),true)
+    assert.deepEqual(writes[0].map(({wellboreId,included})=>[wellboreId,included]),[[2,false],[3,true]])
+    await go('/collision')
+    await summary('已选 1 / 2')
+    await page.locator('.neighbor-picker button').filter({hasText:/清\s*空/}).click();await saveNeighbors().click()
+    await page.getByText('邻井关系已保存',{exact:true}).last().waitFor();await summary('已选 0 / 2')
+    await go('/plan');await summary('已选 0 / 2')
+    await page.getByRole('button',{name:'恢复自动选择',exact:true}).click();await saveNeighbors().click()
+    await summary('已选 1 / 2')
+    await page.getByText('邻井关系已保存',{exact:true}).last().waitFor()
+    assert.ok(writes[2].every(item=>item.resetAutomatic))
+
+    await toggle('最小井斜角变化率')
+    await toggle('最小方位角变化率')
+    await number('最小井斜角变化率',7)
+    await page.getByText('井斜角变化率下限不能大于上限',{exact:true}).waitFor()
+    await number('最大井斜角变化率',8);await number('最小井斜角变化率',1.25)
+    await number('最小方位角变化率',2.5);await number('最大方位角变化率',5.5)
+    await page.getByRole('button',{name:'保存任务配置',exact:true}).click()
+    await page.getByText('任务配置已保存',{exact:true}).waitFor()
+    assert.equal(choices.get('replanning:DEVIATION').form.minAzimuthRate,2.5)
+    await page.reload();await summary('已选 1 / 2')
+    assert.equal(await page.getByRole('spinbutton',{name:'最小井斜角变化率',exact:true}).inputValue(),'1.25')
+    assert.equal(await page.getByRole('spinbutton',{name:'最大方位角变化率',exact:true}).inputValue(),'5.5')
+    await page.getByText('手动指定',{exact:true}).first().click()
+    const north = page.locator('.el-form-item').filter({has:page.getByText('北坐标',{exact:true})}).getByRole('spinbutton')
+    await north.fill('60');await north.press('Tab')
+    const solving=page.waitForResponse(r=>r.url().endsWith('/trajectory-plan/solve'))
+    await page.getByRole('button',{name:'生成规划方案',exact:true}).click()
+    await solving
+    assert.deepEqual(['min_inclination','max_inclination','min_azimuth','max_azimuth'].map(key=>solvePayload[key+'_rate_deg_per_30m']),[1.25,8,2.5,5.5])
+    assert.deepEqual(solvePayload.obstacle_versions,[{well_id:2,survey_version_id:12}])
+    assert.ok(assessmentPayload)
+
+    await go('/config')
+    await page.getByRole('tab',{name:'轨迹再规划',exact:true}).click()
+    await toggle('最小方位角变化率')
+    await number('最小方位角变化率',1.75)
+    await page.getByRole('button',{name:'保存当前栏目',exact:true}).click()
+    await page.getByText('工程统一参数 v2',{exact:true}).waitFor()
+    assert.equal(config.planning.scenarios.DEVIATION.minAzimuthRateDegPer30m,1.75)
+    await goto('/config');await page.getByRole('tab',{name:'轨迹再规划',exact:true}).click()
+    assert.equal(await page.getByRole('spinbutton',{name:'最小方位角变化率',exact:true}).inputValue(),'1.75')
+    assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[])
+    console.log('PASS: neighbor swap, failed save and retry, cross-page reads, clear, automatic reset, task and engineering defaults reload, invalid range and solve request (disposable HTTP fixture).')
+  }catch(error){
+    const page=browser.contexts()[0]?.pages()[0]
+    if(page)console.error((await page.locator('body').innerText()).slice(0,2500))
+    throw error
+  }finally{await browser.close()}
+})().catch(error=>{console.error(error);console.error({unexpected,errors,configPayload});process.exitCode=1})

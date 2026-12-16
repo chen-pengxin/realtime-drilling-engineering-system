@@ -6,7 +6,7 @@
    <template #input><el-collapse v-model="sections">
 
     <el-collapse-item title="参与扫描的邻井" name="neighbors">
-      <NeighborSelector :well-group-id="t.wellGroupId.value" v-model="t.neighbors.value" @change="t.loadNeighborDetails" @save="t.saveNeighbors" @linked="t.loadDetail()"/>
+      <NeighborSelector :well-group-id="t.wellGroupId.value" :saving="t.neighborSaving.value" v-model="t.neighbors.value" @change="t.loadNeighborDetails" @save="t.saveNeighbors" @linked="t.loadDetail()"/>
     </el-collapse-item>
     <el-collapse-item title="扫描设置" name="scan"><el-alert v-if="taskSettings.error.value" :title="taskSettings.error.value" type="error" :closable="false"/><el-form label-position="top"><el-form-item label="扫描方法"><el-select v-model="scanMethod"><el-option label="三项扫描" value="all"/><el-option label="最近距离扫描" value="closest"/><el-option label="法面扫描" value="normal_plane"/><el-option label="水平面扫描" value="horizontal_plane"/></el-select></el-form-item><el-form-item label="最大扫描点间距"><QuantityInput quantity="scanStep" canonical-unit="m" v-model="scanStep" :min="0.1" :max="100" :step="0.5"/></el-form-item><el-form-item label="增量影响起点测深（可选）"><el-input-number v-model="fromMd" :min="0" :controls="false" clearable/></el-form-item><el-form-item label="增量影响终点测深（可选）"><el-input-number v-model="toMd" :min="0" :controls="false" clearable/></el-form-item></el-form><el-button :loading="taskSettings.saving.value" :disabled="!taskSettings.ready.value" @click="saveSettings">保存任务配置</el-button><el-button type="primary" icon="Search" :loading="t.busy.value" :disabled="!referenceEligible||!t.detail.value" @click="scan()">执行防碰扫描</el-button></el-collapse-item>
     <el-collapse-item title="误差模型与评价规则" name="rules"><el-descriptions :column="1" border><el-descriptions-item v-if="sfParameterKeys.includes('k')" label="不确定度扩展系数 K">{{t.configForm.algorithmDefaults.errorModel.k}}</el-descriptions-item><el-descriptions-item label="轨道不确定性模型">{{errorModelName(t.configForm.algorithmDefaults.errorModel.modelVersion)}}</el-descriptions-item><el-descriptions-item label="分离系数计算公式"><SeparationFactorFormula :model="t.configForm.algorithmDefaults.errorModel" compact/></el-descriptions-item><el-descriptions-item label="评价方法">井间距法和分离系数法</el-descriptions-item><el-descriptions-item label="轨迹计算模型">最小曲率法</el-descriptions-item></el-descriptions><el-button link type="primary" @click="router.push('/drilling/basic/config?tab=errorModel')">修改工程配置</el-button></el-collapse-item>
@@ -146,25 +146,26 @@ let active=true,deliveredNetwork=''
 async function refreshCollisionVersion(){
   if(!active||!taskSettings.ready.value||!autoRefresh.value||autoRefreshing.value||t.busy.value||t.inputsLoading.value||!t.wellGroupId.value||!t.boreId.value||!t.versionId.value)return
   autoRefreshing.value=true
-  const field=t.wellGroupId.value,bore=t.boreId.value,pageStarted=performance.now()
+  const field=t.wellGroupId.value,bore=t.boreId.value,pageStarted=performance.now(),saveVersion=t.neighborSaveVersion()
+  const current=()=>field===t.wellGroupId.value&&bore===t.boreId.value&&saveVersion===t.neighborSaveVersion()
   try{
     const [rows,links]=await Promise.all([boreVersions(field,bore,t.referenceKind.value,{silentError:true}),boreNeighbors(field,bore,{silentError:true})])
-    if(field!==t.wellGroupId.value||bore!==t.boreId.value)return
+    if(!current()||t.neighbors.value.some(n=>n.selection_dirty))return
     const latest=(rows||[]).find(row=>Number(row.is_current)||Number(row.is_active))||(rows||[])[0]
-    if(!t.neighbors.value.some(n=>n.selection_dirty)){
-      const identity=items=>JSON.stringify(items.map(n=>[Number(n.wellbore_id),Number(n.survey_version_id),!!n.included,n.version_policy,!!n.relationship_confirmed,n.usable!==false,n.coordinate_compatible!==false,n.quality_status,n.source_review_status]).sort((a,b)=>a[0]-b[0]))
-      if(identity(links)!==identity(t.neighbors.value)){t.neighbors.value=links.map(n=>({...n,selection_dirty:false}));await t.loadNeighborDetails()}
-    }
+    const identity=items=>JSON.stringify(items.map(n=>[Number(n.wellbore_id),Number(n.survey_version_id),!!n.included,n.version_policy,!!n.relationship_confirmed,n.usable!==false,n.coordinate_compatible!==false,n.quality_status,n.source_review_status]).sort((a,b)=>a[0]-b[0]))
+    if(identity(links)!==identity(t.neighbors.value)){t.neighbors.value=links.map(n=>({...n,selection_dirty:false}));await t.loadNeighborDetails()}
+    if(!current()||t.neighbors.value.some(n=>n.selection_dirty))return
     if(latest&&Number(latest.survey_version_id)!==Number(t.versionId.value)){
       const oldMax=Number(t.detail.value?.stations?.at(-1)?.md)
       t.versionId.value=latest.survey_version_id
       await t.loadDetail({preserve:true})
+      if(!current())return
       const summary=t.detail.value?.revision_summary||{}
       fromMd.value=Number.isFinite(Number(summary.from_md))?Number(summary.from_md):Number.isFinite(oldMax)?oldMax:null
       toMd.value=Number.isFinite(Number(summary.to_md))?Number(summary.to_md):null
     }
     const saved=await request({url:`/api/drilling/well-groups/${field}/automation/latest`,params:{wellboreId:bore,knownTaskId:network.value?.task_id,includePredicted:false,includeProfiles:false},silentError:true})
-    if(field!==t.wellGroupId.value||bore!==t.boreId.value)return
+    if(!current()||t.neighbors.value.some(n=>n.selection_dirty))return
     if(!t.busy.value&&Number(saved.survey_version_id)===Number(t.versionId.value)&&acceptsCollisionDelivery(network.value,saved.network)){
       const identity=JSON.stringify([field,bore,collisionDeliveryKey(saved.network)])
       if(identity!==deliveredNetwork||!network.value){
@@ -173,20 +174,23 @@ async function refreshCollisionVersion(){
         deliveredNetwork=identity
         await nextTick();if(isNewTask)pageUpdateSeconds.value=(performance.now()-pageStarted)/1000
         const [,currentAlarms]=await Promise.all([t.loadHistory(),listCollisionAlarms(field,'ACTIVE')])
-        if(field===t.wellGroupId.value&&bore===t.boreId.value)alarms.value=currentAlarms
+        if(current())alarms.value=currentAlarms
       }
     }
     if(t.configForm.algorithmDefaults.automation?.enabled!==false){
       if(isDrillingTarget(t.bore.value)&&(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&!t.neighbors.value.some(n=>n.selection_dirty))
         await ensureCollision(field,bore)
-      if(field!==t.wellGroupId.value||bore!==t.boreId.value)return
+      if(!current()||t.neighbors.value.some(n=>n.selection_dirty))return
       automaticError.value=collisionFailureNotice({...saved,network:network.value})
       lastAutoRefresh.value=new Date().toLocaleTimeString();return
     }
     automaticError.value='后台自动评价已关闭，可点击执行防碰扫描进行手动计算'
     lastAutoRefresh.value=new Date().toLocaleTimeString()
-  }catch(e){if(field===t.wellGroupId.value&&bore===t.boreId.value)automaticError.value=e.message||'读取自动防碰数据失败'}
-  finally{autoRefreshing.value=false}
+  }catch(e){if(current())automaticError.value=e.message||'读取自动防碰数据失败'}
+  finally{
+    autoRefreshing.value=false
+    if(saveVersion!==t.neighborSaveVersion())refreshCollisionVersion()
+  }
 }
 watch(()=>[t.inputsLoading.value,t.versionId.value,t.selectedNeighbors.value.map(n=>n.survey_version_id).join(','),t.configForm.algorithmDefaults.errorModel],()=>refreshCollisionVersion(),{deep:true})
 watch([taskSettings.ready,scanMethod,scanStep],()=>refreshCollisionVersion())

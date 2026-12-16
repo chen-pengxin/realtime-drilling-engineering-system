@@ -259,3 +259,18 @@ def test_initial_rate_check_includes_output_sampling_grid(model):
     assert not result['feasible_solution']
     trial = z.copy(); trial[-1] *= .9
     assert len(p.evaluate(z)['g']) == len(p.evaluate(trial)['g'])
+
+
+@pytest.mark.parametrize('angle', ['inclination', 'azimuth'])
+def test_positive_rate_minimum_blocks_a_hold_in_the_native_feasibility_check(angle):
+    from app.tasks.replanning.rate_constraints import install
+    from app.tasks.replanning.trajectory_planning import PlanningConstraints
+    p, physical = constructed()
+    z = p.pack(physical)
+    assert p.check(z, dense=True)['feasible']
+    prior_size = len(p.evaluate(z)['g'])
+    install(p, PlanningConstraints(**{f'min_{angle}_rate_deg_per_30m': .5}))
+    assert p.evaluate(z)['g'][prior_size:].min() < 0
+    check = p.check(z, dense=True)
+    assert not check['feasible']
+    assert check['rate_audit'][f'minimum_{angle}_rate'] == pytest.approx(0, abs=1e-8)

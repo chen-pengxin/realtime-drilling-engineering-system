@@ -24,6 +24,7 @@ import java.util.TreeMap;
 import java.util.Comparator;
 import java.util.Set;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Collections;
 import java.util.Objects;
@@ -1831,8 +1832,10 @@ public class AlgorithmGatewayController
             // Geometry and segment layout are owned by the supplied engine
             // profile; legacy task presets cannot override this snapshot.
             payload.remove("scenario");
-            if(!payload.containsKey("max_inclination_rate_deg_per_30m"))payload.put("max_inclination_rate_deg_per_30m",p.get("maxInclinationRateDegPer30m"));
-            if(!payload.containsKey("max_azimuth_rate_deg_per_30m"))payload.put("max_azimuth_rate_deg_per_30m",p.get("maxAzimuthRateDegPer30m"));
+            for(String bound:List.of("min","max"))for(String angle:List.of("Inclination","Azimuth")){
+                String key=bound+"_"+angle.toLowerCase(Locale.ROOT)+"_rate_deg_per_30m";
+                if(!payload.containsKey(key))payload.put(key,p.get(bound+angle+"RateDegPer30m"));
+            }
             payload.remove("segment_count");
             payload.put("collision_constraint","SEPARATION_FACTOR_AND_CENTER_DISTANCE");
             if (nativeOptions.get("centerline_min_distance_m") != null)

@@ -2471,7 +2471,8 @@ public class SourceRegistryController {
   public void saveTaskSettings(@PathVariable Long wellGroupId,@PathVariable String task,@RequestParam Long wellboreId,@RequestParam(defaultValue="DEFAULT") String scene,@RequestBody Map<String,Object> settings){
     write(wellGroupId);String key=taskSettingsKey(wellGroupId,task,wellboreId,scene);
     if(JSON.toJSONBytes(settings).length>65536)throw new IllegalArgumentException("任务配置内容过大");
-    db.update("INSERT INTO drilling_workspace_draft(well_group_id,user_id,task_type,title,payload_json) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE payload_json=VALUES(payload_json),update_time=NOW()",wellGroupId,ShiroUtils.getUserId(),key,task,JSON.toJSONString(settings));
+    if("replanning".equals(task)&&settings.get("form") instanceof Map<?,?> form)ReplanningScenarios.validateRateBounds(form,"");
+    db.update("INSERT INTO drilling_workspace_draft(well_group_id,user_id,task_type,title,payload_json) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE payload_json=VALUES(payload_json),update_time=NOW()",wellGroupId,ShiroUtils.getUserId(),key,task,EngineeringConfigPatch.json(settings));
   }
 
   @PutMapping("/workspace/{task}")

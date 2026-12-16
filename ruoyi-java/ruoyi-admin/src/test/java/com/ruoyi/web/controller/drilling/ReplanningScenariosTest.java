@@ -45,6 +45,23 @@ class ReplanningScenariosTest {
   var restored=(Map<?,?>)DrillingAlgorithmDefaults.merged(DrillingAlgorithmDefaults.snapshot(withNull)).get("planning");
   assertNull(ReplanningScenarios.select(restored,"COLLISION").get("maxInclinationRateDegPer30m"));
  }
+ @Test void rateBoundsSurviveSceneSerializationAndRejectInvertedRanges(){
+  var p=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
+  var profiles=(Map<String,Object>)p.get("scenarios");
+  var deviation=(Map<String,Object>)profiles.get("DEVIATION");
+  deviation.put("minInclinationRateDegPer30m",1.25);
+  deviation.put("minAzimuthRateDegPer30m",2.5);
+  deviation.put("maxAzimuthRateDegPer30m",null);
+  assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(p));
+  var restored=(Map<?,?>)DrillingAlgorithmDefaults.merged(DrillingAlgorithmDefaults.snapshot(Map.of("planning",p))).get("planning");
+  var selected=ReplanningScenarios.select(restored,"DEVIATION");
+  assertEquals(1.25,((Number)selected.get("minInclinationRateDegPer30m")).doubleValue());
+  assertEquals(2.5,((Number)selected.get("minAzimuthRateDegPer30m")).doubleValue());
+  assertNull(selected.get("maxAzimuthRateDegPer30m"));
+  assertNull(ReplanningScenarios.select(restored,"COLLISION").get("minAzimuthRateDegPer30m"));
+  deviation.put("maxAzimuthRateDegPer30m",2.0);
+  assertTrue(assertThrows(IllegalArgumentException.class,()->ReplanningScenarios.validateProfiles(p)).getMessage().contains("方位角变化率下限不能大于上限"));
+ }
  @Test void invalidSceneIsRejectedIndependently(){
   var p=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
   assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(p));
