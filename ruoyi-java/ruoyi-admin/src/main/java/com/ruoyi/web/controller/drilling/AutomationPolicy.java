@@ -17,7 +17,7 @@ public final class AutomationPolicy {
     p.put("recalculateOnRevision",true);p.put("maximumResultAgeSeconds",5.);
     p.put("replanningSources",new ArrayList<>(List.of("ACTUAL","PREDICTED")));
     p.put("replanningTriggerMode","FIRST_CROSSING");p.put("replanningConsecutiveResults",1);
-    p.put("replanningSfThreshold",1.8);p.put("replanningNpSfThreshold",1.5);
+    p.put("replanningSfThreshold",1.8);p.put("replanningNpSfThreshold",1.9);
     p.put("replanningCenterDistanceM",5.);p.put("replanningDeviationEnabled",true);
     p.put("alarmSources",new ArrayList<>(List.of("ACTUAL","PREDICTED")));
     p.put("alarmPositions",new ArrayList<>(AlarmEvaluationRange.POSITIONS));

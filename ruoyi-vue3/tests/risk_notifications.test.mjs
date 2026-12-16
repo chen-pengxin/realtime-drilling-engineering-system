@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {riskNotificationBatch,batchHasActualAlarm,notificationKind,notificationTitle,notificationLocation} from '../src/utils/riskNotifications.js'
+import {createUnreadAlarmSound} from '../src/utils/unreadAlarmSound.js'
 import {localFocusPoints,paddedRange,evaluationTrack} from '../src/utils/trajectoryFocus.js'
 import {standardObstacleScene} from '../src/utils/replanningScenarios.js'
 
@@ -71,4 +72,32 @@ test('predicted avoidance is distinguished from a general warning and retains it
  assert.equal(notificationTitle({...notice,latest_status:'RESOLVED'}),'预测防碰提示')
  const [updated]=riskNotificationBatch([row,{...row,notification_id:10,avoidance_md:undefined,transition_type:'DOWNGRADE',current_level:'YELLOW'}])
  assert.equal(notificationTitle(updated),'预测防碰提示')
+})
+
+test('a predicted Np obstacle notice with sound_requested plays the configured sound',()=>{
+ let plays=0,stops=0,next=0
+ const sound=createUnreadAlarmSound({play:()=>{plays++;return true},stop:()=>{stops++},setTimer:()=>++next,clearTimer:()=>{}})
+ const [notice]=riskNotificationBatch([{notification_id:31,alarm_code:'PREDICTED_COLLISION',evaluation_scope:'PREDICTED',
+   reference_wellbore_id:740,neighbor_wellbore_id:732,transition_type:'INITIAL',current_level:'ORANGE',
+   avoidance_md:616,measured_md:580,alarm_end_md:617,sound_requested:true}])
+ assert.equal(notificationTitle(notice),'预测防碰 · 绕障提醒')
+ assert.equal(sound.update([notice]),true)
+ assert.equal(plays,1)
+ sound.update([])
+ assert.equal(stops,1)
+ sound.dispose()
+})
+
+
+test('replanning notices remain popup-eligible but never activate the unread alarm sound',()=>{
+ let plays=0,next=0
+ const sound=createUnreadAlarmSound({play:()=>{plays++;return true},setTimer:()=>++next,clearTimer:()=>{}})
+ const replanning={notification_id:30,alarm_code:'DEVIATION_REPLANNING',popup_requested:true,sound_requested:true}
+ assert.equal(replanning.popup_requested,true)
+ assert.equal(sound.update([replanning]),true)
+ assert.equal(plays,0)
+ const alarm={notification_id:31,alarm_code:'PREDICTED_COLLISION',popup_requested:true,sound_requested:true}
+ assert.equal(sound.update([replanning,alarm]),true)
+ assert.equal(plays,1)
+ sound.dispose()
 })

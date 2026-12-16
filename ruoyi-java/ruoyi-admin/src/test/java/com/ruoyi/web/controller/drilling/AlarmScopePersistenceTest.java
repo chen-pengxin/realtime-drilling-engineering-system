@@ -5,6 +5,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 /** Execute real result persistence and notification selection against an isolated JDBC fixture. */
 class AlarmScopePersistenceTest {
+ @Test void replanningNoticeUsesPopupWithoutSoundWhileCollisionAlarmKeepsConfiguredSound(){
+   var rule=Map.<String,Object>of("popup",true,"sound",true);
+   assertTrue(AlarmNotifications.popupRequested(true,rule));
+   assertFalse(AlarmNotifications.soundRequested("DEVIATION_REPLANNING",true,rule));
+   assertTrue(AlarmNotifications.soundRequested("PREDICTED_COLLISION",true,rule));
+   assertFalse(AlarmNotifications.soundRequested("PREDICTED_COLLISION",false,rule));
+ }
  @Test void actual_reference_against_design_neighbor_publishes_notice(){
    var db=new Db(){
      @Override public Map<String,Object> queryForMap(String sql,Object... args){

@@ -38,7 +38,7 @@ class AutomationPolicyTest {
  @Test void defaultsAreExplicitAndInvalidLimitsFailClosed(){
    var p=AutomationPolicy.defaults();assertTrue(AutomationPolicy.enabled(p,"enabled"));
    assertEquals(1.8,p.get("replanningSfThreshold"));
-   assertEquals(1.5,p.get("replanningNpSfThreshold"));
+   assertEquals(1.9,p.get("replanningNpSfThreshold"));
    assertEquals(1.5,p.get("alarmNpSfThreshold"));
    assertEquals(1,AutomationPolicy.rank(p.get("alarmMinimumLevel")));
    assertFalse(p.containsKey("replanningMinimumLevel"));

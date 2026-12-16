@@ -23,7 +23,7 @@ final class ReplanningCollisionGate {
       end=switch(position){case "BIT"->bit;case "NC"->number(window.get("control_end_md"));case "NP"->number(window.get("trend_end_md"));default->Double.NaN;};
       if(!Double.isFinite(end)||end<from)return pending;
     }
-    double sfLimit=forecast?number(policy.getOrDefault("replanningNpSfThreshold",1.5)):
+    double sfLimit=forecast?number(policy.getOrDefault("replanningNpSfThreshold",1.9)):
         number(policy.getOrDefault("replanningSfThreshold",1.8));
     double sf=Double.POSITIVE_INFINITY,distance=Double.POSITIVE_INFINITY,firstSfHitMd=Double.POSITIVE_INFINITY,firstSfHit=Double.NaN;
     int pairCount=0,pointCount=0;

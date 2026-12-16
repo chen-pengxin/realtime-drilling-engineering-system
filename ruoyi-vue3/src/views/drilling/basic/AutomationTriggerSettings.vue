@@ -64,13 +64,13 @@
         <el-form-item label="报警评价范围" class="wide"><div><div class="alarm-position-options"><el-checkbox v-for="position in availableAlarmPositions" :key="position.value" :model-value="selectedPositions.includes(position.value)" @update:model-value="checked=>selectPosition(position.value,checked)">{{position.label}}<span class="alarm-distance">{{positionDistance(position.value)}}</span></el-checkbox></div><p>可选位置受启用的预测范围限制。选择较远位置时自动包含前面的全部位置和中间井段；取消某位置时同时取消更远位置。全部取消后不生成新的防碰报警。</p></div></el-form-item>
         <el-form-item label="位置与等级动作" class="wide"><el-table :data="alarmRuleRows" border size="small" max-height="380"><el-table-column label="测点位置" min-width="150"><template #default="{row}">{{positionLabel(row.position)}}</template></el-table-column><el-table-column prop="level" label="报警等级" width="90"><template #default="{row}">{{levelLabel(row.level)}}</template></el-table-column><el-table-column label="弹窗提醒" width="90"><template #default="{row}"><el-switch :model-value="row.popup" @update:model-value="v=>setAlarmRule(row,'popup',v)"/></template></el-table-column><el-table-column label="声音提醒" width="90"><template #default="{row}"><el-switch :model-value="row.sound" @update:model-value="v=>setAlarmRule(row,'sound',v)"/></template></el-table-column><el-table-column label="提醒内容" min-width="220"><template #default="{row}"><el-input :model-value="row.message" maxlength="500" show-word-limit placeholder="留空使用系统报警内容" @update:model-value="v=>setAlarmRule(row,'message',v)"/></template></el-table-column></el-table><p>弹窗和声音的触发等级依据本工程防碰阈值及风险变化；提醒位置、最低等级、声音、弹窗和内容由本栏独立设置，与自动再规划阈值分开判定。</p></el-form-item>
         <el-form-item label="最低报警等级"><el-select v-model="policy.alarmMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
-        <el-form-item label="预测 Nₚ 绕障弹窗 SF 阈值（严格小于）"><el-input-number v-model="policy.alarmNpSfThreshold" :min=".01" :max="100" :step=".1" :precision="3"/></el-form-item>
+        <el-form-item label="预测 Nₚ 绕障专项提醒 SF 阈值（严格小于）"><el-input-number v-model="policy.alarmNpSfThreshold" :min=".01" :max="100" :step=".1" :precision="3"/></el-form-item>
         <el-form-item label="提示的等级变化" class="wide"><el-checkbox-group v-model="policy.alarmTransitions"><el-checkbox value="INITIAL">首次风险</el-checkbox><el-checkbox value="UPGRADE">风险升级</el-checkbox><el-checkbox value="DOWNGRADE">风险降级</el-checkbox><el-checkbox value="RESOLVED">风险解除</el-checkbox></el-checkbox-group></el-form-item>
         <el-form-item label="追加数据时风险升级结果有效时限"><QuantityInput quantity="maximumResultAgeSeconds" canonical-unit="s" v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
       </div>
       <p>此时限仅允许使用追加测点前仍有效的风险升级结果；修订、参数变化和邻井变化均不适用，也不能用旧结果解除风险。0 表示禁用。</p>
       <p>各位置的长度在“自动轨迹预测”中配置。</p>
-      <p>降级和解除按变化前的等级判断最低报警门槛。声音、弹窗、来源、等级变化及提示内容在此配置；Np绕障弹窗阈值与再规划Np阈值分别设置。</p>
+      <p>降级和解除按变化前的等级判断最低报警门槛。防碰报警的声音、弹窗、来源、等级变化及提示内容在此配置；Np绕障专项提醒阈值与再规划Np阈值分别设置。常规风险等级报警仍按工程防碰阈值判断。</p>
     </details>
 
     <details class="parameter-group" id="automationReplanning">
@@ -91,7 +91,7 @@
           <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="首次越限，恢复安全后重新判定" value="FIRST_CROSSING"/><el-option label="每次满足条件" value="LEVEL"/></el-select></el-form-item>
           <el-form-item label="启用预测轨迹偏离再规划"><el-switch v-model="policy.replanningDeviationEnabled"/></el-form-item>
         </div>
-        <p>预测轨迹在 Nₚ 段首次满足 SF 严格小于上方独立阈值时触发再规划；预测再规划不读取弹窗报警等级或声音开关，中心距不单独触发预测再规划。实测轨迹再规划沿用实测 SF 和中心距条件。弹窗和声音仍按上方防碰风险阈值及本页报警规则执行。</p>
+        <p>预测轨迹在 Nₚ 段首次满足 SF 严格小于上方独立阈值时触发再规划；再规划提示只弹窗，不播放声音。中心距不单独触发预测再规划。实测轨迹再规划沿用实测 SF 和中心距条件。若同一风险另行触发防碰报警，该报警仍按上方防碰阈值和报警规则执行弹窗及声音提醒。</p>
       </div>
       <p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
     </details>

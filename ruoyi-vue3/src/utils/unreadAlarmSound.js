@@ -18,7 +18,7 @@ export function createUnreadAlarmSound({play, stop = () => {}, onBlocked = () =>
   return {
     update(unread = [], nextTone = 'TRIPLE') {
       if (disposed) return false
-      rows = unread.filter(row => row.sound_requested)
+      rows = unread.filter(row => row.sound_requested && row.alarm_code !== 'DEVIATION_REPLANNING')
       tone = nextTone
       if (!rows.length) { cancel(); blocked = false; onBlocked(false); return true }
       if (timer === null || blocked) { if (timer !== null) clearTimer(timer); tick() }

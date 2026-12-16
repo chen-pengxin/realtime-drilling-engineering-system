@@ -14,7 +14,7 @@ export function normalizeAlarmPolicy(policy={}){
   rules.set(key,{...rules.get(key),...row,message:String(row.message??'').slice(0,500)})
  }
  const normalized={...policy};delete normalized.replanningCollisionPosition
- return {replanningSfThreshold:1.8,replanningNpSfThreshold:1.5,replanningCenterDistanceM:5,replanningDeviationEnabled:true,replanningTriggerMode:'FIRST_CROSSING',alarmNpSfThreshold:1.5,...normalized,alarmMinimumLevel:level,alarmTransitions:transitions,alarmRules:[...rules.values()]}
+ return {replanningSfThreshold:1.8,replanningNpSfThreshold:1.9,replanningCenterDistanceM:5,replanningDeviationEnabled:true,replanningTriggerMode:'FIRST_CROSSING',alarmNpSfThreshold:1.5,...normalized,alarmMinimumLevel:level,alarmTransitions:transitions,alarmRules:[...rules.values()]}
 }
 export function normalizeAlarmTone(value){return ['TRIPLE','DOUBLE','LOW'].includes(value)?value:'TRIPLE'}
 export function alarmSelection(policy={}){

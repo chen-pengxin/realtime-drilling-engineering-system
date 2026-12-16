@@ -44,7 +44,7 @@ class AlarmEvaluationRangeTest {
       profile(590,3.4,7,"BLUE"),profile(599,3.2,6.16,"BLUE"),
       profile(605,1.6,5.2,"YELLOW"),profile(610,1.5,5.0,"ORANGE"),
       profile(615,1.49,4.9,"ORANGE"),profile(617,1.4,4.83,"ORANGE")));
-  var settings=DrillingAlgorithmDefaults.merged(Map.of("automation",Map.of("alarmPositions",List.of("NP"),"replanningSfThreshold",1.8,"replanningNpSfThreshold",1.5)));
+  var settings=DrillingAlgorithmDefaults.merged(Map.of("automation",Map.of("alarmPositions",List.of("NP"),"replanningSfThreshold",1.8,"replanningNpSfThreshold",1.9)));
   var audit=AlarmEvaluationRange.futureRisk(request,scan,settings);
   assertEquals(580.,audit.get("measured_md"));assertEquals(617.,audit.get("alarm_end_md"));
   assertEquals("ORANGE",audit.get("risk_level"));assertEquals(615.,audit.get("avoidance_md"));assertEquals(1.5,audit.get("sf_threshold"));
@@ -56,13 +56,13 @@ class AlarmEvaluationRangeTest {
   assertEquals("BLUE",nc.get("risk_level"));assertFalse(nc.containsKey("avoidance_md"));
   var input=Map.<String,Object>of("maximum_md",580,"prediction_result",Map.of("prediction_window",Map.of("bit_md",590,"trend_end_md",617)));
   var gate=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input,Map.of("status","COMPLETED","results",List.of(scan)),policy);
-  assertTrue(Boolean.TRUE.equals(gate.get("requires_replanning")));assertEquals("SF",gate.get("trigger_reason"));assertEquals(615.,gate.get("first_sf_hit_md"));
+  assertTrue(Boolean.TRUE.equals(gate.get("requires_replanning")));assertEquals("SF",gate.get("trigger_reason"));assertEquals(605.,gate.get("first_sf_hit_md"));
  }
 
  @Test void popupAlarmThresholdsRemainSeparateFromNpReplanningThreshold(){
   var request=Map.<String,Object>of("reference",Map.of("stations",List.of(Map.of("md",580),Map.of("md",590,"source","TRAINED_MODEL"),Map.of("md",617,"source","PREDICTED_TRAINED_MODEL"))));
-  var scan=Map.of("risk_level","RED","profile",List.of(profile(590,1.5,4.9,"RED"),profile(617,1.5,4.8,"RED")));
-  var settings=DrillingAlgorithmDefaults.merged(Map.of("automation",Map.of("alarmPositions",List.of("NP"),"alarmNpSfThreshold",1.4)));
+  var scan=Map.of("risk_level","RED","profile",List.of(profile(590,1.9,4.9,"RED"),profile(617,1.9,4.8,"RED")));
+  var settings=DrillingAlgorithmDefaults.merged(Map.of("automation",Map.of("alarmPositions",List.of("NP"),"alarmNpSfThreshold",1.4,"replanningNpSfThreshold",1.9)));
   var audit=AlarmEvaluationRange.futureRisk(request,scan,settings);
   assertEquals("RED",audit.get("risk_level"));
   var policy=AutomationPolicy.from(settings);
