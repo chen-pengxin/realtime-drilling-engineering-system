@@ -55,7 +55,7 @@ import {distanceMethodNames} from '@/utils/engineeringErrorModels'
 import {provideTrajectoryLink} from '../composables/useTrajectoryLink'
 import {scanPairKey,scanSelection,nearestScanRow} from '@/utils/collisionScanGeometry'
 import {referenceFocusPoint} from '@/utils/trajectoryFocus'
-import {loadPlotly,chartPalette,plotConfig,cartesianDragButtons} from '@/utils/plotlyRuntime'
+import {loadPlotly,chartPalette,plotConfig,cartesianDragButtons,defaultCartesianDragMode} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels} from '@/utils/trajectoryColors'
 import {legendVisibility} from '@/utils/trajectoryRendering'
 import {neighborCurveColor} from '@/utils/neighborCurveColors'
@@ -236,7 +236,7 @@ async function renderCharts(){
    if(sfRenderState.md!==md){await P.relayout(sfTarget,{shapes});sfRenderState.md=md}
    return
   }
-  await P.react(sfTarget,traces,{dragmode:sfTarget.layout?.dragmode??false,paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`测深（${lengthUnit.value}）`,standoff:14},automargin:true,showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数',standoff:12},automargin:true,showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h',y:-.25,yanchor:'top',itemclick:'toggle',itemdoubleclick:'toggleothers'},uirevision:`${props.network?.task_id||'collision'}-${lengthUnit.value}`,margin:{l:65,r:25,t:20,b:110}},{...plotConfig,modeBarButtons:[['toImage'],[...cartesianDragButtons(P),'zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
+  await P.react(sfTarget,traces,{dragmode:sfTarget.layout?.dragmode??defaultCartesianDragMode,meta:sfTarget.layout?.meta,paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`测深（${lengthUnit.value}）`,standoff:14},automargin:true,showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数',standoff:12},automargin:true,showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h',y:-.25,yanchor:'top',itemclick:'toggle',itemdoubleclick:'toggleothers'},uirevision:`${props.network?.task_id||'collision'}-${lengthUnit.value}`,margin:{l:65,r:25,t:20,b:110}},{...plotConfig,modeBarButtons:[['toImage'],[...cartesianDragButtons(P),'zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
   if(!valid()){if(sfTarget._fullLayout)P.purge(sfTarget);return}
   sfRenderState={options,md}
   sfTarget.removeAllListeners?.('plotly_click');sfTarget.on('plotly_click',event=>{const point=event.points?.[0],pair=pairs[point?.curveNumber];if(pair)selectScan(scanSelection(pair,pair.profile[point.pointNumber]))})

@@ -10,11 +10,16 @@ const zhCN={moduleType:'locale',name:'zh-CN',dictionary:{
 },format:{}}
 export const plotConfig={responsive:true,displaylogo:false,scrollZoom:true,locale:'zh-CN',locales:{'zh-CN':zhCN},toImageButtonOptions:{format:'svg',filename:'trajectory',scale:2}}
 
-export function dragModeButton(Plotly,name,value,icon,attr='dragmode',apply){
- return {name,attr,val:value,icon:Plotly.Icons[icon],click:target=>{
-  const current=attr==='scene.dragmode'?target._fullLayout?.scene?.dragmode:target._fullLayout?.dragmode
-  const next=current===value?false:value
-  return apply?apply(next):Plotly.relayout(target,{[attr]:next})
+export const defaultCartesianDragMode='pan'
+export const defaultSceneDragMode='orbit'
+
+// The active button represents an explicit tool; Plotly keeps its default
+// mouse gestures when no tool is selected.
+export function dragModeButton(Plotly,name,value,icon,apply){
+ return {name,attr:'meta.dragTool',val:value,icon:Plotly.Icons[icon],click:target=>{
+  const next=target.layout?.meta?.dragTool===value?null:value
+  if(apply)return apply(next)
+  return Plotly.relayout(target,{dragmode:next??defaultCartesianDragMode,meta:{...target.layout?.meta,dragTool:next}})
  }}
 }
 export const cartesianDragButtons=Plotly=>[

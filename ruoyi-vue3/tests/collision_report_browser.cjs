@@ -53,26 +53,89 @@ const fields=Object.keys(profileRows[0][0])
   const choose=text=>page.getByText(text,{exact:true}).click()
   const button=(plot,name)=>plot.locator(`[data-title="${name}"]`)
   const mode=plot=>plot.evaluate(el=>el._fullLayout.scene?.dragmode??el._fullLayout.dragmode)
-  const toggle=async(plot,name,value)=>{
-   const b=button(plot,name);await b.click();await b.and(plot.locator('.active')).waitFor();assert.equal(await mode(plot),value)
-   await b.click();await b.and(plot.locator('.active')).waitFor({state:'detached'});assert.equal(await mode(plot),false)
+  const noTool=async(plot,defaultMode)=>{
+   await plot.locator('.modebar').waitFor()
+   assert.equal(await plot.locator('.modebar-btn.active').count(),0)
+   assert.equal(await mode(plot),defaultMode)
+  }
+  const toggle=async(plot,name,value,defaultMode)=>{
+   const b=button(plot,name);await b.click();await b.and(plot.locator('.active')).waitFor()
+   assert.equal(await plot.locator('.modebar-btn.active').count(),1)
+   assert.equal(await mode(plot),value)
+   await b.click();await b.and(plot.locator('.active')).waitFor({state:'detached'})
+   await noTool(plot,defaultMode)
+  }
+  const measure=async(el,{metric,before})=>{
+   const viewport=()=>{
+    if(metric==='radial')return [el._fullLayout.polar.radialaxis.range[1]]
+    if(metric==='range'||metric==='span'){
+     const [a,b]=el._fullLayout.xaxis.range
+     return metric==='range'?[(a+b)/2]:[Math.abs(b-a)]
+    }
+    const {eye,center}=el._fullLayout.scene._scene.getCamera()
+    const delta=['x','y','z'].map(axis=>eye[axis]-center[axis])
+    const distance=Math.hypot(...delta)
+    return metric==='direction'?delta.map(v=>v/distance):metric==='distance'?[distance]:Object.values(center)
+   }
+   if(!before)return viewport()
+   const until=performance.now()+3000
+   let now=viewport()
+   while(performance.now()<until&&now.every((v,i)=>Math.abs(v-before[i])<1e-4)){
+    await new Promise(requestAnimationFrame);now=viewport()
+   }
+   return now
+  }
+  const gesture=async(plot,surface,metric,mouse)=>{
+   await surface.scrollIntoViewIfNeeded()
+   const box=await surface.boundingBox();assert(box)
+   const before=await plot.evaluate(measure,{metric}),x=box.x+box.width*.45,y=box.y+box.height*.45
+   await page.mouse.move(x,y)
+   if(mouse==='wheel')await page.mouse.wheel(0,-160)
+   else{
+    await page.mouse.down({button:mouse});await page.mouse.move(x+55,y+35,{steps:8});await page.mouse.up({button:mouse})
+   }
+   const after=await plot.evaluate(measure,{metric,before})
+   if(mouse==='wheel')assert(after[0]<before[0]-1e-4,`${metric}: ${before} → ${after}`)
+   else assert(after.some((v,i)=>Math.abs(v-before[i])>=1e-4),`${metric}: ${before} → ${after}`)
   }
   const scene=page.locator('.trajectory-plot[data-view="3d"] .plot-canvas')
-  for(const [name,value] of [['缩放','zoom'],['平移','pan'],['自由旋转','orbit'],['水平旋转','turntable']])await toggle(scene,name,value)
+  const sceneGestures=async()=>{
+   await noTool(scene,'orbit')
+   // Plotly animates the camera up vector on entering turntable mode.
+   await page.waitForFunction(el=>el._fullLayout.scene._scene.camera.view.lastT()<=performance.now(),await scene.elementHandle())
+   await gesture(scene,scene,'direction','left')
+   await gesture(scene,scene,'center','right')
+   await gesture(scene,scene,'distance','wheel')
+   await noTool(scene,'orbit')
+  }
+  const cartesianGestures=async plot=>{
+   await noTool(plot,'pan')
+   const surface=plot.locator('.nsewdrag').first()
+   await gesture(plot,surface,'range','left')
+   await gesture(plot,surface,'span','wheel')
+   await noTool(plot,'pan')
+  }
+  await sceneGestures()
+  for(const [name,value] of [['缩放','zoom'],['平移','pan'],['自由旋转','orbit'],['水平旋转','turntable']])await toggle(scene,name,value,'orbit')
+  await sceneGestures()
+  await choose('2D 投影')
+  for(const view of ['vertical','horizontal'])await cartesianGestures(page.locator(`.two-projections [data-view="${view}"] .plot-canvas`))
   await choose('防碰详情')
   await page.waitForFunction(()=>document.querySelector('.curve-chart')?.data?.length===6)
-  await detail.getByText('安全圆柱防碰扫描图',{exact:true}).scrollIntoViewIfNeeded()
+  await cartesianGestures(sf)
+  await toggle(sf,'缩放','zoom','pan');await toggle(sf,'平移','pan','pan')
+  await cartesianGestures(sf)
+  await detail.locator('.cylinder-placeholder, .cylinder-chart').first().scrollIntoViewIfNeeded()
   await polar.locator('.modebar').waitFor()
-  await toggle(sf,'缩放','zoom');await toggle(sf,'平移','pan')
   const radial=()=>polar.evaluate(el=>el._fullLayout.polar.radialaxis.range[1])
   const full=await radial();await button(polar,'放大').click();assert(await radial()<full)
   await button(polar,'缩小').click();assert(Math.abs(await radial()-full)<1e-6)
-  const wheelAccepted=await polar.evaluate(el=>{const event=new WheelEvent('wheel',{deltaY:-160,bubbles:true,cancelable:true});el.dispatchEvent(event);return event.defaultPrevented});assert(wheelAccepted)
-  await page.waitForFunction(max=>document.querySelector('.cylinder-chart')._fullLayout.polar.radialaxis.range[1]<max,full)
+  await gesture(polar,polar,'radial','wheel')
   await polar.locator('..').locator('..').locator('..').getByRole('button',{name:'下一扫描点',exact:true}).click()
   await page.waitForFunction(()=>document.querySelector('.projection-chart')?.getAttribute('data-selected-md')==='10')
   await detail.getByRole('button',{name:'全井视图',exact:true}).click();assert(Math.abs(await radial()-full)<1e-6)
-  await toggle(projection,'平移','pan')
+  await toggle(projection,'平移','pan','pan')
+  await cartesianGestures(projection)
   // Collapsing a live section must not remove it from an export.
   await detail.getByText('邻井防碰安全系数示意图',{exact:true}).click()
   const download=async(label,name)=>{
@@ -96,6 +159,6 @@ const fields=Object.keys(profileRows[0][0])
    if(daily)assert.deepEqual(payload.trajectory.map(p=>p.md),[10,20])
   }
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[])
-  console.log('PASS: drag toggles, radial wheel / buttons / reset, linked scan selection, 7 office downloads')
+  console.log('PASS: default 3D and 2D mouse gestures, drag toggles, radial wheel / buttons / reset, linked scan selection, 7 office downloads')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
