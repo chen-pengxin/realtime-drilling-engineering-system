@@ -41,7 +41,8 @@ test('a history record without an active job never claims that computation is ru
  assert.doesNotMatch(evaluationNotice({evaluation_state:'REVIEW_REQUIRED'}),/正在|排队/)
  assert.match(evaluationNotice({evaluation_state:'RUNNING'}),/正在计算/)
  assert.match(evaluationNotice({evaluation_state:'NOT_SCHEDULED'}),/检查自动评价设置和输入条件/)
- assert.match(evaluationNotice({evaluation_state:'NO_NEIGHBORS'}),/没有.*邻井/)
+ assert.equal(evaluationNotice({evaluation_state:'NO_NEIGHBORS'}),'')
+ assert.equal(collisionFailureNotice({evaluation_state:'NO_NEIGHBORS',network:{failed_pairs:[{reason:'历史井对失败'}]}}),'')
 })
 
 test('a completed current scan clears old failed-job notices and pending repairs suppress old errors',()=>{

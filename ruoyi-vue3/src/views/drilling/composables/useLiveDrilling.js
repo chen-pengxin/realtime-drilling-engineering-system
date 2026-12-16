@@ -151,7 +151,8 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         if(isDrillingTarget(chosen)&&(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
           await ensureCollision(p,chosen.wellbore_id)
         if(!valid())return
-        if(JSON.stringify(network.value)!==JSON.stringify(saved.network||null))network.value=saved.network||null
+        const evaluatedNetwork=saved.evaluation_state==='NO_NEIGHBORS'?null:saved.network||null
+        if(JSON.stringify(network.value)!==JSON.stringify(evaluatedNetwork))network.value=evaluatedNetwork
         const task=!isDrillingTarget(chosen)||saved.prediction?.input_is_current===false?null:saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)
         const nextPrediction=pose?{points:task.result?.predicted_stations||[pose],source:'TRAINED_MODEL',point:{...pose,predicted:true,source:'PREDICTED_TRAINED_MODEL'},modelVersionId:task.model_version}:null
         if(JSON.stringify(prediction.value)!==JSON.stringify(nextPrediction))prediction.value=nextPrediction

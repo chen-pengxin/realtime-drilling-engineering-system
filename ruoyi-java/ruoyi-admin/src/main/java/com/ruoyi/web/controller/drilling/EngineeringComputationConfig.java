@@ -33,7 +33,7 @@ final class EngineeringComputationConfig {
     // Custom unit definitions also serve file parsing and remain significant.
     removeFields(result,"quantityUnits",Set.of("displayUnits","fieldUnits","doglegIntervalM"));
     if(stage!=null)removeFields(result,"prediction",Set.of("popupAlarmEnabled","soundAlarmEnabled","alarmTone","alertMinimumLevel"));
-    if(stage!=null&&!"LEARNING".equals(stage))removeFields(result,"prediction",Set.of("autoIncrementalTraining","minimumNewSamples","sampleThresholdPolicyVersion","trainingIntervalSeconds","autoActivate"));
+    if(stage!=null&&!"LEARNING".equals(stage))removeFields(result,"prediction",Set.of("autoIncrementalTraining","minimumNewSamples","sampleThresholdPolicyVersion","trainingIntervalSeconds","autoActivate","trainOnRevision"));
     var prediction=AutomationInputs.obj(result.get("prediction"));
     if(prediction.containsKey("trajectoryAssessment")){
       removeFields(prediction,"trajectoryAssessment",Set.of("displayWindows"));

@@ -1814,6 +1814,11 @@ public class AlgorithmGatewayController
                 if(requested.get("arc_segment_model")!=null) nativeOptions.put("arc_segment_model",requested.get("arc_segment_model"));
                 for(String key:List.of("planning_scene","scene_selection","target_inclination_tolerance_deg","target_azimuth_tolerance_deg","start_from","target_position_method","target_plane_inclination_deg","target_plane_azimuth_deg","target_deviation_limits_m","collision_scene_method","obstacle_cylinders"))
                     if(requested.get(key)!=null)nativeOptions.put(key,requested.get(key));
+                if(requested.get("target_selection") instanceof Map<?,?> targetSelection&&"MANUAL_ORIGINAL_DESIGN_POINT".equals(targetSelection.get("policy"))){
+                    var metadata=new LinkedHashMap<String,Object>();
+                    for(var key:List.of("policy","survey_version_id","target_design_md"))metadata.put(key,targetSelection.get(key));
+                    nativeOptions.put("target_selection",metadata);
+                }
             }
             // Online planning waits for convergence, configured iteration or
             // function-evaluation limits, or the configured patience value.

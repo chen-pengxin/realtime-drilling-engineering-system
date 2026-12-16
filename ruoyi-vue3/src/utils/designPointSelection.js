@@ -14,3 +14,12 @@ export function nearestDesignPoint(stations = [], md) {
   const closest = valid.reduce((best, row) => !best || Math.abs(row.md - md) < Math.abs(best.md - md) ? row : best, null)
   return closest ? designPointAt(valid, closest.md) : null
 }
+
+export function upcomingDesignPoint(stations,md,progressMd) {
+  return finite(progressMd)&&finite(md)&&Number(md)>Number(progressMd)+1e-6?designPointAt(stations,md):null
+}
+
+export function upcomingDesignStations(stations,progressMd) {
+  if(!finite(progressMd))return []
+  return stations.filter(row=>fields.every(key=>finite(row[key]))&&Number(row.md)>Number(progressMd)+1e-6)
+}

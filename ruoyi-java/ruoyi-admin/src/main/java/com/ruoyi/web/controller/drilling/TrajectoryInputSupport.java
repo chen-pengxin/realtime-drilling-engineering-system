@@ -307,7 +307,14 @@ public class TrajectoryInputSupport {
       boolean designAdjustment="DESIGN".equals(reference.get("trajectory_kind"));
       payload.put("history",prepared);
       var nativeOptions=new LinkedHashMap<>(SourceRegistryController.obj(payload.get("native_options")));
-      nativeOptions.remove("target_zone");var zone=ReplanningScenarios.targetZone(db,payload);if(!zone.isEmpty())nativeOptions.put("target_zone",zone);payload.put("native_options",nativeOptions);
+      var selection=SourceRegistryController.obj(nativeOptions.get("target_selection"));
+      boolean manualDesignTarget="MANUAL_ORIGINAL_DESIGN_POINT".equals(selection.get("policy"));
+      if(manualDesignTarget){
+        bindManualTarget(wellGroupId,reference,prepared,target,payload,selection);
+        nativeOptions.put("target_selection",selection);
+      }
+      nativeOptions.remove("target_zone");
+      if(!manualDesignTarget){var zone=ReplanningScenarios.targetZone(db,payload);if(!zone.isEmpty())nativeOptions.put("target_zone",zone);}
       var stations=(List<Map<String,Object>>)prepared.get("stations");
       boolean surface=designAdjustment||"SURFACE".equals(nativeOptions.get("start_from"));
       nativeOptions.put("start_from",surface?"SURFACE":"LAST_SURVEY");
@@ -352,6 +359,34 @@ public class TrajectoryInputSupport {
     // geometry is still taken exclusively from the versions above.
     payload.put("input_versions", versions);
     payload.remove("obstacle_versions");
+  }
+
+  @SuppressWarnings("unchecked")
+  private void bindManualTarget(Long field,Map<String,Object> reference,Map<String,Object> prepared,
+      Map<String,Object> frame,Map<String,Object> payload,Map<String,Object> selection){
+    var heads=new HashMap<String,Long>();
+    for(var row:db.queryForList("SELECT trajectory_kind,survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=?",reference.get("wellbore_id")))
+      heads.put(row.get("trajectory_kind").toString(),SourceRegistryController.id(row.get("survey_version_id")));
+    Long designId=heads.get("DESIGN"),actualId=heads.get("ACTUAL");
+    if(designId==null||!designId.equals(SourceRegistryController.id(selection.get("survey_version_id"))))
+      throw new IllegalArgumentException("原始设计版本已更新，请重新选点");
+    Long referenceId=SourceRegistryController.id(reference.get("survey_version_id"));
+    var design=designId.equals(referenceId)?prepared:prepare(version(field,designId),frame);
+    var stations=(List<Map<String,Object>>)design.get("stations");
+    if(actualId==null&&"ACTUAL".equals(reference.get("trajectory_kind")))actualId=referenceId;
+    Map<String,Object> actualEnd=null;
+    if(actualId!=null){
+      var actual=actualId.equals(referenceId)?prepared:prepare(version(field,actualId),frame);
+      var measured=(List<Map<String,Object>>)actual.get("stations");
+      actualEnd=measured.get(measured.size()-1);
+    }
+    var point=ReplanningTarget.manualStation(selection.get("target_design_md"),actualEnd,stations);
+    var target=SourceRegistryController.obj(payload.get("target"));
+    target.put("kind","POINT");
+    for(var axis:List.of("north","east","tvd"))target.put(axis,point.get(axis));
+    payload.put("target",target);
+    payload.remove("target_id");
+    selection.put("target_design_md",point.get("md"));
   }
 
   private Map<String,Object> snapshot(String role,Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults) {

@@ -9,6 +9,6 @@ import QuantityColumn from '../../src/components/QuantityColumn/index.vue'
 import Picker from '../../src/views/drilling/tasks/replanning/OriginalDesignPointDialog.vue'
 const stations=Array.from({length:121},(_,i)=>({md:i*10,north:i*1.234567890123,east:i*.987654321987,tvd:i*9.876543219876,inclination:30.123456789,azimuth:45.987654321}))
 const design={survey_version_id:9001,version_no:1,stations}
-const app=createApp({setup(){const picker=ref(),selected=ref(null);return()=>h('main',[h('h1','原始设计目标点验证'),h('button',{onClick:()=>picker.value.show()},'选择原始设计目标点'),h('output',{'data-testid':'selected-point'},JSON.stringify(selected.value)),h(Picker,{ref:picker,design,onSelect:point=>{selected.value=point}})])}})
+const app=createApp({setup(){const picker=ref(),selected=ref(null);return()=>h('main',[h('h1','原始设计目标点验证'),h('button',{onClick:()=>picker.value.show()},'选择原始设计目标点'),h('output',{'data-testid':'selected-point'},JSON.stringify(selected.value)),h(Picker,{ref:picker,design,progressMd:300,onSelect:point=>{selected.value=point}})])}})
 app.use(createPinia()).use(ElementPlus).component('QuantityInput',QuantityInput).component('QuantityColumn',QuantityColumn).mount('#app')
 </script></html>

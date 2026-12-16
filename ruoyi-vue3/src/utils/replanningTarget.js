@@ -8,6 +8,7 @@ export function constrainedDesignTarget(row){
  return !/终止点|水平段终点|不约束|无需约束|不参与.*约束/.test([row.target_name,row.name,row.remark,g.name,g.remark].filter(Boolean).join(' '))
 }
 export function designProgress(point,stations=[]){
+ if(!point||!axes.every(k=>finite(point[k])))return null
  const rows=stations.filter(row=>axes.every(k=>finite(row[k]))&&finite(row.md)).slice().sort((a,b)=>a.md-b.md)
  let best=null
  for(let i=1;i<rows.length;i++){
@@ -16,7 +17,7 @@ export function designProgress(point,stations=[]){
   const t=length?Math.max(0,Math.min(1,d.reduce((sum,x,j)=>sum+x*v[j],0)/length)):0
   const error=Math.hypot(...p.map((x,j)=>x-a[j]-t*v[j]))
   const md=Number(rows[i-1].md)+t*(rows[i].md-rows[i-1].md)
-  if(!best||error<best.distance-1e-8)best={md,distance:error}
+  if(!best||error**2<best.distance**2-1e-8)best={md,distance:error}
  }
  return best
 }

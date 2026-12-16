@@ -478,7 +478,8 @@ public class SourceRegistryController {
   @RequiresPermissions("drilling:well:list")
   public Map<String, Object> version(@PathVariable Long wellGroupId, @PathVariable Long versionId,
       @RequestParam(required=false) Long viewReferenceId,
-      @RequestParam(required=false) Double viewStep) {
+      @RequestParam(required=false) Double viewStep,
+      @RequestParam(defaultValue="false") boolean alignStations) {
     var rows =
         db.queryForList(
             """
@@ -528,6 +529,7 @@ public class SourceRegistryController {
       if(viewReferenceId!=null&&!viewReferenceId.equals(versionId)) {
         var target=trajectoryInputs.version(wellGroupId,viewReferenceId);
         sample.putAll(trajectoryInputs.prepare(trajectoryInputs.version(wellGroupId,versionId),obj(target.get("reference"))));
+        if(alignStations)r.put("aligned_stations",sample.get("stations"));
       } else {
         sample.put("stations",r.get("stations"));sample.put("canonical_coordinates",true);
         var points=(List<Map<String,Object>>)r.get("stations");
@@ -543,7 +545,7 @@ public class SourceRegistryController {
   private static Double numberOrNull(Object value){try{return value==null?null:Double.valueOf(value.toString());}catch(Exception e){return null;}}
 
   // Internal callers need the immutable data, without view resampling.
-  public Map<String,Object> version(Long wellGroupId,Long versionId){return version(wellGroupId,versionId,null,null);}
+  public Map<String,Object> version(Long wellGroupId,Long versionId){return version(wellGroupId,versionId,null,null,false);}
 
   @PostMapping("/versions/{versionId}/geomagnetic-reference")
   @RequiresPermissions("drilling:well:list")

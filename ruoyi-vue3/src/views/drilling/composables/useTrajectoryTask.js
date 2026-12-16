@@ -155,7 +155,7 @@ export function useTrajectoryTask(task){
     if(!selected){if(valid())design.value=null;return}
     try{
       const target=detail.value?.quality_status==='READY'&&selected.quality_status==='READY'?versionId.value:undefined
-      const row=await trajectoryVersion(p,selected.survey_version_id,target,silent)
+      const row=await trajectoryVersion(p,selected.survey_version_id,target,task==='replanning'?{...silent,alignStations:true}:silent)
       if(valid())design.value=row
     }catch(e){if(valid()){design.value=null;loadError.value='设计轨道读取失败：'+readRequestMessage(e)}}
   }

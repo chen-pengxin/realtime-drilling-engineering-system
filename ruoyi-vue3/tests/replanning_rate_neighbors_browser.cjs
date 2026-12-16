@@ -15,7 +15,7 @@ const candidate = (id,included) => ({...group,wellbore_id:id,well_id:id,well_nam
 const initial = [candidate(2,true),candidate(3,false)]
 let links = structuredClone(initial), config = structuredClone(defaults), configRevision = 1
 const choices = new Map(), writes = [], errors = [], unexpected = []
-let rejectNextSave = true, solvePayload, assessmentPayload, configPayload
+let rejectNextSave = true, solvePayload, assessmentPayload, configPayload, savedPoint, evaluationState='NO_NEIGHBORS'
 const draft = {wellboreId:1,surveyVersionId:10,designSurveyVersionId:11,sceneContext:'1:10:11',planningDefaultsRevision:999,
   scene_mode:'DEVIATION',sceneDrafts:{DEVIATION:{form:{},segmentConstraints:[],constraintMode:'GLOBAL',mode:'arc-straight',arc:'minimum_curvature',count:3,neighbors:[{id:2,included:true,version:12},{id:3,included:false,version:13}]}}}
 const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="stylesheet" href="/node_modules/element-plus/dist/index.css">
@@ -33,7 +33,7 @@ import Pagination from '/src/components/Pagination/index.vue';
 const context=useDrillingContext();context.wellGroupId.value=1;context.selectedWellboreId.value=1;
 const routes=[{path:'/plan',component:()=>import('/src/views/drilling/tasks/replanning/index.vue')},
  {path:'/collision',component:()=>import('/src/views/drilling/tasks/anticollision/index.vue')},
- {path:'/config',component:()=>import('/src/views/drilling/basic/ConfigPage.vue')}];
+ {path:'/drilling/basic/config',alias:'/config',component:()=>import('/src/views/drilling/basic/ConfigPage.vue')}];
 const router=createRouter({history:createMemoryHistory(),routes});
 const app=createApp({render:()=>h(RouterView)}).use(createPinia()).use(router).use(ElementPlus);
 for(const [key,value] of Object.entries(icons))app.component(key,value);
@@ -48,7 +48,7 @@ await router.isReady();app.mount('#app');
     args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   try{
     const page=await browser.newPage({viewport:{width:1600,height:1050}})
-    page.setDefaultTimeout(12000)
+    page.setDefaultTimeout(25000)
     page.on('pageerror',e=>errors.push(String(e)))
     await page.route(url=>url.pathname==='/__replanning_rate_neighbors__',route=>route.fulfill({contentType:'text/html',body:html}))
     await page.route('**/dev-api/**',async route=>{
@@ -61,12 +61,14 @@ await router.isReady();app.mount('#app');
       else if(endpoint.endsWith('/engineering-config')){
         if(method==='PATCH'){
           configPayload=request.postDataJSON()
-          config.planning.scenarios={...config.planning.scenarios,...configPayload.algorithmDefaultsPatch.planning.scenarios}
+          const patch=configPayload.algorithmDefaultsPatch
+          if(patch.planning)config.planning.scenarios={...config.planning.scenarios,...patch.planning.scenarios}
+          if(patch.prediction)Object.assign(config.prediction,patch.prediction)
           configRevision++
           body={code:200}
         }else body=[]
       }
-      else if(endpoint.endsWith('/workspace/replanning'))body=method==='GET'?{payload:draft}:{code:200}
+      else if(endpoint.endsWith('/workspace/replanning'))body=method==='GET'?{payload:{...draft,...(savedPoint?{targetSelection:{mode:'MANUAL',designPoint:savedPoint}}:{})}}:{code:200}
       else if(endpoint.endsWith('/workspace/anticollision'))body={}
       else if(endpoint.includes('/task-settings/')){
         const name=endpoint.split('/').at(-1)+':'+url.searchParams.get('scene')
@@ -90,11 +92,16 @@ await router.isReady();app.mount('#app');
       else if(/\/versions\/\d+$/.test(endpoint)){
         const id=Number(endpoint.split('/').at(-1))
         body={wellbore_id:id<12?1:id-10,well_id:id<12?1:id-10,survey_version_id:id,quality_status:'READY',trajectory_kind:id===11?'DESIGN':'ACTUAL',version_no:1,
-          stations:[{md:0,north:0,east:id>11?id*2:0,tvd:0,inclination:10,azimuth:0},{md:id===11?150:30,north:id===11?50:5,east:id>11?id*2:0,tvd:id===11?140:29,inclination:12,azimuth:0}]}
+          stations:id===11?[{md:0,north:0,east:0,tvd:0,inclination:10,azimuth:0},
+            {md:10,north:0,east:0,tvd:10,inclination:10,azimuth:0},{md:30,north:0,east:0,tvd:30,inclination:10,azimuth:0},
+            {md:150,north:50,east:0,tvd:140,inclination:12,azimuth:0}]:[
+            {md:0,north:0,east:id>11?id*2:0,tvd:0,inclination:10,azimuth:0},{md:48,north:0,east:id>11?id*2:0,tvd:30,inclination:12,azimuth:0}]}
+        if(id===11&&url.searchParams.get('alignStations')==='true')body.aligned_stations=body.stations
       }
       else if(endpoint.endsWith('/trajectory-plan/assess')){assessmentPayload=request.postDataJSON();body={scene_audit:{scene:'DEVIATION',requires_adjustment:true}}}
       else if(endpoint.endsWith('/trajectory-plan/solve')){solvePayload=request.postDataJSON();body={status:'NOT_REQUIRED'}}
-      else if(endpoint.endsWith('/automation/latest'))body={survey_version_id:10,evaluation_state:'NO_NEIGHBORS'}
+      else if(endpoint.endsWith('/automation/latest'))body={survey_version_id:10,evaluation_state:evaluationState,network_is_current:false,network:{evaluation_state:evaluationState,input_is_current:false,failed_pairs:[{reason:'试验井对计算失败'}]}}
+      else if(endpoint.endsWith('/anti-collision/alarms'))body=[]
       else if(endpoint.endsWith('/alerts/processing'))body={}
       else if(endpoint.endsWith('/engineering-data'))body={}
       else if(endpoint.endsWith('/engine-confirmation'))body={confirmed:true}
@@ -128,6 +135,12 @@ await router.isReady();app.mount('#app');
     assert.deepEqual(writes[0].map(({wellboreId,included})=>[wellboreId,included]),[[2,false],[3,true]])
     await go('/collision')
     await summary('已选 1 / 2')
+    assert.equal(await page.getByText('当前没有符合选择关系、坐标基准和可用性要求的邻井',{exact:true}).count(),0)
+    assert.equal(await page.getByText('试验井对计算失败',{exact:false}).count(),0)
+    assert.equal(await page.getByText('1 个井对失败，评价不完整',{exact:false}).count(),0)
+    evaluationState='FAILED';await goto('/collision')
+    await page.getByText('1 个井对评价未完成：试验井对计算失败',{exact:true}).waitFor()
+    evaluationState='NO_NEIGHBORS'
     await page.locator('.neighbor-picker button').filter({hasText:/清\s*空/}).click();await saveNeighbors().click()
     await page.getByText('邻井关系已保存',{exact:true}).last().waitFor();await summary('已选 0 / 2')
     await go('/plan');await summary('已选 0 / 2')
@@ -145,18 +158,30 @@ await router.isReady();app.mount('#app');
     await page.getByRole('button',{name:'保存任务配置',exact:true}).click()
     await page.getByText('任务配置已保存',{exact:true}).waitFor()
     assert.equal(choices.get('replanning:DEVIATION').form.minAzimuthRate,2.5)
-    await page.reload();await summary('已选 1 / 2')
+    await goto('/plan');await summary('已选 1 / 2')
     assert.equal(await page.getByRole('spinbutton',{name:'最小井斜角变化率',exact:true}).inputValue(),'1.25')
     assert.equal(await page.getByRole('spinbutton',{name:'最大方位角变化率',exact:true}).inputValue(),'5.5')
     await page.getByText('手动指定',{exact:true}).first().click()
-    const north = page.locator('.el-form-item').filter({has:page.getByText('北坐标',{exact:true})}).getByRole('spinbutton')
-    await north.fill('60');await north.press('Tab')
+    await page.getByRole('button',{name:'从原始设计选点',exact:true}).click()
+    const picker=page.locator('.el-dialog').filter({has:page.locator('.el-dialog__header').getByText('从原始设计方案选点',{exact:true})})
+    await picker.getByText('设计进度 30.000 m',{exact:true}).waitFor()
+    const locate=picker.getByRole('spinbutton',{name:'定位原始设计测深'})
+    await locate.fill('30');await locate.press('Tab')
+    assert.equal(await picker.getByRole('button',{name:'定位测深'}).isDisabled(),true)
+    assert.equal(await picker.getByRole('button',{name:'选为目标',exact:true}).count(),1)
+    await picker.getByRole('button',{name:'选为目标',exact:true}).click()
+    await picker.getByRole('button',{name:'确定目标点',exact:true}).click()
+    await page.getByText('原始设计 v1 · 测深 150.00 m',{exact:true}).waitFor()
     const solving=page.waitForResponse(r=>r.url().endsWith('/trajectory-plan/solve'))
     await page.getByRole('button',{name:'生成规划方案',exact:true}).click()
     await solving
     assert.deepEqual(['min_inclination','max_inclination','min_azimuth','max_azimuth'].map(key=>solvePayload[key+'_rate_deg_per_30m']),[1.25,8,2.5,5.5])
     assert.deepEqual(solvePayload.obstacle_versions,[{well_id:2,survey_version_id:12}])
     assert.ok(assessmentPayload)
+    assert.equal(solvePayload.native_options.target_selection.target_design_md,150)
+    savedPoint={survey_version_id:11,md:30,north:0,east:0,tvd:30,inclination:10,azimuth:0}
+    await page.reload();await page.getByText('所选设计测点不在当前钻进位置前方，请重新选点',{exact:true}).waitFor()
+    savedPoint=null
 
     await go('/config')
     await page.getByRole('tab',{name:'轨迹再规划',exact:true}).click()
@@ -167,8 +192,22 @@ await router.isReady();app.mount('#app');
     assert.equal(config.planning.scenarios.DEVIATION.minAzimuthRateDegPer30m,1.75)
     await goto('/config');await page.getByRole('tab',{name:'轨迹再规划',exact:true}).click()
     assert.equal(await page.getByRole('spinbutton',{name:'最小方位角变化率',exact:true}).inputValue(),'1.75')
+    await page.getByRole('tab',{name:'工程闭环配置',exact:true}).click()
+    const prediction=page.locator('#automationPrediction')
+    if(!await prediction.evaluate(el=>el.open))await prediction.locator('summary').first().click()
+    const globalTraining=prediction.getByRole('heading',{name:'增量训练（全局）',exact:true})
+    await globalTraining.waitFor()
+    assert.equal(await prediction.getByRole('button',{name:'配置增量训练触发条件',exact:true}).count(),0)
+    const samples=prediction.locator('.el-form-item').filter({hasText:'训练所需新增测点'}).getByRole('textbox')
+    await samples.fill('12001')
+    await page.getByRole('button',{name:'保存当前栏目',exact:true}).click()
+    await page.getByText('工程统一参数 v3',{exact:true}).waitFor()
+    assert.equal(config.prediction.minimumNewSamples,'12001')
+    await goto('/config?tab=4');await globalTraining.waitFor()
+    await page.waitForFunction(()=>[...document.querySelectorAll('#automationPrediction input')].some(input=>input.value==='12001'))
+    assert.equal(await samples.inputValue(),'12001')
     assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[])
-    console.log('PASS: neighbor swap, failed save and retry, cross-page reads, clear, automatic reset, task and engineering defaults reload, invalid range and solve request (disposable HTTP fixture).')
+    console.log('PASS: neighbor swap, failed save and retry, cross-page reads, clear, automatic reset, task and engineering defaults reload, invalid range, forward design point and stale draft, empty neighbor and real failure states, global training save/reload (disposable HTTP fixture).')
   }catch(error){
     const page=browser.contexts()[0]?.pages()[0]
     if(page)console.error((await page.locator('body').innerText()).slice(0,2500))

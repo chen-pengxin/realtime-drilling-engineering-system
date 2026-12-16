@@ -25,7 +25,7 @@
       <p>新增测点、进尺和时间间隔同时满足后触发防碰处理；邻井数据和已启用的工程关系变化按对应事件处理。保存配置不触发历史重算。</p>
     </details>
 
-    <details class="parameter-group" id="automationPrediction">
+    <details :open="$route.query.tab==='4'" class="parameter-group" id="automationPrediction">
       <summary>自动轨迹预测</summary>
       <h4>预测触发条件</h4>
       <div class="field-grid">
@@ -45,16 +45,17 @@
       </div>
       <el-alert v-if="!builtinModel && (!models.length || !templates.length)" title="训练模型或推理模板尚未登记" type="info" :closable="false">请在模型仓库登记模型与推理适配器。</el-alert>
       <PredictionRangeSettings v-model="prediction"/>
-      <h4>增量训练</h4>
+      <h4>增量训练（全局）</h4>
       <div class="field-grid">
         <el-form-item label="允许自动训练调度"><el-switch v-model="policy.trainingEnabled"/></el-form-item>
-        <el-form-item v-if="builtinModel" label="姿态模型自动增量训练"><el-switch v-model="prediction.autoIncrementalTraining" :disabled="!policy.trainingEnabled"/></el-form-item>
-        <el-form-item v-if="builtinModel" label="验证通过后自动切换"><el-switch :model-value="prediction.autoActivate!==false" @update:model-value="prediction.autoActivate=$event"/></el-form-item>
-        <el-form-item v-if="builtinModel" label="训练所需新增测点"><el-input :model-value="String(prediction.minimumNewSamples??10000)" inputmode="numeric" @update:model-value="setMinimumNewSamples"/><span class="field-help">请输入大于 1 的整数</span></el-form-item>
-        <el-form-item v-if="builtinModel" label="训练检查间隔"><QuantityInput quantity="trainingIntervalSeconds" canonical-unit="s" v-model="prediction.trainingIntervalSeconds" :min="10" :max="86400"/></el-form-item>
+        <el-form-item label="启用模型增量训练"><el-switch v-model="prediction.autoIncrementalTraining" :disabled="!policy.trainingEnabled"/></el-form-item>
+        <el-form-item label="验证通过后自动切换"><el-switch :model-value="prediction.autoActivate!==false" @update:model-value="prediction.autoActivate=$event"/></el-form-item>
+        <el-form-item label="训练所需新增测点"><el-input :model-value="String(prediction.minimumNewSamples??10000)" inputmode="numeric" @update:model-value="setMinimumNewSamples"/><span class="field-help">请输入大于 1 的整数</span></el-form-item>
+        <el-form-item v-if="!builtinModel" label="历史复测触发修订训练"><el-switch :model-value="prediction.trainOnRevision!==false" @update:model-value="prediction.trainOnRevision=$event"/></el-form-item>
+        <el-form-item label="训练检查间隔"><QuantityInput quantity="trainingIntervalSeconds" canonical-unit="s" v-model="prediction.trainingIntervalSeconds" :min="10" :max="86400"/></el-form-item>
       </div>
       <p>训练成功后保存独立模型版本；验证未通过的版本保留为候选版本。</p>
-      <el-button @click="$emit('training')">配置增量训练触发条件</el-button>
+      <details v-if="!builtinModel" class="parameter-group"><summary>自定义模型训练数据源</summary><slot name="custom-training-source"/></details>
     </details>
 
     <details class="parameter-group" id="automationAlarm">
@@ -108,7 +109,7 @@ import PredictionRangeSettings from './PredictionRangeSettings.vue'
 import ReplanningDeviationSettings from './ReplanningDeviationSettings.vue'
 import {enableCollisionAlarmSound,playCollisionAlarm} from '@/utils/realtimeCollision'
 const props=defineProps({modelValue:{type:Object,required:true},prediction:{type:Object,required:true},planning:{type:Object,required:true},models:{type:Array,default:()=>[]},templates:{type:Array,default:()=>[]}})
-const emit=defineEmits(['update:modelValue','update:prediction','update:planning','training'])
+const emit=defineEmits(['update:modelValue','update:prediction','update:planning'])
 const policy=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})
 const prediction=computed({get:()=>props.prediction,set:value=>emit('update:prediction',value)})
 const planning=computed({get:()=>props.planning,set:value=>emit('update:planning',value)})

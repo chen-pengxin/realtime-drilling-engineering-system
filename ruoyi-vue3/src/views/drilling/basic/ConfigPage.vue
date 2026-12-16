@@ -49,8 +49,9 @@
           <el-tab-pane label="地磁参考" name="geomagnetic"><details open class="parameter-group"><summary>地磁参考</summary><div class="config-section"><GeomagneticSettings v-model="configForm.algorithmDefaults.geomagneticReference"/></div></details></el-tab-pane>
           <el-tab-pane label="轨迹再规划" name="planning"><PlanningScenarioEditor v-model="configForm.algorithmDefaults.planning" :catalog="catalog"/></el-tab-pane>
           <el-tab-pane label="工程闭环配置" name="4">
-            <AutomationTriggerSettings v-model="configForm.algorithmDefaults.automation" v-model:prediction="configForm.algorithmDefaults.prediction" v-model:planning="configForm.algorithmDefaults.planning" :models="models" :templates="templates" @training="openTrainingSettings"/>
-            <IncrementalLearningDialog v-model="trainingVisible" :well-group-id="wellGroupId" :policy="trainingPolicy" :templates="trainingTemplates" :well-group-name="wellGroups.find(f=>Number(f.well_group_id)===Number(wellGroupId))?.well_group_name" @saved="trainingSaved"/>
+            <AutomationTriggerSettings v-model="configForm.algorithmDefaults.automation" v-model:prediction="configForm.algorithmDefaults.prediction" v-model:planning="configForm.algorithmDefaults.planning" :models="models" :templates="templates">
+              <template #custom-training-source><CustomTrainingSource v-if="configTab==='4'&&wellGroupId" :key="wellGroupId" :well-group-id="wellGroupId" :templates="trainingTemplates" :well-group-name="wellGroups.find(f=>Number(f.well_group_id)===Number(wellGroupId))?.well_group_name"/></template>
+            </AutomationTriggerSettings>
           </el-tab-pane>
           <el-tab-pane label="轨迹可视化" name="visualization"><details open class="parameter-group"><summary>轨迹可视化</summary><div class="config-section visualization-config"><TrajectoryStyleSettings v-model="configForm.algorithmDefaults.visualization" :trajectories="parameterBores" engineering /></div></details></el-tab-pane>
           <el-tab-pane v-if="checkPermi(['system:config:list'])" label="系统运行配置" name="runtime"><RuntimeConfiguration v-if="configTab==='runtime'"/></el-tab-pane>
@@ -83,8 +84,7 @@ import {engineCatalog,listWellbores} from '@/api/drillingRegistry'
 import ErrorModelSettings from '../layout/ErrorModelSettings.vue'
 import SeparationFactorFormula from '../layout/SeparationFactorFormula.vue'
 import AutomationTriggerSettings from './AutomationTriggerSettings.vue'
-import IncrementalLearningDialog from '../tasks/prediction/IncrementalLearningDialog.vue'
-import {getIncrementalLearning} from '../tasks/prediction/api'
+import CustomTrainingSource from '../tasks/prediction/CustomTrainingSource.vue'
 import GeomagneticSettings from '../layout/GeomagneticSettings.vue'
 import QuantityUnitSettings from '../layout/QuantityUnitSettings.vue'
 import {errorModelName,errorParameterLabel,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
@@ -105,7 +105,7 @@ const categoryModels=computed(()=>catalog.value.models.filter(m=>modelCategory(m
 function changeModel(name){const model=catalog.value.models.find(m=>m.name===name);if(model){configForm.algorithmDefaults.errorModel.modelVersion=name;configForm.algorithmDefaults.errorModel.mode=name==='md_scalar_radius'?'NATIVE_RADIUS':'ISCWSA';configForm.algorithmDefaults.errorModel.settings=JSON.parse(JSON.stringify(model.settings));syncSettingsJson()}}
 const { wellGroups,wellGroupId, currentConfig, configForm:sharedConfigForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext();
 const configForm=reactive(JSON.parse(JSON.stringify(sharedConfigForm)))
-const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
+const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['4','visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
 watch(()=>[configForm.algorithmDefaults.errorModel.radiusMethod,configForm.algorithmDefaults.errorModel.modelVersion,configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type,configForm.algorithmDefaults.errorModel.sfMethod],(value,previous)=>{
   const model=configForm.algorithmDefaults.errorModel
   if(separationFormulaLocked(model)){
@@ -114,10 +114,7 @@ watch(()=>[configForm.algorithmDefaults.errorModel.radiusMethod,configForm.algor
   }else if(previous&&value[0]!==previous[0])model.sfMethod=recommendedSeparationMethod(model)
 },{immediate:true,flush:'sync'})
 const ellipsoidColor=computed(()=>/^#[0-9a-f]{6}$/i.test(configForm.algorithmDefaults.errorModel.ellipsoidColor||'')?configForm.algorithmDefaults.errorModel.ellipsoidColor:'#dc2626')
-const trainingVisible=ref(false),trainingPolicy=ref({})
 const trainingTemplates=computed(()=>templates.value.filter(t=>{try{return (typeof t.hyperparam_schema_json==='string'?JSON.parse(t.hyperparam_schema_json||'{}'):t.hyperparam_schema_json||{}).capability!=='INFERENCE'}catch{return true}}))
-async function openTrainingSettings(){try{const result=await getIncrementalLearning(wellGroupId.value);trainingPolicy.value=result.policy||{};trainingVisible.value=true}catch(e){ElMessage.error(e.message||'增量训练策略读取失败')}}
-function trainingSaved(result){trainingPolicy.value=result.policy||{}}
 const planning=computed(()=>configForm.algorithmDefaults.planning)
 const geometryKeys=['inclination_bounds_deg','max_segment_bend_deg']
 const targetSolverKeys=['optimization_target_radius_m','optimization_sf_buffer','centerline_buffer_m','centerline_optimization_buffer_m']
@@ -146,7 +143,7 @@ async function save(){
 async function activate(version){const drafts=otherEngineeringDrafts(savedDefaults,JSON.parse(JSON.stringify(configForm.algorithmDefaults)),configTab.value);try{await activateEngineeringConfig(version,configTab.value);await loadWellGroupContext();await load();Object.assign(configForm.algorithmDefaults,drafts);ElMessage.success(`已启用本栏目配置 v${version}`)}catch(e){ElMessage.error(e.message||'配置启用失败')}}
 const parameterBores=ref([])
 watch(wellGroups,async rows=>{const results=await Promise.allSettled(rows.map(async f=>(await listWellbores(f.well_group_id)).map(b=>({...b,access_well_group_id:f.well_group_id}))));const unique=new Map();for(const result of results)if(result.status==='fulfilled')for(const b of result.value)if(!unique.has(b.wellbore_id))unique.set(b.wellbore_id,b);parameterBores.value=[...unique.values()]},{immediate:true})
-watch(wellGroupId,async()=>{await load();syncSettingsJson()});watch(()=>configForm.algorithmDefaults.errorModel.settings,syncSettingsJson,{deep:true});watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(['visualization','runtime'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load();syncSettingsJson()})
+watch(wellGroupId,async()=>{await load();syncSettingsJson()});watch(()=>configForm.algorithmDefaults.errorModel.settings,syncSettingsJson,{deep:true});watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(['4','visualization','runtime'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load();syncSettingsJson()})
 </script>
 
 <style scoped>.config-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.panel{padding:16px;border:1px solid var(--el-border-color-light);background:var(--el-bg-color);min-width:0}.panel-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--el-text-color-primary);font-weight:600;margin-bottom:14px}.config-form{min-width:0}.config-form :deep(.el-form-item__label){height:auto;line-height:1.5;white-space:normal}.config-form :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.5;padding-block:8px}.config-form :deep(.el-tabs__nav-wrap){max-width:100%}.config-section{padding:14px 0;border-top:1px solid var(--el-border-color-light)}.config-section:first-child{border-top:0;padding-top:0}.config-section h3,.config-section h4{margin:0 0 12px;color:var(--el-text-color-primary)}.config-section h4{font-size:12px;color:var(--el-text-color-regular)}.formula-field{grid-column:1/-1;min-width:0}.formula-field :deep(.el-form-item__content){min-width:0;max-width:100%}.parameter-help{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--el-text-color-regular)}.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.field-grid :deep(.el-input-number),.field-grid :deep(.el-select),.field-grid :deep(.el-input){width:100%}.field-grid :deep(.el-tag){white-space:nowrap}@media(max-width:1200px){.field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:900px){.config-layout{grid-template-columns:1fr}.field-grid{grid-template-columns:minmax(0,1fr)}}

@@ -36,7 +36,7 @@ const record = name => { checks.push(name); console.log('PASS', name) }
     }
   })
   async function open(name) {
-    const title = { 增量更新设置: '自动增量更新设置', 原始设计选点: '从原始设计方案选点' }[name] || name
+    const title = { 原始设计选点: '从原始设计方案选点' }[name] || name
     await page.getByRole('button', { name, exact: true }).click()
     await dialog(title).waitFor()
     await page.waitForTimeout(350)
@@ -125,33 +125,24 @@ const record = name => { checks.push(name); console.log('PASS', name) }
     await close(short)
     record('短内容弹窗保持自然高度')
 
-    const learning = await open('增量更新设置')
-    assert.equal(await learning.locator('.pose-error').count(), 0)
-    await scroll(learning, '自动增量更新设置')
-    const threshold = learning.locator('.el-form-item').filter({ hasText: '触发阈值：新增实测点数' }).locator('input')
-    await threshold.fill('1')
-    await learning.getByRole('button', { name: '确 定', exact: true }).click()
-    await learning.getByText('训练阈值必须是大于 1 的整数', { exact: true }).waitFor()
-    await close(learning, '取消')
-    record('增量更新表单校验和取消操作通过，未保存策略')
 
     const picker = await open('原始设计选点')
     await scroll(picker, '原始设计选点')
     await picker.getByRole('button', { name: '选为目标', exact: true }).first().click()
     await picker.getByRole('button', { name: '确定目标点', exact: true }).click()
     await picker.waitFor({ state: 'hidden' })
-    assert.equal(JSON.parse(await page.getByTestId('selected-point').textContent()).md, 0)
+    assert.equal(JSON.parse(await page.getByTestId('selected-point').textContent()).md, 10)
     record('原始设计测点表选择和确认事件通过')
 
     for (const viewport of [{ width: 1280, height: 400 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(viewport)
-      for (const name of ['可缩放弹窗', '普通弹窗', '居中弹窗', '工程弹窗', '增量更新设置']) {
+      for (const name of ['可缩放弹窗', '普通弹窗', '居中弹窗', '工程弹窗']) {
         const d = await open(name)
         await scroll(d, `${name} ${viewport.width}×${viewport.height}`)
         const m = await metrics(d)
         assert(m.rect.left >= -1 && m.rect.right <= viewport.width + 1)
         await page.screenshot({ path: path.join(out, `${viewport.width}-${name}.png`) })
-        await close(d, name === '增量更新设置' ? '取消' : '关闭')
+        await close(d)
       }
     }
     const touchDialog = await open('可缩放弹窗')

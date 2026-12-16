@@ -15,6 +15,7 @@ final class ReplanningTarget {
   }
   private static Double number(Object value){try{if(value==null||value.toString().isBlank())return null;double v=Double.parseDouble(value.toString());return Double.isFinite(v)?v:null;}catch(NumberFormatException e){return null;}}
   private static double[] point(Map<String,Object> row){
+    if(row==null)return null;
     double[] p=new double[3];for(int i=0;i<3;i++){Double v=number(row.get(AXES.get(i)));if(v==null)return null;p[i]=v;}return p;
   }
   private static double distance(Map<String,Object> a,Map<String,Object> b){double[] x=point(a),y=point(b);return Math.sqrt(Math.pow(x[0]-y[0],2)+Math.pow(x[1]-y[1],2)+Math.pow(x[2]-y[2],2));}
@@ -28,6 +29,14 @@ final class ReplanningTarget {
       for(int j=0;j<3;j++)error+=Math.pow(p[j]-a[j]-t*(b[j]-a[j]),2);
       if(error<best-1e-8){best=error;md=number(before.get("md"))+t*(number(after.get("md"))-number(before.get("md")));}
     }return md;
+  }
+  static Map<String,Object> manualStation(Object requestedMd,Map<String,Object> actualEnd,List<Map<String,Object>> design){
+    Double md=number(requestedMd);
+    Double drilled=design.isEmpty()?null:actualEnd==null?number(design.get(0).get("md")):progress(actualEnd,design);
+    if(md==null||drilled==null||md<=drilled+1e-6)
+      throw new IllegalArgumentException("所选设计测点必须位于当前钻进位置前方");
+    return design.stream().filter(row->Objects.equals(md,number(row.get("md")))&&point(row)!=null&&number(row.get("inclination"))!=null&&number(row.get("azimuth"))!=null)
+        .findFirst().orElseThrow(()->new IllegalArgumentException("所选测点不属于当前原始设计轨迹"));
   }
   static Map<String,Object> select(Map<String,Object> current,List<Map<String,Object>> design,List<Map<String,Object>> targets){
     if(point(current)==null)return Map.of();
