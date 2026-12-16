@@ -1,4 +1,229 @@
 {
+  "measured_data_sha256": "4d82ea32aeefcee629250e7ed1b6b9f939f21b661db2f0859755037e9bcba6be",
+  "station_count": 135,
+  "planning_request_sha256": "d1ec5ee96ec98fa418a07698e42f02edbb6a50e139402319ed3a6a8db7108e2c",
+  "planning_request_file_sha256": "2a006d787e511bd22248eaa2bd81cca188398150e5c9a298310ae4dddb3850ab",
+  "planning_request_file": "再规划请求.json.gz",
+  "prediction_model_versions": [
+    "attitude-8e9df3db68424e01af8bf84ea3a1fbec"
+  ],
+  "first_alarm": {
+    "measured_md": 540.0,
+    "bit_md": 550.0,
+    "np_end_md": 577.0,
+    "minimum_sf": 1.3005680284907537,
+    "minimum_center_distance_m": 7.899871484037284,
+    "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+    "first_hit": {
+      "md": 550.0,
+      "sf": 1.6362768627008977,
+      "center_distance_m": 9.052715149245836,
+      "neighbor_well_id": 538
+    },
+    "alarm_hit": {
+      "md": 561.0,
+      "sf": 1.4924749741085532,
+      "center_distance_m": 8.583841891478816,
+      "neighbor_well_id": 538
+    },
+    "upgrade_hit": null
+  },
+  "first_risk_upgrade": {
+    "measured_md": 560.0,
+    "bit_md": 570.0,
+    "np_end_md": 597.0,
+    "minimum_sf": 0.8599043360202574,
+    "minimum_center_distance_m": 5.553511927430011,
+    "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+    "first_hit": {
+      "md": 570.0,
+      "sf": 1.277875980916373,
+      "center_distance_m": 7.567267113957449,
+      "neighbor_well_id": 538
+    },
+    "alarm_hit": {
+      "md": 570.0,
+      "sf": 1.277875980916373,
+      "center_distance_m": 7.567267113957449,
+      "neighbor_well_id": 538
+    },
+    "upgrade_hit": {
+      "md": 588.0,
+      "sf": 0.9919577828299643,
+      "center_distance_m": 6.227612799167273,
+      "neighbor_well_id": 538
+    }
+  },
+  "followup_checkpoints": [
+    {
+      "measured_md": 510.0,
+      "bit_md": 520.0,
+      "np_end_md": 547.0,
+      "minimum_sf": 1.8950227450690385,
+      "minimum_center_distance_m": 10.0770218441629,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 546.0,
+        "sf": 1.899741834873378,
+        "center_distance_m": 10.396295050912629,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": null,
+      "upgrade_hit": null
+    },
+    {
+      "measured_md": 520.0,
+      "bit_md": 530.0,
+      "np_end_md": 557.0,
+      "minimum_sf": 1.7157398922558869,
+      "minimum_center_distance_m": 9.757215516568623,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 534.0,
+        "sf": 1.8918679738237287,
+        "center_distance_m": 9.880675864622138,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": null,
+      "upgrade_hit": null
+    },
+    {
+      "measured_md": 530.0,
+      "bit_md": 540.0,
+      "np_end_md": 567.0,
+      "minimum_sf": 1.5171721701115222,
+      "minimum_center_distance_m": 8.922877282659764,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 540.0,
+        "sf": 1.7913970479500896,
+        "center_distance_m": 9.561717744848838,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": null,
+      "upgrade_hit": null
+    },
+    {
+      "measured_md": 540.0,
+      "bit_md": 550.0,
+      "np_end_md": 577.0,
+      "minimum_sf": 1.3005680284907537,
+      "minimum_center_distance_m": 7.899871484037284,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 550.0,
+        "sf": 1.6362768627008977,
+        "center_distance_m": 9.052715149245836,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": {
+        "md": 561.0,
+        "sf": 1.4924749741085532,
+        "center_distance_m": 8.583841891478816,
+        "neighbor_well_id": 538
+      },
+      "upgrade_hit": null
+    },
+    {
+      "measured_md": 550.0,
+      "bit_md": 560.0,
+      "np_end_md": 587.0,
+      "minimum_sf": 1.08493671536892,
+      "minimum_center_distance_m": 6.799824662830163,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 560.0,
+        "sf": 1.4650966570057244,
+        "center_distance_m": 8.391321352895945,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": {
+        "md": 560.0,
+        "sf": 1.4650966570057244,
+        "center_distance_m": 8.391321352895945,
+        "neighbor_well_id": 538
+      },
+      "upgrade_hit": null
+    },
+    {
+      "measured_md": 560.0,
+      "bit_md": 570.0,
+      "np_end_md": 597.0,
+      "minimum_sf": 0.8599043360202574,
+      "minimum_center_distance_m": 5.553511927430011,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 570.0,
+        "sf": 1.277875980916373,
+        "center_distance_m": 7.567267113957449,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": {
+        "md": 570.0,
+        "sf": 1.277875980916373,
+        "center_distance_m": 7.567267113957449,
+        "neighbor_well_id": 538
+      },
+      "upgrade_hit": {
+        "md": 588.0,
+        "sf": 0.9919577828299643,
+        "center_distance_m": 6.227612799167273,
+        "neighbor_well_id": 538
+      }
+    },
+    {
+      "measured_md": 570.0,
+      "bit_md": 580.0,
+      "np_end_md": 607.0,
+      "minimum_sf": 0.6297285647850476,
+      "minimum_center_distance_m": 4.186248762782542,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 580.0,
+        "sf": 1.0781024126043692,
+        "center_distance_m": 6.592576237238085,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": {
+        "md": 580.0,
+        "sf": 1.0781024126043692,
+        "center_distance_m": 6.592576237238085,
+        "neighbor_well_id": 538
+      },
+      "upgrade_hit": {
+        "md": 585.0,
+        "sf": 0.989183126129544,
+        "center_distance_m": 6.145875991419727,
+        "neighbor_well_id": 538
+      }
+    },
+    {
+      "measured_md": 580.0,
+      "bit_md": 590.0,
+      "np_end_md": 617.0,
+      "minimum_sf": 0.4042112517985,
+      "minimum_center_distance_m": 2.7626215900965745,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 590.0,
+        "sf": 0.8682375162786551,
+        "center_distance_m": 5.475703359543766,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": {
+        "md": 590.0,
+        "sf": 0.8682375162786551,
+        "center_distance_m": 5.475703359543766,
+        "neighbor_well_id": 538
+      },
+      "upgrade_hit": {
+        "md": 590.0,
+        "sf": 0.8682375162786551,
+        "center_distance_m": 5.475703359543766,
+        "neighbor_well_id": 538
+      }
+    }
+  ],
   "scenario": "F51_NP_REPLANNING_WITH_CLEARANCE",
   "thresholds": {
     "replanning_np_sf_lte": 1.9,
@@ -24,239 +249,326 @@
     "measured_md": 510.0,
     "bit_md": 520.0,
     "np_end_md": 547.0,
-    "minimum_sf": 1.8905078992287194,
-    "minimum_center_distance_m": 10.071996272273678,
+    "minimum_sf": 1.8950227450690385,
+    "minimum_center_distance_m": 10.0770218441629,
+    "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
     "first_hit": {
       "md": 546.0,
-      "sf": 1.8953258851603731,
-      "center_distance_m": 10.367081120684738,
+      "sf": 1.899741834873378,
+      "center_distance_m": 10.396295050912629,
       "neighbor_well_id": 538
-    }
+    },
+    "alarm_hit": null,
+    "upgrade_hit": null
   },
   "prior_checkpoint": {
     "measured_md": 500.0,
     "bit_md": 510.0,
     "np_end_md": 537.0,
-    "minimum_sf": 2.064536199378586,
-    "minimum_center_distance_m": 10.073696707762998,
-    "first_hit": null
+    "minimum_sf": 2.083503473128324,
+    "minimum_center_distance_m": 10.081340365092169,
+    "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+    "first_hit": null,
+    "alarm_hit": null,
+    "upgrade_hit": null
   },
   "checkpoints": [
     {
       "measured_md": 100.0,
       "bit_md": 110.0,
       "np_end_md": 137.0,
-      "minimum_sf": 2.438075974398432,
-      "minimum_center_distance_m": 6.0,
-      "first_hit": null
+      "minimum_sf": 2.4359804602649375,
+      "minimum_center_distance_m": 5.994843131000406,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 130.0,
       "bit_md": 140.0,
       "np_end_md": 167.0,
-      "minimum_sf": 2.432709508364562,
-      "minimum_center_distance_m": 6.0,
-      "first_hit": null
+      "minimum_sf": 2.430321032119218,
+      "minimum_center_distance_m": 5.9941093352397905,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 160.0,
       "bit_md": 170.0,
       "np_end_md": 197.0,
-      "minimum_sf": 2.4262272955338036,
-      "minimum_center_distance_m": 6.0,
-      "first_hit": null
+      "minimum_sf": 2.423648948278884,
+      "minimum_center_distance_m": 5.993624283748636,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 190.0,
       "bit_md": 200.0,
       "np_end_md": 227.0,
-      "minimum_sf": 2.4186013823296206,
-      "minimum_center_distance_m": 6.0,
-      "first_hit": null
+      "minimum_sf": 2.4159896121882074,
+      "minimum_center_distance_m": 5.9935216284880966,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 220.0,
       "bit_md": 230.0,
       "np_end_md": 257.0,
-      "minimum_sf": 2.409801270676282,
-      "minimum_center_distance_m": 6.0,
-      "first_hit": null
+      "minimum_sf": 2.406710526020085,
+      "minimum_center_distance_m": 5.992306746068966,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 250.0,
       "bit_md": 260.0,
       "np_end_md": 287.0,
-      "minimum_sf": 2.399794826953301,
-      "minimum_center_distance_m": 6.0,
-      "first_hit": null
+      "minimum_sf": 2.3965462789009164,
+      "minimum_center_distance_m": 5.991883541312614,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 280.0,
       "bit_md": 290.0,
       "np_end_md": 317.0,
-      "minimum_sf": 2.3937851573784554,
-      "minimum_center_distance_m": 5.999877993808771,
-      "first_hit": null
+      "minimum_sf": 2.3860561310294006,
+      "minimum_center_distance_m": 5.997219486276246,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 310.0,
       "bit_md": 320.0,
       "np_end_md": 347.0,
-      "minimum_sf": 2.344685245773522,
-      "minimum_center_distance_m": 6.032914983265345,
-      "first_hit": null
+      "minimum_sf": 2.346838538287875,
+      "minimum_center_distance_m": 6.029599904695261,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 320.0,
       "bit_md": 330.0,
       "np_end_md": 357.0,
-      "minimum_sf": 2.2959406992365547,
-      "minimum_center_distance_m": 6.112904327960524,
-      "first_hit": null
+      "minimum_sf": 2.2875265824157887,
+      "minimum_center_distance_m": 6.102847733382598,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 330.0,
       "bit_md": 340.0,
       "np_end_md": 367.0,
-      "minimum_sf": 2.2954407301814923,
-      "minimum_center_distance_m": 6.232297627473126,
-      "first_hit": null
+      "minimum_sf": 2.284819374826589,
+      "minimum_center_distance_m": 6.2263648664228395,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 340.0,
       "bit_md": 350.0,
       "np_end_md": 377.0,
-      "minimum_sf": 2.295714914790963,
-      "minimum_center_distance_m": 6.392109879067662,
-      "first_hit": null
+      "minimum_sf": 2.291095977854435,
+      "minimum_center_distance_m": 6.385031612542143,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 350.0,
       "bit_md": 360.0,
       "np_end_md": 387.0,
-      "minimum_sf": 2.2975735021721277,
-      "minimum_center_distance_m": 6.587181969797836,
-      "first_hit": null
+      "minimum_sf": 2.294706596564884,
+      "minimum_center_distance_m": 6.580928464710181,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 360.0,
       "bit_md": 370.0,
       "np_end_md": 397.0,
-      "minimum_sf": 2.311431752731644,
-      "minimum_center_distance_m": 6.818755866761554,
-      "first_hit": null
+      "minimum_sf": 2.3087155162267967,
+      "minimum_center_distance_m": 6.812727112180346,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 370.0,
       "bit_md": 380.0,
       "np_end_md": 407.0,
-      "minimum_sf": 2.3364864475289497,
-      "minimum_center_distance_m": 7.087593730589467,
-      "first_hit": null
+      "minimum_sf": 2.333742816738556,
+      "minimum_center_distance_m": 7.081246319396511,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 380.0,
       "bit_md": 390.0,
       "np_end_md": 417.0,
-      "minimum_sf": 2.37166959931956,
-      "minimum_center_distance_m": 7.394196673474677,
-      "first_hit": null
+      "minimum_sf": 2.369180498873579,
+      "minimum_center_distance_m": 7.388265756553279,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 390.0,
       "bit_md": 400.0,
       "np_end_md": 427.0,
-      "minimum_sf": 2.410761104320448,
-      "minimum_center_distance_m": 7.738803382442908,
-      "first_hit": null
+      "minimum_sf": 2.4125953317992357,
+      "minimum_center_distance_m": 7.733419478909836,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 400.0,
       "bit_md": 410.0,
       "np_end_md": 437.0,
-      "minimum_sf": 2.360170419511354,
-      "minimum_center_distance_m": 8.121490438558748,
-      "first_hit": null
+      "minimum_sf": 2.4191879176719717,
+      "minimum_center_distance_m": 8.116566411732315,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 410.0,
       "bit_md": 420.0,
       "np_end_md": 447.0,
-      "minimum_sf": 2.308121997456953,
-      "minimum_center_distance_m": 8.542860924150785,
-      "first_hit": null
+      "minimum_sf": 2.3681391110475913,
+      "minimum_center_distance_m": 8.537930062841298,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 420.0,
       "bit_md": 430.0,
       "np_end_md": 457.0,
-      "minimum_sf": 2.263223469365743,
-      "minimum_center_distance_m": 8.671032226067643,
-      "first_hit": null
+      "minimum_sf": 2.3188850501520837,
+      "minimum_center_distance_m": 8.695337377968544,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 430.0,
       "bit_md": 440.0,
       "np_end_md": 467.0,
-      "minimum_sf": 2.2204056666195227,
-      "minimum_center_distance_m": 8.78097775569418,
-      "first_hit": null
+      "minimum_sf": 2.271943266533641,
+      "minimum_center_distance_m": 8.804620881107002,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 440.0,
       "bit_md": 450.0,
       "np_end_md": 477.0,
-      "minimum_sf": 2.179123355645867,
-      "minimum_center_distance_m": 8.905158566913688,
-      "first_hit": null
+      "minimum_sf": 2.22729963934159,
+      "minimum_center_distance_m": 8.92833529603111,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 450.0,
       "bit_md": 460.0,
       "np_end_md": 487.0,
-      "minimum_sf": 2.139449806695656,
-      "minimum_center_distance_m": 9.044545352122526,
-      "first_hit": null
+      "minimum_sf": 2.1840447219342085,
+      "minimum_center_distance_m": 9.067128330376631,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 460.0,
       "bit_md": 470.0,
       "np_end_md": 497.0,
-      "minimum_sf": 2.1011476000323044,
-      "minimum_center_distance_m": 9.199889872646883,
-      "first_hit": null
+      "minimum_sf": 2.1431590121736237,
+      "minimum_center_distance_m": 9.222159495512651,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 470.0,
       "bit_md": 480.0,
       "np_end_md": 507.0,
-      "minimum_sf": 2.077403652922501,
-      "minimum_center_distance_m": 9.372579702954523,
-      "first_hit": null
+      "minimum_sf": 2.1170553787391864,
+      "minimum_center_distance_m": 9.39440098955927,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 480.0,
       "bit_md": 490.0,
       "np_end_md": 517.0,
-      "minimum_sf": 2.0791552903602324,
-      "minimum_center_distance_m": 9.562988821524645,
-      "first_hit": null
+      "minimum_sf": 2.115046967665621,
+      "minimum_center_distance_m": 9.584242291396034,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 490.0,
       "bit_md": 500.0,
       "np_end_md": 527.0,
-      "minimum_sf": 2.0646353595858566,
-      "minimum_center_distance_m": 9.775998353982772,
-      "first_hit": null
+      "minimum_sf": 2.110768958039558,
+      "minimum_center_distance_m": 9.796431676297503,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     },
     {
       "measured_md": 500.0,
       "bit_md": 510.0,
       "np_end_md": 537.0,
-      "minimum_sf": 2.064536199378586,
-      "minimum_center_distance_m": 10.073696707762998,
-      "first_hit": null
+      "minimum_sf": 2.083503473128324,
+      "minimum_center_distance_m": 10.081340365092169,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
     }
   ],
   "database_writes": false,

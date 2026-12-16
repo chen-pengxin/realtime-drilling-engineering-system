@@ -1,0 +1,47 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "check_date": "2026-12-17",
+  "database_writes": false,
+  "active_engineering_config_version": 71,
+  "configured_error_multiplier_k": 1,
+  "active_prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+  "forecast_error_multiplier_k": 1.0,
+  "scenario_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+  "scenario_error_multiplier_k": 3.5,
+  "scenario_measured_data_sha256": "4d82ea32aeefcee629250e7ed1b6b9f939f21b661db2f0859755037e9bcba6be",
+  "live_configuration_checks": [
+    {
+      "measured_md": 510.0,
+      "bit_md": 520.0,
+      "np_end_md": 547.0,
+      "minimum_sf": 6.6325796077416355,
+      "minimum_center_distance_m": 10.0770218441629,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": null,
+      "alarm_hit": null,
+      "upgrade_hit": null
+    },
+    {
+      "measured_md": 580.0,
+      "bit_md": 590.0,
+      "np_end_md": 617.0,
+      "minimum_sf": 1.41473938129475,
+      "minimum_center_distance_m": 2.7626215900965745,
+      "prediction_model_version": "attitude-8e9df3db68424e01af8bf84ea3a1fbec",
+      "first_hit": {
+        "md": 609.0,
+        "sf": 1.8524652752089483,
+        "center_distance_m": 3.5341290657442523,
+        "neighbor_well_id": 538
+      },
+      "alarm_hit": {
+        "md": 616.0,
+        "sf": 1.4665908858661818,
+        "center_distance_m": 2.8556537032158826,
+        "neighbor_well_id": 538
+      },
+      "upgrade_hit": null
+    }
+  ],
+  "interpretation": "当前活动全局配置K=1在MD510未命中SF≤1.9。独立可行场景按记录的K=3.5计算。模拟钻头浏览器回归仅验证文件发送、触发前暂停和单步发送，不声称当前系统弹窗、声音、自动再规划已端到端触发。"
+}

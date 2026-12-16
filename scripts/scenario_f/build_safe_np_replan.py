@@ -1,10 +1,11 @@
 """Build and verify an independent F-51 Np replanning candidate.
 
-Uses only the isolated F-51 design and existing 55-well snapshot. It does not
-write application databases, modify the source survey, or update other cases.
+Constructs a simulator measurement file from the isolated design and
+55-well snapshot. It does not write application databases or update other cases.
 """
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import sys
@@ -13,8 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'algorithm-server'))
-from app.shared.trajectory.min_curvature import compute_minimum_curvature
-from app.shared.trajectory.min_curvature import SurveyStation
+from app.shared.trajectory.min_curvature import SurveyStation, compute_minimum_curvature
 from app.tasks.anticollision.evaluation import CollisionThresholds, ErrorModelConfig, scan_network
 from app.tasks.prediction.attitude_v1.runtime import Runtime
 
@@ -28,6 +28,9 @@ CENTERLINE_LIMIT_M = 5.
 MIN_TRIGGER_CENTER_M = 10.
 ERROR_MULTIPLIER = 3.5
 TRIGGER_MD = 510.
+END_MD = 580.
+ALARM_SF = 1.5
+UPGRADE_SF = 1.0
 VERTICAL_END_MD = 300.
 
 
@@ -37,26 +40,24 @@ def read_sources():
     with gzip.open(SOURCE / '防碰邻井快照.json.gz', 'rt') as stream:
         snapshot = json.load(stream)
     if len(prefix) != 101 or prefix[-1]['md'] != 100:
-        raise ValueError('F-51独立实测前缀与来源快照不匹配')
+        raise ValueError('F-51原始实测前缀与来源快照不匹配')
     if len(snapshot['neighbors']) != 55:
         raise ValueError('F平台邻井快照数量不匹配')
     return design, prefix, snapshot
 
 
-def measured_rows(design, prefix, end_md=TRIGGER_MD):
+def measured_rows(design, prefix):
     continuation = [prefix[-1]]
     for row in design:
         md = float(row['md'])
         interval = 30 if md <= 310 else 10
-        if not 100 < md <= end_md or (md - 100) % interval:
-            continue
-        length = max(0., md - 500.)
-        continuation.append(dict(md=md,
-            inclination=row['inclination'] - .05 * length,
-            azimuth=row['azimuth'] + .265 * length))
+        if 100 < md <= END_MD and (md - 100) % interval == 0:
+            length = max(0., md - 500.)
+            continuation.append(dict(md=md, inclination=row['inclination'] - .05 * length,
+                                     azimuth=row['azimuth'] + .265 * length))
     anchor = tuple(prefix[-1][key] for key in ('north', 'east', 'tvd'))
     reduced = compute_minimum_curvature(continuation, anchor)
-    return prefix + [{key: getattr(row, key) for key in KEYS} for row in reduced[1:]]
+    return prefix + [{key: float(getattr(row, key)) for key in KEYS} for row in reduced[1:]]
 
 
 def station_objects(rows):
@@ -91,17 +92,22 @@ def forecast_scan(rows, md, design, snapshot, runtime, error_model):
     if not points:
         raise ValueError(f'MD {md:g} m 的Np段没有可复核测点')
     ordered = sorted(points, key=lambda point: (float(point['md']), float(point['sf'])))
-    first = next((point for point in ordered if float(point['sf']) <= REPLAN_SF), None)
     neighbor_for = {}
     for pair in scanned['pairs']:
         for point in pair.get('profile', []):
             neighbor_for[id(point)] = pair.get('neighbor_well_id')
+    def hit(matches):
+        point = next((point for point in ordered if matches(float(point['sf']))), None)
+        return None if point is None else dict(md=float(point['md']), sf=float(point['sf']),
+            center_distance_m=float(point['center_distance']), neighbor_well_id=neighbor_for[id(point)])
+
     return dict(measured_md=md, bit_md=bit, np_end_md=end,
         minimum_sf=min(float(point['sf']) for point in points),
         minimum_center_distance_m=min(float(point['center_distance']) for point in points),
-        first_hit=None if first is None else dict(md=float(first['md']), sf=float(first['sf']),
-            center_distance_m=float(first['center_distance']),
-            neighbor_well_id=neighbor_for.get(id(first))),
+        prediction_model_version=prediction['model_version'],
+        first_hit=hit(lambda sf: sf <= REPLAN_SF),
+        alarm_hit=hit(lambda sf: sf < ALARM_SF),
+        upgrade_hit=hit(lambda sf: sf < UPGRADE_SF),
         predicted_stations=prediction['predicted_stations'],
         last_measured_station=last)
 
@@ -162,7 +168,7 @@ def main():
         'distance_method': 'all', 'k': ERROR_MULTIPLIER})
     with tempfile.TemporaryDirectory(prefix='f51-safe-np-') as scratch:
         os.environ['DRILLING_SCAN_CACHE'] = str(Path(scratch) / 'scan.sqlite3')
-        runtime = Runtime(state_root=Path(scratch) / 'model')
+        runtime = Runtime()
         checkpoints = []
         for md in (100., 130., 160., 190., 220., 250., 280., 310.,
                    *map(float, range(320, 501, 10))):
@@ -174,6 +180,8 @@ def main():
             checkpoints.append({key: value for key, value in audit.items()
                 if key not in ('predicted_stations', 'last_measured_station')})
         trigger = forecast_scan(rows, TRIGGER_MD, design, snapshot, runtime, model)
+        if not (trigger['last_measured_station']['inclination'] > 0 and TRIGGER_MD > VERTICAL_END_MD):
+            raise AssertionError('首次绕障再规划必须位于非直井段')
         if trigger['first_hit'] is None:
             raise AssertionError('MD510未命中首次Np SF≤1.9')
         if trigger['minimum_center_distance_m'] <= MIN_TRIGGER_CENTER_M:
@@ -183,8 +191,33 @@ def main():
         if checkpoints[-1]['measured_md'] != 500. or checkpoints[-1]['first_hit'] is not None:
             raise AssertionError('MD500必须保持未触发状态')
         payload = make_planning_request(rows, design, snapshot, trigger)
+        followups = [trigger] + [forecast_scan(rows, float(md), design, snapshot, runtime, model)
+                                 for md in range(int(TRIGGER_MD) + 10, int(END_MD) + 1, 10)]
+        def evidence(audit):
+            return {key: value for key, value in audit.items()
+                    if key not in ('predicted_stations', 'last_measured_station')}
+
+        alarm = next(audit for audit in followups if audit['alarm_hit'] is not None)
+        upgrade = next(audit for audit in followups if audit['upgrade_hit'] is not None)
+        if not TRIGGER_MD < alarm['measured_md'] < upgrade['measured_md']:
+            raise AssertionError('再规划、首次报警和风险跃迁必须在不同的实测点依次发生')
+        if not all(audit['last_measured_station']['inclination'] > 0 for audit in (alarm, upgrade)):
+            raise AssertionError('报警和风险跃迁必须位于非直井段')
         dump(output / '实测数据.json', rows)
+        measured_sha256 = hashlib.sha256((output / '实测数据.json').read_bytes()).hexdigest()
+        request_bytes = json.dumps(payload, sort_keys=True, separators=(',', ':'),
+                                   allow_nan=False).encode()
+        request_sha256 = hashlib.sha256(request_bytes).hexdigest()
+        request_compressed = gzip.compress(request_bytes, mtime=0)
+        (output / '再规划请求.json.gz').write_bytes(request_compressed)
+        request_file_sha256 = hashlib.sha256(request_compressed).hexdigest()
         dump(output / '场景核验.json', dict(
+            measured_data_sha256=measured_sha256, station_count=len(rows),
+            planning_request_sha256=request_sha256,
+            planning_request_file_sha256=request_file_sha256, planning_request_file='再规划请求.json.gz',
+            prediction_model_versions=sorted({item['prediction_model_version'] for item in followups}),
+            first_alarm=evidence(alarm), first_risk_upgrade=evidence(upgrade),
+            followup_checkpoints=list(map(evidence, followups)),
             scenario='F51_NP_REPLANNING_WITH_CLEARANCE',
             thresholds=dict(replanning_np_sf_lte=REPLAN_SF, planning_minimum_sf=PLANNING_SF,
                 planning_minimum_center_distance_m=CENTERLINE_LIMIT_M,
@@ -197,6 +230,7 @@ def main():
                 if key not in ('predicted_stations', 'last_measured_station')},
             prior_checkpoint=checkpoints[-1], checkpoints=checkpoints,
             database_writes=False, source_snapshot='outputs/scenario-f-six-20261205'))
+    solved = False
     if args.solve:
         result = solve(payload)
         collision = result.get('collision_evaluation') or {}
@@ -206,7 +240,9 @@ def main():
             failed_pair_count=len(collision.get('failed_pairs') or []),
             minimum_sf=collision.get('minimum_sf'),
             minimum_center_distance_m=collision.get('min_distance'))
-        summary = dict(status=result.get('status'), feasible_solution=result.get('feasible_solution'),
+        summary = dict(measured_data_sha256=measured_sha256, planning_request_sha256=request_sha256,
+            planning_request_file_sha256=request_file_sha256, planning_request_file='再规划请求.json.gz',
+            planning_history_station_count=len(payload['history']['stations']), status=result.get('status'), feasible_solution=result.get('feasible_solution'),
             solver=result.get('solver'), selected_solver=result.get('selected_solver'),
             solver_converged=result.get('solver_converged'), stop_reason=result.get('stop_reason'),
             elapsed_seconds=(result.get('execution') or {}).get('elapsed_seconds'),
@@ -217,37 +253,42 @@ def main():
             target_position_audit=result.get('target_position_audit'),
             rate_audit=result.get('rate_audit'),
             segments=result.get('segments'))
+        solved = (result.get('status') == 'SUCCESS' and result.get('feasible_solution') is True
+                  and not summary['constraint_violations']
+                  and collision_summary['status'] == 'COMPLETED'
+                  and collision_summary['neighbor_count'] == collision_summary['scanned_pair_count'] == 55
+                  and not collision_summary['failed_pair_count']
+                  and collision_summary['minimum_sf'] is not None
+                  and collision_summary['minimum_sf'] > PLANNING_SF
+                  and collision_summary['minimum_center_distance_m'] is not None
+                  and collision_summary['minimum_center_distance_m'] > CENTERLINE_LIMIT_M
+                  and all((summary[key] or {}).get('passed') is True for key in
+                          ('drilling_response_audit', 'target_position_audit', 'rate_audit')))
+        summary['verified_feasible'] = solved
         dump(output / '再规划求解核验.json', summary)
-        if result.get('status') != 'SUCCESS' or not result.get('feasible_solution'):
-            raise AssertionError('官方再规划没有返回已核验的可行方案')
-        if collision_summary['status'] != 'COMPLETED' or collision_summary['neighbor_count'] != 55 or collision_summary['failed_pair_count']:
-            raise AssertionError('55口邻井正式防碰复核未全部完成')
-        if not (summary['drilling_response_audit'] or {}).get('passed'):
-            raise AssertionError('再规划结果未通过钻进响应审计')
-        if collision_summary['minimum_sf'] <= PLANNING_SF:
-            raise AssertionError('再规划结果的最小SF未满足规划下限')
-        if collision_summary['minimum_center_distance_m'] <= CENTERLINE_LIMIT_M:
-            raise AssertionError('再规划结果的最小中心距未满足规划下限')
+    stale_plain_request = output / '再规划请求.json'
+    if stale_plain_request.exists():
+        stale_plain_request.unlink()
     (output / 'README.md').write_text(
-        '# F-51 Nₚ再规划可行性场景\n\n'
-        '本目录保存独立模拟轨迹及再规划核验，来源为项目内F-51设计、原始0～100 m前缀和F平台55口井快照。\n\n'
-        f'- 首次再规划点为MD {TRIGGER_MD:.0f} m。\n'
-        f'- 该点实测井斜为 {trigger["last_measured_station"]["inclination"]:.2f}°，直井段核验截止MD {VERTICAL_END_MD:.0f} m。\n'
-        f'- Nₚ范围为钻头MD {TRIGGER_MD + WINDOWS["zero_length_m"]:.0f} m至MD {trigger["np_end_md"]:.0f} m。\n'
-        f'- 预测首个SF≤{REPLAN_SF:g}点为MD {trigger["first_hit"]["md"]:.0f} m，SF {trigger["first_hit"]["sf"]:.4f}。\n'
-        f'- 该Nₚ预测段最小中心距为 {trigger["minimum_center_distance_m"]:.3f} m。\n'
-        f'- 安全系数放大系数K为 {ERROR_MULTIPLIER:g}，再规划约束为SF>{PLANNING_SF:g}且中心距>{CENTERLINE_LIMIT_M:g} m。\n'
-        '- 再规划场景钻进响应参数为K滑动10°/30m、K复合0.2°/30m。\n'
-        '- MD500 m尚未触发，直井段检查点均未触发。\n'
-        + ('- 已运行正式求解器并完成55口邻井复核，见`再规划求解核验.json`。\n'
-           '- 终点、转向率和钻进响应审计均通过。\n'
-           if args.solve else '- 尚未运行正式求解器。\n')
-        + '\n不写入井组数据库，不修改原有井史、轨迹、邻井或其他模拟案例。\n')
+        '# F-51 Nₚ绕障场景核验\n\n'
+        '本目录保存构造的F-51实测数据、规划原始请求及求解审计。求解输入采用实测历史截取至首次再规划测点，关联F平台55口邻井。\n\n'
+        f'- 实测数据SHA-256：`{measured_sha256}`，135点，MD 0～{rows[-1]["md"]:g} m。模拟钻头场景文件与该文件逐字节一致。\n'
+        f'- 本场景阈值核验使用预测模型`{trigger["prediction_model_version"]}`、K={ERROR_MULTIPLIER:g}。首次再规划点为MD {TRIGGER_MD:.0f} m，井斜{trigger["last_measured_station"]["inclination"]:.2f}°。\n'
+        f'- MD500 m尚未触发，直井段检查截止MD {VERTICAL_END_MD:.0f} m。MD510对应钻头MD 520 m至Np端MD 547 m，首个SF≤1.9点在MD {trigger["first_hit"]["md"]:.0f} m，SF {trigger["first_hit"]["sf"]:.4f}，Np最小中心距{trigger["minimum_center_distance_m"]:.3f} m。\n'
+        f'- 首次SF<1.5在实测MD {alarm["measured_md"]:g} m，预测MD {alarm["alarm_hit"]["md"]:g} m，SF {alarm["alarm_hit"]["sf"]:.4f}。首次SF<1.0在实测MD {upgrade["measured_md"]:g} m，预测MD {upgrade["upgrade_hit"]["md"]:g} m，SF {upgrade["upgrade_hit"]["sf"]:.4f}。\n'
+        f'- 正式求解状态为{summary["status"] if args.solve else "未运行"}。'
+        + (f'55口邻井复核全部完成，最小SF {summary["collision_review"]["minimum_sf"]:.4f}，最终轨迹最小中心距 {summary["collision_review"]["minimum_center_distance_m"]:.3f} m，约束、终点、转向率和钻进响应审计均通过。'
+           if solved else '本次没有得到完成最终核验的可行解。')
+        + f' 完整规划请求为`再规划请求.json.gz`，规范化请求SHA-256为`{request_sha256}`。\n\n'
+        '适用范围说明。截图中的旧运行返回中断前候选、最小中心距0 m且未完成最终核验，不能称为成功。当前工程配置为K=1并使用训练后的姿态预测模型，按该配置复算MD510的Np最小SF约6.633，不会在此处触发SF≤1.9。本目录的10 m间距与可行解结果使用当前激活的同一预测模型，并在场景请求中单独设置K=3.5，浏览器回归验证模拟钻头直达、连续触发前暂停和单步发送，不代表当前全局参数下已端到端触发工程系统弹窗或声音。\n\n'
+        '本场景核验不写入工程业务数据库。模拟钻头发送器回归结束后已停止并复位至MD0。\n')
     print(json.dumps(dict(output=str(output), trigger=trigger['first_hit'],
         predicted_minimum_sf=trigger['minimum_sf'],
         predicted_minimum_center_distance_m=trigger['minimum_center_distance_m'],
-        neighbor_count=len(snapshot['neighbors']), solved=args.solve),
+        neighbor_count=len(snapshot['neighbors']), solved=solved),
         ensure_ascii=False, indent=2))
+    if args.solve and not solved:
+        raise SystemExit('再规划尚未通过最终验收，详见核验结果')
 
 
 def dump(path, value):

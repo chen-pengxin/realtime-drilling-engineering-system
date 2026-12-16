@@ -1,11 +1,16 @@
 {
+  "measured_data_sha256": "4d82ea32aeefcee629250e7ed1b6b9f939f21b661db2f0859755037e9bcba6be",
+  "planning_request_sha256": "d1ec5ee96ec98fa418a07698e42f02edbb6a50e139402319ed3a6a8db7108e2c",
+  "planning_request_file_sha256": "2a006d787e511bd22248eaa2bd81cca188398150e5c9a298310ae4dddb3850ab",
+  "planning_request_file": "再规划请求.json.gz",
+  "planning_history_station_count": 128,
   "status": "SUCCESS",
   "feasible_solution": true,
   "solver": "ALL",
   "selected_solver": "SLSQP_ECI",
   "solver_converged": true,
   "stop_reason": "FEASIBLE_LENGTH_TOLERANCE",
-  "elapsed_seconds": 12.646836750034709,
+  "elapsed_seconds": 12.319818291987758,
   "terminal_error": 7.572141319633738e-05,
   "collision_review": {
     "status": "COMPLETED",
@@ -158,5 +163,6 @@
       "drilling_ratio_unique": true,
       "guidance_basis": "CO_DIRECTIONAL_LINEAR_LENGTH"
     }
-  ]
+  ],
+  "verified_feasible": true
 }
