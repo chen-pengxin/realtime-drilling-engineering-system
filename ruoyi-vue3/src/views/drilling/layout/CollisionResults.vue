@@ -45,6 +45,7 @@
 </template>
 <script setup>
 import {collisionReportImage} from '@/utils/collisionReportImage'
+import {needsStoredCollisionProfile} from '@/utils/collisionProfile'
 import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {neighborForScan} from '@/utils/neighborSelection'
@@ -92,7 +93,7 @@ const branchPairs=computed(()=>rows.value.filter(p=>['VERIFIED_SHARED_PREFIX','U
 const pairKey=p=>String(p.neighbor_survey_version_id??p.neighbor_well_id??p.wellbore_id??'pair')
 const loadedPairs=shallowRef([]),remoteRows=shallowRef([]),remoteTotal=ref(0)
 const profileLoading=ref(false),tableLoading=ref(false),tableError=ref('')
-const remote=computed(()=>!!props.network?.task_id&&rows.value.some(p=>!Array.isArray(p.profile)&&Array.isArray(p.profile_blocks)))
+const remote=computed(()=>!!props.network?.task_id&&rows.value.some(needsStoredCollisionProfile))
 // Metadata updates (for example the timing) do not change a stored task's profiles.
 const detailKey=computed(()=>active.value&&remote.value?`${wellGroupId.value}/${props.network.task_id}`:null)
 const scanName=pair=>`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`
@@ -118,7 +119,7 @@ watch(detailKey,async(key,_,clean)=>{
   while(!signal.aborted&&cursor<summaries.length){
    const index=cursor++,summary=toRaw(summaries[index])
    try{
-    if(Array.isArray(summary.profile)){results[index]=summary;continue}
+    if(Array.isArray(summary.profile)&&!needsStoredCollisionProfile(summary)){results[index]=summary;continue}
     const data=await request({url:`/api/drilling/well-groups/${field}/automation/collision-profile`,params:{taskId,surveyVersionId:summary.neighbor_survey_version_id,chart:true},signal,silentError:true})
     if(signal.aborted)continue
     const {profile_columns:columns,profile_values:values,profile}=data

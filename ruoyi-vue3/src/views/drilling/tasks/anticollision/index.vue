@@ -56,6 +56,7 @@ import {useTaskSettings} from '../../composables/useTaskSettings'
 import {useTrajectoryTask} from '../../composables/useTrajectoryTask'
 import {errorModelName,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
 import {collisionTiming,formatCollisionSeconds,collisionDeliveryKey,acceptsCollisionDelivery} from '@/utils/collisionTiming'
+import {needsStoredCollisionProfile} from '@/utils/collisionProfile'
 const t=useTrajectoryTask('anticollision'),router=useRouter(),workspace=ref(),sections=ref(['well','neighbors','scan']),fromMd=ref(),toMd=ref(),autoRefreshing=ref(false),lastAutoRefresh=ref('')
 const updateError=ref(''),backgroundFailure=ref('')
 const usingDesign=computed(()=>(t.detail.value?.trajectory_kind||t.referenceKind.value)==='DESIGN')
@@ -120,7 +121,7 @@ async function collisionReportPayload(daily){
  async function worker(){
   while(cursor<summaries.length){
    const index=cursor++,pair=summaries[index]
-   if(Array.isArray(pair.profile)){pairs[index]=pair;continue}
+   if(Array.isArray(pair.profile)&&!needsStoredCollisionProfile(pair)){pairs[index]=pair;continue}
    const data=await request({url:`/api/drilling/well-groups/${field}/automation/collision-profile`,params:{taskId:base.task_id,surveyVersionId:pair.neighbor_survey_version_id,chart:true}})
    if(Array.isArray(data.profile_columns)&&Array.isArray(data.profile_values)){
     const columns=data.profile_columns
