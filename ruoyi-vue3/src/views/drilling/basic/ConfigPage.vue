@@ -97,7 +97,7 @@ const settingsJson=ref('')
 const sfParameterKeys=computed(()=>separationFactorParameterKeys(configForm.algorithmDefaults.errorModel))
 const sfFormulaLocked=computed(()=>separationFormulaLocked(configForm.algorithmDefaults.errorModel))
 const sfMethodSelection=computed({get:()=>effectiveSeparationMethod(configForm.algorithmDefaults.errorModel),set:value=>{if(!sfFormulaLocked.value)configForm.algorithmDefaults.errorModel.sfMethod=value}})
-const sfMethodOptions=computed(()=>{const value=sfMethodSelection.value==='project_rss'?recommendedSeparationMethod(configForm.algorithmDefaults.errorModel):sfMethodSelection.value;return [{value,label:separationMethodNames.major_axis_sum},{value:'project_rss',label:separationMethodNames.project_rss}]})
+const sfMethodOptions=computed(()=>['major_axis_sum','directional_sum','project_rss'].map(method=>({value:method,label:separationMethodNames[method]})))
 function syncSettingsJson(){settingsJson.value=JSON.stringify(configForm.algorithmDefaults.errorModel.settings,null,2)}
 function applySettingsJson(value){try{const s=JSON.parse(value);if(!catalog.value.models.some(m=>m.name===s.uncertainty_model?.type))throw Error('请选择支持的轨道不确定性模型');configForm.algorithmDefaults.errorModel.settings=s;configForm.algorithmDefaults.errorModel.modelVersion=s.uncertainty_model.type;syncSettingsJson()}catch(e){ElMessage.error('模型配置无效：'+e.message)}}
 const modelClass=computed({get:()=>modelCategory(configForm.algorithmDefaults.errorModel.modelVersion),set:category=>{const first=catalog.value.models.find(m=>modelCategory(m.name)===category);if(first)changeModel(first.name)}})

@@ -828,9 +828,9 @@ def engine_catalog():
       # ``name`` is an engine contract used by the request payload.  The
       # catalog deliberately exposes only the engineering formula and symbol
       # definitions; internal branch names are not user-facing labels.
-      {'name':'major_axis_sum','formula':'SF = D / [K × (r₁ + r₂)]','definition':'K 为不确定性放大系数；D 为两井中心距；r₁、r₂ 为当前位置不确定半径。'},
-      {'name':'directional_sum','formula':'SF = D / [K × (√(uᵀC₁u) + √(uᵀC₂u))]','definition':'K 为不确定性放大系数；u 为两井中心连线单位向量；C₁、C₂ 为两井位置协方差矩阵。'},
-      {'name':'project_rss','formula':'SF = max(D − b, 0) / [K × √(uᵀ(C₁+C₂)u + σpa²)]','definition':'K 为不确定性放大系数；D 为两井中心距；b 为井径与附加裕量；σpa 为附加位置标准差；u 为中心连线单位向量。'}],
+      {'name':'major_axis_sum','formula':'SF = max(Dc − (d₁+d₂)/2 − Sm, 0) / [K × (r₁ + r₂)]','definition':'Dc 为所选距离关系下的两井中心距；d₁、d₂ 为井眼直径；Sm 为井间安全裕度；r₁、r₂ 为按所选半径规则计算的位置不确定半径。'},
+      {'name':'directional_sum','formula':'SF = max(Dc − (d₁+d₂)/2 − Sm, 0) / [K × (r₁ + r₂)]','definition':'Dc 为所选距离关系下的两井中心距；d₁、d₂ 为井眼直径；Sm 为井间安全裕度；协方差椭球半径沿井间方向投影后线性相加。'},
+      {'name':'project_rss','formula':'SF = max(Dc − (d₁+d₂)/2 − Sm, 0) / [K × √(r₁² + r₂² + σpa²)]','definition':'Dc 为所选距离关系下的两井中心距；d₁、d₂ 为井眼直径；Sm 为井间安全裕度；r₁、r₂ 为按所选半径规则计算的位置不确定半径；σpa 为独立附加位置误差标准差。'}],
       'visualization':{'renderer':'plotly','axes':['N (m)','E (m)','TVD (m)'],'tvd_reversed':True,'aspectmode':'data','marker':'circle','source':'wellpath.reports.planning.plot_run / ellipsoid'}}
 
 @app.get('/api/algorithm/engine/tool-parameters')

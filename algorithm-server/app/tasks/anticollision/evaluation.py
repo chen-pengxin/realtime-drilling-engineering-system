@@ -255,7 +255,9 @@ def _pair_error_boundary(reference,neighbor,reference_uncertainty,neighbor_uncer
     if ca is None or cb is None:
         ra=float(np.asarray(reference_uncertainty['radius_m'])[reference_index if reference_index is not None else ...])
         rb=float(np.asarray(neighbor_uncertainty['radius_m'])[neighbor_index if neighbor_index is not None else ...])
-        return float((1.0 if model.sf_method=='project_rss' else model.k)*(ra+rb))
+        if model.sf_method=='project_rss':
+            return float(model.k*math.sqrt(ra*ra+rb*rb+model.sigma_pa_m**2))
+        return float(model.k*(ra+rb))
     c=np.asarray(ca,dtype=float);d=np.asarray(cb,dtype=float)
     if c.ndim==3:c=c[reference_index]
     if d.ndim==3:d=d[neighbor_index]

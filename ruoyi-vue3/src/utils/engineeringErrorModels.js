@@ -144,11 +144,26 @@ export function errorParameterRows(configuration = {}) {
   return rows
 }
 
-export const radiusMethodNames={auto:'按各井误差模型确定',pedal_curve:'垂足曲线法',ellipsoid_distance:'误差椭球最小距离法',ecou:'不确定椭圆柱法（ECoU）',major_axis:'误差椭球长半轴（简化式）'}
+export const radiusMethodNames={auto:'按各井误差模型确定',legacy:'历史兼容半径规则',pedal_curve:'垂足曲线法',ellipsoid_distance:'误差椭球最小距离法',ecou:'不确定椭圆柱法（ECoU）',major_axis:'误差椭球长半轴（简化式）'}
 export const distanceMethodNames={all:'三项扫描',closest:'最近距离',normal_plane:'法平面距离',horizontal_plane:'水平面距离'}
 export const modelCategory=name=>['iscwsa','wdw'].includes(name)?'standard':'simplified'
 export const recommendedRadius=name=>['iscwsa_rev0','md_scalar_radius'].includes(name)?'major_axis':'pedal_curve'
-export const separationMethodNames={major_axis_sum:'不确定半径线性叠加',directional_sum:'不确定半径线性叠加',project_rss:'独立误差平方和开方'}
+export const separationMethodNames={major_axis_sum:'两井位置不确定半径线性叠加',directional_sum:'井间方向投影不确定半径线性叠加',project_rss:'独立位置不确定度平方和开方'}
+
+const toolErrorCategoryOrder = Object.freeze(['systematic','random','global','well','within_pad'])
+const toolErrorCategoryLabels = Object.freeze({
+  systematic: '系统传播', random: '随机传播', global: '全局相关传播',
+  well: '井级相关传播', within_pad: '井组内相关传播', unclassified: '未分类传播'
+})
+export function groupToolErrorTerms(terms = []) {
+  const groups = toolErrorCategoryOrder
+    .map(key => ({ key, label: toolErrorCategoryLabels[key], terms: terms.filter(term => term.category === key) }))
+    .filter(group => group.terms.length)
+  const known = new Set(toolErrorCategoryOrder)
+  const unclassified = terms.filter(term => !known.has(term.category))
+  if (unclassified.length) groups.push({ key: 'unclassified', label: toolErrorCategoryLabels.unclassified, terms: unclassified })
+  return groups
+}
 export const separationFormulaLocked=(model={})=>(model.radiusMethod||'auto')==='auto'
 export function recommendedSeparationMethod(model={}) {
   const kind=model.settings?.uncertainty_model?.type||model.modelVersion||'iscwsa_rev0'
@@ -161,8 +176,9 @@ export function effectiveSeparationMethod(model={}) {
 export function separationFactorDetails(model={}) {
   const radius=model.radiusMethod||'auto'
   const kind=model.settings?.uncertainty_model?.type||model.modelVersion
-  const method=radius==='auto'?recommendedRadius(kind):radius
-  const rss=effectiveSeparationMethod(model)==='project_rss',ellipsoid=method==='ellipsoid_distance'
+  const selectedSfMethod=effectiveSeparationMethod(model)
+  const method=radius==='auto'?recommendedRadius(kind):radius==='legacy'?(selectedSfMethod==='major_axis_sum'?'major_axis':'pedal_curve'):radius
+  const rss=selectedSfMethod==='project_rss',ellipsoid=method==='ellipsoid_distance'
   const distance=model.distanceMethod||'all'
   const interval=ellipsoid?'Dₙ':'D_c'
   const formula=`SF = D / [K × ${rss?'√(r₁² + r₂² + σₚₐ²)':'(r₁ + r₂)'}]`
@@ -170,6 +186,7 @@ export function separationFactorDetails(model={}) {
   const selectedDistance={all:'分别执行最近距离、法面和水平面扫描；中心距取最小值，分离系数取最不利值。',closest:'取正钻井测点至邻井轨迹的最近点，计算两点的中心距离。',normal_plane:'取邻井轨迹与正钻井测点法平面的交点；有多个交点时取最近交点。',horizontal_plane:'取邻井轨迹与正钻井测点所在水平面的交点；有多个交点时取最近交点。'}[distance]
   const notes=[selectedDistance||'按所选距离关系配对两井测点。','下标 1 表示正钻井，下标 2 表示邻井；Cᵢ 为 1σ 位置协方差矩阵，K 在分离系数分母中统一使用。']
   if(radius==='auto')notes.push(`各井按轨迹版本的误差模型分别计算 rᵢ；下列半径公式对应当前默认模型${kind?`“${errorModelName(kind)}”`:''}。`)
+  if(radius==='legacy')notes.push('历史兼容半径规则按分离系数组合选择长半轴半径或方向投影半径。')
   const parameters=[]
   const add=(symbol,name,unit,meaning,key)=>parameters.push({symbol,name,unit,meaning,value:key===undefined?'逐测点计算':model[key]??'未设置',key})
   add('SF','分离系数','无量纲','有效井间距与两井位置不确定度组合值之比。')

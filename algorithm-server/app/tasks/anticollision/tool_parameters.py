@@ -40,9 +40,88 @@ def tool_definition(name):
 
 def tool_terms(name):
     definition = tool_definition(name)
-    return [{'code': key, 'value': float(term['magnitude']), 'unit': term['unit'],
-             'propagation': term['propagation'], 'function': term['function']}
+    return [{'code': key, 'name_en': _term_name(key, term)[0], 'name_zh': _term_name(key, term)[1],
+             'value': float(term['magnitude']), 'unit': term['unit'],
+             'propagation': term['propagation'], 'category': term['propagation'],
+             'function': term['function']}
             for key, term in definition['codes'].items()]
+
+
+def _term_name(code, term):
+    """Return conservative labels; preserve ISCWSA codes as the authoritative names."""
+    upper = code.upper()
+    if upper.startswith('ABIXY'):
+        family = ('Accelerometer bias with axial-interference correction', '轴向磁干扰修正下的加速度计偏置')
+    elif upper.startswith('ABXY') or upper.startswith('ABZ'):
+        family = ('Accelerometer bias', '加速度计偏置')
+    elif upper.startswith('ASIXY') or upper.startswith('ASIZ'):
+        family = ('Accelerometer scale factor with axial-interference correction', '轴向磁干扰修正下的加速度计比例因子')
+    elif upper.startswith('ASXY') or upper.startswith('ASZ'):
+        family = ('Accelerometer scale factor', '加速度计比例因子')
+    elif upper.startswith('MBIXY'):
+        family = ('Magnetometer bias with axial-interference correction', '轴向磁干扰修正下的磁力计偏置')
+    elif upper.startswith('MBXY') or upper.startswith('MBZ'):
+        family = ('Magnetometer bias', '磁力计偏置')
+    elif upper.startswith('MSIXY'):
+        family = ('Magnetometer scale factor with axial-interference correction', '轴向磁干扰修正下的磁力计比例因子')
+    elif upper.startswith('MSXY') or upper.startswith('MSZ'):
+        family = ('Magnetometer scale factor', '磁力计比例因子')
+    elif upper.startswith('DBH'):
+        family = ('Declination error dependent on the horizontal component of Earth’s magnetic field', '与地磁场水平分量相关的磁偏角误差')
+    elif upper.startswith('DEC'):
+        family = ('Magnetic declination error', '磁偏角误差')
+    elif upper.startswith('MDI'):
+        family = ('Magnetic dip-angle error', '地磁倾角误差')
+    elif upper.startswith('MFI'):
+        family = ('Total magnetic-field error', '地磁场总强度误差')
+    elif upper == 'DRFR':
+        family = ('Random depth error', '随机测深误差')
+    elif upper == 'DRFS':
+        family = ('Systematic depth-reference error', '系统测深基准误差')
+    elif upper.startswith('DSF'):
+        family = ('Depth scale-factor error', '测深比例因子误差')
+    elif upper == 'DSTG':
+        family = ('Drillpipe depth-stretch error', '钻杆测深拉伸误差')
+    elif upper == 'DSTS':
+        family = ('Wireline depth-stretch error', '电缆测深拉伸误差')
+    elif upper.startswith('GXY'):
+        family = ('Transverse gyro error', '横向陀螺误差')
+    elif upper.startswith('GZ'):
+        family = ('Axial gyro error', '轴向陀螺误差')
+    elif upper.startswith('ROT-'):
+        family = ('Rotating-survey-tool sensor error', '旋转测斜工具传感器误差')
+    elif upper.startswith('XYM'):
+        family = ('XY sensor misalignment error', 'XY传感器安装失准误差')
+    elif upper == 'AMIL':
+        family = ('Axial magnetic-interference error', '轴向磁干扰误差')
+    elif upper == 'AMIC':
+        family = ('Constant axial magnetic-interference error', '恒定轴向磁干扰误差')
+    elif upper == 'AMID':
+        family = ('Direction-dependent axial magnetic-interference error', '方向相关的轴向磁干扰误差')
+    elif upper == 'SAG':
+        family = ('Vertical BHA sag error', '底部钻具组合垂向下垂误差')
+    elif upper == 'SAGE':
+        family = ('Enhanced sag error', '增强型下垂误差')
+    elif upper == 'XCLA':
+        family = ('XCL azimuth error term', 'XCL方位误差项')
+    elif upper == 'XCLH':
+        family = ('XCL high-side error term', 'XCL高边误差项')
+    elif upper.startswith('AXYZ'):
+        family = ('Three-axis accelerometer error', '三轴加速度计误差')
+    elif upper == 'CNA':
+        family = ('Linear-cone azimuth error term', '线性锥体方位误差项')
+    elif upper == 'CNI':
+        family = ('Linear-cone inclination error term', '线性锥体井斜误差项')
+    elif upper.startswith('AZ'):
+        family = ('Azimuth error term', '方位误差项')
+    elif upper == 'EXT-REF':
+        family = ('External azimuth-reference error', '外部方位基准误差')
+    else:
+        family = ('ISCWSA tool error term', 'ISCWSA测斜工具误差项')
+    return (
+        f'{family[0]} ({code})',
+        f'{family[1]}（{code}）',
+    )
 
 
 def tool_model_parameters(name):

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel, effectiveSeparationMethod, separationFormulaLocked } from '../src/utils/engineeringErrorModels.js'
+import { separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel, effectiveSeparationMethod, separationFormulaLocked, groupToolErrorTerms, separationMethodNames } from '../src/utils/engineeringErrorModels.js'
 
 const defaults={modelVersion:'iscwsa_rev0',radiusMethod:'auto',distanceMethod:'closest',sfMethod:'major_axis_sum',k:1,referenceDiameterM:0,neighborDiameterM:0,radiiMarginM:0,curveToleranceM:0.01}
 
@@ -89,4 +89,22 @@ test('model-controlled formula is locked and normalizes a conflicting historical
   }
   assert.equal(separationFormulaLocked({...defaults,radiusMethod:'pedal_curve'}),false)
   assert.equal(effectiveSeparationMethod({...defaults,radiusMethod:'pedal_curve',sfMethod:'project_rss'}),'project_rss')
+})
+
+test('all three SF combinations have distinct names and legacy radius display follows its selected combination',()=>{
+  assert.notEqual(separationFactorDetails({...defaults,radiusMethod:'pedal_curve',sfMethod:'major_axis_sum'}).radiusFormula,'rᵢ = √(λₘₐₓ(Cᵢ))')
+  assert.equal(new Set(Object.values(separationMethodNames)).size,3)
+  const legacyMajor=separationFactorDetails({...defaults,radiusMethod:'legacy',sfMethod:'major_axis_sum'})
+  const legacyDirectional=separationFactorDetails({...defaults,radiusMethod:'legacy',sfMethod:'directional_sum'})
+  assert.match(legacyMajor.radiusFormula,/λₘₐₓ/)
+  assert.match(legacyDirectional.radiusFormula,/uᵀCᵢu/)
+  assert.equal(effectiveSeparationMethod({...defaults,radiusMethod:'pedal_curve',sfMethod:'directional_sum'}),'directional_sum')
+})
+
+test('tool-error groups preserve every term and visibly isolate unsupported propagation categories',()=>{
+  const terms=['systematic','random','global','well','within_pad','future_class'].map((category,index)=>({code:`E${index}`,category}))
+  const groups=groupToolErrorTerms(terms)
+  assert.deepEqual(groups.map(group=>group.key),['systematic','random','global','well','within_pad','unclassified'])
+  assert.deepEqual(groups.flatMap(group=>group.terms.map(term=>term.code)),terms.map(term=>term.code))
+  assert.equal(groups.at(-1).label,'未分类传播')
 })

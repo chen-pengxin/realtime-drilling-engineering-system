@@ -56,6 +56,15 @@ def test_existing_tool_parameters_endpoint_exposes_chinese_labels_and_no_invente
     assert parameters['xy_static_gyro_end_inc']['unit']=='°'
 
 
+def test_tool_term_catalog_has_bilingual_names_and_error_categories_for_every_supported_model():
+    from app.tasks.anticollision.tool_parameters import tool_terms
+    for name in welleng.error.get_error_models():
+        for term in tool_terms(name):
+            assert term['code'] and term['name_zh'] and term['name_en']
+            assert term['category'] in {'systematic','random','global','well','within_pad'}
+            assert term['propagation']==term['category']
+
+
 def test_parallel_instrument_budgets_do_not_leak_calibration():
     args=fixture()
     def run(speed):return calculate_uncertainty(*args,settings('CB_Film_GMS',speed))['covariance_nev_m2']

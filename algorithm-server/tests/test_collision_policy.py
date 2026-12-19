@@ -46,6 +46,22 @@ def test_rss_formula_applies_diameter_and_margin_once():
     assert row['sf']==1.
 
 
+def test_scalar_legacy_rss_boundary_uses_root_sum_square_and_pa_error():
+    from app.tasks.anticollision.evaluation import _pair_error_boundary
+    reference={'radius_m':np.array([3.]),'covariance_nev_m2':None}
+    neighbor={'radius_m':np.array([4.]),'covariance_nev_m2':None}
+    model=ErrorModelConfig(radius_method='legacy',sf_method='project_rss',k=2.,sigma_pa_m=12.)
+    assert _pair_error_boundary([0,0,0],[10,0,0],reference,neighbor,model,0,0)==pytest.approx(26.)
+
+
+def test_covariance_rss_boundary_uses_same_k_and_pa_definition():
+    from app.tasks.anticollision.evaluation import _pair_error_boundary
+    reference={'radius_m':np.array([1.]),'covariance_nev_m2':np.array([np.diag([9.,1.,1.])])}
+    neighbor={'radius_m':np.array([1.]),'covariance_nev_m2':np.array([np.diag([16.,1.,1.])])}
+    model=ErrorModelConfig(radius_method='legacy',sf_method='project_rss',k=2.,sigma_pa_m=12.)
+    assert _pair_error_boundary([0,0,0],[10,0,0],reference,neighbor,model,0,0)==pytest.approx(26.)
+
+
 @pytest.mark.parametrize('method',['closest','normal_plane','horizontal_plane'])
 def test_distance_relations_and_physical_diameter(method):
     rows=scan_policy(*data(),ErrorModelConfig(radius_method='pedal_curve',distance_method=method,reference_diameter_m=2.,neighbor_diameter_m=4.))

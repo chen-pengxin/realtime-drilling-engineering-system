@@ -133,7 +133,14 @@ def evaluate(payload:dict):
             answer.update(cache_hit=True,calculation_seconds=time.perf_counter()-started)
             return Response(orjson.dumps(answer),media_type='application/json')
         policy=context['policy'];center=context['center']
-        legacy_native=center and center['kind']=='native' and policy.radius_method=='legacy' and policy.distance_method=='closest' and not (policy.reference_diameter_m or policy.neighbor_diameter_m)
+        # The vendor shortcut implements only the unmodified major-axis sum.
+        # Any other configured SF combination must use the shared policy
+        # kernel so PA uncertainty, surface margin and the selected formula
+        # are present in both values and the reported envelope.
+        legacy_native=(center and center['kind']=='native' and policy.radius_method=='legacy'
+                       and policy.sf_method=='major_axis_sum' and policy.distance_method=='closest'
+                       and not (policy.reference_diameter_m or policy.neighbor_diameter_m
+                                or policy.radii_margin_m or policy.sigma_pa_m))
         for index,((nmd,np_,_,_,nu),geometry) in enumerate(zip(context['prepared'],context['geometry'])):
             try:
                 if legacy_native:
