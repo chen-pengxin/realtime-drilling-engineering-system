@@ -1,110 +1,103 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel, effectiveSeparationMethod, separationFormulaLocked, groupToolErrorTerms, separationMethodNames } from '../src/utils/engineeringErrorModels.js'
+import { separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel, separationFormulaNames, sfCalculationMethodNames, separationFormulaLocked, effectiveSeparationMethod, groupToolErrorTerms } from '../src/utils/engineeringErrorModels.js'
 
-const defaults={modelVersion:'iscwsa_rev0',radiusMethod:'auto',distanceMethod:'closest',sfMethod:'major_axis_sum',k:1,referenceDiameterM:0,neighborDiameterM:0,radiiMarginM:0,curveToleranceM:0.01}
+const defaults={modelVersion:'iscwsa_rev0',radiusMethod:'auto',distanceMethod:'closest',sfMethod:'major_axis_sum',sfFormulaModel:'sfwpts',k:1,referenceDiameterM:0,neighborDiameterM:0,radiiMarginM:0,sigmaPaM:0}
 
-test('default formula has a real fraction, bounded square root and named parameters, including zero-valued settings',()=>{
+test('all three published SF formulas are separately named and rendered as equations',()=>{
   const details=separationFactorDetails(defaults)
-  assert.match(details.formulas[0].mathml,/<mfrac>/)
-  assert.match(details.formulas.find(f=>f.key==='radius').mathml,/<msqrt><mrow><msub><mi>λ<\/mi>/)
-  for(const key of ['k','referenceDiameterM','neighborDiameterM','radiiMarginM'])assert.ok(details.parameters.some(p=>p.key===key))
-  assert.equal(details.parameters.find(p=>p.key==='radiiMarginM').value,0)
-  assert.ok(details.parameters.some(p=>p.symbol==='λₘₐₓ(Cᵢ)'&&p.unit==='m²'))
-  for(const item of details.parameters)assert.match(item.symbolMathml,/<math[^>]+>.+<\/math>/)
-  assert.doesNotMatch(JSON.stringify(details),/undefined|附加净距|工程默认推荐可人工覆盖|λmax/)
+  assert.deepEqual(details.formulas.map(item=>item.key),['sfs','sfe','sfwpts'])
+  assert.equal(new Set(Object.values(separationFormulaNames)).size,3)
+  for(const formula of details.formulas){assert.match(formula.mathml,/<mfrac>/);assert.match(formula.mathml,/<math[^>]+>.+<\/math>/)}
+  assert.match(details.formulas[0].text,/σ₁ \+ σ₂/)
+  assert.match(details.formulas[1].text,/Rᵣ.*Rₒ.*√\(σ₁² \+ σ₂²\)/)
+  assert.match(details.formulas[2].text,/Sₘ.*σₚₐ²/)
+  assert.equal(details.formulas.find(item=>item.key==='sfwpts').selected,true)
+  assert.equal(new Set(Object.keys(sfCalculationMethodNames)).size,6)
+  assert.deepEqual(Object.values(sfCalculationMethodNames),['传统分离系数法','中心向量法','垂足线法','定向分离系数法','椭球缩放法','椭球间距法'])
 })
 
-test('RSS exposes the extra independent standard deviation and does not label square-root-of-sum as RMS',()=>{
-  const details=separationFactorDetails({...defaults,radiusMethod:'major_axis',sfMethod:'project_rss',sigmaPaM:1})
-  assert.equal(details.rss,true)
-  assert.match(details.formulas[0].mathml,/<msqrt>/)
-  assert.match(details.formula,/σₚₐ²/)
-  assert.ok(details.parameters.some(p=>p.symbol==='σₚₐ'&&p.value===1))
-  assert.ok(separationFactorParameterKeys({radiusMethod:'major_axis',sfMethod:'project_rss'}).includes('sigmaPaM'))
-  assert.ok(!separationFactorParameterKeys(defaults).includes('sigmaPaM'))
-  assert.ok(!separationFactorDetails(defaults).parameters.some(p=>p.symbol==='σₚₐ'))
-})
-
-test('distance formula retains both half diameters and safety allowance when configured to zero or nonzero values',()=>{
-  for(const radiiMarginM of [0,1]){
-    const details=separationFactorDetails({...defaults,referenceDiameterM:2,neighborDiameterM:4,radiiMarginM})
-    assert.match(details.distanceFormula,/\(d₁ \+ d₂\)\/2 − Sₘ, 0/)
-    assert.equal(details.parameters.find(p=>p.key==='referenceDiameterM').value,2)
-    assert.equal(details.parameters.find(p=>p.key==='neighborDiameterM').value,4)
-    assert.equal(details.parameters.find(p=>p.key==='radiiMarginM').value,radiiMarginM)
+test('the selected six-method algorithm is shown separately from the selected formula model',()=>{
+  for(const method of Object.keys(sfCalculationMethodNames)){
+    const details=separationFactorDetails({...defaults,sfCalculationMethod:method,sfFormulaModel:'sfe'})
+    assert.ok(details.notes.some(note=>note.includes(sfCalculationMethodNames[method])))
+    assert.ok(details.notes.some(note=>note.includes('SFe')))
+    assert.equal(details.formulas.filter(item=>item.selected).length,1)
+    assert.equal(details.formulas.find(item=>item.key==='sfe').selected,true)
   }
 })
 
-test('default radius formula follows the effective model settings and named source-specific model selection',()=>{
-  const details=separationFactorDetails({...defaults,settings:{uncertainty_model:{type:'constant_covariance'}}})
-  assert.equal(details.method,'pedal_curve')
-  assert.match(details.radiusFormula,/uᵀCᵢu/)
-  assert.match(details.definition,/各井按轨迹版本/)
-  assert.ok(details.parameters.some(p=>p.symbol==='u'))
+test('formula parameters reflect the selected equation and preserve configured zeros',()=>{
+  const sfs=separationFactorDetails({...defaults,sfFormulaModel:'sfs'})
+  assert.deepEqual(separationFactorParameterKeys({...defaults,sfFormulaModel:'sfs'}),['k'])
+  assert.ok(!sfs.parameters.some(item=>['Rᵣ','Sₘ','σₚₐ'].includes(item.symbol)))
+  const sfe=separationFactorDetails({...defaults,sfFormulaModel:'sfe',referenceDiameterM:2,neighborDiameterM:4})
+  assert.equal(sfe.parameters.find(item=>item.symbol==='Rᵣ').value,1)
+  assert.equal(sfe.parameters.find(item=>item.symbol==='Rₒ').value,2)
+  assert.ok(!sfe.parameters.some(item=>item.symbol==='σₚₐ'))
+  const wpts=separationFactorDetails({...defaults,radiiMarginM:0,sigmaPaM:0})
+  assert.equal(wpts.parameters.find(item=>item.symbol==='Sₘ').value,0)
+  assert.equal(wpts.parameters.find(item=>item.symbol==='σₚₐ').value,0)
+  assert.ok(separationFactorParameterKeys(defaults).includes('sigmaPaM'))
 })
 
-test('ellipsoid method declares the actual normal-projected numerator and its optimization for both denominator choices',()=>{
-  for(const sfMethod of ['major_axis_sum','project_rss']){
-    const details=separationFactorDetails({...defaults,radiusMethod:'ellipsoid_distance',sfMethod})
-    assert.match(details.distanceFormula,/Dₙ/)
-    assert.ok(details.formulas.some(f=>f.key==='normal'))
-    assert.ok(details.formulas.some(f=>f.key==='normal-distance'))
-    for(const symbol of ['Dₙ','n','Δx'])assert.ok(details.parameters.some(p=>p.symbol===symbol))
-    const normal=details.formulas.find(f=>f.key==='normal').mathml
-    assert.equal(normal.includes('<msqrt><mrow><msup><msqrt>'),sfMethod==='project_rss')
+test('uncertainty propagation model and radius method are described as separate inputs',()=>{
+  const details=separationFactorDetails({...defaults,radiusMethod:'pedal_curve',settings:{uncertainty_model:{type:'constant_covariance'}}})
+  assert.match(details.definition,/SFwpts/)
+  assert.match(details.definition,/位置不确定半径/)
+  assert.match(details.definition,/恒定协方差模型/)
+  assert.ok(details.parameters.find(item=>item.symbol==='σ₁').meaning.includes('垂足曲线法'))
+})
+
+test('formula selection is not silently changed by propagation model or radius method',()=>{
+  for(const modelVersion of ['iscwsa_rev0','md_scalar_radius','iscwsa','wdw','constant_covariance']){
+    for(const radiusMethod of ['auto','major_axis','pedal_curve']){
+      const model={...defaults,modelVersion,radiusMethod,sfFormulaModel:'sfe'}
+      assert.equal(separationFormulaLocked(model),false)
+      assert.equal(effectiveSeparationMethod(model),'major_axis_sum')
+      assert.equal(separationFactorDetails(model).formulas.find(item=>item.key==='sfe').selected,true)
+      assert.deepEqual(separationFactorParameterKeys(model),['k','referenceDiameterM','neighborDiameterM'])
+    }
   }
 })
 
-test('ECoU documents projection, pseudoinverse and axial unboundedness instead of a generic ellipsoid formula',()=>{
-  const details=separationFactorDetails({...defaults,radiusMethod:'ecou'})
-  for(const symbol of ['tᵢ','I','Pᵢ','vᵢ','Mᵢ','Mᵢ⁺','u'])assert.ok(details.parameters.some(p=>p.symbol===symbol))
-  assert.match(details.radiusFormula,/Mᵢ⁺/)
-  assert.match(details.definition,/半径无界，SF 取 0/)
-})
-
-test('normal-plane and horizontal-plane pairing descriptions follow the actual intersection calculation',()=>{
-  assert.match(separationFactorDetails({...defaults,distanceMethod:'normal_plane'}).parameters.find(p=>p.symbol==='D_c').meaning,/法平面.*交点/)
-  assert.match(separationFactorDetails({...defaults,distanceMethod:'horizontal_plane'}).parameters.find(p=>p.symbol==='D_c').meaning,/水平面.*交点/)
-})
-
-test('rendering does not mutate numerical settings and configuration text cannot enter mathematical markup',()=>{
+test('rendering does not mutate settings and model text cannot enter mathematical markup',()=>{
   const model={...defaults,modelVersion:'<img src=x onerror=alert(1)>'},original=structuredClone(model)
   const details=separationFactorDetails(model)
   assert.deepEqual(model,original)
-  assert.ok(details.formulas.every(f=>!f.mathml.includes('<img')))
-  const rows=errorParameterRows({...defaults,radiusMethod:'major_axis',sfMethod:'project_rss',sigmaPaM:2})
-  for(const key of separationFactorParameterKeys({radiusMethod:'major_axis',sfMethod:'project_rss'}))assert.ok(rows.some(r=>r.key===key))
+  assert.ok(details.formulas.every(formula=>!formula.mathml.includes('<img')))
+  const rows=errorParameterRows({...defaults,sfFormulaModel:'sfwpts',sigmaPaM:2})
+  for(const key of separationFactorParameterKeys(defaults))assert.ok(rows.some(row=>row.key===key))
   assert.equal(errorParameterLabel('curveToleranceM'),'轨迹离散弦高误差限 ε（m）')
 })
 
-test('model-controlled formula is locked and normalizes a conflicting historical choice consistently',()=>{
-  for(const [kind,expected] of [['iscwsa_rev0','major_axis_sum'],['md_scalar_radius','major_axis_sum'],['iscwsa','directional_sum'],['wdw','directional_sum'],['constant_covariance','directional_sum']]){
-    const model={...defaults,modelVersion:kind,sfMethod:'project_rss'}
-    assert.equal(separationFormulaLocked(model),true)
-    assert.equal(effectiveSeparationMethod(model),expected)
-    assert.equal(separationFactorDetails(model).rss,false)
-    assert.ok(!separationFactorParameterKeys(model).includes('sigmaPaM'))
-    assert.equal(model.sfMethod,'project_rss')
-  }
-  assert.equal(separationFormulaLocked({...defaults,radiusMethod:'pedal_curve'}),false)
-  assert.equal(effectiveSeparationMethod({...defaults,radiusMethod:'pedal_curve',sfMethod:'project_rss'}),'project_rss')
-})
-
-test('all three SF combinations have distinct names and legacy radius display follows its selected combination',()=>{
-  assert.notEqual(separationFactorDetails({...defaults,radiusMethod:'pedal_curve',sfMethod:'major_axis_sum'}).radiusFormula,'rᵢ = √(λₘₐₓ(Cᵢ))')
-  assert.equal(new Set(Object.values(separationMethodNames)).size,3)
-  const legacyMajor=separationFactorDetails({...defaults,radiusMethod:'legacy',sfMethod:'major_axis_sum'})
-  const legacyDirectional=separationFactorDetails({...defaults,radiusMethod:'legacy',sfMethod:'directional_sum'})
-  assert.match(legacyMajor.radiusFormula,/λₘₐₓ/)
-  assert.match(legacyDirectional.radiusFormula,/uᵀCᵢu/)
-  assert.equal(effectiveSeparationMethod({...defaults,radiusMethod:'pedal_curve',sfMethod:'directional_sum'}),'directional_sum')
-})
-
-test('tool-error groups preserve every term and visibly isolate unsupported propagation categories',()=>{
+test('only authoritative ISCWSA propagation categories are grouped; absent categories stay explicit',()=>{
   const terms=['systematic','random','global','well','within_pad','future_class'].map((category,index)=>({code:`E${index}`,category}))
   const groups=groupToolErrorTerms(terms)
-  assert.deepEqual(groups.map(group=>group.key),['systematic','random','global','well','within_pad','unclassified'])
+  assert.deepEqual(groups.map(group=>group.key),['systematic','random','global','unclassified'])
   assert.deepEqual(groups.flatMap(group=>group.terms.map(term=>term.code)),terms.map(term=>term.code))
-  assert.equal(groups.at(-1).label,'未分类传播')
+  assert.equal(groups.at(-1).label,'未提供传播类别')
+})
+
+test('tool-error rows fill missing bilingual names and normalize source classification aliases',()=>{
+  const groups=groupToolErrorTerms([
+    {code:'DECR',propagation:'Random Error'},
+    {code:'DRFR',category:'RANDOM'},
+    {code:'DSTG',propagation:'Global Error'},
+    {code:'MBXY-TI1S',propagation:'Systematic Error'}
+  ])
+  assert.deepEqual(groups.map(group=>group.key),['systematic','random','global'])
+  const rows=groups.flatMap(group=>group.terms)
+  assert.ok(rows.every(row=>row.name_zh.trim()&&row.name_en.trim()))
+  assert.match(rows.find(row=>row.code==='DECR').name_zh,/磁偏角误差/)
+  assert.match(rows.find(row=>row.code==='DECR').name_en,/Magnetic-declination error/)
+  assert.match(rows.find(row=>row.code==='DSTG').name_zh,/钻杆测深拉伸误差/)
+})
+
+test('ISCWSA names can fall back from codes, but propagation classes are never guessed from codes',()=>{
+  const groups=groupToolErrorTerms(['DECR','DRFR','DSFS','DSTG','MBXY-TI1S','MBZ','MSXY-TI1S'].map(code=>({code})))
+  const byCode=Object.fromEntries(groups.flatMap(group=>group.terms.map(term=>[term.code,{...term,group:group.key}])))
+  assert.deepEqual(Object.keys(byCode),['DECR','DRFR','DSFS','DSTG','MBXY-TI1S','MBZ','MSXY-TI1S'])
+  assert.ok(Object.values(byCode).every(term=>term.group==='unclassified'))
+  assert.ok(Object.values(byCode).every(term=>term.name_zh&&term.name_en))
 })

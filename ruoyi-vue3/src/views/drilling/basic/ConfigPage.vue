@@ -8,17 +8,18 @@
             <details open class="parameter-group"><summary>模型与扫描设置</summary><div class="config-section"><div class="field-grid model-selection-grid">
               <el-form-item label="不确定性模型类别"><el-select v-model="modelClass"><el-option label="标准" value="standard"/><el-option label="简化" value="simplified"/></el-select></el-form-item>
               <el-form-item label="不确定性模型"><el-select :model-value="configForm.algorithmDefaults.errorModel.modelVersion" @change="changeModel"><el-option v-for="m in categoryModels" :key="m.name" :label="errorModelName(m.name)" :value="m.name"/></el-select></el-form-item>
-              <el-form-item label="不确定模型计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.radiusMethod"><el-option v-for="(label,key) in radiusMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
+              <el-form-item label="位置不确定半径计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.radiusMethod"><el-option v-for="(label,key) in radiusMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
               <el-form-item label="井筒中心距计算"><el-select v-model="configForm.algorithmDefaults.errorModel.distanceMethod"><el-option v-for="(label,key) in distanceMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
               <el-form-item label="扫描步长"><QuantityInput quantity="scanStep" canonical-unit="m" v-model="configForm.algorithmDefaults.scanStep" :min="0.1" :step="0.5"/></el-form-item>
               <el-form-item label="误差椭球颜色"><div class="ellipsoid-color"><input type="color" aria-label="选择误差椭球颜色" :value="ellipsoidColor" @input="configForm.algorithmDefaults.errorModel.ellipsoidColor=$event.target.value"/><el-input v-model="configForm.algorithmDefaults.errorModel.ellipsoidColor" aria-label="误差椭球颜色值" placeholder="#dc2626" maxlength="7"/></div></el-form-item>
             </div></div></details>
             <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings"/></details>
-            <details :open="route.query.tab==='separationFactor'" class="parameter-group" id="separationFactor"><summary>分离系数计算公式</summary><div class="config-section"><div class="field-grid">
-              <el-form-item class="formula-field" label="分离系数组合方法"><el-select v-model="sfMethodSelection" :disabled="sfFormulaLocked" class="mb12"><el-option v-for="option in sfMethodOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select><p v-if="sfFormulaLocked" class="parameter-help">由“按各井误差模型确定”自动设置；如需自定义，先在模型与扫描设置中选择具体计算方法。</p></el-form-item>
+            <details :open="route.query.tab==='separationFactor'" class="parameter-group" id="separationFactor"><summary>分离系数计算</summary><div class="config-section"><div class="field-grid">
+              <el-form-item class="formula-field" label="分离系数计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.sfCalculationMethod"><el-option v-for="(label,key) in sfCalculationMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
+              <el-form-item class="formula-field" label="分离系数公式模型"><el-select v-model="configForm.algorithmDefaults.errorModel.sfFormulaModel" class="mb12"><el-option v-for="option in sfFormulaOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('k')" :label="errorParameterLabel('k')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.k" :min="0.01" :step="0.1"/></el-form-item>
-              <el-form-item :label="errorParameterLabel('referenceDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="referenceDiameterM" v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
-              <el-form-item :label="errorParameterLabel('neighborDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="neighborDiameterM" v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('referenceDiameterM')" :label="errorParameterLabel('referenceDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="referenceDiameterM" v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('neighborDiameterM')" :label="errorParameterLabel('neighborDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="neighborDiameterM" v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('radiiMarginM')" :label="errorParameterLabel('radiiMarginM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="radiiMarginM" v-model="configForm.algorithmDefaults.errorModel.radiiMarginM" :min="0" :step="0.1"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('sigmaPaM')" :label="errorParameterLabel('sigmaPaM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="sigmaPaM" v-model="configForm.algorithmDefaults.errorModel.sigmaPaM" :min="0" :step="0.01"/></el-form-item>
             </div><SeparationFactorFormula :model="configForm.algorithmDefaults.errorModel"/></div></details>
@@ -64,7 +65,7 @@
 </template>
 
 <script setup>
-import {modelCategory,radiusMethodNames,distanceMethodNames,separationMethodNames,separationFormulaLocked,effectiveSeparationMethod,recommendedSeparationMethod} from '@/utils/engineeringErrorModels'
+import {modelCategory,radiusMethodNames,distanceMethodNames,separationFormulaNames,sfCalculationMethodNames,separationFactorParameterKeys,effectiveSeparationMethod} from '@/utils/engineeringErrorModels'
 
 import { engineeringConfigPatch, otherEngineeringDrafts } from '@/utils/engineeringConfigPatch'
 import RuntimeConfiguration from './RuntimeConfiguration.vue'
@@ -87,7 +88,7 @@ import AutomationTriggerSettings from './AutomationTriggerSettings.vue'
 import CustomTrainingSource from '../tasks/prediction/CustomTrainingSource.vue'
 import GeomagneticSettings from '../layout/GeomagneticSettings.vue'
 import QuantityUnitSettings from '../layout/QuantityUnitSettings.vue'
-import {errorModelName,errorParameterLabel,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
+import {errorModelName,errorParameterLabel} from '@/utils/engineeringErrorModels'
 import { useDrillingContext } from '../composables/useDrillingContext'
 let savedDefaults={}
 const catalog=ref({models:[],algorithms:['SLSQP'],sf_methods:[]})
@@ -95,9 +96,7 @@ const route=useRoute()
 const scalarModel=computed(()=>configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type==='md_scalar_radius')
 const settingsJson=ref('')
 const sfParameterKeys=computed(()=>separationFactorParameterKeys(configForm.algorithmDefaults.errorModel))
-const sfFormulaLocked=computed(()=>separationFormulaLocked(configForm.algorithmDefaults.errorModel))
-const sfMethodSelection=computed({get:()=>effectiveSeparationMethod(configForm.algorithmDefaults.errorModel),set:value=>{if(!sfFormulaLocked.value)configForm.algorithmDefaults.errorModel.sfMethod=value}})
-const sfMethodOptions=computed(()=>['major_axis_sum','directional_sum','project_rss'].map(method=>({value:method,label:separationMethodNames[method]})))
+const sfFormulaOptions=Object.entries(separationFormulaNames).map(([value,label])=>({value,label}))
 function syncSettingsJson(){settingsJson.value=JSON.stringify(configForm.algorithmDefaults.errorModel.settings,null,2)}
 function applySettingsJson(value){try{const s=JSON.parse(value);if(!catalog.value.models.some(m=>m.name===s.uncertainty_model?.type))throw Error('请选择支持的轨道不确定性模型');configForm.algorithmDefaults.errorModel.settings=s;configForm.algorithmDefaults.errorModel.modelVersion=s.uncertainty_model.type;syncSettingsJson()}catch(e){ElMessage.error('模型配置无效：'+e.message)}}
 const modelClass=computed({get:()=>modelCategory(configForm.algorithmDefaults.errorModel.modelVersion),set:category=>{const first=catalog.value.models.find(m=>modelCategory(m.name)===category);if(first)changeModel(first.name)}})
@@ -106,12 +105,8 @@ function changeModel(name){const model=catalog.value.models.find(m=>m.name===nam
 const { wellGroups,wellGroupId, currentConfig, configForm:sharedConfigForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext();
 const configForm=reactive(JSON.parse(JSON.stringify(sharedConfigForm)))
 const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['4','visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
-watch(()=>[configForm.algorithmDefaults.errorModel.radiusMethod,configForm.algorithmDefaults.errorModel.modelVersion,configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type,configForm.algorithmDefaults.errorModel.sfMethod],(value,previous)=>{
-  const model=configForm.algorithmDefaults.errorModel
-  if(separationFormulaLocked(model)){
-    const method=effectiveSeparationMethod(model)
-    if(model.sfMethod!==method)model.sfMethod=method
-  }else if(previous&&value[0]!==previous[0])model.sfMethod=recommendedSeparationMethod(model)
+watch(()=>configForm.algorithmDefaults.errorModel.sfFormulaModel,value=>{
+  if(!value)configForm.algorithmDefaults.errorModel.sfFormulaModel='sfwpts'
 },{immediate:true,flush:'sync'})
 const ellipsoidColor=computed(()=>/^#[0-9a-f]{6}$/i.test(configForm.algorithmDefaults.errorModel.ellipsoidColor||'')?configForm.algorithmDefaults.errorModel.ellipsoidColor:'#dc2626')
 const trainingTemplates=computed(()=>templates.value.filter(t=>{try{return (typeof t.hyperparam_schema_json==='string'?JSON.parse(t.hyperparam_schema_json||'{}'):t.hyperparam_schema_json||{}).capability!=='INFERENCE'}catch{return true}}))

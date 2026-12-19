@@ -29,6 +29,8 @@ class ErrorModelConfig:
     model_version:str='iscwsa_rev0'
     k:float=1.0
     sf_method:str='major_axis_sum'
+    sf_calculation_method:str='traditional'
+    sf_formula_model:str='sfwpts'
     settings:dict=field(default_factory=dict)
     radii_margin_m:float=0.0
     sigma_pa_m:float=0.0
@@ -61,7 +63,10 @@ class ErrorModelConfig:
         return model
     def resolved(self):
         # Configuration is explicit; no legacy diagonal/envelope formula is used.
-        if self.sf_method not in ('major_axis_sum','directional_sum','project_rss'):raise ValueError('未知分离系数计算方法')
+        if self.sf_method not in ('major_axis_sum','directional_sum','project_rss'):raise ValueError('未知位置不确定半径组合方法')
+        from .collision_policy import SF_CALCULATION_METHODS
+        if self.sf_calculation_method not in SF_CALCULATION_METHODS:raise ValueError('未知分离系数计算方法')
+        if self.sf_formula_model not in ('sfs','sfe','sfwpts'):raise ValueError('未知分离系数公式模型')
         if not math.isfinite(self.k) or self.k<=0:raise ValueError('K必须大于0')
         if not math.isfinite(self.curve_tolerance_m) or self.curve_tolerance_m<=0:raise ValueError('曲线容差必须大于0')
         if any(not math.isfinite(v) or v<0 for v in (self.radii_margin_m,self.sigma_pa_m)):raise ValueError('误差边界余量和PA误差必须为非负有限数')
@@ -247,25 +252,27 @@ def _normal_projection(delta, direction):
     return float(np.linalg.norm(normal))
 
 def _pair_error_boundary(reference,neighbor,reference_uncertainty,neighbor_uncertainty,model,reference_index=None,neighbor_index=None):
-    """Return the same uncertainty denominator used by the native SF kernel."""
+    """Return the denominator for the selected published SF equation."""
+    from .collision_policy import covariance_radius,recommended_radius
     delta=np.asarray(neighbor,dtype=float)-np.asarray(reference,dtype=float)
-    distance=float(np.linalg.norm(delta))
-    direction=delta/distance if distance>1e-14 else np.zeros(3,dtype=float)
+    distance=float(np.linalg.norm(delta));direction=delta/distance if distance>1e-14 else np.zeros(3)
     ca,cb=reference_uncertainty.get('covariance_nev_m2'),neighbor_uncertainty.get('covariance_nev_m2')
-    if ca is None or cb is None:
+    if ca is None:
         ra=float(np.asarray(reference_uncertainty['radius_m'])[reference_index if reference_index is not None else ...])
+    else:
+        c=np.asarray(ca,dtype=float);c=c[reference_index] if c.ndim==3 else c
+        method=model.radius_method
+        if method in ('auto','legacy'):method=recommended_radius(reference_uncertainty.get('model',model.model_version))
+        ra=covariance_radius(c,direction,method,np.array([0.,0.,1.]))
+    if cb is None:
         rb=float(np.asarray(neighbor_uncertainty['radius_m'])[neighbor_index if neighbor_index is not None else ...])
-        if model.sf_method=='project_rss':
-            return float(model.k*math.sqrt(ra*ra+rb*rb+model.sigma_pa_m**2))
-        return float(model.k*(ra+rb))
-    c=np.asarray(ca,dtype=float);d=np.asarray(cb,dtype=float)
-    if c.ndim==3:c=c[reference_index]
-    if d.ndim==3:d=d[neighbor_index]
-    if model.sf_method=='major_axis_sum':
-        return float(model.k*(math.sqrt(max(float(np.linalg.eigvalsh(c)[-1]),0.0))+math.sqrt(max(float(np.linalg.eigvalsh(d)[-1]),0.0))))
-    va=max(float(direction@c@direction),0.0);vb=max(float(direction@d@direction),0.0)
-    if model.sf_method=='directional_sum':return float(model.k*(math.sqrt(va)+math.sqrt(vb)))
-    return float(model.k*math.sqrt(max(va+vb,0.0)+model.sigma_pa_m**2))
+    else:
+        c=np.asarray(cb,dtype=float);c=c[neighbor_index] if c.ndim==3 else c
+        method=model.radius_method
+        if method in ('auto','legacy'):method=recommended_radius(neighbor_uncertainty.get('model',model.model_version))
+        rb=covariance_radius(c,direction,method,np.array([0.,0.,1.]))
+    sigma_d=ra+rb if model.sf_formula_model=='sfs' else math.hypot(ra,rb) if model.sf_formula_model=='sfe' else math.sqrt(ra*ra+rb*rb+model.sigma_pa_m**2)
+    return float(model.k*sigma_d)
 
 def _block_key(md,p,inc,azi,u,neighbor_digest,model,thresholds):
     digest=hashlib.sha256();digest.update(b'wellpath-engine-1.0.0\0distance-radius-policy-9\0')
@@ -339,7 +346,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
     method2=recommended_radius(nu['model']) if model.radius_method=='auto' else model.radius_method
     # New policies bind D to the selected geometric relation. The legacy
     # kernel minimizes SF over point pairs, which is a different pairing.
-    native_equivalent=method1==method2=='legacy'
+    native_equivalent=False
     if model.sf_method=='project_rss' and method1=='major_axis':native_equivalent=False
     if not native_equivalent or model.distance_method!='closest' or model.reference_diameter_m or model.neighbor_diameter_m or model.radii_margin_m:
         from .collision_policy import scan_policy

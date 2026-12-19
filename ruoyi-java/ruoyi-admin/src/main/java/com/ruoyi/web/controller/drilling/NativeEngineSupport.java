@@ -442,6 +442,8 @@ public class NativeEngineSupport {
           {"modelVersion", "model_version"},
           {"k", "k"},
           {"sfMethod", "sf_method"},
+          {"sfCalculationMethod", "sf_calculation_method"},
+          {"sfFormulaModel", "sf_formula_model"},
           {"distanceMethod", "distance_method"},
           {"radiusMethod", "radius_method"},
           {"referenceDiameterM", "reference_diameter_m"},

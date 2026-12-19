@@ -11,6 +11,7 @@ from app.shared.trajectory.uncertainty_policy import RECOMMENDED_RADIUS, recomme
 
 DISTANCE_METHODS = ('all', 'closest', 'normal_plane', 'horizontal_plane')
 RADIUS_METHODS = ('legacy', 'auto', 'pedal_curve', 'ellipsoid_distance', 'ecou', 'major_axis')
+SF_CALCULATION_METHODS = ('traditional', 'center_vector', 'pedal_curve', 'oriented', 'ellipsoid_scaling', 'ellipsoid_distance')
 # Application defaults, shown explicitly in the UI; these are not claims that
 # an instrument standard prescribes one unique collision-clearance algorithm.
 def covariance_radius(cov, direction, method, tangent):
@@ -38,8 +39,82 @@ def covariance_radius(cov, direction, method, tangent):
         if np.any(np.abs(components[~positive])>1e-8):return 0.
         inverse=float(np.sum(components[positive]**2/values[positive]))
         return 1./(math.sqrt(inverse)*norm) if inverse>0 else 0.
+    if method == 'center_vector':
+        # Ray/ellipsoid intersection radius in the center-to-center direction.
+        values,vectors=np.linalg.eigh(cov)
+        tolerance=max(float(np.max(np.abs(values))),1.)*1e-12
+        positive=values>tolerance
+        components=vectors.T@direction
+        if np.any(np.abs(components[~positive])>1e-8):return 0.
+        inverse=float(np.sum(components[positive]**2/values[positive]))
+        return 1./math.sqrt(inverse) if inverse>0 else 0.
     # Pedal/support radius: foot of the covariance ellipsoid's tangent plane.
     return math.sqrt(max(0., float(direction @ cov @ direction)))
+
+
+def ellipsoid_scaling_metrics(delta, ca, cb, *, formula_model, k, wall_radius=0., safety_margin=0., sigma_pa=0.):
+    """Maximise the selected SF ratio over a common ellipsoid direction.
+
+    The returned numerator, uncertainty boundary, and SF use the same equation.
+    EEM applies its published floor of one when the uncertainty envelopes overlap.
+    """
+    delta=np.asarray(delta,dtype=float)
+    wall=float(wall_radius)
+    margin=float(safety_margin)
+    pa=max(float(sigma_pa),0.)
+    def values(normal):
+        a=math.sqrt(max(0.,float(normal@ca@normal)))
+        b=math.sqrt(max(0.,float(normal@cb@normal)))
+        if formula_model=='sfs':
+            numerator=float(normal@delta)
+            sigma_d=a+b
+        elif formula_model=='sfe':
+            numerator=float(normal@delta)-wall
+            sigma_d=math.hypot(a,b)
+        elif formula_model=='sfwpts':
+            numerator=float(normal@delta)-wall-margin
+            sigma_d=math.sqrt(a*a+b*b+pa*pa)
+        else:
+            raise ValueError('未知分离系数公式模型')
+        boundary=float(k)*sigma_d
+        ratio=numerator/boundary if boundary>1e-15 else (math.inf if numerator>0 else 0.)
+        return ratio,numerator,boundary
+    distance=float(np.linalg.norm(delta))
+    seeds=[delta/distance,*np.eye(3),*-np.eye(3)] if distance>1e-15 else list(np.eye(3))
+    candidates=[]
+    for seed in seeds:
+        result=minimize(lambda n:-values(n)[0],seed,method='SLSQP',
+                        constraints={'type':'eq','fun':lambda n:float(n@n)-1.},
+                        options={'ftol':1e-11,'maxiter':200})
+        if result.success and np.isfinite(result.x).all():
+            normal=result.x/np.linalg.norm(result.x)
+            candidates.append((*values(normal),normal))
+    if not candidates:raise ValueError('椭球分离系数计算未收敛')
+    sf,numerator,boundary,normal=max(candidates,key=lambda item:item[0])
+    return float(sf),normal,float(numerator),float(boundary)
+
+
+def separation_factor_value(distance_m, sigma_reference_m, sigma_neighbor_m, *,
+                            formula_model, k, reference_diameter_m=0.,
+                            neighbor_diameter_m=0., safety_margin_m=0., sigma_pa_m=0.):
+    """Evaluate one of the three published SF equations (Madeira & Sui, 2021).
+
+    The two position-uncertainty radii are one-sigma directional values.
+    Borehole radii and the project-ahead allowance are kept as separate terms.
+    """
+    d=float(distance_m);a=max(float(sigma_reference_m),0.);b=max(float(sigma_neighbor_m),0.)
+    wall=(float(reference_diameter_m)+float(neighbor_diameter_m))/2.
+    if formula_model=='sfs':
+        numerator=d; sigma_d=a+b
+    elif formula_model=='sfe':
+        numerator=d-wall; sigma_d=math.hypot(a,b)
+    elif formula_model=='sfwpts':
+        numerator=d-wall-float(safety_margin_m); sigma_d=math.sqrt(a*a+b*b+float(sigma_pa_m)**2)
+    else:
+        raise ValueError('未知分离系数公式模型')
+    denominator=float(k)*sigma_d
+    sf=numerator/denominator if denominator>0 else (math.inf if numerator>0 else 0.)
+    return float(sf),float(numerator),float(denominator)
 
 
 def ellipsoid_normal(delta, ca, cb, k, *, rms=False, sigma_pa=0.):
@@ -92,8 +167,9 @@ def _major_axis_result(md,points,inc,azi,u,nmd,nu,chosen,fraction,q,centers,mode
         covariance=(1-fraction[:,None,None])*cb[chosen]+fraction[:,None,None]*cb[chosen+1]
         rb=np.sqrt(np.maximum(np.linalg.eigvalsh(covariance)[:,-1],0))
     wall=(model.reference_diameter_m+model.neighbor_diameter_m)/2
-    clearance=np.maximum(0,centers-wall-model.radii_margin_m)
-    boundary=model.k*(np.sqrt(ra*ra+rb*rb+model.sigma_pa_m**2) if model.sf_method=='project_rss' else ra+rb)
+    clearance=(centers if model.sf_formula_model=='sfs' else centers-wall if model.sf_formula_model=='sfe' else centers-wall-model.radii_margin_m)
+    sigma_d=(ra+rb) if model.sf_formula_model=='sfs' else np.hypot(ra,rb) if model.sf_formula_model=='sfe' else np.sqrt(ra*ra+rb*rb+model.sigma_pa_m**2)
+    boundary=model.k*sigma_d
     sf=np.divide(clearance,boundary,out=np.where(clearance>0,np.inf,0.),where=boundary>0)
     if metrics_only:
         return {'md': np.asarray(md), 'sf': sf}
@@ -101,12 +177,13 @@ def _major_axis_result(md,points,inc,azi,u,nmd,nu,chosen,fraction,q,centers,mode
     tangent=np.column_stack((np.sin(inc)*np.cos(azi),np.sin(inc)*np.sin(azi),np.cos(inc)))
     delta=q-points;normal=np.linalg.norm(delta-np.einsum('ij,ij->i',delta,tangent)[:,None]*tangent,axis=1)
     horizontal=np.linalg.norm(delta[:,:2],axis=1)
-    physical=np.maximum(0,centers-wall);net=clearance-boundary
+    physical=centers-wall;net=clearance-boundary
     return [{'md':float(md[i]),'neighbor_md':float(neighbor_md[i]),'reference_point':points[i].tolist(),'neighbor_point':q[i].tolist(),
              'center_distance':float(centers[i]),'horizontal_distance':float(horizontal[i]),'normal_distance':float(normal[i]),
              'distance_d':float(clearance[i]),'physical_clearance':float(physical[i]),
              'reference_radius':float(ra[i]),'neighbor_radius':float(rb[i]),'reference_radius_method':'major_axis','neighbor_radius_method':'major_axis',
-             'distance_method':model.distance_method,'error_envelope_radius':float(boundary[i]),'net_distance':float(net[i]),'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
+             'distance_method':model.distance_method,'sf_calculation_method':model.sf_calculation_method,
+             'error_envelope_radius':float(boundary[i]),'net_distance':float(net[i]),'sf_formula_model':model.sf_formula_model,'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
 
 
 def _plane_blocks(start,segment):
@@ -261,11 +338,16 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
     method1 = recommended_radius(u['model']) if model.radius_method == 'auto' else model.radius_method
     method2 = recommended_radius(nu['model']) if model.radius_method == 'auto' else model.radius_method
     if method1 == 'legacy':
-        method1 = method2 = 'major_axis' if model.sf_method == 'major_axis_sum' else 'pedal_curve'
-    if model.distance_method=='closest' and method1==method2=='major_axis':
+        method1 = recommended_radius(u['model'])
+    if method2 == 'legacy':
+        method2 = recommended_radius(nu['model'])
+    algorithm=model.sf_calculation_method
+    if algorithm=='center_vector':method1=method2='center_vector'
+    elif algorithm=='pedal_curve':method1=method2='pedal_curve'
+    if model.distance_method=='closest' and method1==method2=='major_axis' and algorithm=='traditional':
         fast=_closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model,metrics_only=metrics_only)
         if fast is not None:return fast
-    if model.distance_method in ('normal_plane','horizontal_plane') and method1==method2=='major_axis':
+    if model.distance_method in ('normal_plane','horizontal_plane') and method1==method2=='major_axis' and algorithm=='traditional':
         return _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,blocks=getattr(neighbor_geometry,'plane_blocks',None),metrics_only=metrics_only)
     wall_margin = (model.reference_diameter_m + model.neighbor_diameter_m) / 2.
     for i, p in enumerate(points):
@@ -296,26 +378,38 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
         ca = np.eye(3)*float(u['radius_m'][i])**2 if cov1 is None else np.asarray(cov1[i])
         neighbor_radius=float(np.interp(nmd[j]+t*(nmd[j+1]-nmd[j]),nmd,nu['radius_m']))
         cb = np.eye(3)*neighbor_radius**2 if cov2 is None else (1-t)*cov2[j]+t*cov2[j+1]
-        ellipsoid = 'ellipsoid_distance' in (method1, method2)
-        if ellipsoid and ca is not None and cb is not None:
-            axis = ellipsoid_normal(delta,ca,cb,model.k,rms=model.sf_method=='project_rss',sigma_pa=model.sigma_pa_m)
+        ellipsoid = algorithm in ('ellipsoid_scaling','ellipsoid_distance')
         ra = float(u['radius_m'][i]) if ca is None else covariance_radius(ca, axis, method1, direction)
         rb = float(np.interp(nmd[j]+t*(nmd[j+1]-nmd[j]), nmd, nu['radius_m'])) if cb is None else covariance_radius(cb, axis, method2, segment[j])
         metric = float(axis @ delta) if ellipsoid else center
-        clearance = max(0., metric-wall_margin-model.radii_margin_m)
-        boundary = model.k * (math.sqrt(ra*ra+rb*rb+model.sigma_pa_m**2) if model.sf_method=='project_rss' else ra+rb)
-        sf = clearance/boundary if boundary>0 else (math.inf if clearance>0 else 0.)
+        if algorithm=='oriented':
+            combined=ca+cb
+            oriented_sigma=covariance_radius(combined,delta/max(center,1e-15),'center_vector',direction)
+            ra,rb=oriented_sigma,0.
+        if algorithm in ('ellipsoid_scaling','ellipsoid_distance'):
+            scale_normal=np.array([1.,0.,0.])
+            scale,scale_normal,scale_clearance,boundary=ellipsoid_scaling_metrics(
+                delta,ca,cb,formula_model=model.sf_formula_model,k=model.k,
+                wall_radius=wall_margin,safety_margin=model.radii_margin_m,
+                sigma_pa=model.sigma_pa_m)
+            sf=1. if algorithm=='ellipsoid_distance' and scale<1. else scale
+            axis=scale_normal;clearance=scale_clearance
+        else:
+            sf,clearance,boundary=separation_factor_value(metric,ra,rb,formula_model=model.sf_formula_model,k=model.k,reference_diameter_m=model.reference_diameter_m,neighbor_diameter_m=model.neighbor_diameter_m,safety_margin_m=model.radii_margin_m,sigma_pa_m=model.sigma_pa_m)
+        if metrics_only:
+            rows.append({'md':float(md[i]),'sf':float(sf)})
+            continue
         rows.append({'md':float(md[i]),'neighbor_md':float(nmd[j]+t*(nmd[j+1]-nmd[j])),
                      'reference_point':p.tolist(),'neighbor_point':q.tolist(),'center_distance':center,
                      'horizontal_distance':float(np.linalg.norm(delta[:2])),
                      'normal_distance':float(np.linalg.norm(delta-np.dot(delta,direction)*direction)),
-                     'distance_d':clearance,'physical_clearance':max(0.,center-wall_margin),
+                     'distance_d':clearance,'physical_clearance':center-wall_margin,
                      'reference_radius':ra,'neighbor_radius':rb,'reference_radius_method':method1,
                      'neighbor_radius_method':method2,'distance_method':model.distance_method,
-                     'error_envelope_radius':boundary,'net_distance':clearance-boundary,'sf':sf,'operating_sf':sf})
+                     'sf_calculation_method':algorithm,'error_envelope_radius':boundary,'net_distance':clearance-boundary,'sf_formula_model':model.sf_formula_model,'sf':sf,'operating_sf':sf})
     if not rows:
         raise ValueError('所选距离关系在两条轨迹范围内没有有效交点，请检查井段或距离关系')
-    return rows
+    return {'md':np.asarray([row['md'] for row in rows]),'sf':np.asarray([row['sf'] for row in rows])} if metrics_only else rows
 
 
 def planned_interval(network, start_md):

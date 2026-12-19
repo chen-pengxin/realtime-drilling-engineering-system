@@ -11,7 +11,11 @@ def recommended_radius(kind):
 
 
 def effective_sf_method(sf_method, radius_method, model_version, settings=None):
-    if radius_method != 'auto':
-        return sf_method
-    kind = ((settings or {}).get('uncertainty_model') or {}).get('type') or model_version
-    return 'major_axis_sum' if recommended_radius(kind) == 'major_axis' else 'directional_sum'
+    """Keep the SF combination rule independent from uncertainty propagation.
+
+    ``radius_method`` and the trajectory error model determine how each well's
+    position uncertainty is represented. They must not silently replace the
+    explicitly selected SF combination. The unused arguments are retained for
+    compatibility with older call sites and stored configurations.
+    """
+    return sf_method or 'major_axis_sum'

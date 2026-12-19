@@ -102,6 +102,8 @@ class ErrorModelInput(BaseModel):
     model_version: str = "iscwsa_rev0"
     k: float = Field(default=1.0, gt=0)
     sf_method: str = Field(default="major_axis_sum", pattern="^(major_axis_sum|directional_sum|project_rss)$")
+    sf_calculation_method: str = Field(default="traditional", pattern="^(traditional|center_vector|pedal_curve|oriented|ellipsoid_scaling|ellipsoid_distance)$")
+    sf_formula_model: str = Field(default="sfwpts", pattern="^(sfs|sfe|sfwpts)$")
     settings: dict = Field(default_factory=dict)
     radii_margin_m: float = Field(default=0, ge=0)
     sigma_pa_m: float = Field(default=0, ge=0)
@@ -112,7 +114,7 @@ class ErrorModelInput(BaseModel):
     neighbor_diameter_m: float = Field(default=0, ge=0)
 
     @model_validator(mode="after")
-    def model_controlled_separation_formula(self):
+    def preserve_selected_separation_formula(self):
         from app.shared.trajectory.uncertainty_policy import effective_sf_method
         self.sf_method = effective_sf_method(self.sf_method,self.radius_method,self.model_version,self.settings)
         return self

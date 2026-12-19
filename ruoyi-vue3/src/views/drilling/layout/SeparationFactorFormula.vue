@@ -1,7 +1,7 @@
 <template>
   <section class="sf-formula" :class="{'sf-formula--compact':compact}" aria-label="分离系数公式与参数说明">
-    <div v-for="item in details.formulas" :key="item.key" class="sf-equation">
-      <span class="sf-equation__label">{{item.label}}</span>
+    <div v-for="item in details.formulas" :key="item.key" class="sf-equation" :class="{'sf-equation--selected':item.selected}">
+      <span class="sf-equation__label">{{item.label}}<b v-if="item.selected">当前公式</b></span>
       <div class="sf-equation__math" role="img" :aria-label="item.text" v-html="item.mathml" />
     </div>
     <details class="sf-symbols" :open="!compact">
@@ -37,7 +37,7 @@ const details=computed(()=>{
 </script>
 <style scoped>
 .sf-formula{box-sizing:border-box;width:100%;min-width:0;padding:12px 14px;border:1px solid var(--el-border-color-light);background:var(--el-fill-color-lighter);color:var(--el-text-color-primary)}
-.sf-equation{display:flex;align-items:center;gap:16px;min-width:0;padding:6px 0}.sf-equation__label{flex:0 0 128px;font-size:13px;color:var(--el-text-color-regular)}
+.sf-equation{display:flex;align-items:center;gap:16px;min-width:0;padding:6px 8px}.sf-equation--selected{background:var(--el-color-primary-light-9)}.sf-equation__label{flex:0 0 145px;font-size:13px;color:var(--el-text-color-regular)}.sf-equation__label b{display:block;margin-top:3px;color:var(--el-color-primary);font-size:11px;font-weight:600}
 .sf-equation__math{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding:6px 2px;font-size:19px;line-height:1.5}.sf-equation__math :deep(math){width:max-content;min-width:0;margin:0;font-family:'Cambria Math','STIX Two Math','Times New Roman',serif}
 .sf-symbols{margin-top:8px;padding-top:10px;border-top:1px solid var(--el-border-color-light)}.sf-symbols>summary{cursor:pointer;font-size:13px;font-weight:600;line-height:1.6}
 .sf-symbols__scroll{overflow:auto;max-height:520px;margin-top:10px}.sf-symbols table{width:100%;min-width:660px;border-collapse:collapse;background:var(--el-bg-color);font-size:12px;line-height:1.6;text-align:left}
