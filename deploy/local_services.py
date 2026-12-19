@@ -155,7 +155,7 @@ def main():
     if args.action=='stop':return
     if any(same_process(v) for v in records().values()):
         raise SystemExit('This checkout already has managed services. Use status or restart.')
-    ports={'algorithm':int(os.getenv('ALGORITHM_PORT','8000')),'next-control':int(os.getenv('NEXT_CONTROL_PORT','8022')),'java':int(os.getenv('JAVA_PORT','8080')),'frontend':int(os.getenv('FRONTEND_PORT','5173'))}
+    ports={'algorithm':int(os.getenv('ALGORITHM_PORT','8000')),'java':int(os.getenv('JAVA_PORT','8080')),'frontend':int(os.getenv('FRONTEND_PORT','5173'))}
     if args.split:
         ports.update({role:int(os.getenv(role.upper()+'_PORT',str(port))) for role,port in ROLE_PORTS.items() if role!='collision'})
     for name,port in ports.items():
@@ -191,7 +191,7 @@ def main():
             fd=os.open(secret,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
             with os.fdopen(fd,'w') as stream:stream.write(secrets.token_urlsafe(32))
         token=secret.read_text().strip()
-    env.update(SPRING_DATASOURCE_DRUID_MASTER_PASSWORD=password,SPRING_DATASOURCE_DRUID_MASTER_USERNAME=env.get('MYSQL_USER','root'),SPRING_DATASOURCE_DRUID_MASTER_URL=f'jdbc:mysql://{mysql_host}:{mysql_port}/{database}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8',DRILLING_ALGORITHM_URL=f'http://127.0.0.1:{ports["algorithm"]}',RUOYI_PROFILE=str(profile),TRAIN_DATA_ROOT=str(profile),TRAIN_TEMPLATE_ROOT=str(profile),VITE_APP_PROXY_TARGET=f'http://127.0.0.1:{ports["java"]}',VITE_NEXT_CONTROL_API_URL='',VITE_NEXT_CONTROL_PROXY_TARGET=f'http://127.0.0.1:{ports["next-control"]}')
+    env.update(SPRING_DATASOURCE_DRUID_MASTER_PASSWORD=password,SPRING_DATASOURCE_DRUID_MASTER_USERNAME=env.get('MYSQL_USER','root'),SPRING_DATASOURCE_DRUID_MASTER_URL=f'jdbc:mysql://{mysql_host}:{mysql_port}/{database}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8',DRILLING_ALGORITHM_URL=f'http://127.0.0.1:{ports["algorithm"]}',RUOYI_PROFILE=str(profile),TRAIN_DATA_ROOT=str(profile),TRAIN_TEMPLATE_ROOT=str(profile),VITE_APP_PROXY_TARGET=f'http://127.0.0.1:{ports["java"]}')
     env.setdefault('DRILLING_COLLISION_URL',f'http://127.0.0.1:{ports["algorithm"]}')
     if args.split:
         for role in ROLE_PORTS:
@@ -208,10 +208,8 @@ def main():
     env['DRILLING_SERVICE_TOKEN']=service_token
     env.update(DRILLING_CALLBACK_TOKEN=token,TASK_CALLBACK_TOKEN=token,TASK_CALLBACK_URL=f'http://127.0.0.1:{ports["java"]}/api/train/task/callback',TRAINING_STATE_FILE=str(RUNTIME/'training-tasks.json'),MODEL_ROOT=str(RUNTIME/'models'),VITE_OPEN_BROWSER='false')
     jar=stage_java_jar(jar)
-    control_command=('next-control',[str(python),'-m','uvicorn','next_control.app:app','--host','127.0.0.1','--port',str(ports['next-control'])],algorithm,'uvicorn next_control.app:app',env)
     calculations=role_commands(env,{role:ports['algorithm' if role=='collision' else role] for role in ROLE_PORTS}) if args.split else [
         ('algorithm',[str(python),'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(ports['algorithm'])],algorithm,'uvicorn app.main:app',env)]
-    calculations.append(control_command)
     commands=calculations+[('java',['java','-jar',str(jar),'--server.port='+str(ports['java'])],ROOT/'ruoyi-java',str(jar),env),('frontend',['npm','run','dev','--','--host','127.0.0.1','--port',str(ports['frontend']),'--strictPort'],ROOT/'ruoyi-vue3','vite',env)]
     state={}
     try:
