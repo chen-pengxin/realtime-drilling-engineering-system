@@ -57,7 +57,7 @@ export const errorParameterMetadata = Object.freeze({
   first_station_allowance: ['首测点误差处理', ''],
   k: ['不确定度扩展系数 K', '无量纲'], radiiMarginM: ['井间安全裕度 Sₘ', 'm'],
   referenceDiameterM: ['正钻井井眼直径 d₁', 'm'], neighborDiameterM: ['邻井井眼直径 d₂', 'm'],
-  sigmaPaM: ['独立位置误差标准差 σₚₐ', 'm'], curveToleranceM: ['轨迹离散弦高误差限 ε', 'm']
+  sigmaPaM: ['前瞻位置不确定度标准差 σₚₐ', 'm'], curveToleranceM: ['轨迹离散弦高误差限 ε', 'm']
 })
 
 export const parameterMeta = key => errorParameterMetadata[key] || [key, '']

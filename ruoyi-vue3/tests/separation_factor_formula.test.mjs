@@ -39,6 +39,7 @@ test('formula parameters reflect the selected equation and preserve configured z
   assert.equal(wpts.parameters.find(item=>item.symbol==='Sₘ').value,0)
   assert.equal(wpts.parameters.find(item=>item.symbol==='σₚₐ').value,0)
   assert.ok(separationFactorParameterKeys(defaults).includes('sigmaPaM'))
+  assert.equal(errorParameterLabel('sigmaPaM'),'前瞻位置不确定度标准差 σₚₐ（m）')
 })
 
 test('uncertainty propagation model and radius method are described as separate inputs',()=>{

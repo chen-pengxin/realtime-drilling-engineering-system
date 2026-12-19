@@ -8,7 +8,7 @@
         <el-input type="number" :model-value="modelValue.tool_model_parameters?.[parameter.key]??parameter.value??''" :min="parameter.min" :max="parameter.max" :placeholder="parameter.required?'请输入标定值':''" @update:model-value="setToolParameter(parameter.key,$event===''?null:Number($event))" />
       </el-form-item>
       <section v-for="group in termGroups" :key="group.key" class="term-group">
-        <h4>{{group.label}}误差项</h4>
+        <h4>{{group.label.endsWith('误差')?group.label+'项':group.label+'误差项'}}</h4>
         <el-table v-loading="loading" :data="group.terms" border max-height="430" size="small" row-key="code" empty-text="暂无工具误差项">
           <el-table-column prop="code" label="ISCWSA标准代码" min-width="125" />
           <el-table-column prop="name_zh" label="误差项专业名称（中文）" min-width="240" />
