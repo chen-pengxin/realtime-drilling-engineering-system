@@ -14,7 +14,7 @@
               <el-form-item label="误差椭球颜色"><div class="ellipsoid-color"><input type="color" aria-label="选择误差椭球颜色" :value="ellipsoidColor" @input="configForm.algorithmDefaults.errorModel.ellipsoidColor=$event.target.value"/><el-input v-model="configForm.algorithmDefaults.errorModel.ellipsoidColor" aria-label="误差椭球颜色值" placeholder="#dc2626" maxlength="7"/></div></el-form-item>
             </div></div></details>
             <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings"/></details>
-            <details :open="route.query.tab==='separationFactor'" class="parameter-group" id="separationFactor"><summary>分离系数计算</summary><div class="config-section"><div class="field-grid">
+            <details open class="parameter-group" id="separationFactor"><summary>分离系数方法（6种）与公式模型（3种）</summary><div class="config-section"><div class="field-grid">
               <el-form-item class="formula-field" label="分离系数计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.sfCalculationMethod"><el-option v-for="(label,key) in sfCalculationMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
               <el-form-item class="formula-field" label="分离系数公式模型"><el-select v-model="configForm.algorithmDefaults.errorModel.sfFormulaModel" class="mb12"><el-option v-for="option in sfFormulaOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('k')" :label="errorParameterLabel('k')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.k" :min="0.01" :step="0.1"/></el-form-item>
