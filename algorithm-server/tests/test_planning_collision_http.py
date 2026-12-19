@@ -107,7 +107,8 @@ def test_legacy_remote_adapter_preserves_existing_engine(native,geometry,monkeyp
     def capture(problem,*args):captured['problem']=problem;raise Captured()
     monkeypatch.setattr(tp,'direction_closure_initial',capture)
     if not native:monkeypatch.setattr(tp,'_native_local_plan',lambda *args,**kwargs:None)
-    constraints=tp.PlanningConstraints(error_model=ErrorModelConfig(radius_method='legacy',distance_method='closest'))
+    constraints=tp.PlanningConstraints(error_model=ErrorModelConfig(
+        radius_method='legacy',distance_method='closest',sf_formula_model='sfs'))
     with pytest.raises(Captured):
         tp.plan_trajectory(tp.SteeringState(last.md,last.north,last.east,last.tvd,30,0),
             tp.Target(north=35,east=0,tvd=60),constraints,obstacles=[neighbor],history=history,

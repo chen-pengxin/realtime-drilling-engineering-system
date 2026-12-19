@@ -19,3 +19,25 @@ def effective_sf_method(sf_method, radius_method, model_version, settings=None):
     compatibility with older call sites and stored configurations.
     """
     return sf_method or 'major_axis_sum'
+
+
+def supports_legacy_sf_shortcut(policy):
+    """Whether the vendor SF kernel exactly matches the selected policy.
+
+    The legacy kernel implements major-axis radius summation with the
+    uncorrected SFs equation. Newer method or formula selections must use the
+    shared policy kernel so planning cannot silently ignore them.
+    """
+    return (
+        policy.radius_method == 'legacy'
+        and policy.sf_method == 'major_axis_sum'
+        and policy.sf_calculation_method == 'traditional'
+        and policy.sf_formula_model == 'sfs'
+        and policy.distance_method == 'closest'
+        and not any((
+            policy.reference_diameter_m,
+            policy.neighbor_diameter_m,
+            policy.radii_margin_m,
+            policy.sigma_pa_m,
+        ))
+    )

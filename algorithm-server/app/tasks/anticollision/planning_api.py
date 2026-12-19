@@ -14,6 +14,7 @@ from app.shared.numeric_wire import encode,decode
 from app.shared.trajectory.min_curvature import SurveyStation
 from .evaluation import _prepare,ErrorModelConfig,scan_network
 from .collision_policy import scan_policy,prepare_neighbor_geometry,planned_interval
+from app.shared.trajectory.uncertainty_policy import supports_legacy_sf_shortcut
 
 router=APIRouter(prefix='/api/algorithm/anti-collision/planning')
 _contexts=OrderedDict();_lock=Lock();_preparing={}
@@ -137,10 +138,8 @@ def evaluate(payload:dict):
         # Any other configured SF combination must use the shared policy
         # kernel so PA uncertainty, surface margin and the selected formula
         # are present in both values and the reported envelope.
-        legacy_native=(center and center['kind']=='native' and policy.radius_method=='legacy'
-                       and policy.sf_method=='major_axis_sum' and policy.distance_method=='closest'
-                       and not (policy.reference_diameter_m or policy.neighbor_diameter_m
-                                or policy.radii_margin_m or policy.sigma_pa_m))
+        legacy_native=(center and center['kind']=='native'
+                       and supports_legacy_sf_shortcut(policy))
         for index,((nmd,np_,_,_,nu),geometry) in enumerate(zip(context['prepared'],context['geometry'])):
             try:
                 if legacy_native:

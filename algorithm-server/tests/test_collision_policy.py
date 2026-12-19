@@ -1,4 +1,5 @@
 import math
+from dataclasses import replace
 import numpy as np
 import pytest
 from app.tasks.anticollision.collision_policy import covariance_radius,ellipsoid_normal,scan_policy,recommended_radius
@@ -236,6 +237,22 @@ def test_schema_keeps_sf_formula_and_radius_combination_as_separate_fields():
     assert model.sf_formula_model=='sfe'
     assert model.sf_method=='project_rss'
     assert model.radius_method=='pedal_curve'
+
+
+def test_legacy_planning_shortcut_requires_exactly_matching_sf_policy():
+    from app.shared.trajectory.uncertainty_policy import supports_legacy_sf_shortcut
+    base=ErrorModelConfig(radius_method='legacy',distance_method='closest',sf_formula_model='sfs')
+    assert supports_legacy_sf_shortcut(base)
+    for method in ('center_vector','pedal_curve','oriented','ellipsoid_scaling','ellipsoid_distance'):
+        assert not supports_legacy_sf_shortcut(replace(base,sf_calculation_method=method))
+    for formula in ('sfe','sfwpts'):
+        assert not supports_legacy_sf_shortcut(replace(base,sf_formula_model=formula))
+    for field,value in (
+        ('distance_method','all'),('sf_method','project_rss'),('radius_method','auto'),
+        ('reference_diameter_m',0.1),('neighbor_diameter_m',0.1),
+        ('radii_margin_m',0.1),('sigma_pa_m',0.1),
+    ):
+        assert not supports_legacy_sf_shortcut(replace(base,**{field:value}))
 
 
 def test_six_sf_algorithms_report_selected_method_and_selected_equation():

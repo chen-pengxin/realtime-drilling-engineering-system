@@ -11,13 +11,14 @@ from wellpath.anticollision.engine import planned_covariance,path_at
 from wellpath.anticollision.uncertainty import interpolate_cov
 from wellpath.api import calculate_uncertainty
 from app.shared.collision_client import CollisionSession
+from app.shared.trajectory.uncertainty_policy import supports_legacy_sf_shortcut
 
 
 def install_policy(problem,constraints,start,obstacles,reference_uncertainty,neighbor_uncertainties):
     policy=constraints.error_model
     profiles=neighbor_uncertainties or [None]*len(obstacles)
     engine=problem.engine
-    legacy=policy.radius_method=='legacy' and policy.distance_method=='closest' and not (policy.reference_diameter_m or policy.neighbor_diameter_m)
+    legacy=supports_legacy_sf_shortcut(policy)
     session=CollisionSession(obstacles,max(constraints.scan_step,float(engine.offset_step)),policy,profiles,
         centerline=dict(kind='generic',settings=engine.settings,neighbors=engine.neighbors,n=problem.n,
                         arc_segment_model=problem.arc_segment_model,screening=engine.screening,
