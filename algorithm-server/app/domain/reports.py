@@ -401,10 +401,21 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
         )
     ]
     if payload.get('report_scope') in {'ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'}:
-        rows=_anticollision_scan_rows(_anticollision_snapshot(payload))
-        return [('anti_collision_scan',COLLISION_COLUMNS,[[row.get(key) for key in COLLISION_COLUMNS] for row in rows]),
-                ('anti_collision_safety_plot',['neighbor_name','distance_method','md','sf'],[]),
-                ('anti_collision_network_plot',['neighbor_name','north','east'],[])]
+        snapshot=_anticollision_snapshot(payload)
+        rows=_anticollision_scan_rows(snapshot)
+        sections=[]
+        if payload.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT':
+            sections.append(('well_basic_info',['parameter','value'],_collision_report_context(snapshot,len(snapshot['collision_evaluation']['pairs']),sum(len(pair['profile']) for pair in snapshot['collision_evaluation']['pairs']))))
+        sections.extend([
+            ('anti_collision_scan',COLLISION_COLUMNS,[[row.get(key) for key in COLLISION_COLUMNS] for row in rows]),
+            ('anti_collision_safety_plot',['neighbor_name','distance_method','md','sf'],[]),
+            ('anti_collision_network_plot',['neighbor_name','north','east'],[]),
+        ])
+        if payload.get('report_scope')=='ANTI_COLLISION_NETWORK_REPORT' and isinstance(payload.get('results'),(list,tuple)):
+            results=payload['results']
+            columns=['neighbor_well_id','neighbor_survey_version_id','min_distance','operating_sf','operating_risk_level','reference_md','neighbor_md']
+            sections.append(('network_results',columns,[[row.get(key) for key in columns] for row in results if isinstance(row,dict)]))
+        return sections
     metadata=[]
     sources=[]
     def flatten(value, prefix='', destination=None):
@@ -596,17 +607,18 @@ DAILY_STATION_HEADERS = ('测深（m）','井斜角（°）','网格方位角（
 
 
 def _collision_report_context(snapshot, pair_count, scan_count):
-    if not snapshot.get('report_content_version'):
-        return []
     bore=snapshot.get('wellbore') or {}
     rows=[('井号 / 井眼',' / '.join(str(x) for x in (bore.get('well_name') or bore.get('well_code'),bore.get('wellbore_name') or bore.get('wellbore_code')) if x) or '—'),
           ('评价版本',snapshot.get('reference_version')),('防碰任务',snapshot.get('task_id')),
           ('井对数',pair_count),('扫描记录数',scan_count)]
     if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT':
         coverage=snapshot.get('daily_coverage')
+        if coverage is None and _finite(snapshot.get('from_md')) and _finite(snapshot.get('to_md')) and snapshot.get('point_count',0):
+            coverage='OBSERVED'
         rows.extend([('日报日期',snapshot.get('date')),('当日实钻测点数',snapshot.get('point_count',0))])
         if coverage=='OBSERVED':
-            rows.extend([('起始测深（m）',snapshot.get('from_md')),('终止测深（m）',snapshot.get('to_md'))])
+            start_md=float(snapshot['from_md']);end_md=float(snapshot['to_md'])
+            rows.extend([('当日新增井段 MD',f'{start_md:.1f} 至 {end_md:.1f} m'),('起始测深（m）',snapshot.get('from_md')),('终止测深（m）',snapshot.get('to_md'))])
             if not scan_count:rows.append(('扫描范围','当日实钻测深范围内暂无防碰扫描记录'))
         elif coverage=='DESIGN':rows.append(('扫描范围','所选评价使用设计轨迹，无当日实钻测点'))
         else:rows.append(('扫描范围','所选实钻版本无可归入当日的测点'))
@@ -657,7 +669,8 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
     scan_title='1. 井轨道防碰扫描数据'
     modern=snapshot.get('report_content_version')
     figure_keys=list(COLLISION_FIGURES) if modern or 'cylinder' in (snapshot.get('report_images') or {}) else ['sf','horizontal']
-    figures=[(key,f'{n}. {COLLISION_FIGURES[key][0]}',*COLLISION_FIGURES[key]) for n,key in enumerate(figure_keys,2)]
+    figure_start=3 if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT' else 2
+    figures=[(key,f'{n}. {COLLISION_FIGURES[key][0]}',*COLLISION_FIGURES[key]) for n,key in enumerate(figure_keys,figure_start)]
     section_names=[scan_title,*[figure[1] for figure in figures]]
     context=_collision_report_context(snapshot,len(pairs),sum(len(pair['profile']) for pair in pairs))
     daily_stations=(snapshot.get('trajectory') or []) if modern and snapshot.get('daily_coverage')=='OBSERVED' else []
@@ -680,7 +693,7 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             for row in scan.iter_rows(min_row=3,min_col=4,max_col=7):
                 for cell in row:cell.number_format='0.000' if cell.column==7 else '0.##########'
             if context:
-                info=workbook.create_sheet('评价与报表范围');info.append(['项目','数值']);info.column_dimensions['A'].width=25;info.column_dimensions['B'].width=55
+                info=workbook.create_sheet('井眼基本信息' if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT' else '评价与报表范围');info.append(['项目','数值']);info.column_dimensions['A'].width=25;info.column_dimensions['B'].width=55
                 for field,value in context:info.append([field,_safe_value(value) if value is None else value])
             if daily_stations:
                 stations=workbook.create_sheet('当日实钻测斜数据');stations.append(DAILY_STATION_HEADERS);stations.freeze_panes='A2'
@@ -714,6 +727,21 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
                         for key,label in (('reference_point','本井'),('neighbor_point',pair['neighbor_name'])):
                             coords=point.get(key)
                             if isinstance(coords,(list,tuple)) and len(coords)>=2 and all(_finite(v) for v in coords[:2]):xy.append([label,*coords[:2]])
+            from openpyxl.chart import Reference, ScatterChart, Series
+            def add_chart(data_sheet, target_sheet, title, x_title, y_title, x_col, y_col):
+                if data_sheet.max_row < 2:return
+                chart=ScatterChart();chart.title=title;chart.x_axis.title=x_title;chart.y_axis.title=y_title;chart.style=13
+                for row_index in range(2,data_sheet.max_row+1):
+                    name=data_sheet.cell(row_index,1).value
+                    values=Reference(data_sheet,min_col=y_col,min_row=row_index,max_row=row_index)
+                    x_values=Reference(data_sheet,min_col=x_col,min_row=row_index,max_row=row_index)
+                    series=Series(values,x_values,title=str(name or '轨迹'))
+                    series.marker.symbol='circle';series.marker.size=5
+                    series.graphicalProperties.line.noFill=True
+                    chart.series.append(series)
+                target_sheet.add_chart(chart,'A3')
+            add_chart(sf_data,workbook['邻井防碰安全系数示意图'],'邻井防碰安全系数示意图','本井测深（m）','分离系数',3,4)
+            add_chart(xy,workbook['防碰井网水平投影图'],'防碰井网水平投影图','东坐标（m）','北坐标（m）',3,2)
             workbook.save(path);return path
         if fmt=='docx':
             from docx import Document
@@ -733,8 +761,10 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
                 for row in rows:
                     for cell,value in zip(table.add_row().cells,row):cell.text=_safe_value(value)
             document.add_heading(title,0)
-            if context:add_table(('项目','数值'),context)
-            document.add_heading(scan_title,1)
+            if context:
+                if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT':document.add_heading('1. 井眼基本信息',1)
+                add_table(('项目','数值'),context)
+            document.add_heading('2. 井轨道防碰扫描数据' if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT' else scan_title,1)
             if scan_rows or not modern:add_table(headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in scan_rows))
             else:document.add_paragraph('暂无防碰扫描记录')
             if modern:
@@ -1103,7 +1133,7 @@ def export_report(title: str, payload: dict[str, Any], file_format: str) -> Path
                 members.append(curve)
                 _write_svg_curve(curve, "规划段长 / 狗腿曲线", list(segments), "segment_no", ["segment_length", "dogleg_deg_per_30m"])
                 archive.write(curve, arcname="planning-segments.svg")
-            results = None if collision_report else payload.get("results")
+            results = payload.get("results")
             if isinstance(results, (list, tuple)) and results and ('report_sections' not in payload or 'collision' in payload['report_sections']):
                 curve = Path(tempfile.NamedTemporaryFile(suffix=".svg", delete=False).name)
                 members.append(curve)

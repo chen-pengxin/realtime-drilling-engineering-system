@@ -52,7 +52,11 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         },
-         // springdoc proxy
+         '/api/next-control': {
+          target: process.env.VITE_NEXT_CONTROL_PROXY_TARGET || 'http://127.0.0.1:8022',
+          changeOrigin: true
+        },
+        // springdoc proxy
          '^/v3/api-docs/(.*)': {
           target: baseUrl,
           changeOrigin: true,

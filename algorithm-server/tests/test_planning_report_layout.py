@@ -37,3 +37,27 @@ def test_circle_audit_labels_distinguish_entry_and_finite_endpoint():
     assert FIELD_LABELS['intersection_distance_m']=='入靶点与靶点距离 (m)'
     assert FIELD_LABELS['terminal_distance_m']=='轨迹终点与靶点距离 (m)'
     assert FIELD_LABELS['entry']=='入靶点'
+
+
+def test_planning_docx_honors_selected_sections_without_generating_unselected_figures(tmp_path, monkeypatch):
+    from app.domain import planning_report
+
+    def reject_unselected_figure(*args, **kwargs):
+        raise AssertionError('未选中的轨道图和防碰图不应参与 Word 导出')
+
+    monkeypatch.setattr(planning_report, '_figures', reject_unselected_figure)
+    monkeypatch.setattr(planning_report, '_collision_horizontal_figure', reject_unselected_figure)
+    output = planning_report.export_planning_document(
+        tmp_path / 'f51-report.docx',
+        'F-51 轨迹再规划报告',
+        {
+            'report_scope': 'TRAJECTORY_PLANNING_REPORT',
+            'report_sections': ['constraints', 'sources'],
+            'planning_profile': [],
+            'planning_details': [],
+            'trajectory': [],
+            'collision_evaluation': {},
+        },
+    )
+    assert output.is_file()
+    assert output.stat().st_size > 0

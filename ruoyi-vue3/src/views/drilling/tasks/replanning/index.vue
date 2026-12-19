@@ -73,6 +73,7 @@
 
       </template>
       <template #collision="viewSettings"><CollisionResults :selection="viewSettings.selection" @scan-select="viewSettings.selectScan($event)" @visibility-change="viewSettings.setHidden($event)" :network="displayResult?.collision_evaluation" :neighbors="neighbors" :trajectories="collisionDesignTrajectories" :hidden="viewSettings.hidden" :grid="viewSettings.grid" :legend="viewSettings.legend" :thresholds="configForm.algorithmDefaults.thresholds" /><el-alert v-if="collisionReviewError" :title="collisionReviewError" type="error" :closable="false"/><el-empty v-if="!displayResult?.collision_evaluation" :description="displayResult?'当前方案未选有效邻井，无防碰扫描结果':'生成方案后显示防碰扫描结果'" /></template>
+      <template #next-control><NextControlPanel :current-station="lastSurvey" :wellbore-id="Number(boreId)" :survey-version-id="Number(versionId)" /></template>
       <template #table>
         <div class="drilling-toolbar"><el-select v-model="selectedTablePlan" style="width:260px" placeholder="选择求解结果" @change="switchTablePlan"><el-option v-for="item in tablePlanOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select><el-button :disabled="historyResultLoading||!tableDisplayResult?.trajectory?.length" icon="Download" @click="exportTablePlan('csv')">导出 CSV</el-button><el-button :disabled="historyResultLoading||!tableDisplayResult?.trajectory?.length" icon="Download" @click="exportTablePlan('witsml')">导出 WITSML</el-button></div>
         <el-alert v-if="historyResultError&&selectedTablePlan!=='latest'" :title="historyResultError" type="error" :closable="false" />
@@ -102,6 +103,7 @@ import {requireHistoryScope} from '@/utils/taskHistory'
 import {taskHistoryDetail,trajectoryVersion} from '@/api/drillingRegistry'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
+import NextControlPanel from '../next-control/NextControlPanel.vue'
 import StandardGeometrySettings from '../../layout/StandardGeometrySettings.vue'
 import DrillingResponseSettings from '@/views/drilling/layout/DrillingResponseSettings.vue'
 import SegmentConstraints from '../../layout/SegmentConstraints.vue'

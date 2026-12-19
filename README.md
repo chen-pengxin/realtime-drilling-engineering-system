@@ -47,7 +47,7 @@
 
 ## 本地完整启动
 
-在仓库根目录操作。默认端口：前端5173、Java8080、算法8000；MySQL3306须已启动。**浏览器打开前端端口**，不要把前端路由地址直接交给Java静态资源服务。
+在仓库根目录操作。默认端口：前端5173、Java8080、算法8000、独立下步控制8022；MySQL3306须已启动。**浏览器打开前端端口**，不要把前端路由地址直接交给Java静态资源服务。
 
 首次安装依赖：
 
@@ -72,7 +72,7 @@ export MYSQL_USER=root
 ./deploy/local.sh restart
 ```
 
-非交互运行通过 `MYSQL_PASSWORD` 或 `SPRING_DATASOURCE_DRUID_MASTER_PASSWORD` 提供密码。修改Java或前端后用 `restart --build`；只改Python也须重启算法服务。脚本依次启动Python、Java和Vite，统一设置代理、共享上传目录、模型目录和回调令牌，日志及进程记录在 `.local-runtime/`，不会结束占用端口的未知程序。`stop`只终止脚本记录且进程身份仍匹配的本项目进程组；MySQL由本机服务单独管理。
+非交互运行通过 `MYSQL_PASSWORD` 或 `SPRING_DATASOURCE_DRUID_MASTER_PASSWORD` 提供密码。修改Java或前端后用 `restart --build`；只改Python也须重启算法服务。脚本依次启动算法服务、独立下步控制、Java和Vite，统一设置代理、共享上传目录、模型目录和回调令牌，日志及进程记录在 `.local-runtime/`，不会结束占用端口的未知程序。`stop`只终止脚本记录且进程身份仍匹配的本项目进程组；MySQL由本机服务单独管理。
 
 Java从 `.local-runtime/java-builds/` 下按内容哈希保存的只读JAR快照运行，后续Maven构建不会覆盖运行中的依赖。启动成功要求算法健康检查、Java验证码图片和前端登录页均返回正常响应，不能仅凭端口打开判断服务可用。
 
@@ -82,7 +82,7 @@ Java从 `.local-runtime/java-builds/` 下按内容哈希保存的只读JAR快照
 | --- | --- | --- |
 | `MYSQL_HOST / MYSQL_PORT` | `127.0.0.1 / 3306` | 数据库地址 |
 | `MYSQL_DATABASE / MYSQL_USER` | `ry / root` | 库与用户 |
-| `ALGORITHM_PORT / JAVA_PORT / FRONTEND_PORT` | `8000 / 8080 / 5173` | 三项服务端口 |
+| `ALGORITHM_PORT / NEXT_CONTROL_PORT / JAVA_PORT / FRONTEND_PORT` | `8000 / 8022 / 8080 / 5173` | 算法、独立下步控制、Java、前端端口 |
 | `RUOYI_PROFILE` | `~/.ruoyi/uploadPath` | Java上传、Python只读训练输入的共同根目录 |
 | `DRILLING_CALLBACK_TOKEN` | 本地随机生成并以0600保存 | Java/Python服务回调鉴权 |
 | `REDIS_URL` | 未设置 | 可选训练队列；未设置时单机进程执行 |
