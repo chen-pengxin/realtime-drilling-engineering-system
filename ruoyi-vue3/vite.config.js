@@ -47,14 +47,15 @@ export default defineConfig(({ mode, command }) => {
       open: env.VITE_OPEN_BROWSER !== 'false',
       proxy: {
         // https://cn.vitejs.dev/config/#server-proxy
+        '^/dev-api/api/next-control': {
+          target: process.env.VITE_NEXT_CONTROL_PROXY_TARGET || 'http://127.0.0.1:8022',
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/dev-api/, '')
+        },
         '/dev-api': {
           target: baseUrl,
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
-        },
-         '/api/next-control': {
-          target: process.env.VITE_NEXT_CONTROL_PROXY_TARGET || 'http://127.0.0.1:8022',
-          changeOrigin: true
         },
         // springdoc proxy
          '^/v3/api-docs/(.*)': {
