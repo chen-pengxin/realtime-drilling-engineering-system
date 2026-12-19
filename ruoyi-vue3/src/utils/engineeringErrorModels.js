@@ -263,8 +263,18 @@ export function separationFactorDetails(model={}) {
   const add=(symbol,name,unit,meaning,key,value)=>rows.push({symbol,name,unit,meaning,key,value:key?model[key]??'未设置':value})
   add('D','两井中心距','m','两条井眼轨迹配对点之间的中心距。')
   add('K','不确定度扩展系数','无量纲','统一放大位置不确定半径的系数。','k')
-  add('σ₁','正钻井位置不确定半径','m',`${radiusMethodNames[radius]||radiusMethodNames.auto}；按正钻井轨迹位置误差模型计算。`,null,'逐测点计算')
-  add('σ₂','邻井位置不确定半径','m',`${radiusMethodNames[radius]||radiusMethodNames.auto}；按邻井轨迹位置误差模型计算。`,null,'逐测点计算')
+  const calculationMethod=model.sfCalculationMethod||'traditional'
+  const radiusMeaning={
+    traditional:`${radiusMethodNames[radius]||radiusMethodNames.auto}；分别从两井位置协方差按选定半径规则计算。`,
+    center_vector:'中心向量法；分别求两井误差椭球沿井间中心方向的射线交点半径。',
+    pedal_curve:'垂足线法；分别求两井误差椭球沿井间中心方向的支撑半径。',
+    oriented:'定向分离系数法；由两井协方差合成相对位置协方差，再沿井间方向计算径向不确定度。',
+    ellipsoid_scaling:'椭球缩放法；直接使用两井完整位置协方差沿优化分离方向计算，不使用标量半径下拉项。',
+    ellipsoid_distance:'椭球间距法；直接使用两井完整位置协方差求误差椭球间距，不使用标量半径下拉项。'
+  }
+  const radiusDefinition=radiusMeaning[calculationMethod]||radiusMeaning.traditional
+  add('σ₁','正钻井位置不确定半径','m',`${radiusDefinition} 正钻井误差传播模型单独配置。`,null,'逐测点计算')
+  add('σ₂','邻井位置不确定半径','m',`${radiusDefinition} 邻井误差传播模型单独配置。`,null,'逐测点计算')
   if(['sfe','sfwpts'].includes(formulaModel)){
     add('Rᵣ','正钻井井眼物理半径','m','正钻井井眼直径的一半；从中心距中扣除。',null,Number(model.referenceDiameterM||0)/2)
     add('Rₒ','邻井井眼物理半径','m','邻井井眼直径的一半；从中心距中扣除。',null,Number(model.neighborDiameterM||0)/2)
@@ -275,8 +285,7 @@ export function separationFactorDetails(model={}) {
   }
   const symbols={D:'<mi>D</mi>',K:'<mi>K</mi>','σ₁':'<msub><mi>σ</mi><mn>1</mn></msub>','σ₂':'<msub><mi>σ</mi><mn>2</mn></msub>','Rᵣ':'<msub><mi>R</mi><mi>r</mi></msub>','Rₒ':'<msub><mi>R</mi><mi>o</mi></msub>','Sₘ':'<msub><mi>S</mi><mi>m</mi></msub>','σₚₐ':'<msub><mi>σ</mi><mi>pa</mi></msub>'}
   rows.forEach(item=>item.symbolMathml=mathml(symbols[item.symbol]||`<mi>${item.symbol}</mi>`))
-  const calculationMethod=model.sfCalculationMethod||'traditional'
-  const notes=[`分离系数计算方法：${sfCalculationMethodNames[calculationMethod]||sfCalculationMethodNames.traditional}。${sfCalculationMethodDescriptions[calculationMethod]||sfCalculationMethodDescriptions.traditional}`,`公式模型：${separationFormulaNames[formulaModel]||separationFormulaNames.sfwpts}。`,`位置不确定半径：${radiusMethodNames[radius]||radiusMethodNames.auto}。轨迹误差传播模型单独配置。`]
+  const notes=[`分离系数计算方法：${sfCalculationMethodNames[calculationMethod]||sfCalculationMethodNames.traditional}。${sfCalculationMethodDescriptions[calculationMethod]||sfCalculationMethodDescriptions.traditional}`,`公式模型：${separationFormulaNames[formulaModel]||separationFormulaNames.sfwpts}。`,`半径计算规则：${radiusMeaning[calculationMethod]||radiusMeaning.traditional} 位置协方差由所选轨迹误差传播模型计算。`]
   if(kind)notes.push(`轨迹误差传播模型：${errorModelName(kind)}。`)
   return {formula:formulas.find(item=>item.selected)?.text,definition:notes.join(' '),formulas,parameters:rows,notes,method:radius,rss:['sfe','sfwpts'].includes(formulaModel)}
 }

@@ -113,3 +113,20 @@ test('ISCWSA names can fall back from codes, but propagation classes are never g
   assert.ok(Object.values(byCode).every(term=>term.group==='unclassified'))
   assert.ok(Object.values(byCode).every(term=>term.name_zh&&term.name_en))
 })
+
+test('each SF method explains the geometry actually used and whether radius selection applies',()=>{
+  const cases={
+    traditional:['选定半径规则','选定半径规则'],
+    center_vector:['中心方向的射线交点半径','中心向量法'],
+    pedal_curve:['支撑半径','垂足线法'],
+    oriented:['合成相对位置协方差','定向分离系数法'],
+    ellipsoid_scaling:['完整位置协方差','椭球缩放法'],
+    ellipsoid_distance:['完整位置协方差','椭球间距法']
+  }
+  for(const [method,[geometry,label]] of Object.entries(cases)){
+    const details=separationFactorDetails({...defaults,sfCalculationMethod:method,radiusMethod:'major_axis'})
+    assert.ok(details.notes.some(note=>note.includes(label)))
+    assert.ok(details.parameters.filter(item=>['σ₁','σ₂'].includes(item.symbol)).every(item=>item.meaning.includes(geometry)))
+    if(['ellipsoid_scaling','ellipsoid_distance'].includes(method))assert.ok(details.notes.some(note=>note.includes('不使用标量半径下拉项')))
+  }
+})
