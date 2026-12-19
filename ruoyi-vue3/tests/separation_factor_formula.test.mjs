@@ -74,9 +74,9 @@ test('rendering does not mutate settings and model text cannot enter mathematica
 test('only authoritative ISCWSA propagation categories are grouped; absent categories stay explicit',()=>{
   const terms=['systematic','random','global','well','within_pad','future_class'].map((category,index)=>({code:`E${index}`,category}))
   const groups=groupToolErrorTerms(terms)
-  assert.deepEqual(groups.map(group=>group.key),['systematic','random','global','unclassified'])
+  assert.deepEqual(groups.map(group=>group.key),['systematic','random','global','well','within_pad','unclassified'])
   assert.deepEqual(groups.flatMap(group=>group.terms.map(term=>term.code)),terms.map(term=>term.code))
-  assert.equal(groups.at(-1).label,'未提供传播类别')
+  assert.equal(groups.at(-1).label,'未分类传播')
 })
 
 test('tool-error rows fill missing bilingual names and normalize source classification aliases',()=>{
@@ -92,6 +92,18 @@ test('tool-error rows fill missing bilingual names and normalize source classifi
   assert.match(rows.find(row=>row.code==='DECR').name_zh,/磁偏角误差/)
   assert.match(rows.find(row=>row.code==='DECR').name_en,/Magnetic-declination error/)
   assert.match(rows.find(row=>row.code==='DSTG').name_zh,/钻杆测深拉伸误差/)
+})
+
+
+test('authoritative well and within-pad propagation classes remain separately classified',()=>{
+  const groups=groupToolErrorTerms([
+    {code:'WELL-1',propagation:'well'},
+    {code:'PAD-1',propagation:'within_pad'},
+    {code:'UNKNOWN-1'}
+  ])
+  assert.deepEqual(groups.map(group=>group.key),['well','within_pad','unclassified'])
+  assert.deepEqual(groups.map(group=>group.label),['井内相关误差','井场内相关误差','未分类传播'])
+  assert.deepEqual(groups.flatMap(group=>group.terms.map(term=>term.code)),['WELL-1','PAD-1','UNKNOWN-1'])
 })
 
 test('ISCWSA names can fall back from codes, but propagation classes are never guessed from codes',()=>{

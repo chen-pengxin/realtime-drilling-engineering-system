@@ -153,15 +153,18 @@ export const modelCategory=name=>['iscwsa','wdw'].includes(name)?'standard':'sim
 export const recommendedRadius=name=>['iscwsa_rev0','md_scalar_radius'].includes(name)?'major_axis':'pedal_curve'
 export const separationMethodNames={major_axis_sum:'位置不确定半径线性叠加（项目现行公式）',directional_sum:'井间方向投影半径线性叠加（项目现行公式）',project_rss:'井间方向投影半径平方和开方（项目现行公式）'}
 
-const toolErrorCategoryOrder = Object.freeze(['systematic','random','global'])
+const toolErrorCategoryOrder = Object.freeze(['systematic','random','global','well','within_pad'])
 const toolErrorCategoryLabels = Object.freeze({
-  systematic: '系统误差项', random: '随机误差项', global: '全局误差项',
-  unclassified: '未提供传播类别'
+  systematic: '系统误差', random: '随机误差', global: '全局误差',
+  well: '井内相关误差', within_pad: '井场内相关误差',
+  unclassified: '未分类传播'
 })
 const toolErrorCategoryAliases = Object.freeze({
   systematic:'systematic',systematic_error:'systematic',systematicerror:'systematic',
   random:'random',random_error:'random',randomerror:'random',
-  global:'global',global_error:'global',globalerror:'global'
+  global:'global',global_error:'global',globalerror:'global',
+  well:'well',well_error:'well',wellerror:'well',
+  within_pad:'within_pad',withinpad:'within_pad',within_pad_error:'within_pad'
 })
 function canonicalToolErrorCategory(term) {
   const raw=term?.category??term?.propagation??term?.error_type??term?.type
