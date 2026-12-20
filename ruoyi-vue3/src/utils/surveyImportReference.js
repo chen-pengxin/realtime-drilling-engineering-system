@@ -14,6 +14,16 @@ export function surveyImportReference(defaultReference = {}, source = {}, confir
     origin_north: 0, origin_east: 0, origin_tvd: 0,
     ...defaultReference, ...source, ...reviewed
   }
+  const crsWasDeclared = present(source.crs) || present(reviewed.crs) || present(defaultReference.crs)
+  if (!crsWasDeclared) {
+    if (!present(reference.coordinate_system)) reference.coordinate_system = 'BEIJING54'
+    const datum = String(reference.coordinate_system).trim().toUpperCase().replace(/[-_\s]/g, '')
+    if (['BEIJING54','BEIJING1954'].includes(datum))
+      reference.coordinate_frame_assumption = 'PROJECT_DEFAULT_BEIJING54_SHARED'
+    else delete reference.coordinate_frame_assumption
+  } else {
+    delete reference.coordinate_frame_assumption
+  }
   if (source.survey_source) {
     // A daily report does not imply grid north, or zero convergence.
     for (const key of ['north_reference','meridian_convergence','magnetic_declination']) {

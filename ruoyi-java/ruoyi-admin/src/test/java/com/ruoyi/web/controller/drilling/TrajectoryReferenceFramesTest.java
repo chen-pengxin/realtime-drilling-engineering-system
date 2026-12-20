@@ -28,6 +28,16 @@ class TrajectoryReferenceFramesTest {
     assertNotNull(TrajectoryReferenceFrames.incompatibility(Map.of("coordinate_system","LOCAL_ENU"),Map.of("coordinate_system","LOCAL_ENU")));
     assertFalse(TrajectoryReferenceFrames.sameFrame(Map.of("coordinate_system","LOCAL_ENU"),Map.of("coordinate_system","LOCAL_ENU")));
   }
+  @Test void projectDefaultBeijing54IsSharedButDoesNotBlurLocalOrVerticalFrames(){
+    var a=new HashMap<String,Object>(Map.of("coordinate_system","BEIJING54","coordinate_frame_assumption","PROJECT_DEFAULT_BEIJING54_SHARED","depth_datum_elevation_m",0));
+    var b=new HashMap<String,Object>(a);
+    assertNull(TrajectoryReferenceFrames.incompatibility(a,b));
+    assertTrue(TrajectoryReferenceFrames.sameFrame(a,b));
+    b.put("depth_datum_elevation_m",12);
+    assertFalse(TrajectoryReferenceFrames.sameFrame(a,b));
+    b.remove("coordinate_frame_assumption");
+    assertNotNull(TrajectoryReferenceFrames.incompatibility(a,b));
+  }
   @Test void confirmedStoredStationsAreNotReusedAcrossDifferentDatums(){
     var engine=new RecordingEngine();var service=new TrajectoryInputSupport(new JdbcTemplate(),engine);
     var version=version(projected("EPSG:23031",25));

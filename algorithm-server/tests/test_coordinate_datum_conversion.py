@@ -139,6 +139,31 @@ def test_matching_explicit_local_frame_can_be_reduced_without_inventing_a_crs():
     assert result[0].tvd == pytest.approx(0)
 
 
+def test_project_default_beijing54_shared_frame_needs_no_datum_conversion():
+    assumed = {
+        'coordinate_system': 'BEIJING54',
+        'coordinate_frame_assumption': 'PROJECT_DEFAULT_BEIJING54_SHARED',
+        'north_reference': 'GRID_NORTH', 'origin_north': 4_000_000,
+        'origin_east': 500_000, 'origin_tvd': 0,
+    }
+    result = reduce_trajectory(ROWS, assumed, target_reference=dict(assumed))
+    assert result[0].north == pytest.approx(4_000_000)
+    assert result[0].east == pytest.approx(500_000)
+
+
+def test_project_default_beijing54_does_not_relabel_explicit_xian80():
+    assumed = {
+        'coordinate_system': 'BEIJING54',
+        'coordinate_frame_assumption': 'PROJECT_DEFAULT_BEIJING54_SHARED',
+        'north_reference': 'GRID_NORTH', 'origin_north': 4_000_000,
+        'origin_east': 500_000, 'origin_tvd': 0,
+    }
+    explicit = {'coordinate_system': 'XIAN80', 'origin_north': 4_000_000,
+                'origin_east': 500_000, 'origin_tvd': 0}
+    with pytest.raises(ValueError, match='缺少投影 CRS'):
+        reduce_trajectory(ROWS, explicit, target_reference=assumed)
+
+
 def test_beijing54_to_wgs84_uses_area_specific_epsg_operation():
     source = reference('EPSG:21419', 'BEIJING54')
     source['origin_east'] = 19_500_000

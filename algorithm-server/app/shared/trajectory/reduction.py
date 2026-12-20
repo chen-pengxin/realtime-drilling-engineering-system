@@ -16,6 +16,7 @@ _DATUM_ALIASES = {
     'CGCS2000': ('CGCS2000', 'CHINA 2000', '2000国家大地坐标系', '中国2000'),
     'WGS84': ('WGS84', 'WGS 84', 'WGS-84'),
 }
+_DEFAULT_BEIJING54_FRAME = 'PROJECT_DEFAULT_BEIJING54_SHARED'
 
 
 def _declared_geodetic_datum(reference):
@@ -33,6 +34,9 @@ def _projected_crs(reference, label):
     from pyproj import CRS
     raw = reference.get('crs')
     if not raw:
+        if (reference.get('coordinate_frame_assumption') == _DEFAULT_BEIJING54_FRAME
+                and _declared_geodetic_datum(reference) == 'BEIJING54'):
+            return None
         if _declared_geodetic_datum(reference):
             raise ValueError(f'{label}已声明大地坐标基准，但缺少投影 CRS；请明确分带或中央经线')
         return None
@@ -125,6 +129,10 @@ def _coordinate_transformer(source_reference, target_reference, stations):
     if source_crs is None and target_crs is None:
         source_datum = _declared_geodetic_datum(source_reference)
         target_datum = _declared_geodetic_datum(target_reference)
+        if (source_datum == target_datum == 'BEIJING54'
+                and source_reference.get('coordinate_frame_assumption') == _DEFAULT_BEIJING54_FRAME
+                and target_reference.get('coordinate_frame_assumption') == _DEFAULT_BEIJING54_FRAME):
+            return None
         if source_datum or target_datum:
             raise ValueError('大地坐标系之间转换需要源、目标的完整投影 CRS')
         source_frame = str(source_reference.get('local_frame_id') or '').strip()

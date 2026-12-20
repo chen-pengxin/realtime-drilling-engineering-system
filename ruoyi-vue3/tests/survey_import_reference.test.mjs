@@ -11,13 +11,22 @@ test('reviewed coordinates and CRS survive parser zero and blank defaults', () =
   assert.equal(reference.crs,'EPSG:32650')
   assert.equal(reference.depth_datum,'WELLHEAD')
 })
-test('absolute initial coordinates supply tie-on values without inventing a CRS', () => {
+test('absolute initial coordinates use the project default datum without inventing a projection CRS', () => {
   const reference=surveyImportReference({}, {origin_north:0,origin_east:0}, {},
     {md:0,north:2460000,east:9000000})
   assert.equal(reference.origin_north,2460000)
   assert.equal(reference.origin_east,9000000)
   assert.equal(reference.crs,undefined)
-  assert.equal(reference.coordinate_system,undefined)
+  assert.equal(reference.coordinate_system,'BEIJING54')
+  assert.equal(reference.coordinate_frame_assumption,'PROJECT_DEFAULT_BEIJING54_SHARED')
+})
+test('explicit CRS or datum is preserved instead of being relabeled as the project default', () => {
+  const projected=surveyImportReference({}, {crs:'EPSG:4547'}, {}, {md:0})
+  assert.equal(projected.crs,'EPSG:4547')
+  assert.equal(projected.coordinate_system,undefined)
+  const datum=surveyImportReference({}, {coordinate_system:'XIAN80'}, {}, {md:0})
+  assert.equal(datum.coordinate_system,'XIAN80')
+  assert.equal(datum.coordinate_frame_assumption,undefined)
 })
 test('relative coordinates, positive-MD starts and reviewed zero origins remain intact', () => {
   for(const [source,review,first] of [
