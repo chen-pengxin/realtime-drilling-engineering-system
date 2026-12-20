@@ -5,24 +5,20 @@
         <el-form :model="configForm" label-position="top" class="config-form">
           <el-tabs v-model="configTab">
           <el-tab-pane label="防碰评价与误差模型" name="1">
-            <details open class="parameter-group"><summary>模型与扫描设置</summary><div class="config-section"><div class="field-grid model-selection-grid">
+            <details open class="parameter-group" id="separationFactor"><summary>模型与扫描设置</summary><div class="config-section"><div class="field-grid model-selection-grid">
               <el-form-item label="不确定性模型类别"><el-select v-model="modelClass"><el-option label="标准" value="standard"/><el-option label="简化" value="simplified"/></el-select></el-form-item>
               <el-form-item label="不确定性模型"><el-select :model-value="configForm.algorithmDefaults.errorModel.modelVersion" @change="changeModel"><el-option v-for="m in categoryModels" :key="m.name" :label="errorModelName(m.name)" :value="m.name"/></el-select></el-form-item>
-              <el-form-item label="位置不确定半径计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.radiusMethod"><el-option v-for="(label,key) in radiusMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
-              <el-form-item label="井筒中心距计算"><el-select v-model="configForm.algorithmDefaults.errorModel.distanceMethod"><el-option v-for="(label,key) in distanceMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
+              <el-form-item label="分离系数计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.sfCalculationMethod"><el-option v-for="(label,key) in sfCalculationMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
+              <el-form-item label="井筒中心距计算"><el-select v-model="configForm.algorithmDefaults.errorModel.distanceMethod"><el-option v-for="(label,key) in distanceMethodNames" :key="key" :value="key" :label="key==='all'?'三项扫描（组合）':label"/></el-select></el-form-item>
               <el-form-item label="扫描步长"><QuantityInput quantity="scanStep" canonical-unit="m" v-model="configForm.algorithmDefaults.scanStep" :min="0.1" :step="0.5"/></el-form-item>
-              <el-form-item label="误差椭球颜色"><div class="ellipsoid-color"><input type="color" aria-label="选择误差椭球颜色" :value="ellipsoidColor" @input="configForm.algorithmDefaults.errorModel.ellipsoidColor=$event.target.value"/><el-input v-model="configForm.algorithmDefaults.errorModel.ellipsoidColor" aria-label="误差椭球颜色值" placeholder="#dc2626" maxlength="7"/></div></el-form-item>
-            </div></div></details>
-            <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings"/></details>
-            <details open class="parameter-group" id="separationFactor"><summary>分离系数方法（6种）与公式模型（3种）</summary><div class="config-section"><div class="field-grid">
-              <el-form-item class="formula-field" label="分离系数计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.sfCalculationMethod"><el-option v-for="(label,key) in sfCalculationMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
-              <el-form-item class="formula-field" label="分离系数公式模型"><el-select v-model="configForm.algorithmDefaults.errorModel.sfFormulaModel" class="mb12"><el-option v-for="option in sfFormulaOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select></el-form-item>
+              <el-form-item label="分离系数公式模型"><el-select v-model="configForm.algorithmDefaults.errorModel.sfFormulaModel"><el-option v-for="option in sfFormulaOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('k')" :label="errorParameterLabel('k')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.k" :min="0.01" :step="0.1"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('referenceDiameterM')" :label="errorParameterLabel('referenceDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="referenceDiameterM" v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('neighborDiameterM')" :label="errorParameterLabel('neighborDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="neighborDiameterM" v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('radiiMarginM')" :label="errorParameterLabel('radiiMarginM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="radiiMarginM" v-model="configForm.algorithmDefaults.errorModel.radiiMarginM" :min="0" :step="0.1"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('sigmaPaM')" :label="errorParameterLabel('sigmaPaM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="sigmaPaM" v-model="configForm.algorithmDefaults.errorModel.sigmaPaM" :min="0" :step="0.01"/></el-form-item>
-            </div><SeparationFactorFormula :model="configForm.algorithmDefaults.errorModel"/></div></details>
+            </div><SeparationFactorFormula :model="configForm.algorithmDefaults.errorModel" selected-only /></div></details>
+            <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings"/></details>
             <details class="parameter-group" id="scanPrecision"><summary>邻井搜索与扫描精度</summary><div class="config-section">
               <details open class="parameter-group" id="automaticScreening"><summary>自动初筛</summary>
                 <p class="parameter-help">轨迹插值固定使用最小曲率法，按测深分段建立含位置不确定性的包络。使用 KD 树检索候选段，三维方法同时按统一基准下的垂深区间筛选。</p>
@@ -54,7 +50,7 @@
               <template #custom-training-source><CustomTrainingSource v-if="configTab==='4'&&wellGroupId" :key="wellGroupId" :well-group-id="wellGroupId" :templates="trainingTemplates" :well-group-name="wellGroups.find(f=>Number(f.well_group_id)===Number(wellGroupId))?.well_group_name"/></template>
             </AutomationTriggerSettings>
           </el-tab-pane>
-          <el-tab-pane label="轨迹可视化" name="visualization"><details open class="parameter-group"><summary>轨迹可视化</summary><div class="config-section visualization-config"><TrajectoryStyleSettings v-model="configForm.algorithmDefaults.visualization" :trajectories="parameterBores" engineering /></div></details></el-tab-pane>
+          <el-tab-pane label="轨迹可视化" name="visualization"><details open class="parameter-group"><summary>轨迹可视化</summary><div class="config-section visualization-config"><TrajectoryStyleSettings v-model="configForm.algorithmDefaults.visualization" :trajectories="parameterBores" engineering /><el-form-item label="误差椭球颜色"><div class="ellipsoid-color"><input type="color" aria-label="选择误差椭球颜色" :value="ellipsoidColor" @input="setEllipsoidColor($event.target.value)"/><el-input :model-value="ellipsoidColorInput" @update:model-value="setEllipsoidColor" aria-label="误差椭球颜色值" placeholder="#dc2626" maxlength="7"/></div></el-form-item></div></details></el-tab-pane>
           <el-tab-pane v-if="checkPermi(['system:config:list'])" label="系统运行配置" name="runtime"><RuntimeConfiguration v-if="configTab==='runtime'"/></el-tab-pane>
           </el-tabs>
         </el-form>
@@ -65,7 +61,7 @@
 </template>
 
 <script setup>
-import {modelCategory,radiusMethodNames,distanceMethodNames,separationFormulaNames,sfCalculationMethodNames,separationFactorParameterKeys,effectiveSeparationMethod} from '@/utils/engineeringErrorModels'
+import {modelCategory,distanceMethodNames,separationFormulaNames,sfCalculationMethodNames,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
 
 import { engineeringConfigPatch, otherEngineeringDrafts } from '@/utils/engineeringConfigPatch'
 import RuntimeConfiguration from './RuntimeConfiguration.vue'
@@ -79,8 +75,6 @@ import { listModels } from '@/api/drilling'
 import DrillingPageFrame from '../layout/DrillingPageFrame.vue'
 import TrajectoryStyleSettings from '../layout/TrajectoryStyleSettings.vue'
 import PlanningScenarioEditor from '../layout/PlanningScenarioEditor.vue'
-import SegmentConstraints from '../layout/SegmentConstraints.vue'
-import ParameterFields from '../layout/ParameterFields.vue'
 import {engineCatalog,listWellbores} from '@/api/drillingRegistry'
 import ErrorModelSettings from '../layout/ErrorModelSettings.vue'
 import SeparationFactorFormula from '../layout/SeparationFactorFormula.vue'
@@ -93,36 +87,21 @@ import { useDrillingContext } from '../composables/useDrillingContext'
 let savedDefaults={}
 const catalog=ref({models:[],algorithms:['SLSQP'],sf_methods:[]})
 const route=useRoute()
-const scalarModel=computed(()=>configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type==='md_scalar_radius')
-const settingsJson=ref('')
 const sfParameterKeys=computed(()=>separationFactorParameterKeys(configForm.algorithmDefaults.errorModel))
 const sfFormulaOptions=Object.entries(separationFormulaNames).map(([value,label])=>({value,label}))
-function syncSettingsJson(){settingsJson.value=JSON.stringify(configForm.algorithmDefaults.errorModel.settings,null,2)}
-function applySettingsJson(value){try{const s=JSON.parse(value);if(!catalog.value.models.some(m=>m.name===s.uncertainty_model?.type))throw Error('请选择支持的轨道不确定性模型');configForm.algorithmDefaults.errorModel.settings=s;configForm.algorithmDefaults.errorModel.modelVersion=s.uncertainty_model.type;syncSettingsJson()}catch(e){ElMessage.error('模型配置无效：'+e.message)}}
 const modelClass=computed({get:()=>modelCategory(configForm.algorithmDefaults.errorModel.modelVersion),set:category=>{const first=catalog.value.models.find(m=>modelCategory(m.name)===category);if(first)changeModel(first.name)}})
 const categoryModels=computed(()=>catalog.value.models.filter(m=>modelCategory(m.name)===modelClass.value))
-function changeModel(name){const model=catalog.value.models.find(m=>m.name===name);if(model){configForm.algorithmDefaults.errorModel.modelVersion=name;configForm.algorithmDefaults.errorModel.mode=name==='md_scalar_radius'?'NATIVE_RADIUS':'ISCWSA';configForm.algorithmDefaults.errorModel.settings=JSON.parse(JSON.stringify(model.settings));syncSettingsJson()}}
+function changeModel(name){const model=catalog.value.models.find(m=>m.name===name);if(model){configForm.algorithmDefaults.errorModel.modelVersion=name;configForm.algorithmDefaults.errorModel.mode=name==='md_scalar_radius'?'NATIVE_RADIUS':'ISCWSA';configForm.algorithmDefaults.errorModel.settings=JSON.parse(JSON.stringify(model.settings))}}
 const { wellGroups,wellGroupId, currentConfig, configForm:sharedConfigForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext();
 const configForm=reactive(JSON.parse(JSON.stringify(sharedConfigForm)))
 const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['4','visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
 watch(()=>configForm.algorithmDefaults.errorModel.sfFormulaModel,value=>{
   if(!value)configForm.algorithmDefaults.errorModel.sfFormulaModel='sfwpts'
 },{immediate:true,flush:'sync'})
-const ellipsoidColor=computed(()=>/^#[0-9a-f]{6}$/i.test(configForm.algorithmDefaults.errorModel.ellipsoidColor||'')?configForm.algorithmDefaults.errorModel.ellipsoidColor:'#dc2626')
+const ellipsoidColorInput=computed(()=>configForm.algorithmDefaults.visualization.ellipsoidColor??configForm.algorithmDefaults.errorModel.ellipsoidColor??'#dc2626')
+const ellipsoidColor=computed(()=>/^#[0-9a-f]{6}$/i.test(ellipsoidColorInput.value)?ellipsoidColorInput.value:'#dc2626')
+function setEllipsoidColor(value){configForm.algorithmDefaults.visualization.ellipsoidColor=value}
 const trainingTemplates=computed(()=>templates.value.filter(t=>{try{return (typeof t.hyperparam_schema_json==='string'?JSON.parse(t.hyperparam_schema_json||'{}'):t.hyperparam_schema_json||{}).capability!=='INFERENCE'}catch{return true}}))
-const planning=computed(()=>configForm.algorithmDefaults.planning)
-const geometryKeys=['inclination_bounds_deg','max_segment_bend_deg']
-const targetSolverKeys=['optimization_target_radius_m','optimization_sf_buffer','centerline_buffer_m','centerline_optimization_buffer_m']
-const searchSolverKeys=['initial_search_attempts','optimization_starts','feasibility_max_nfev','max_function_evaluations','retain_feasible_iterates','random_seed']
-const validationSamplingKeys=['planned_survey_max_step_m','optimization_cells_per_segment','optimization_offset_scan_step_m','collision_cells_per_arc']
-const samplingSolverKeys=['planned_survey_max_step_m','optimization_offset_scan_step_m','optimization_cells_per_segment']
-function nativeSubset(keys,solver=false){return computed({get:()=>Object.fromEntries(Object.entries(solver?planning.value.nativeOptions.solver||{}:planning.value.nativeOptions).filter(([key])=>keys.includes(key))),set:value=>{if(solver)planning.value.nativeOptions.solver={...planning.value.nativeOptions.solver,...value};else planning.value.nativeOptions={...planning.value.nativeOptions,...value}}})}
-const validationSamplingSettings=nativeSubset(validationSamplingKeys)
-const geometrySettings=nativeSubset(geometryKeys),targetSolverSettings=nativeSubset(targetSolverKeys,true),searchSolverSettings=nativeSubset(searchSolverKeys,true),samplingSolverSettings=nativeSubset(samplingSolverKeys,true)
-const otherSolverSettings=computed({get:()=>Object.fromEntries(Object.entries(planning.value.nativeOptions.solver||{}).filter(([key])=>![...targetSolverKeys,...searchSolverKeys,...samplingSolverKeys,'max_seconds_per_run','maxiter'].includes(key))),set:value=>{planning.value.nativeOptions.solver={...planning.value.nativeOptions.solver,...value}}})
-const otherNativeSettings=computed({get:()=>Object.fromEntries(Object.entries(planning.value.nativeOptions).filter(([key])=>![...geometryKeys,...validationSamplingKeys,'trajectory_mode','n_segments','arc_segment_model','centerline_min_distance_m','solver'].includes(key))),set:value=>{planning.value.nativeOptions={...planning.value.nativeOptions,...value}}})
-const solverLabels={ALL:'全部并行',SLSQP:'SLSQP','trust-constr':'trust-constr',COBYLA:'COBYLA',COBYQA:'COBYQA',SLSQP_ECI:'SLSQP-ECI',SLSQP_D2ECI:'SLSQP-D2ECI'}
-const solverLabel=value=>solverLabels[value]||value
 async function load(){await loadEngineeringConfig();const [configResult,modelResult,templateResult]=await Promise.allSettled([listEngineeringConfigs(),wellGroupId.value?listModels(wellGroupId.value):Promise.resolve({models:[]}),wellGroupId.value?listTrainingTemplates(wellGroupId.value):Promise.resolve([])]);if(configResult.status==='fulfilled')versions.value=configResult.value||[];if(modelResult.status==='fulfilled')models.value=modelResult.value?.models||[];if(templateResult.status==='fulfilled')templates.value=templateResult.value||[];Object.assign(configForm,JSON.parse(JSON.stringify(sharedConfigForm)));await nextTick();savedDefaults=JSON.parse(JSON.stringify(configForm.algorithmDefaults))}
 async function save(){
   if(!currentConfig.value?.engineering_config_version){ElMessage.warning('工程参数版本尚未读取完成，请刷新后重试');return}
@@ -138,12 +117,12 @@ async function save(){
 async function activate(version){const drafts=otherEngineeringDrafts(savedDefaults,JSON.parse(JSON.stringify(configForm.algorithmDefaults)),configTab.value);try{await activateEngineeringConfig(version,configTab.value);await loadWellGroupContext();await load();Object.assign(configForm.algorithmDefaults,drafts);ElMessage.success(`已启用本栏目配置 v${version}`)}catch(e){ElMessage.error(e.message||'配置启用失败')}}
 const parameterBores=ref([])
 watch(wellGroups,async rows=>{const results=await Promise.allSettled(rows.map(async f=>(await listWellbores(f.well_group_id)).map(b=>({...b,access_well_group_id:f.well_group_id}))));const unique=new Map();for(const result of results)if(result.status==='fulfilled')for(const b of result.value)if(!unique.has(b.wellbore_id))unique.set(b.wellbore_id,b);parameterBores.value=[...unique.values()]},{immediate:true})
-watch(wellGroupId,async()=>{await load();syncSettingsJson()});watch(()=>configForm.algorithmDefaults.errorModel.settings,syncSettingsJson,{deep:true});watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(['4','visualization','runtime'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load();syncSettingsJson()})
+watch(wellGroupId,load);watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(['4','visualization','runtime'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load()})
 </script>
 
-<style scoped>.config-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.panel{padding:16px;border:1px solid var(--el-border-color-light);background:var(--el-bg-color);min-width:0}.panel-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--el-text-color-primary);font-weight:600;margin-bottom:14px}.config-form{min-width:0}.config-form :deep(.el-form-item__label){height:auto;line-height:1.5;white-space:normal}.config-form :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.5;padding-block:8px}.config-form :deep(.el-tabs__nav-wrap){max-width:100%}.config-section{padding:14px 0;border-top:1px solid var(--el-border-color-light)}.config-section:first-child{border-top:0;padding-top:0}.config-section h3,.config-section h4{margin:0 0 12px;color:var(--el-text-color-primary)}.config-section h4{font-size:12px;color:var(--el-text-color-regular)}.formula-field{grid-column:1/-1;min-width:0}.formula-field :deep(.el-form-item__content){min-width:0;max-width:100%}.parameter-help{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--el-text-color-regular)}.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.field-grid :deep(.el-input-number),.field-grid :deep(.el-select),.field-grid :deep(.el-input){width:100%}.field-grid :deep(.el-tag){white-space:nowrap}@media(max-width:1200px){.field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:900px){.config-layout{grid-template-columns:1fr}.field-grid{grid-template-columns:minmax(0,1fr)}}
+<style scoped>.config-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.panel{padding:16px;border:1px solid var(--el-border-color-light);background:var(--el-bg-color);min-width:0}.panel-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--el-text-color-primary);font-weight:600;margin-bottom:14px}.config-form{min-width:0}.config-form :deep(.el-form-item__label){height:auto;line-height:1.5;white-space:normal}.config-form :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.5;padding-block:8px}.config-form :deep(.el-tabs__nav-wrap){max-width:100%}.config-section{padding:14px 0;border-top:1px solid var(--el-border-color-light)}.config-section:first-child{border-top:0;padding-top:0}.config-section h3,.config-section h4{margin:0 0 12px;color:var(--el-text-color-primary)}.config-section h4{font-size:12px;color:var(--el-text-color-regular)}.parameter-help{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--el-text-color-regular)}.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.field-grid :deep(.el-input-number),.field-grid :deep(.el-select),.field-grid :deep(.el-input){width:100%}.field-grid :deep(.el-tag){white-space:nowrap}@media(max-width:1200px){.field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:900px){.config-layout{grid-template-columns:1fr}.field-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 
-<style scoped>.parameter-group{border:1px solid var(--el-border-color-light);border-radius:4px;padding:0 14px;margin-bottom:12px}.parameter-group>summary{padding:12px 0;cursor:pointer;font-weight:600;color:var(--el-text-color-primary)}.parameter-group[open]>summary{border-bottom:1px solid var(--el-border-color-lighter);margin-bottom:12px}.mb12{margin-bottom:12px;width:100%}.visualization-config{max-width:560px}</style>
+<style scoped>.parameter-group{border:1px solid var(--el-border-color-light);border-radius:4px;padding:0 14px;margin-bottom:12px}.parameter-group>summary{padding:12px 0;cursor:pointer;font-weight:600;color:var(--el-text-color-primary)}.parameter-group[open]>summary{border-bottom:1px solid var(--el-border-color-lighter);margin-bottom:12px}.visualization-config{max-width:560px}</style>
 
 <style scoped>.parameter-group>.field-grid,.parameter-group>.parameter-fields{margin-top:14px}.parameter-group .constraint-editor{margin:10px 0 14px}.constraint-summary{line-height:1.6}.solver-selection{grid-column:1/-1;max-width:620px}.ellipsoid-color{display:flex;align-items:center;gap:8px;width:100%}.ellipsoid-color input[type=color]{flex:0 0 42px;width:42px;height:32px;padding:2px;border:1px solid var(--el-border-color);border-radius:4px;cursor:pointer}</style>

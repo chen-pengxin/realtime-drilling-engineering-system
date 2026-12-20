@@ -120,6 +120,19 @@ class ErrorModelInput(BaseModel):
         return self
 
 
+class SeparationFormulaInput(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    well_group_id: int | None = Field(default=None, gt=0)
+    distance_m: float = Field(ge=0)
+    sigma_reference_m: float = Field(ge=0)
+    sigma_neighbor_m: float = Field(ge=0)
+    k: float = Field(gt=0)
+    reference_diameter_m: float = Field(default=0., ge=0)
+    neighbor_diameter_m: float = Field(default=0., ge=0)
+    safety_margin_m: float = Field(default=0., ge=0)
+    sigma_pa_m: float = Field(default=0., ge=0)
+
+
 class ThresholdInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     red_sf: float = Field(default=1.0, ge=0)

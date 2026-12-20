@@ -428,12 +428,19 @@ public class AlgorithmGatewayController
     {
         long requestStarted = System.nanoTime();
         long requestReceivedEpochMs=System.currentTimeMillis();
-        String path = request.getRequestURI().substring("/api/algorithm".length());
+        String requestedPath = request.getRequestURI().substring("/api/algorithm".length());
+        if (EngineeringAlgorithmRoute.formula(requestedPath)) {
+            authorizePath(requestedPath, "POST", parseJsonBody(body), null);
+            return forward(request, "POST", body, authorization, request.getContentType(), false, false);
+        }
+        var methodRoute = EngineeringAlgorithmRoute.of(requestedPath);
+        String path = methodRoute.path();
         if ("/anti-collision/scan".equals(path) || "/anti-collision/network-scan".equals(path)
                 || "/trajectory-plan/solve".equals(path) || "/trajectory-plan/assess".equals(path))
         {
             long gatewayValidationStarted = System.nanoTime();
             Map<String, Object> payload = parseJsonBody(body);
+            methodRoute.bind(payload);
             if ("/anti-collision/scan".equals(path)) validateCollisionBinding(payload);
             else if ("/anti-collision/network-scan".equals(path)) validateCollisionNetworkBinding(payload);
             else validatePlanningBinding(payload);
@@ -446,6 +453,7 @@ public class AlgorithmGatewayController
             // payloads must not be parsed again for configuration and auth.
             Map<String, Object> gatewayConfigurationTiming = new LinkedHashMap<>();
             byte[] effectiveBody = applyFieldAlgorithmConfiguration(path, "POST", payload, gatewayConfigurationTiming);
+            methodRoute.bind(payload);
             Map<String, Object> effectivePayload = payload;
             long gatewayConfigurationFinished = System.nanoTime();
             long gatewayAuthorizationStarted = System.nanoTime();
@@ -503,7 +511,7 @@ public class AlgorithmGatewayController
                         .body(JSON.toJSONBytes(nativeEngine.json(path,effectivePayload)))
                     : "/trajectory-plan/solve".equals(path)
                       ? ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                          .body(JSON.toJSONBytes(nativeEngine.json(path,effectivePayload,Duration.ofSeconds((long)number(effectivePayload.get("execution_timeout_seconds"),30)+5))))
+                          .body(JSON.toJSONBytes(nativeEngine.json(requestedPath,effectivePayload,Duration.ofSeconds((long)number(effectivePayload.get("execution_timeout_seconds"),30)+5))))
                       : forward(request, "POST", effectiveBody, authorization, request.getContentType(), false, false);
             }
             catch (IOException | InterruptedException | RuntimeException ex) { centerSnapshots.fail(executionId, "算法调用失败: " + ex.getClass().getSimpleName()); throw ex; }

@@ -2,7 +2,9 @@
  <div class="collision-results">
   <el-descriptions :column="2" border>
    <el-descriptions-item label="状态">{{loading?'正在计算':network?.input_is_current===false?'历史结果待核验':({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item>
-   <el-descriptions-item label="评价方法">井间距法 + 分离系数法</el-descriptions-item>
+   <el-descriptions-item label="井筒中心距计算">{{methodLabel(distanceMethodNames, network?.distance_method)}}</el-descriptions-item>
+   <el-descriptions-item label="分离系数计算方法">{{methodLabel(sfCalculationMethodNames, network?.sf_calculation_method)}}</el-descriptions-item>
+   <el-descriptions-item label="分离系数公式模型">{{methodLabel(separationFormulaNames, network?.sf_formula_model)}}</el-descriptions-item>
    <el-descriptions-item label="最小中心距">{{lengthText(network?.min_distance??network?.minimum_distance)}}</el-descriptions-item>
    <el-descriptions-item label="最小 SF">{{fmt(network?.minimum_sf)}}</el-descriptions-item>
    <el-descriptions-item v-if="branchPairs.length" label="分支井处理" :span="2"><p v-for="pair in branchPairs" :key="pairKey(pair)">{{name(pair)}}：{{pair.branch_evaluation.status==='VERIFIED_SHARED_PREFIX'?`${pair.branch_evaluation.evidence_kind==='IDENTICAL_CONFIRMED_SURVEY_HISTORY'?'依据原件完全一致的测斜历史核验公共段':'依据原件分支关系核验公共段'} 测深 ${lengthText(pair.branch_evaluation.from_md)}～${lengthText(pair.branch_evaluation.through_md)}，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价`:pair.branch_evaluation.reason}}</p></el-descriptions-item>
@@ -52,7 +54,7 @@ import {neighborForScan} from '@/utils/neighborSelection'
 import request from '@/utils/request'
 import {ref,shallowRef,toRaw,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import SafetyCylinderScan from './SafetyCylinderScan.vue'
-import {distanceMethodNames} from '@/utils/engineeringErrorModels'
+import {distanceMethodNames,sfCalculationMethodNames,separationFormulaNames} from '@/utils/engineeringErrorModels'
 import {provideTrajectoryLink} from '../composables/useTrajectoryLink'
 import {scanPairKey,scanSelection,nearestScanRow} from '@/utils/collisionScanGeometry'
 import {referenceFocusPoint} from '@/utils/trajectoryFocus'
@@ -64,6 +66,7 @@ import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {createPlotScheduler} from '@/utils/plotScheduler'
 provideTrajectoryLink({reuse:true})
 const props=defineProps({reportMode:Boolean,loading:Boolean,network:Object,selection:Object,profileCache:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})}})
+const methodLabel=(names,key)=>names[key]||(props.network?'未记录':'—')
 const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
 const openSections=ref(['scan','sf','cylinder','projection'])
 const cylinderRegion=ref(),cylinderVisible=ref(false),active=ref(true)

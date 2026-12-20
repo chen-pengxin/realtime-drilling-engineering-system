@@ -483,7 +483,7 @@ def _run_all_algorithms_in_pool(payload, seconds, deadline, numerical_pool):
     return best
 
 
-def execute_planning(payload):
+def execute_planning(payload, *, fixed_solver=None):
     from .scenarios import resolve,no_adjustment_result
     from app.schemas import PlanningInput
     if not isinstance(payload, PlanningInput):
@@ -497,6 +497,8 @@ def execute_planning(payload):
     try:
         try:
             payload,audit=resolve(payload.model_dump() if hasattr(payload,'model_dump') else payload)
+            if fixed_solver is not None:
+                payload = payload.model_copy(update={'solver': fixed_solver})
             if time.monotonic() >= deadline:
                 raise PlanningDeadline(f'再规划已达到 {seconds:g} 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。')
             if audit['selected_scene']=='NO_ADJUSTMENT':

@@ -1,6 +1,6 @@
 <template>
   <section class="sf-formula" :class="{'sf-formula--compact':compact}" aria-label="分离系数公式与参数说明">
-    <div v-for="item in details.formulas" :key="item.key" class="sf-equation" :class="{'sf-equation--selected':item.selected}">
+    <div v-for="item in visibleFormulas" :key="item.key" class="sf-equation" :class="{'sf-equation--selected':item.selected}">
       <span class="sf-equation__label">{{item.label}}<b v-if="item.selected">当前公式</b></span>
       <div class="sf-equation__math" role="img" :aria-label="item.text" v-html="item.mathml" />
     </div>
@@ -22,7 +22,7 @@ import { computed } from 'vue'
 import { separationFactorDetails } from '@/utils/engineeringErrorModels'
 import { useDrillingContext } from '@/views/drilling/composables/useDrillingContext'
 import { displayQuantity,displayUnit,unitLabel,fieldDimension } from '@/utils/engineeringUnits'
-const props=defineProps({model:{type:Object,default:()=>({})},compact:{type:Boolean,default:false}})
+const props=defineProps({model:{type:Object,default:()=>({})},compact:{type:Boolean,default:false},selectedOnly:Boolean})
 const {configForm}=useDrillingContext()
 const details=computed(()=>{
   const details=separationFactorDetails(props.model),units=configForm.algorithmDefaults.quantityUnits
@@ -34,6 +34,7 @@ const details=computed(()=>{
   })
   return details
 })
+const visibleFormulas=computed(()=>props.selectedOnly?details.value.formulas.filter(item=>item.selected):details.value.formulas)
 </script>
 <style scoped>
 .sf-formula{box-sizing:border-box;width:100%;min-width:0;padding:12px 14px;border:1px solid var(--el-border-color-light);background:var(--el-fill-color-lighter);color:var(--el-text-color-primary)}

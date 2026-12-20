@@ -109,7 +109,7 @@ public class NativeEngineSupport {
     return jsonRequest(path,planningInputPath(path)&&body instanceof Map<?,?> request?planningWire(request):body,timeout);
   }
   private static boolean planningInputPath(String path){
-    return "/trajectory-plan/solve".equals(path)||"/trajectory-plan/assess".equals(path);
+    return EngineeringAlgorithmRoute.planningSolve(path)||"/trajectory-plan/assess".equals(path);
   }
   static Map<String,Object> planningWire(Map<?,?> request){
     var wire=new LinkedHashMap<String,Object>();
@@ -157,7 +157,7 @@ public class NativeEngineSupport {
         throw new IllegalArgumentException(
             "计算服务拒绝请求：" + res.body().substring(0, Math.min(1000, res.body().length())));
       var result=JSON.parseObject(res.body(), Map.class);
-      if("/anti-collision/network-scan".equals(path)||"/trajectory-plan/solve".equals(path))result.put("transport_timing",Map.of(
+      if("/anti-collision/network-scan".equals(path)||EngineeringAlgorithmRoute.planningSolve(path))result.put("transport_timing",Map.of(
           "request_serialization_seconds",(serialized-serializationStarted)/1e9,
           "http_round_trip_seconds",(returned-serialized)/1e9,
           "response_decode_seconds",(System.nanoTime()-returned)/1e9,

@@ -410,6 +410,11 @@ async def import_survey(file: UploadFile = File(...), coordinate_system: str = F
 
 
 
+
+def _collision_method_selection(model):
+    return {key: getattr(model, key) for key in ('sf_calculation_method', 'sf_formula_model', 'distance_method')}
+
+
 @app.post("/api/algorithm/anti-collision/scan")
 def anti_collision(payload: CollisionInput):
     result = scan_pair(
@@ -419,7 +424,7 @@ def anti_collision(payload: CollisionInput):
         reference_uncertainty=payload.reference.uncertainty.model_dump() if payload.reference.uncertainty else None,
         neighbor_uncertainty=payload.neighbor.uncertainty.model_dump() if payload.neighbor.uncertainty else None,
     )
-    return result.to_dict()
+    return {**result.to_dict(), **_collision_method_selection(payload.error_model)}
 
 
 # Multiple open workbenches can request the same immutable well network.
@@ -482,7 +487,8 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
     cache_key=network_cache.key(payload,neighbors) if payload.profile_mode=='blocks' and evaluation_from_md is None else None
     cached=network_cache.read(cache_key,frozenset(payload.known_profile_blocks)) if cache_key else None
     if cached is not None:
-        cached.update(pairs=cached['results'],profile_block_data=[],elapsed_seconds=time.perf_counter()-started,reused_network=True)
+        cached.update(pairs=cached['results'],profile_block_data=[],elapsed_seconds=time.perf_counter()-started,reused_network=True,
+                      **_collision_method_selection(payload.error_model))
         return cached
     result = scan_network(
         _stations(payload.reference),
@@ -503,6 +509,7 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
         known_profile_blocks=payload.known_profile_blocks,
         profile_from_md=max((s.md for s in payload.reference.stations if not s.predicted),default=0),
     )
+    result.update(_collision_method_selection(payload.error_model))
     if cache_key:network_cache.put(cache_key,result)
     return result
 
@@ -545,13 +552,17 @@ def trajectory_plan_assess(payload: PlanningInput):
 
 @app.post("/api/algorithm/trajectory-plan/solve")
 def trajectory_plan(payload: PlanningInput):
+    return _solve_trajectory(payload)
+
+
+def _solve_trajectory(payload, *, fixed_solver=None):
     from app.tasks.replanning.execution import execute_planning, PlanningBusy, PlanningDeadline, PlanningWorkerFailed
     try:
         # Scene recognition and the solver now share one deadline in
         # execute_planning. Resolving here as well used to run the expensive
         # trend/collision assessment twice and allowed the request to exceed
         # the configured maximum wait before the worker even started.
-        return execute_planning(payload)
+        return execute_planning(payload, fixed_solver=fixed_solver)
     except PlanningDeadline as exc:
         raise HTTPException(status_code=504, detail=str(exc)) from exc
     except PlanningBusy as exc:
@@ -560,6 +571,10 @@ def trajectory_plan(payload: PlanningInput):
         raise HTTPException(status_code=500, detail=str(exc)) from exc
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+from .algorithm_methods import register_method_routes
+register_method_routes(app, anti_collision_network, _solve_trajectory)
 
 
 @app.get("/api/algorithm/resources")

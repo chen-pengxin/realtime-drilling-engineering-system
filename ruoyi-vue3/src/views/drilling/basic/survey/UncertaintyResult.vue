@@ -26,6 +26,7 @@ const selectedPoint=ref(null)
 let resizeObserver,Plotly,disposed=false,revision=0
 const renderer=createPlotScheduler(renderChart,{onError:e=>{error.value=e.message}})
 const result=shallowRef(),loading=ref(false),error=ref(''),page=ref(1),chart=ref()
+const ellipsoidColor=computed(()=>configForm.algorithmDefaults.visualization?.ellipsoidColor||configForm.algorithmDefaults.errorModel.ellipsoidColor||'#dc2626')
 const columns=computed(()=>[['md','测深（m）'],['radius_m','不确定半径（m）'],...(result.value?.records?.some(r=>r.source_radius_m!=null)?[['source_radius_m','源文件误差半径（m）']]:[]),['semi_major','长半轴（m）'],['semi_middle','中半轴（m）'],['semi_minor','短半轴（m）'],['sigma_n','北向标准差（m）'],['sigma_e','东向标准差（m）'],['sigma_t','垂向标准差（m）'],['cov_nn','Cnn（m²）'],['cov_ne','Cne（m²）'],['cov_nt','Cnt（m²）'],['cov_ee','Cee（m²）'],['cov_et','Cet（m²）'],['cov_tt','Ctt（m²）']])
 const pageRows=computed(()=>result.value?.records?.slice((page.value-1)*50,page.value*50)||[])
 const format=value=>value==null?'—':Number(value).toFixed(4)
@@ -38,7 +39,7 @@ async function renderChart(){
   const current=revision,target=chart.value
   Plotly=await loadPlotly()
   if(disposed||current!==revision||!target.isConnected)return
-  const row=selectedPoint.value,color=configForm.algorithmDefaults.errorModel.ellipsoidColor||'#dc2626'
+  const row=selectedPoint.value,color=ellipsoidColor.value
   const records=result.value.records||[], traces=[]
   const trajectory=records.filter(p=>[p.north,p.east,p.tvd].every(v=>Number.isFinite(Number(v))))
   if(trajectory.length>1){
@@ -64,7 +65,7 @@ async function renderChart(){
   await Plotly.react(target,traces,{title:{text:row?`测深 ${row.md} m · 误差椭球与整轨关系`:'全轨迹误差椭球',font:{size:13}},margin:{t:40,b:0,l:0,r:0},showlegend:true,legend:{orientation:'h'},scene:{aspectmode:'manual',aspectratio:{x:spans[0]/longest,y:spans[1]/longest,z:spans[2]/longest},camera:{eye:{x:1.35,y:1.35,z:.8}},xaxis:{title:{text:'北向（m）'}},yaxis:{title:{text:'东向（m）'}},zaxis:{title:{text:'垂向（m）'},autorange:'reversed'}}},plotConfig)
   if(disposed||current!==revision||!target.isConnected)Plotly.purge(target)
 }
-watch(()=>configForm.algorithmDefaults.errorModel.ellipsoidColor,()=>draw())
+watch(ellipsoidColor,()=>draw())
 onBeforeUnmount(()=>{disposed=true;revision++;renderer.dispose();resizeObserver?.disconnect();if(Plotly&&chart.value)Plotly.purge(chart.value)})
 </script>
 <style scoped>.uncertainty-result{width:100%;margin:12px 0;padding:0 12px;border:1px solid var(--el-border-color-light)}summary{cursor:pointer;padding:12px 0;font-weight:600}.uncertainty-chart{height:440px;min-height:300px;resize:both;overflow:auto;max-width:100%}.uncertainty-result p{font-size:12px;line-height:1.6}</style>
