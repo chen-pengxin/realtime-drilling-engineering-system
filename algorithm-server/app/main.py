@@ -520,6 +520,9 @@ from .schemas import PlanningCollisionReviewInput
 from .tasks.anticollision.planning_api import router as collision_planning_router
 app.router.routes.extend(collision_planning_router.routes)
 
+from .tasks.next_control.api import router as next_control_router
+app.router.routes.extend(next_control_router.routes)
+
 @app.post("/api/algorithm/trajectory-plan/collision-review")
 def planning_collision_review(payload: PlanningCollisionReviewInput):
     from .shared.collision_client import _request as collision_request,CollisionServiceError

@@ -168,6 +168,9 @@ function configuredNavigation(routes, config) {
   function collect(nodes,parent=''){for(const n of nodes){const path=n.path.startsWith('/')?n.path:`${parent}/${n.path}`;registry.set(path,n);if(n.children)collect(n.children,path)}}
   collect(routes)
   const map=new Map()
+  const planningPath='/drilling/tasks/replanning'
+  const legacyPlanning=config.some(n=>n.routePath===planningPath&&n.menuType==='C')
+    && !config.some(n=>n.routePath?.startsWith(`${planningPath}/`))
   for(const n of config){
     if(n.effectiveStatus==='1')continue
     if(n.routePath==='/operations'||n.routePath?.startsWith('/operations/')||n.routePath==='/access/data-scope')continue
@@ -185,6 +188,6 @@ function configuredNavigation(routes, config) {
   }
   const roots=[]
   for(const n of map.values()){const parent=map.get(n.parentId);if(parent)parent.children.push(n);else roots.push(n)}
-  function clean(nodes){return nodes.sort((a,b)=>a.orderNum-b.orderNum).flatMap(n=>{n.children=clean(n.children);if(!n.children.length){delete n.children;n.alwaysShow=false;if(n.directory||n.path.startsWith('/navigation/')||['/drilling','/drilling/tasks','/drilling/basic','/drilling/tasks/prediction','/access','/operations'].includes(n.path))return []}if(n.children?.every(c=>c.hidden))n.hidden=true;return [n]})}
+  function clean(nodes){return nodes.sort((a,b)=>a.orderNum-b.orderNum).flatMap(n=>{n.children=clean(n.children);if(!n.children.length){delete n.children;n.alwaysShow=false;if(n.directory||n.path.startsWith('/navigation/')||(!legacyPlanning&&n.path===planningPath)||['/drilling','/drilling/tasks','/drilling/basic','/drilling/tasks/prediction','/access','/operations'].includes(n.path))return []}if(n.children?.every(c=>c.hidden))n.hidden=true;return [n]})}
   return clean(roots)
 }

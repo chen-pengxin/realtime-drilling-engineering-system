@@ -369,6 +369,16 @@ public class AlgorithmGatewayController
 
     /** Backfill a missing design audit from immutable plan/version data. Never
      * re-run the optimizer or replace the saved geometry with browser points. */
+    @org.springframework.beans.factory.annotation.Autowired private NextControlService nextControl;
+
+    @PostMapping("/trajectory-plan/next-control")
+    public Map<String,Object> nextControl(@RequestBody NextControlService.Request request) {
+        Long field = request.well_group_id();
+        if (field == null || field <= 0) throw new IllegalArgumentException("请选择工程井组");
+        authorizePath("/trajectory-plan/next-control", "POST", Map.of("well_group_id", field), null);
+        return nextControl.calculate(request);
+    }
+
     @PostMapping("/trajectory-plan/{planId}/collision-review")
     public Map<String,Object> reviewSavedPlan(@PathVariable Long planId, @RequestParam Long wellGroupId) {
         authorizePath("/trajectory-plan/collision-review", "POST", Map.of("well_group_id",wellGroupId), null);

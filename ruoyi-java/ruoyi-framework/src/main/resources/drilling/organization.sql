@@ -39,6 +39,12 @@ INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,men
 INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7006,'/drilling/tasks/prediction/models','models',TRUE);
 INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7007,'轨迹再规划',7002,3,'/drilling/tasks/replanning','','C','0','1','','edit','system',NOW());
 INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7007,'/drilling/tasks/replanning','replanning',TRUE);
+UPDATE sys_menu m JOIN drilling_menu_setting s ON s.menu_id=m.menu_id
+ SET m.menu_type='M' WHERE m.menu_id=7007 AND s.route_path='/drilling/tasks/replanning' AND s.builtin=TRUE;
+INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7034,'轨迹再规划',7007,1,'/drilling/tasks/replanning/overview','','C','0','1','','edit','system',NOW());
+INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7034,'/drilling/tasks/replanning/overview','replanning',TRUE);
+INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7035,'下步控制',7007,2,'/drilling/tasks/replanning/next-control','','C','0','1','','table','system',NOW());
+INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7035,'/drilling/tasks/replanning/next-control','replanning',TRUE);
 INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7008,'基础功能',7000,3,'/drilling/basic','','M','0','1','','tool','system',NOW());
 INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7008,'/drilling/basic','',TRUE);
 INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7009,'工程资料目录',7008,1,'/drilling/basic/catalog','','C','0','1','drilling:wellGroup:view','tree','system',NOW());

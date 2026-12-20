@@ -1,0 +1,81 @@
+package com.ruoyi.web.controller.drilling;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class NextControlServiceTest {
+    private static final Map<String,Object> HEADS = Map.of("engineering_status", "DRILLING", "well_status", "ACTIVE",
+        "actual_id", 10L, "design_id", 11L);
+    private static final NextControlService.Request REQUEST = new NextControlService.Request(1L, 2L, 10L, 11L,
+        null, null, null, null, null, null, null);
+
+    private static class HeadsDb extends JdbcTemplate {
+        List<Map<String,Object>> rows = List.of(HEADS);
+        int reads;
+
+        @Override public List<Map<String,Object>> queryForList(String sql, Object... args) {
+            assertTrue(sql.contains("x.well_group_id=? AND b.wellbore_id=?"));
+            assertArrayEquals(new Object[]{1L, 2L}, args);
+            reads++;
+            return rows;
+        }
+        @Override public <T> List<T> queryForList(String sql, Class<T> type, Object... args) {
+            assertTrue(sql.contains("r.status='CONFIRMED'"));
+            return List.of(type.cast(args[0]));
+        }
+    }
+
+    @Test void foreignOrStaleVersionsNeverReachTheWorker() {
+        var db = new HeadsDb();
+        var service = new NextControlService(db, null, null);
+        db.rows = List.of();
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
+            () -> service.calculate(REQUEST)).getStatusCode());
+        db.rows = List.of(HEADS);
+        var stale = new NextControlService.Request(1L, 2L, 9L, 11L, null, null, null, null, null, null, null);
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+            () -> service.calculate(stale)).getStatusCode());
+    }
+
+    @Test void forwardsPreparedCoordinatesAndBindsResultToSourceVersions() {
+        var db = new HeadsDb();
+        var frame = Map.<String,Object>of("north_reference", "GRID_NORTH");
+        var first = station(0.);
+        var last = station(9.);
+        var reference = List.of(first, station(40.));
+        var inputs = new TrajectoryInputSupport(db, null) {
+            @Override public Map<String,Object> version(Long field, Long id) {
+                assertEquals(1L, field);
+                return Map.of("wellbore_id", 2L, "trajectory_kind", id==10L ? "ACTUAL" : "DESIGN",
+                    "quality_status", "READY", "version_no", 1, "reference", frame);
+            }
+            @Override public Map<String,Object> prepare(Map<String,Object> version, Map<String,Object> target) {
+                assertEquals(frame, target);
+                return Map.of("stations", "ACTUAL".equals(version.get("trajectory_kind")) ? List.of(first, last) : reference);
+            }
+        };
+        var worker = new NativeEngineSupport(db) {
+            @Override public Map<String,Object> json(String path, Object body, Duration timeout) {
+                assertEquals(NextControlService.WORKER_PATH, path);
+                assertEquals(Map.of("current_station", last, "design_trajectory", Map.of("canonical_coordinates", true, "stations", reference)), body);
+                return Map.of("single_instructions", List.of());
+            }
+        };
+        var service = new NextControlService(db, inputs, worker);
+        var sources = AutomationInputs.obj(service.calculate(REQUEST).get("sources"));
+        assertEquals(11L, sources.get("design_survey_version_id"));
+        assertEquals(10L, sources.get("actual_survey_version_id"));
+        assertEquals(2, db.reads);
+    }
+
+    private static Map<String,Object> station(double md) {
+        return Map.of("md", md, "tvd", md, "north", 0., "east", 0., "inclination", 0., "azimuth", 0.);
+    }
+}

@@ -33,7 +33,7 @@ public class AlgorithmServiceRoutes {
   public static String role(String path){
     if(path.startsWith("/internal/connectors")||path.startsWith("/realtime/"))return "connector";
     if(path.startsWith("/internal/sources")||path.startsWith("/source/")||path.startsWith("/survey/"))return "parsing";
-    if(path.startsWith("/trajectory-plan/"))return "planning";
+    if(path.startsWith("/trajectory-plan/")||path.startsWith("/internal/trajectory-plan/"))return "planning";
     if(path.startsWith("/anti-collision/")||path.startsWith("/engine/"))return "collision";
     if(path.equals("/infer")||path.startsWith("/prediction/"))return "prediction";
     if(path.startsWith("/train/")||path.startsWith("/models")||path.startsWith("/files")||path.equals("/resources"))return "training";

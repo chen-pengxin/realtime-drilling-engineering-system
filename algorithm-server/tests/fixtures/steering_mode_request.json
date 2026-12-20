@@ -1,0 +1,73 @@
+{
+  "current_station": {
+    "md": 1648.7,
+    "inclination": 28.0,
+    "azimuth": 115.0,
+    "north": 102.7851,
+    "east": 297.0563,
+    "tvd": 1585.8925
+  },
+  "design_trajectory": {
+    "origin_north": 120.0,
+    "origin_east": 240.0,
+    "origin_tvd": 1450.0,
+    "stations": [
+      {
+        "md": 1500.0,
+        "inclination": 18.0,
+        "azimuth": 95.0
+      },
+      {
+        "md": 1550.0,
+        "inclination": 22.5,
+        "azimuth": 103.0
+      },
+      {
+        "md": 1600.0,
+        "inclination": 26.0,
+        "azimuth": 110.0
+      },
+      {
+        "md": 1648.7,
+        "inclination": 28.0,
+        "azimuth": 115.0
+      },
+      {
+        "md": 1700.0,
+        "inclination": 31.2,
+        "azimuth": 123.0
+      },
+      {
+        "md": 1750.0,
+        "inclination": 34.8,
+        "azimuth": 131.0
+      },
+      {
+        "md": 1820.0,
+        "inclination": 38.0,
+        "azimuth": 140.0
+      },
+      {
+        "md": 1900.0,
+        "inclination": 38.0,
+        "azimuth": 140.0
+      },
+      {
+        "md": 2000.0,
+        "inclination": 38.0,
+        "azimuth": 140.0
+      }
+    ]
+  },
+  "max_dogleg_deg_per_30m": 6.0,
+  "rotary_dogleg_deg_per_30m": 0.0,
+  "rotary_toolface_deg": 0.0,
+  "single_length_m": 9.0,
+  "singles_per_stand": 3,
+  "forecast_length_m": 81,
+  "max_continuous_slide_m": 18,
+  "weight_inclination": 5.0,
+  "weight_sliding": 0.2,
+  "composite_display_toolface_deg": 270.0,
+  "algorithm": "discrete_single"
+}
