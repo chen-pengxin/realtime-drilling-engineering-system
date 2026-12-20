@@ -1,3 +1,26 @@
+// Plot every scan marker on a single image layer for large polar traces.
+// Leaving the curves and text in Plotly preserves gaps, legends and labels.
+function polarScanMarkers(data,extent,size){
+ const scans=data.filter(t=>t.mode==='lines+markers'&&Array.isArray(t.x))
+ if(scans.reduce((count,t)=>count+t.x.length,0)<=5000)return null
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=size*2
+ const context=canvas.getContext('2d')
+ if(!context)throw Error('无法绘制安全圆柱扫描点')
+ const half=size,scale=half/extent
+ for(const trace of scans){
+  if(trace.visible===false||trace.visible==='legendonly')continue
+  const color=trace.marker?.color,radius=Number(trace.marker?.size||3)
+  for(let i=0;i<trace.x.length;i++){
+   const x=trace.x[i],y=trace.y[i]
+   if(!Number.isFinite(x)||!Number.isFinite(y))continue
+   context.fillStyle=(Array.isArray(color)?color[i]:color)||trace.line?.color||'#2563eb'
+   context.beginPath();context.arc(half+x*scale,half-y*scale,radius,0,2*Math.PI);context.fill()
+  }
+  trace.mode='lines';delete trace.marker
+ }
+ return {source:canvas.toDataURL('image/png'),xref:'x',yref:'y',x:-extent,y:extent,sizex:extent*2,sizey:extent*2,sizing:'stretch',layer:'above'}
+}
+
 // Export the rendered Plotly traces with room for every legend entry.
 // Keeping the source chart untouched also preserves interactive zoom/selection.
 export async function collisionReportImage(Plotly,source,{horizontal=false,polar=false}={}){
@@ -38,7 +61,10 @@ export async function collisionReportImage(Plotly,source,{horizontal=false,polar
     }
     trace.x=x;trace.y=y;delete trace.r;delete trace.theta
    }
-   layout.xaxis.range=[-extent*1.15,extent*1.15];layout.yaxis.range=[-extent*1.15,extent*1.15]
+   const bound=extent*1.15
+   layout.xaxis.range=[-bound,bound];layout.yaxis.range=[-bound,bound]
+   const markers=polarScanMarkers(data,bound,plotHeight)
+   if(markers)layout.images=[...(layout.images||[]),markers]
    const ring=Array.from({length:8},(_,i)=>({type:'circle',xref:'x',yref:'y',x0:-extent*(i+1)/8,x1:extent*(i+1)/8,y0:-extent*(i+1)/8,y1:extent*(i+1)/8,line:{color:i===7?'#6b91b3':'#a8c9e5',width:i===7?1.4:.65}})),spokes=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return {type:'line',xref:'x',yref:'y',x0:0,y0:0,x1:extent*Math.cos(a),y1:extent*Math.sin(a),line:{color:'#a8c9e5',width:.65}}});layout.shapes=[...ring,...spokes]
   }
   await Plotly.newPlot(target,data,layout,{staticPlot:true,displayModeBar:false});return await Plotly.toImage(target,{format:'png',width,height})}

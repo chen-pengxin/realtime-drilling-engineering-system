@@ -1,7 +1,7 @@
 <template>
  <DrillingPageFrame title="防碰评价">
   <el-alert v-if="pageIssue" :title="pageIssue.message" :type="pageIssue.type" :closable="false" />
-  <EngineeringWorkspace ref="workspace" task-type="anticollision" :title="t.title.value" :well-label="t.bore.value?t.label(t.bore.value):''" :datum="t.detail.value?.reference?.depth_datum" :trajectories="displayTrajectories" :target-points="t.targetPoints.value" :target-mds="t.targetPoints.value.map(p=>Number(p.md))" :default-hidden="['design']" :show-targets="false" :show-start-point="false" :has-result="!!displayNetwork" :inputs-loading="t.inputsLoading.value" :nearest-pair="nearestPair" :risk-segments="displayNetwork?.risk_segments||[]" :risk-label="displayNetwork?.operational_risk_level" :minimum-sf="displayNetwork?.minimum_sf" :minimum-centerline-distance="displayNetwork?.min_distance" @save="saveSettings" @rename="t.rename" @history="t.showHistory" @export="handleExport" @refresh="t.loadBores" @connection-portal="router.push({path:'/drilling/basic/realtime-data',query:{tab:'connectors',wellGroupId:t.wellGroupId.value,returnTo:'anticollision'}})">
+  <EngineeringWorkspace ref="workspace" task-type="anticollision" :title="t.title.value" :well-label="t.bore.value?t.label(t.bore.value):''" :datum="t.detail.value?.reference?.depth_datum" :trajectories="displayTrajectories" :target-points="t.targetPoints.value" :target-mds="t.targetPoints.value.map(p=>Number(p.md))" :default-hidden="['design']" :show-targets="false" :show-start-point="false" :has-result="!!displayNetwork" :export-busy="exportBusy" :inputs-loading="t.inputsLoading.value" :nearest-pair="nearestPair" :risk-segments="displayNetwork?.risk_segments||[]" :risk-label="displayNetwork?.operational_risk_level" :minimum-sf="displayNetwork?.minimum_sf" :minimum-centerline-distance="displayNetwork?.min_distance" @save="saveSettings" @rename="t.rename" @history="t.showHistory" @export="handleExport" @refresh="t.loadBores" @connection-portal="router.push({path:'/drilling/basic/realtime-data',query:{tab:'connectors',wellGroupId:t.wellGroupId.value,returnTo:'anticollision'}})">
    <template #input><el-collapse v-model="sections">
 
     <el-collapse-item title="参与扫描的邻井" name="neighbors">
@@ -34,7 +34,7 @@ import {evaluationNotice,collisionFailureNotice} from '@/utils/collisionRiskDisp
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import TaskHistoryDialog from '../../layout/TaskHistoryDialog.vue'
 import {parseHistoryValue,requireHistoryScope,historicalCollisionPoints} from '@/utils/taskHistory'
-import {computed,ref,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
+import {computed,ref,shallowRef,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {coordinateReferenceLabel} from '@/utils/wellboreHierarchy'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
@@ -108,7 +108,7 @@ async function scan(){
 }
 function localDate(){const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`}
 function safeExportName(value){return String(value||'防碰评价').replace(/[\\/:*?"<>|]/g,'_')}
-const exportNetwork=ref(null),exportRenderer=ref(),exportNeighbors=ref([]),exportTrajectories=ref([]),exportThresholds=ref({}),exportBusy=ref(false)
+const exportNetwork=shallowRef(null),exportRenderer=ref(),exportNeighbors=shallowRef([]),exportTrajectories=shallowRef([]),exportThresholds=shallowRef({}),exportBusy=ref(false)
 async function collisionReportPayload(daily){
  // Freeze the selected evaluation and its input versions before any asynchronous reads.
  const base=JSON.parse(JSON.stringify(displayNetwork.value)),field=t.wellGroupId.value,boreId=t.boreId.value,version=t.versionId.value
@@ -119,14 +119,19 @@ async function collisionReportPayload(daily){
  let trajectory=JSON.parse(JSON.stringify(t.detail.value?.stations||[]))
  const tracks=JSON.parse(JSON.stringify(displayTrajectories.value)).filter(track=>track.points?.length&&(!actual||track.id!=='design'))
  const summaries=base.results||base.pairs||[],pairs=new Array(summaries.length);let cursor=0
+ const cached=detailProfileCache.key===`${field}/${base.task_id}`?new Map(detailProfileCache.pairs.map(pair=>[String(pair.neighbor_survey_version_id),pair])):null
  async function worker(){
   while(cursor<summaries.length){
    const index=cursor++,pair=summaries[index]
    if(Array.isArray(pair.profile)&&!needsStoredCollisionProfile(pair)){pairs[index]=pair;continue}
+   const loaded=cached?.get(String(pair.neighbor_survey_version_id))
+   if(Array.isArray(loaded?.profile)){pairs[index]={...pair,profile:loaded.profile};continue}
    const data=await request({url:`/api/drilling/well-groups/${field}/automation/collision-profile`,params:{taskId:base.task_id,surveyVersionId:pair.neighbor_survey_version_id,chart:true}})
    if(Array.isArray(data.profile_columns)&&Array.isArray(data.profile_values)){
     const columns=data.profile_columns
-    pairs[index]={...pair,profile:data.profile_values.map(row=>Object.fromEntries(columns.map((key,i)=>[key,row[i]])))}
+    pairs[index]={...pair,profile:data.profile_values.map(row=>{
+     const point={};for(let i=0;i<columns.length;i++)point[columns[i]]=row[i];return point
+    })}
    }else if(Array.isArray(data.profile))pairs[index]={...pair,...data}
    else throw Error('防碰扫描明细读取失败')
   }
@@ -164,7 +169,7 @@ async function handleExport({format}={}){
    downloadBlob(blob,`${safeExportName(payload.wellbore.well_name||t.title.value)}_${title}.${fileFormat==='bundle'?'zip':fileFormat}`)
    ElMessage.success('防碰报表已生成')
   }catch(e){console.error('防碰报表导出失败',e);ElMessage.error(e.message||'防碰报表导出失败')}
-  finally{exportNetwork.value=null;exportBusy.value=false}
+  finally{exportNetwork.value=null;exportNeighbors.value=[];exportTrajectories.value=[];exportThresholds.value={};exportBusy.value=false}
   return
  }
   if(format==='csv'||format==='witsml'){

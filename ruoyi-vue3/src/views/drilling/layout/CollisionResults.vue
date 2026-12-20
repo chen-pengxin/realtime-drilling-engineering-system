@@ -52,7 +52,7 @@
 import {collisionReportImage} from '@/utils/collisionReportImage'
 import {needsStoredCollisionProfile} from '@/utils/collisionProfile'
 import {collisionResultMethods,collisionResultMethodLabel} from '@/utils/collisionResultMethods'
-import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
+import {displayQuantityConverter,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {neighborForScan} from '@/utils/neighborSelection'
 import request from '@/utils/request'
@@ -94,7 +94,8 @@ function selectTableRow(row){
 
 const {configForm,wellGroupId}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
 const lengthUnit=computed(()=>unitLabel(displayUnit('length',unitPolicy.value)))
-const length=value=>value==null?null:displayQuantity(Number(value),'length',unitPolicy.value)
+const lengthConverter=computed(()=>displayQuantityConverter('length',unitPolicy.value))
+const length=value=>value==null?null:lengthConverter.value(Number(value))
 const lengthText=value=>`${fmt(length(value))} ${lengthUnit.value}`
 const rows=computed(()=>props.network?.results||props.network?.pairs||[])
 const branchPairs=computed(()=>rows.value.filter(p=>['VERIFIED_SHARED_PREFIX','UNCONFIRMED_SHARED_PREFIX'].includes(p.branch_evaluation?.status)))
@@ -202,7 +203,9 @@ async function reportSnapshot(){
  if(cylinder)images.cylinder=cylinder
  if(projectionChart.value&&props.trajectories.some(track=>track.points?.length))images.horizontal=await projectionChart.value.imageData('png',{collisionReport:true})
  const scan_rows=reportProfiles.value.flatMap(pair=>pair.profile.map(row=>({md:row.md,neighbor_md:row.neighbor_md,center_distance:row.center_distance,sf:row.sf??row.operating_sf,risk_level:row.risk_level,distance_method:row.distance_method,neighbor_name:name(pair)})))
- return {report_images:images,report_length_unit:lengthUnit.value,report_column_units:Object.fromEntries(['md','neighbor_md','center_distance'].map(key=>[key,unitLabel(displayUnit(key,unitPolicy.value))])),report_scan_rows:scan_rows.map(row=>({...row,...Object.fromEntries(['md','neighbor_md','center_distance'].map(key=>[key,row[key]==null?null:displayQuantity(Number(row[key]),key,unitPolicy.value)]))}))}
+ const fields=['md','neighbor_md','center_distance'],policy=unitPolicy.value
+ const convert=fields.map(key=>displayQuantityConverter(key,policy))
+ return {report_images:images,report_length_unit:lengthUnit.value,report_column_units:Object.fromEntries(fields.map(key=>[key,unitLabel(displayUnit(key,policy))])),report_scan_rows:scan_rows.map(row=>({...row,md:convert[0](row.md??null),neighbor_md:convert[1](row.neighbor_md??null),center_distance:convert[2](row.center_distance??null)}))}
 }
 defineExpose({reportSnapshot})
 const filteredScanTotal=computed(()=>remote.value?remoteTotal.value:reportProfiles.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))

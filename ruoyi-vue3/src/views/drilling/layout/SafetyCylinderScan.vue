@@ -24,13 +24,14 @@ import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {neighborCurveColor} from '@/utils/neighborCurveColors'
 import {legendVisibility} from '@/utils/trajectoryRendering'
 import {riskColors,riskLabels} from '@/utils/trajectoryColors'
-import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
+import {displayQuantityConverter,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '../composables/useDrillingContext'
 import {createPlotScheduler} from '@/utils/plotScheduler'
 const props=defineProps({reportMode:Boolean,pairs:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},selection:Object,thresholds:{type:Object,default:()=>({})},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},pairLabel:{type:Function,required:true}})
 const emit=defineEmits(['select','visibility-change']),chart=ref(),error=ref(''),showLabels=ref(true)
 const {configForm}=useDrillingContext(),units=computed(()=>configForm.algorithmDefaults.quantityUnits||{}),lengthUnit=computed(()=>unitLabel(displayUnit('length',units.value)))
-const length=v=>v==null?null:displayQuantity(Number(v),'length',units.value),number=v=>v==null||!Number.isFinite(Number(v))?'—':(Math.abs(Number(v))<.0005?0:Number(v)).toFixed(3),text=v=>number(length(v))
+const lengthConverter=computed(()=>displayQuantityConverter('length',units.value))
+const length=v=>v==null?null:lengthConverter.value(Number(v)),number=v=>v==null||!Number.isFinite(Number(v))?'—':(Math.abs(Number(v))<.0005?0:Number(v)).toFixed(3),text=v=>number(length(v))
 const activeKey=computed(()=>props.pairs.some(p=>scanPairKey(p)===props.selection?.pair_key)?props.selection.pair_key:scanPairKey(props.pairs[0]))
 const pair=computed(()=>props.pairs.find(p=>scanPairKey(p)===activeKey.value)),profile=computed(()=>pair.value?.profile||[])
 const current=computed(()=>nearestScanRow(profile.value,props.selection?.md)??profile.value[0]),index=computed(()=>Math.max(0,profile.value.indexOf(current.value)))
@@ -69,7 +70,7 @@ const curves=computed(()=>{
    if(radius!=null)maxRadius=Math.max(maxRadius,radius)
    r.push(radius);theta.push(v?.angle??null)
    colors.push(riskColors[v?.row.risk_level]||color)
-   hoverData.push(v?[length(v.row.md),length(v.row.neighbor_md),length(v.row.center_distance),v.row.sf??v.row.operating_sf]:null)
+   if(!props.reportMode)hoverData.push(v?[length(v.row.md),length(v.row.neighbor_md),length(v.row.center_distance),v.row.sf??v.row.operating_sf]:null)
   }
   const labels=[...cylinderLabelIndices(curve)]
   prepared.push({key,pair,color,r,theta,maxRadius,hoverData,colors,labels,labelText:labels.map(index=>text(pair.profile[index].md)),textposition:i%2?'bottom left':'top right'})
@@ -85,19 +86,17 @@ function supportsWebGL(){
  webgl=Boolean(gl);gl?.getExtension('WEBGL_lose_context')?.loseContext()
  return webgl
 }
-async function draw(){
- const target=chart.value;if(!target||disposed)return
- try{P=P||await loadPlotly();if(disposed||!target.isConnected)return
+function cylinderPlot(allowWebGL){
  const palette=chartPalette(),traces=[],pointTraces=[],labelTraces=[]
  const trackByVersion=new Map(props.trajectories.map(t=>[String(t.survey_version_id),t]))
- const prepared=curves.value,useWebGL=prepared.reduce((total,curve)=>total+curve.r.length,0)>5000&&supportsWebGL()
+ const prepared=curves.value,useWebGL=allowWebGL&&prepared.reduce((total,curve)=>total+curve.r.length,0)>5000&&supportsWebGL()
  for(const curve of prepared){
   const {pair:p,key,color,r,theta,labels,labelText,textposition,hoverData,colors}=curve
   const track=trackByVersion.get(String(p.neighbor_survey_version_id)),hidden=track&&props.hidden.includes(String(track.id)),visible=hidden?'legendonly':true
   traces.push({type:useWebGL?'scatterpolargl':'scatterpolar',mode:'lines+markers',name:props.pairLabel(p),uid:key,visible,
    r,theta,connectgaps:false,
    marker:{size:3,color:colors},line:{color,width:key===activeKey.value?2.5:1.7},
-   customdata:hoverData,
+   customdata:props.reportMode?undefined:hoverData,
    hovertemplate:`%{fullData.name}<br>工具面角 %{theta:.2f}°<br>法面投影距离 %{r:.3f} ${lengthUnit.value}<br>正钻井测深 %{customdata[0]:.2f} ${lengthUnit.value}<br>邻井测深 %{customdata[1]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[2]:.3f} ${lengthUnit.value}<br>SF %{customdata[3]:.3f}<extra></extra>`})
   if(showLabels.value&&!hidden&&labels.length)labelTraces.push({type:'scatterpolar',mode:'text',name:props.pairLabel(p),uid:`${key}-labels`,showlegend:false,hoverinfo:'skip',
    r:labels.map(index=>r[index]),theta:labels.map(index=>theta[index]),text:labelText,textposition,textfont:{size:10,color}})
@@ -107,7 +106,13 @@ async function draw(){
  // The centre follows the reference trajectory at every station. Each complete
  // curve is a travelling-cylinder locus, rather than a single cross-section.
  traces.push(...labelTraces,...pointTraces,{type:'scatterpolar',mode:'markers',name:'正钻井中心',r:[0],theta:[0],marker:{size:8,symbol:'cross',color:'#2563eb'},hoverinfo:'name'})
- await P.react(target,traces,{paper_bgcolor:palette.background,font:{color:palette.text,size:11},margin:{l:45,r:45,t:25,b:105},polar:{bgcolor:palette.background,radialaxis:{rangemode:'tozero',angle:225,gridcolor:props.grid?'#a8c9e5':'rgba(0,0,0,0)',linecolor:'#6b91b3',nticks:10},angularaxis:{direction:'clockwise',rotation:90,dtick:10,gridcolor:props.grid?'#a8c9e5':'rgba(0,0,0,0)',linecolor:'#6b91b3',ticksuffix:'°'}},showlegend:props.legend,legend:{orientation:'h',y:-.12,font:{size:10}},uirevision:`cylinder-${lengthUnit.value}`},{...plotConfig,scrollZoom:false,modeBarButtons:[['toImage'],[
+ return {data:traces,layout:{paper_bgcolor:palette.background,font:{color:palette.text,size:11},margin:{l:45,r:45,t:25,b:105},polar:{bgcolor:palette.background,radialaxis:{rangemode:'tozero',angle:225,gridcolor:props.grid?'#a8c9e5':'rgba(0,0,0,0)',linecolor:'#6b91b3',nticks:10},angularaxis:{direction:'clockwise',rotation:90,dtick:10,gridcolor:props.grid?'#a8c9e5':'rgba(0,0,0,0)',linecolor:'#6b91b3',ticksuffix:'°'}},showlegend:props.legend,legend:{orientation:'h',y:-.12,font:{size:10}},uirevision:`cylinder-${lengthUnit.value}`}}
+}
+async function draw(){
+ const target=chart.value;if(!target||disposed||props.reportMode)return
+ try{P=P||await loadPlotly();if(disposed||!target.isConnected)return
+ const {data,layout}=cylinderPlot(true),prepared=curves.value
+ await P.react(target,data,layout,{...plotConfig,scrollZoom:false,modeBarButtons:[['toImage'],[
   {name:'放大',icon:P.Icons.zoom_plus,click:()=>zoomRadial(.75)},
   {name:'缩小',icon:P.Icons.zoom_minus,click:()=>zoomRadial(1/.75)},
   {name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:resetView}
@@ -141,11 +146,16 @@ const renderer=createPlotScheduler(async()=>{await nextTick();await draw()})
 watch(()=>[props.pairs,props.selection,props.trajectories,props.hidden,props.thresholds,props.grid,props.legend,units.value,showLabels.value],renderer.request,{deep:false})
 watch(units,renderer.request,{deep:true})
 defineExpose({async imageData(){
+ if(props.reportMode){
+  if(!hasGeometry.value)return null
+  const plotly=await loadPlotly()
+  return collisionReportImage(plotly,cylinderPlot(false),{polar:true})
+ }
  await renderer.whenIdle()
  if(error.value)throw Error(error.value)
  return hasGeometry.value&&chart.value?._fullLayout?collisionReportImage(P,chart.value,{polar:true}):null
 }})
-onMounted(()=>{renderer.request();chart.value.addEventListener('wheel',wheelZoom,{passive:false,capture:true});observer=new ResizeObserver(()=>{if(!disposed&&chart.value?.clientWidth&&chart.value?._fullLayout)P?.Plots.resize(chart.value)});observer.observe(chart.value)})
+onMounted(()=>{if(props.reportMode)return;renderer.request();chart.value.addEventListener('wheel',wheelZoom,{passive:false,capture:true});observer=new ResizeObserver(()=>{if(!disposed&&chart.value?.clientWidth&&chart.value?._fullLayout)P?.Plots.resize(chart.value)});observer.observe(chart.value)})
 onBeforeUnmount(()=>{disposed=true;chart.value?.removeEventListener('wheel',wheelZoom,true);if(wheelFrame!=null)cancelAnimationFrame(wheelFrame);renderer.dispose();observer?.disconnect();if(chart.value?._fullLayout)P?.purge(chart.value)})
 </script>
 <style scoped>

@@ -25,16 +25,22 @@ test('temporary chart is removed when image rendering fails',async()=>{
 
 test('large safety cylinder preserves every point, maximum radius and null gaps',async()=>{
  const count=1001,traceCount=55*3
- const source={layout:{},data:Array.from({length:traceCount},()=>({type:'scatterpolar',r:Array(count).fill(7),theta:Array(count).fill(90)}))}
+ const source={layout:{},data:Array.from({length:traceCount},()=>({type:'scatterpolar',mode:'lines+markers',marker:{size:3,color:'#2563eb'},r:Array(count).fill(7),theta:Array(count).fill(90)}))}
  source.data[0].r[0]=null
+ source.data[0].marker.color=Array(count).fill('#dc2626')
  source.data.at(-1).r[count-1]=42
- globalThis.document={createElement:()=>({style:{},remove(){}}),body:{appendChild(){}}}
+ const points={count:0,colors:new Set()}
+ const context={beginPath(){},arc(x,y,r){assert.ok(Number.isFinite(x)&&Number.isFinite(y)&&r===3);points.count++},fill(){points.colors.add(this.fillStyle)}}
+ globalThis.document={createElement:kind=>kind==='canvas'?{getContext:()=>context,toDataURL:()=> 'data:image/png;base64,markers'}:{style:{},remove(){}},body:{appendChild(){}}}
  const Plotly={newPlot:async(_,data,layout)=>{
   assert.equal(data.length,traceCount)
-  assert.ok(data.every(t=>t.type==='scatter'&&t.x.length===count&&t.y.length===count))
+  assert.ok(data.every(t=>t.type==='scatter'&&t.mode==='lines'&&t.x.length===count&&t.y.length===count))
   assert.equal(data[0].x[0],null);assert.equal(data[0].y[0],null)
   assert.equal(data.at(-1).x[count-1],42)
   assert.ok(Math.abs(layout.xaxis.range[1]-48.3)<1e-9)
+  assert.equal(points.count,traceCount*count-1)
+  assert.deepEqual(points.colors,new Set(['#dc2626','#2563eb']))
+  assert.equal(layout.images[0].source,'data:image/png;base64,markers')
  },toImage:async()=> 'png',purge(){}}
  assert.equal(await collisionReportImage(Plotly,source,{polar:true}),'png')
  assert.equal(source.data[0].type,'scatterpolar')
