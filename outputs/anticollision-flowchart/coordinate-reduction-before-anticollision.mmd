@@ -1,0 +1,83 @@
+---
+config:
+  htmlLabels: false
+  theme: base
+  themeVariables:
+    fontFamily: PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif
+    fontSize: 16px
+    lineColor: '#64748b'
+    primaryColor: '#eff6ff'
+    primaryBorderColor: '#3b82f6'
+    primaryTextColor: '#0f172a'
+    edgeLabelBackground: '#ffffff'
+  flowchart:
+    htmlLabels: false
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 34
+---
+flowchart TB
+    accTitle: 邻井防碰评价前坐标归算流程
+    accDescr: 展示防碰请求如何绑定正钻井与邻井测斜版本，以正钻井参考框架为目标，校验坐标与基准，复用同框坐标或执行测斜归算和坐标转换，并在全部井轨迹统一后交给防碰评价。
+
+    START([收到邻井防碰评价请求])
+    BIND[按井场权限绑定正钻井和邻井的不可变测斜版本<br/>读取测斜点及各版本坐标基准信息]
+    TARGET[以正钻井所选版本的参考框架作为统一目标<br/>记录 CRS 或局部框架、深度基准、网格北和子午线收敛角]
+    LOOP[依次处理正钻井与每一口邻井]
+    META{坐标与参考信息可识别？<br/>轴向、单位、基准及版本状态齐全}
+    FRAME{源坐标类型是否一致？<br/>投影大地坐标 / 同一局部框架}
+    CRS{大地 CRS 是否为米制投影，<br/>且与声明的大地基准一致？}
+    LOCAL{局部坐标框架是否相同？}
+    READY{版本已确认，且 N/E/TVD 完整<br/>并与目标框架相同？}
+    REUSE[复用已归算 N/E/TVD<br/>按版本及目标框架缓存]
+
+    PREP[规范输入单位为米和度<br/>读取 MD、井斜角、方位角及井口起算坐标]
+    AZ[统一方位基准<br/>将真北或磁北方位换算为网格北方位]
+    MC[按测点顺序使用最小曲率法<br/>从起算坐标计算各点 N/E/TVD]
+    TYPE{当前为投影大地坐标还是局部坐标？}
+    SAME{源、目标 CRS 是否相同？}
+    OP{是否有覆盖井区的可用精确转换操作？}
+    XY[按区域适用的转换操作变换 E/N<br/>拒绝 ballpark 近似操作]
+    HEIGHT[按源、目标深度基准高程差修正 TVD<br/>按两侧子午线收敛角修正网格方位]
+    LOCAL_PASS[同一局部坐标框架内保持 N/E/TVD<br/>不把局部坐标当作大地坐标转换]
+    CANON[输出统一目标框架下的轨迹<br/>N/E/TVD：米；方位：网格北；坐标基准：目标框架]
+    VALID{坐标有限、测点有效，<br/>深度基准与目标框架一致？}
+    MORE{还有未处理的井？}
+    SCAN_IN[将统一后的正钻井与邻井轨迹<br/>交给邻井防碰评价接口]
+    STOP([停止本次评价并返回具体基准错误])
+    END([坐标归算完成；防碰评价从此处开始])
+
+    START --> BIND --> TARGET --> LOOP --> META
+    META -->|否| STOP
+    META -->|是| FRAME
+    FRAME -->|大地坐标与局部坐标混用| STOP
+    FRAME -->|都是投影大地坐标| CRS
+    FRAME -->|都是局部坐标| LOCAL
+    CRS -->|否| STOP
+    CRS -->|是| READY
+    LOCAL -->|否| STOP
+    LOCAL -->|是| READY
+    READY -->|是| REUSE --> MORE
+    READY -->|否| PREP
+    PREP --> AZ --> MC --> TYPE
+    TYPE -->|投影大地坐标| SAME
+    TYPE -->|局部坐标| LOCAL_PASS
+    SAME -->|是| HEIGHT
+    SAME -->|否| OP
+    OP -->|否：缺参数、覆盖区不适用或仅有近似操作| STOP
+    OP -->|是| XY --> HEIGHT
+    HEIGHT --> VALID
+    LOCAL_PASS --> VALID
+    VALID -->|否| STOP
+    VALID -->|是| CANON --> MORE
+    MORE -->|是| LOOP
+    MORE -->|否| SCAN_IN --> END
+
+    classDef process fill:#eff6ff,stroke:#3b82f6,color:#0f172a
+    classDef decision fill:#fffbeb,stroke:#b45309,color:#78350f
+    classDef output fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef exception fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+    class BIND,TARGET,LOOP,REUSE,PREP,AZ,MC,XY,HEIGHT,LOCAL_PASS,CANON,SCAN_IN process
+    class META,FRAME,CRS,LOCAL,READY,TYPE,SAME,OP,VALID,MORE decision
+    class END output
+    class STOP exception
