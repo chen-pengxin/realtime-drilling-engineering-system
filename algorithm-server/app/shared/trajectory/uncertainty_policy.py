@@ -10,23 +10,43 @@ def recommended_radius(kind):
     return RECOMMENDED_RADIUS.get(kind, 'pedal_curve')
 
 
-# Project starting choices. The operator may explicitly select another method or equation.
+# Project defaults and compatibility, also returned by the engine catalog.
+SF_FORMULAS_BY_METHOD = {
+    'traditional': ['sfs'],
+    'center_vector': ['sfs', 'sfe', 'sfwpts'],
+    'pedal_curve': ['sfs', 'sfe', 'sfwpts'],
+    'oriented': ['sfe'],
+    'ellipsoid_scaling': ['sfs'],
+    'ellipsoid_distance': ['sfs'],
+}
 SF_DEFAULTS = {
-    'covariance_models': ['iscwsa', 'wdw', 'iscwsa_rev0', 'constant_covariance', 'tabulated_covariance'],
+    'covariance_models': ['iscwsa', 'wdw', 'iscwsa_rev0', 'constant_covariance', 'tabulated_covariance',
+                          'constant_isotropic', 'linear_std', 'random_walk', 'simplified_mwd'],
+    'scalar_models': ['md_scalar_radius'],
+    'requires_covariance': ['oriented'],
     'default_method': 'traditional',
-    'method_by_model': {'iscwsa': 'pedal_curve', 'wdw': 'pedal_curve'},
-    'formula_by_method': {'ellipsoid_scaling': 'sfs', 'ellipsoid_distance': 'sfs'},
+    'method_by_model': dict.fromkeys(('iscwsa', 'wdw', 'constant_covariance', 'tabulated_covariance',
+                                    'constant_isotropic', 'linear_std', 'random_walk', 'simplified_mwd'), 'pedal_curve'),
+    'formula_by_method': {'traditional': 'sfs', 'oriented': 'sfe', 'ellipsoid_scaling': 'sfs', 'ellipsoid_distance': 'sfs'},
+    'formulas_by_method': SF_FORMULAS_BY_METHOD,
     'covariance_formula': 'sfwpts',
     'default_formula': 'sfs',
+    'policy_version': 'sf-geometry-v1',
 }
 
 
 def resolve_sf_defaults(kind, method, formula):
     if method == 'auto':
         method = SF_DEFAULTS['method_by_model'].get(kind, SF_DEFAULTS['default_method'])
+    if method not in SF_FORMULAS_BY_METHOD:
+        raise ValueError('未知分离系数计算方法')
     if formula == 'auto':
         formula = SF_DEFAULTS['formula_by_method'].get(method) or (
             SF_DEFAULTS['covariance_formula'] if kind in SF_DEFAULTS['covariance_models'] else SF_DEFAULTS['default_formula'])
+    if formula not in SF_FORMULAS_BY_METHOD[method]:
+        raise ValueError(f'分离系数计算方法 {method} 不支持公式 {formula}，可选：{", ".join(SF_FORMULAS_BY_METHOD[method])}')
+    if method in SF_DEFAULTS['requires_covariance'] and kind in SF_DEFAULTS['scalar_models']:
+        raise ValueError(f'分离系数计算方法 {method} 要求正钻井和邻井均具有位置协方差')
     return method, formula
 
 
@@ -42,22 +62,6 @@ def effective_sf_method(sf_method, radius_method, model_version, settings=None):
 
 
 def supports_legacy_sf_shortcut(policy):
-    """Whether the vendor SF kernel exactly matches the selected policy.
-
-    The legacy kernel implements major-axis radius summation with the
-    uncorrected SFs equation. Newer method or formula selections must use the
-    shared policy kernel so planning cannot silently ignore them.
-    """
-    return (
-        policy.radius_method == 'legacy'
-        and policy.sf_method == 'major_axis_sum'
-        and policy.sf_calculation_method == 'traditional'
-        and policy.sf_formula_model == 'sfs'
-        and policy.distance_method == 'closest'
-        and not any((
-            policy.reference_diameter_m,
-            policy.neighbor_diameter_m,
-            policy.radii_margin_m,
-            policy.sigma_pa_m,
-        ))
-    )
+    # The vendor shortcut uses 3D major axes and different point pairing.
+    # Even the traditional method now uses the explicit ellipse construction.
+    return False

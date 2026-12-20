@@ -45,7 +45,7 @@ def test_screened_planes_match_every_segment_including_long_crossings(seed, meth
     u = dict(model='constant_covariance', radius_m=np.ones(len(points)))
     nu = dict(model='constant_covariance', radius_m=np.ones(len(offsets)))
     neighbor = (np.arange(len(offsets), dtype=float), offsets, nu)
-    policy = ErrorModelConfig(radius_method='major_axis', distance_method=method)
+    policy = ErrorModelConfig(sf_calculation_method='traditional', distance_method=method)
     expected = exhaustive(points, normals, offsets)
     rows = scan_policy(md, points, inc, azi, u, neighbor, policy, neighbor_geometry=prepare_neighbor_geometry(offsets))
     assert [r['md'] for r in rows] == list(expected)
@@ -67,7 +67,7 @@ def test_parallel_coincident_tolerance_and_first_tie_are_preserved(z):
     u = dict(model='constant_covariance', radius_m=np.ones(1))
     nu = dict(model='constant_covariance', radius_m=np.arange(1., 4.))
     args = (np.array([0.]), points, np.zeros(1), np.zeros(1), u, (np.arange(3.), offsets, nu))
-    model = ErrorModelConfig(radius_method='major_axis', distance_method='horizontal_plane')
+    model = ErrorModelConfig(sf_calculation_method='traditional', distance_method='horizontal_plane')
     if z > 1e-8:
         with pytest.raises(ValueError, match='没有有效交点'):
             scan_policy(*args, model)
@@ -82,7 +82,7 @@ def test_array_merge_keeps_duplicate_depth_minimum_and_empty_plane_domains():
     u = dict(model='constant_covariance', radius_m=np.ones(3))
     nu = dict(model='constant_covariance', radius_m=np.ones(2))
     args = (md, points, np.zeros(3), np.zeros(3), u, (np.array([0., 1.]), np.array([[0., 0., 0.], [0., 0., 1.]]), nu))
-    model = ErrorModelConfig(radius_method='major_axis', distance_method='all')
+    model = ErrorModelConfig(sf_calculation_method='traditional', distance_method='all')
     rows = scan_policy(*args, model)
     assert {r['distance_method'] for r in rows} == {'closest'}
     result = scan_policy(*args, model, metrics_only=True)

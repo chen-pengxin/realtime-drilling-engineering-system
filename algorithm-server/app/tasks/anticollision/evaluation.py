@@ -22,6 +22,7 @@ from wellpath.geometry.arc import tangent
 from wellpath.geometry.minimum_curvature import interpolate_minimum_curvature
 from app.shared.trajectory.min_curvature import SurveyStation,resample_trajectory
 from app.shared.trajectory.uncertainty_policy import effective_sf_method
+from .collision_policy import SF_POLICY_VERSION, SF_DETAIL_FIELDS, sf_order, validate_uncertainty_pair
 
 @dataclass(frozen=True)
 class ErrorModelConfig:
@@ -29,8 +30,8 @@ class ErrorModelConfig:
     model_version:str='iscwsa_rev0'
     k:float=1.0
     sf_method:str='major_axis_sum'
-    sf_calculation_method:str='traditional'
-    sf_formula_model:str='sfwpts'
+    sf_calculation_method:str='auto'
+    sf_formula_model:str='auto'
     settings:dict=field(default_factory=dict)
     radii_margin_m:float=0.0
     sigma_pa_m:float=0.0
@@ -42,7 +43,7 @@ class ErrorModelConfig:
     survey_diameter_profile:tuple=field(default_factory=tuple)
     def calculation_policy(self, kind=None):
         from app.shared.trajectory.uncertainty_policy import resolve_sf_defaults
-        method,formula=resolve_sf_defaults(kind or self.model_version,self.sf_calculation_method,self.sf_formula_model)
+        method,formula=resolve_sf_defaults(kind or _model_type(self.resolved()),self.sf_calculation_method,self.sf_formula_model)
         if (method,formula)==(self.sf_calculation_method,self.sf_formula_model):return self
         return replace(self,sf_calculation_method=method,sf_formula_model=formula)
     def __post_init__(self):
@@ -119,6 +120,12 @@ def risk_level(distance,sf,thresholds):
     if distance<=thresholds.red_distance:return 'RED'
     if sf is None or not math.isfinite(sf):return 'BLUE' if sf is not None and sf>0 else 'UNKNOWN'
     return 'RED' if sf<=thresholds.red_sf else 'ORANGE' if sf<=thresholds.orange_sf else 'YELLOW' if sf<=thresholds.yellow_sf else 'BLUE'
+
+def _row_risk(row, thresholds, distance=math.inf):
+    if row.get('sf_status') in ('ELLIPSOIDS_OVERLAP','ELLIPSOIDS_TOUCH'):
+        return 'RED'
+    sf = math.inf if row.get('sf_status')=='UNBOUNDED' else row.get('sf')
+    return risk_level(distance,sf,thresholds)
 
 def _digest(value):return hashlib.sha256(json.dumps(clean_json(value),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
@@ -204,12 +211,13 @@ def _prepare(stations,step,model):
     cov=uncertainty['covariance_nev_m2']
     dense_relative_md=md-uncertainty_origin_md if kind in tie_on_models else md
     dense={'model':uncertainty['model'],'covariance_nev_m2':None if cov is None else interpolate_cov(propagation_md,cov,dense_relative_md),'radius_m':np.interp(dense_relative_md,propagation_md,uncertainty['radius_m']),'uncertainty_origin_md':uncertainty_origin_md}
+    dense['station_tangents']=_station_tangents(inc,azi)
     if model.survey_diameter_profile:dense['diameter_profile']=np.asarray(model.survey_diameter_profile,dtype=float)
     answer=_PreparedSurvey((md,p,inc,azi,dense))
     answer.stored_sampling=stored_sampling
     answer.max_source_step=max_step
     answer.major_axis_radii=dense['radius_m'] if dense['covariance_nev_m2'] is None else np.sqrt(np.maximum(np.linalg.eigvalsh(dense['covariance_nev_m2'])[:,-1],0))
-    arrays=[md,p,inc,azi,dense['radius_m']]+([] if dense['covariance_nev_m2'] is None else [dense['covariance_nev_m2'],answer.major_axis_radii])
+    arrays=[md,p,inc,azi,dense['radius_m'],dense['station_tangents']]+([] if dense['covariance_nev_m2'] is None else [dense['covariance_nev_m2'],answer.major_axis_radii])
     if 'diameter_profile' in dense:arrays.append(dense['diameter_profile'])
     size=sum(array.nbytes for array in arrays)
     for array in arrays:array.setflags(write=False)
@@ -242,10 +250,18 @@ def _checkpoint_arrays(prepared,stations,checkpoints):
         else:
             index=int(np.searchsorted(md,value));new_points.append(points[index]);new_inc.append(inc[index]);new_azi.append(azi[index])
     dense={**u,'radius_m':np.interp(dense_md,md,u['radius_m']),'covariance_nev_m2':None if u['covariance_nev_m2'] is None else interpolate_cov(md,u['covariance_nev_m2'],dense_md)}
+    dense['station_tangents']=_station_tangents(new_inc,new_azi)
     return dense_md,np.asarray(new_points),np.asarray(new_inc),np.asarray(new_azi),dense
 
 
-def _slice(u,ids):return {**({'diameter_profile':u['diameter_profile']} if 'diameter_profile' in u else {}),'model':u['model'],'covariance_nev_m2':None if u['covariance_nev_m2'] is None else u['covariance_nev_m2'][ids],'radius_m':u['radius_m'][ids],'uncertainty_origin_md':u.get('uncertainty_origin_md')}
+def _station_tangents(inc,azi):
+    i,a=np.deg2rad(inc),np.deg2rad(azi)
+    return np.stack((np.sin(i)*np.cos(a),np.sin(i)*np.sin(a),np.cos(i)),axis=-1)
+
+
+def _slice(u,ids):
+    return {k:(v[ids] if k in ('covariance_nev_m2','radius_m','station_tangents') and v is not None else v)
+            for k,v in u.items()}
 
 from . import scan_cache
 
@@ -285,7 +301,7 @@ def _pair_error_boundary(reference,neighbor,reference_uncertainty,neighbor_uncer
     return float(model.k*sigma_d)
 
 def _block_key(md,p,inc,azi,u,neighbor_digest,model,thresholds):
-    digest=hashlib.sha256();digest.update(b'wellpath-engine-1.0.0\0distance-radius-policy-9\0')
+    digest=hashlib.sha256();digest.update(b'wellpath-engine-1.0.0\0'+SF_POLICY_VERSION.encode()+b'\0')
     for name,value in (('md',md),('p',p),('inc',inc),('azi',azi),('u',u),('neighbor',neighbor_digest),('model',asdict(model)),('thresholds',asdict(thresholds))):
         digest.update(name.encode());digest.update(_binary_digest(value).encode())
     return digest.hexdigest()
@@ -295,11 +311,9 @@ def _merge_blocks(prefix,suffix):
     if prefix['profile'] and suffix['profile'] and prefix['profile'][-1]['md']==suffix['profile'][0]['md']:
         profile=prefix['profile']+suffix['profile'][1:]
     center=min((prefix,suffix),key=lambda item:item['min_distance'])
-    sf_candidates=[item for item in (prefix,suffix) if item.get('sf') is not None]
-    sf=min(sf_candidates,key=lambda item:item['sf']) if sf_candidates else center
+    sf=min((prefix,suffix),key=sf_order)
     merged={**center}
-    for key in ('sf','sf_reference_md','sf_neighbor_md','sf_reference_point','sf_neighbor_point','error_envelope_radius','distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance'):
-        if key in sf:merged[key]=sf[key]
+    merged.update({k:v for k,v in sf.items() if k=='sf' or k.startswith('sf_') or k in SF_DETAIL_FIELDS})
     merged['profile']=profile
     merged['native_diagnostics']={'center_distance':center.get('native_diagnostics',{}).get('center_distance'),
                                   'screening':sf.get('native_diagnostics',{}).get('screening')}
@@ -324,10 +338,10 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
                 methods.append({'method':method,'status':'NO_INTERSECTION'})
                 continue
             scans.append(result)
-            methods.append({'method':method,'status':'COMPLETED',**{k:result.get(k) for k in ('min_distance','reference_md','neighbor_md','reference_point','neighbor_point','sf','sf_reference_md','sf_neighbor_md')}})
+            methods.append({'method':method,'status':'COMPLETED',**{k:result.get(k) for k in ('min_distance','reference_md','neighbor_md','reference_point','neighbor_point','sf','sf_reference_md','sf_neighbor_md','sf_status','sf_contact_scale')}})
         center=min(scans,key=lambda r:r['min_distance'])
-        sf=min(scans,key=lambda r:math.inf if r['sf'] is None else r['sf'])
-        result={**center,**{k:v for k,v in sf.items() if k.startswith('sf') or k in ('error_envelope_radius','distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance')},
+        sf=min(scans,key=sf_order)
+        result={**center,**{k:v for k,v in sf.items() if k.startswith('sf') or k in SF_DETAIL_FIELDS},
                 'scan_methods':methods,'distance_method':'all',
                 'profile':sorted([row for r in scans for row in r['profile']],key=lambda r:(r['md'],r['distance_method']))}
         scan_cache.write(db,key,orjson.dumps(result).decode())
@@ -363,11 +377,11 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
         if callable(neighbor_geometry):neighbor_geometry=neighbor_geometry()
         rows=scan_policy(md,p,inc,azi,u,neighbor,model,neighbor_geometry=neighbor_geometry)
         for row in rows:
-            level=risk_level(row['center_distance'],row['sf'],thresholds)
+            level=_row_risk(row,thresholds,row['center_distance'])
             row.update(risk_level=level,operating_risk_level=level,
                        spacing_risk_level='RED' if row['center_distance']<=thresholds.red_distance else 'BLUE',
-                       separation_factor_risk_level=risk_level(math.inf,row['sf'],thresholds))
-        center=min(rows,key=lambda row:row['center_distance']);sf=min(rows,key=lambda row:row['sf'])
+                       separation_factor_risk_level=_row_risk(row,thresholds))
+        center=min(rows,key=lambda row:row['center_distance']);sf=min(rows,key=sf_order)
         if model.distance_method=='closest':
             from .continuous_distance import centerline_minimum_distance
             continuous=centerline_minimum_distance(p,np_,neighbor_geometry=neighbor_geometry)
@@ -378,7 +392,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
             center={**center,'center_distance':continuous['distance_m'],'reference_point':pa.tolist(),'neighbor_point':pb.tolist(),
                     'md':float(md[a]+fraction(pa,p[a],p[a+1])*(md[a+1]-md[a])),
                     'neighbor_md':float(nmd[b]+fraction(pb,np_[b],np_[b+1])*(nmd[b+1]-nmd[b]))}
-        out=clean_json({**center,**{k:sf[k] for k in ('distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance') if k in sf},'sf':sf['sf'],'sf_reference_md':sf['md'],
+        out=clean_json({**center,**{k:v for k,v in sf.items() if k in SF_DETAIL_FIELDS or k.startswith('sf_')},'sf':sf['sf'],'sf_reference_md':sf['md'],
             'sf_neighbor_md':sf['neighbor_md'],'sf_reference_point':sf['reference_point'],
             'sf_neighbor_point':sf['neighbor_point'],'min_distance':center['center_distance'],
             'reference_md':center['md'],'error_envelope_radius':sf['error_envelope_radius'],
@@ -412,7 +426,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
 def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='BOTH',*,reference_uncertainty=None,neighbor_uncertainty=None,**kwargs):
     live=kwargs.pop('_live_collision',collision_priority.is_live())
     collision_priority.checkpoint(live)
-    model=(error_model or ErrorModelConfig()).calculation_policy((reference_uncertainty or {}).get('model_version'));th=thresholds or CollisionThresholds()
+    model=(error_model or ErrorModelConfig()).calculation_policy(_model_type(reference_uncertainty['settings']) if reference_uncertainty else None);th=thresholds or CollisionThresholds()
     reference_model=model.for_survey(reference_uncertainty);neighbor_model=model.for_survey(neighbor_uncertainty)
     prepared=kwargs.pop('_prepared',None)
     shared_connection=kwargs.pop('_cache_connection',None)
@@ -422,6 +436,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         amd,ap,ai,aa,au=prepared[0];bmd,bp,bi,ba,bu=prepared[1]
     else:
         amd,ap,ai,aa,au=_prepare(reference,step,reference_model);bmd,bp,bi,ba,bu=_prepare(neighbor,step,neighbor_model)
+    validate_uncertainty_pair(model.sf_calculation_method,au,bu)
     shared_until=kwargs.pop('_shared_until_md',None)
     if shared_until is not None:
         # Preserve the full uncertainty history, then split the comparison
@@ -549,24 +564,24 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     for _,block,hit,start_md,end_md in sorted(results,key=lambda item:item[0]):
         blocks.append(block)
         (reused if hit else computed).append([start_md,end_md])
-    ds=min(blocks,key=lambda r:r['min_distance']);ss=min(blocks,key=lambda r:math.inf if r['sf'] is None else r['sf'])
+    ds=min(blocks,key=lambda r:r['min_distance']);ss=min(blocks,key=sf_order)
     profile=list({(r['md'],r.get('distance_method','closest')):r for block in blocks for r in block['profile']}.values());profile.sort(key=lambda r:(r['md'],r.get('distance_method','closest')))
     risks=_risk_segments(profile,step) if not block_mode else _merge_risk_segments([r for block in blocks for r in block['stored_risk_segments']],step)
-    level=risk_level(ds['min_distance'],ss['sf'] if ss['sf'] is not None else math.inf,th)
-    payload={k:v for k,v in ds.items() if k not in ('profile','native_diagnostics','new_profile_block','profile_block','stored_risk_segments','profile_count','profile_boundaries')};payload.update({k:v for k,v in ss.items() if k.startswith('sf_') or k in ('sf','error_envelope_radius','distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance')})
+    level=_row_risk(ss,th,ds['min_distance'])
+    payload={k:v for k,v in ds.items() if k not in ('profile','native_diagnostics','new_profile_block','profile_block','stored_risk_segments','profile_count','profile_boundaries')};payload.update({k:v for k,v in ss.items() if k.startswith('sf_') or k=='sf' or k in SF_DETAIL_FIELDS})
     if block_mode:
         payload['profile_blocks']=[block['profile_block'] for block in blocks]
         boundaries=[tuple(key) for block in blocks for key in block.get('profile_boundaries',[])]
         payload['profile_count']=sum(block['profile_count'] for block in blocks)-(len(boundaries)-len(set(boundaries)))
         payload['profile_boundary_keys']=[{'md':md,'distance_method':method} for md,method in sorted(set(boundaries)) if md in (float(amd[0]),float(amd[-1]))]
         payload['_new_profile_blocks']=[block['new_profile_block'] for block in blocks if 'new_profile_block' in block]
-    payload.update(mode='BOTH',risk_level=level,operating_risk_level=level,operating_sf=ss['sf'],spacing_risk_level='RED' if ds['min_distance']<=th.red_distance else 'BLUE',separation_factor_risk_level=risk_level(math.inf,ss['sf'] if ss['sf'] is not None else math.inf,th),profile=profile,risk_segments=risks,error_model={**asdict(model),'engine':'wellpath-engine-1.0.0','native_model':au['model']},uncertainty_origin_md={'reference':au.get('uncertainty_origin_md'),'neighbor':bu.get('uncertainty_origin_md')},interpolation_method='wellpath-minimum-curvature',normal_distance=ds['normal_distance'],normal_distance_definition='连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离',horizontal_distance=float(np.linalg.norm(np.asarray(ds['reference_point'])[:2]-np.asarray(ds['neighbor_point'])[:2])),net_distance=ds.get('net_distance'),net_distance_ratio=None,incremental={'reused_ranges':reused,'recomputed_ranges':computed,'reused_blocks':len(reused),'recomputed_blocks':len(computed),'dependency':'geometry+propagated_covariance+neighbor+configuration','cache':'persistent-sqlite'},evaluations={'spacing':{'method':'SPACING','min_distance':ds['min_distance'],'reference_md':ds['reference_md'],'neighbor_md':ds['neighbor_md']},'separation_factor':{'method':'SEPARATION_FACTOR','sf':ss['sf'],'reference_md':ss['sf_reference_md'],'neighbor_md':ss['sf_neighbor_md']}},geometry_tolerance_m=model.curve_tolerance_m)
+    payload.update(mode='BOTH',risk_level=level,operating_risk_level=level,operating_sf=ss['sf'],spacing_risk_level='RED' if ds['min_distance']<=th.red_distance else 'BLUE',separation_factor_risk_level=_row_risk(ss,th),profile=profile,risk_segments=risks,error_model={**asdict(model),'engine':'wellpath-engine-1.0.0','native_model':au['model']},uncertainty_origin_md={'reference':au.get('uncertainty_origin_md'),'neighbor':bu.get('uncertainty_origin_md')},interpolation_method='wellpath-minimum-curvature',normal_distance=ds['normal_distance'],normal_distance_definition='连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离',horizontal_distance=float(np.linalg.norm(np.asarray(ds['reference_point'])[:2]-np.asarray(ds['neighbor_point'])[:2])),net_distance=ss.get('net_distance'),net_distance_ratio=None,incremental={'reused_ranges':reused,'recomputed_ranges':computed,'reused_blocks':len(reused),'recomputed_blocks':len(computed),'dependency':'geometry+propagated_covariance+neighbor+configuration','cache':'persistent-sqlite'},evaluations={'spacing':{'method':'SPACING','min_distance':ds['min_distance'],'reference_md':ds['reference_md'],'neighbor_md':ds['neighbor_md']},'separation_factor':{'method':'SEPARATION_FACTOR','sf':ss['sf'],'sf_status':ss.get('sf_status'),'reference_md':ss['sf_reference_md'],'neighbor_md':ss['sf_neighbor_md']}},geometry_tolerance_m=model.curve_tolerance_m)
     if model.distance_method=='all':
         summaries=[]
         for method in ('closest','normal_plane','horizontal_plane'):
             values=[m for block in blocks for m in block.get('scan_methods',[]) if m['method']==method and m['status']=='COMPLETED']
             if not values:summaries.append({'method':method,'status':'NO_INTERSECTION'});continue
-            center=min(values,key=lambda m:m['min_distance']);minimum=min(values,key=lambda m:math.inf if m['sf'] is None else m['sf'])
+            center=min(values,key=lambda m:m['min_distance']);minimum=min(values,key=sf_order)
             summaries.append({**center,**{k:v for k,v in minimum.items() if k.startswith('sf')}})
         payload['scan_methods']=summaries
     payload['spacing']=payload['evaluations']['spacing'];payload['separation_factor']=payload['evaluations']['separation_factor']
@@ -589,6 +604,8 @@ def _risk_segments(profile,step):
             last['min_sf']=min((v for v in (last['min_sf'],r['sf']) if v is not None),default=None)
             last['min_center_distance']=min(last['min_center_distance'],r['center_distance'])
         else:risks.append({'start_md':r['md'],'end_md':r['md'],'risk_level':r['risk_level'],'min_sf':r['sf'],'min_center_distance':r['center_distance']})
+        if r.get('sf_status')=='ELLIPSOIDS_OVERLAP' or risks[-1].get('sf_status')=='ELLIPSOIDS_OVERLAP':
+            risks[-1].update(sf_status='ELLIPSOIDS_OVERLAP',min_sf=None)
     return risks
 
 def _merge_risk_segments(segments,step):
@@ -599,6 +616,8 @@ def _merge_risk_segments(segments,step):
             last['min_sf']=min((v for v in (last['min_sf'],r['min_sf']) if v is not None),default=None)
             last['min_center_distance']=min(last['min_center_distance'],r['min_center_distance'])
         else:merged.append(dict(r))
+        if r.get('sf_status')=='ELLIPSOIDS_OVERLAP' or merged[-1].get('sf_status')=='ELLIPSOIDS_OVERLAP':
+            merged[-1].update(sf_status='ELLIPSOIDS_OVERLAP',min_sf=None)
     return merged
 
 def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,reference_topology=None,neighbor_topologies=None,evaluation_from_md=None,screening=None,evaluation_checkpoints_md=(),profile_mode='full',known_profile_blocks=(),profile_from_md=0.):
@@ -607,7 +626,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         raise ValueError('增量评价起点之后没有有效新增轨迹段')
     live=collision_priority.is_live()
     collision_priority.checkpoint(live)
-    model=(error_model or ErrorModelConfig()).calculation_policy((reference_uncertainty or {}).get('model_version')); th=thresholds or CollisionThresholds()
+    model=(error_model or ErrorModelConfig()).calculation_policy(_model_type(reference_uncertainty['settings']) if reference_uncertainty else None); th=thresholds or CollisionThresholds()
     coarse_step=max(float(step),10.)
     reference_model=model.for_survey(reference_uncertainty)
     known_profile_blocks=frozenset(known_profile_blocks)
@@ -651,6 +670,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         try:
             survey_model=model.for_survey(profile)
             nlo,nhi,nr,nprepared=bound(stations,survey_model)
+            validate_uncertainty_pair(model.sf_calculation_method,discovery[-1],nprepared[-1])
             gap=np.maximum(0,np.maximum(rlo-nhi,nlo-rhi))
             lower=float(np.linalg.norm(gap))
             # Sum is an upper bound for all three native SF denominator
@@ -773,4 +793,5 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     reused_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for r in p['incremental']['reused_ranges']]
     recomputed_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for r in p['incremental']['recomputed_ranges']]
     new_profile_blocks={row['key']:row for p in pairs for row in p.pop('_new_profile_blocks',[])}
-    return {'evaluation_policy_version':POLICY_VERSION,'topology_warnings':[{'neighbor_survey_version_id':vid,**info} for vid,info in topology.items() if info['status']=='UNCONFIRMED_SHARED_PREFIX'],'profile_block_data':list(new_profile_blocks.values()),'evaluation_from_md':evaluation_from_md,'status':'INCOMPLETE' if failed else 'COMPLETED','mode':'BOTH','risk_level':level,'operating_risk_level':level,'pairs':pairs,'results':pairs,'candidate_count':len(pairs),'prefiltered_count':len(screened),'operational_risk_level':level,'nearest_pair':nearest,'candidate_pairs':[p['neighbor_well_id'] for p in pairs],'candidate_well_ids':[p['neighbor_well_id'] for p in pairs],'screened_well_ids':[p['neighbor_well_id'] for p in screened],'screened_pairs':screened,'neighbor_count':len(neighbors),'scanned_pair_count':len(pairs),'screened_pair_count':len(screened),'failed_pairs':failed,'minimum_sf':min((p['sf'] for p in pairs if p['sf'] is not None),default=None),'min_distance':nearest['min_distance'] if nearest else None,'risk_segments':[{**s,'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for s in p['risk_segments']],'reused_md_ranges':reused_ranges,'recomputed_md_ranges':recomputed_ranges,'affected_md_range':[incremental_from_md,incremental_to_md],'incremental':{'requested_from_md':incremental_from_md,'requested_to_md':incremental_to_md,'reused_blocks':sum(p['incremental']['reused_blocks'] for p in pairs),'recomputed_blocks':sum(p['incremental']['recomputed_blocks'] for p in pairs),'dependency_checked':True},'elapsed_seconds':time.perf_counter()-t,'screening':{**diagnostics,'note':'候选段按最小曲率几何、各井误差包络和安全距离初筛；精细扫描复用未变化测深块'},'engine':'wellpath-engine-1.0.0'}
+    minimum_pair=min(pairs,key=sf_order,default={})
+    return {'evaluation_policy_version':POLICY_VERSION,'sf_policy_version':SF_POLICY_VERSION,'sf_status':minimum_pair.get('sf_status'),'topology_warnings':[{'neighbor_survey_version_id':vid,**info} for vid,info in topology.items() if info['status']=='UNCONFIRMED_SHARED_PREFIX'],'profile_block_data':list(new_profile_blocks.values()),'evaluation_from_md':evaluation_from_md,'status':'INCOMPLETE' if failed else 'COMPLETED','mode':'BOTH','risk_level':level,'operating_risk_level':level,'pairs':pairs,'results':pairs,'candidate_count':len(pairs),'prefiltered_count':len(screened),'operational_risk_level':level,'nearest_pair':nearest,'candidate_pairs':[p['neighbor_well_id'] for p in pairs],'candidate_well_ids':[p['neighbor_well_id'] for p in pairs],'screened_well_ids':[p['neighbor_well_id'] for p in screened],'screened_pairs':screened,'neighbor_count':len(neighbors),'scanned_pair_count':len(pairs),'screened_pair_count':len(screened),'failed_pairs':failed,'minimum_sf':minimum_pair.get('sf'),'min_distance':nearest['min_distance'] if nearest else None,'risk_segments':[{**s,'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for s in p['risk_segments']],'reused_md_ranges':reused_ranges,'recomputed_md_ranges':recomputed_ranges,'affected_md_range':[incremental_from_md,incremental_to_md],'incremental':{'requested_from_md':incremental_from_md,'requested_to_md':incremental_to_md,'reused_blocks':sum(p['incremental']['reused_blocks'] for p in pairs),'recomputed_blocks':sum(p['incremental']['recomputed_blocks'] for p in pairs),'dependency_checked':True},'elapsed_seconds':time.perf_counter()-t,'screening':{**diagnostics,'note':'候选段按最小曲率几何、各井误差包络和安全距离初筛；精细扫描复用未变化测深块'},'engine':'wellpath-engine-1.0.0'}

@@ -109,8 +109,8 @@ class ErrorModelInput(BaseModel):
     model_version: str = "iscwsa_rev0"
     k: float = Field(default=1.0, gt=0)
     sf_method: str = Field(default="major_axis_sum", pattern="^(major_axis_sum|directional_sum|project_rss)$")
-    sf_calculation_method: str = Field(default="traditional", pattern="^(auto|traditional|center_vector|pedal_curve|oriented|ellipsoid_scaling|ellipsoid_distance)$")
-    sf_formula_model: str = Field(default="sfwpts", pattern="^(auto|sfs|sfe|sfwpts)$")
+    sf_calculation_method: str = Field(default="auto", pattern="^(auto|traditional|center_vector|pedal_curve|oriented|ellipsoid_scaling|ellipsoid_distance)$")
+    sf_formula_model: str = Field(default="auto", pattern="^(auto|sfs|sfe|sfwpts)$")
     settings: dict = Field(default_factory=dict)
     radii_margin_m: float = Field(default=0, ge=0)
     sigma_pa_m: float = Field(default=0, ge=0)

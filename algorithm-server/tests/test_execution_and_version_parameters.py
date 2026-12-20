@@ -34,8 +34,10 @@ def test_each_well_uses_its_own_budget_and_invalidates_cached_covariance(tmp_pat
     one=scan_pair(a,b,step=5,reference_uncertainty=profile(1),neighbor_uncertainty=profile(1)).to_dict()
     two=scan_pair(a,b,step=5,reference_uncertainty=profile(1),neighbor_uncertainty=profile(2)).to_dict()
     again=scan_pair(a,b,step=5,reference_uncertainty=profile(1),neighbor_uncertainty=profile(2)).to_dict()
-    assert one['sf']==pytest.approx(5)
-    assert two['sf']==pytest.approx(10/3)
+    assert one['sf']==pytest.approx(10/(2**.5))
+    assert two['sf']==pytest.approx(10/(5**.5))
+    assert two['sf_calculation_method']=='pedal_curve'
+    assert two['sf_formula_model']=='sfwpts'
     assert two['survey_models']['neighbor']['tool']['name']=='tool-2'
     assert two['incremental']['reused_blocks']==0
     assert again['incremental']['reused_blocks']>0

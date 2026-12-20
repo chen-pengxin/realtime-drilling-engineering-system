@@ -91,27 +91,49 @@ def test_non_training_roles_cannot_overwrite_training_state(tmp_path,monkeypatch
     m=TrainingManager();assert m.state_file is None;m.close()
     assert not (tmp_path/'do-not-write.json').exists()
 
-@pytest.mark.parametrize('formula',['major_axis_sum','project_rss'])
-def test_vectorized_default_policy_matches_every_scalar_output(formula,monkeypatch):
-    import app.tasks.anticollision.collision_policy as policy
+@pytest.mark.parametrize('diameter_profiles',[False,True])
+def test_vectorized_traditional_policy_matches_an_independent_scalar_calculation(diameter_profiles):
+    from app.tasks.anticollision.collision_policy import scan_policy
     rng=np.random.default_rng(29);md=np.arange(279,dtype=float);nmd=np.arange(91,dtype=float)
     points=rng.normal(size=(len(md),3))*30;offsets=rng.normal(size=(len(nmd),3))*30
     matrix=rng.normal(size=(len(md),3,3));cov=matrix@np.swapaxes(matrix,1,2)
     nm=rng.normal(size=(len(nmd),3,3));nc=nm@np.swapaxes(nm,1,2)
     u={'model':'iscwsa_rev0','covariance_nev_m2':cov,'radius_m':np.sqrt(np.linalg.eigvalsh(cov)[:,-1])}
     nu={'model':'iscwsa_rev0','covariance_nev_m2':nc,'radius_m':np.sqrt(np.linalg.eigvalsh(nc)[:,-1])}
+    nu['station_tangents']=np.column_stack((np.cos(nmd/20.),np.sin(nmd/20.),np.zeros_like(nmd)))
+    if diameter_profiles:
+        u['diameter_profile']=np.array([[10.,.3],[50.,.5]])
+        nu['diameter_profile']=np.array([[10.,.6],[80.,.8]])
     inc=rng.uniform(0,180,len(md));azi=rng.uniform(0,360,len(md))
-    model=ErrorModelConfig(radius_method='major_axis',sf_method=formula,k=2.,reference_diameter_m=.2,neighbor_diameter_m=.4)
-    args=(md,points,inc,azi,u,(nmd,offsets,nu),model)
-    fast=policy.scan_policy(*args)
-    monkeypatch.setattr(policy,'_closest_major_axis',lambda *a,**kw:None)
-    slow=policy.scan_policy(*args)
-    assert len(fast)==len(slow)
-    for a,b in zip(fast,slow):
-        assert a.keys()==b.keys()
-        for key in a:
-            if isinstance(a[key],str):assert a[key]==b[key]
-            else:np.testing.assert_allclose(a[key],b[key],atol=1e-10,rtol=1e-10)
+    model=ErrorModelConfig(sf_calculation_method='traditional',distance_method='closest',k=2.,reference_diameter_m=.2,neighbor_diameter_m=.4)
+    rows=scan_policy(md,points,inc,azi,u,(nmd,offsets,nu),model)
+    metrics=scan_policy(md,points,inc,azi,u,(nmd,offsets,nu),model,metrics_only=True)
+    assert len(rows)==len(md)
+    np.testing.assert_allclose(metrics['sf'],[row['sf'] for row in rows],atol=1e-12)
+
+    def major(c,t):
+        # Two-dimensional covariance, using independent QR construction.
+        basis=np.linalg.qr(np.column_stack((t,np.eye(3))),mode='complete')[0][:,1:]
+        return np.sqrt(np.linalg.eigvalsh(basis.T@c@basis)[-1])
+
+    for i,row in enumerate(rows):
+        dogleg,azimuth=np.deg2rad([inc[i],azi[i]])
+        direction=np.array([np.sin(dogleg)*np.cos(azimuth),np.sin(dogleg)*np.sin(azimuth),np.cos(dogleg)])
+        candidates=[]
+        for j,(left,right) in enumerate(zip(offsets,offsets[1:])):
+            chord=right-left
+            f=np.clip((points[i]-left)@chord/(chord@chord),0.,1.)
+            candidates.append((np.linalg.norm(points[i]-left-f*chord),j,f,chord))
+        distance,j,f,chord=min(candidates,key=lambda r:r[0]); matched=j+f
+        neighbor_direction=np.array([np.cos(matched/20.),np.sin(matched/20.),0.])
+        ra,rb=major(cov[i],direction),major((1.-f)*nc[j]+f*nc[j+1],neighbor_direction)
+        assert row['neighbor_md']==pytest.approx(matched)
+        assert row['reference_radius']==pytest.approx(ra)
+        assert row['neighbor_radius']==pytest.approx(rb)
+        assert row['sf']==pytest.approx(distance/(2.*(ra+rb)))
+        da=.3+(i-10.)*.005 if diameter_profiles and 10<=i<=50 else .2
+        db=.6+(matched-10.)*.2/70 if diameter_profiles and 10<=matched<=80 else .4
+        assert row['physical_clearance']==pytest.approx(distance-(da+db)/2.)
 
 @pytest.mark.parametrize('seed',range(10))
 def test_continuous_midpoint_bound_matches_native_exhaustive_geometry(seed):

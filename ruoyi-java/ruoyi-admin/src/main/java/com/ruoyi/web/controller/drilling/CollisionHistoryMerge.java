@@ -24,22 +24,26 @@ final class CollisionHistoryMerge {
     var nearest=rows.stream().min(Comparator.comparingDouble(p->num(p.get("min_distance"),Double.POSITIVE_INFINITY))).orElse(null);
     out.put("results",rows);out.remove("pairs");out.put("nearest_pair",nearest);
     out.put("min_distance",nearest==null?null:nearest.get("min_distance"));
-    out.put("minimum_sf",rows.stream().map(p->p.get("sf")).filter(Number.class::isInstance).mapToDouble(v->((Number)v).doubleValue()).min().stream().boxed().findFirst().orElse(null));
+    var minimum=rows.stream().min(CollisionHistoryMerge::compareSf).orElse(null);
+    out.put("minimum_sf",minimum==null?null:minimum.get("sf"));
+    out.put("sf_status",minimum==null?null:minimum.get("sf_status"));
     String level=rows.stream().map(p->String.valueOf(p.get("risk_level"))).min(Comparator.comparingInt(CollisionHistoryMerge::rank)).orElse(String.valueOf(delta.get("risk_level")));
     if(!"COMPLETED".equals(delta.get("status"))&&"BLUE".equals(level))level="UNKNOWN";
     for(String key:List.of("risk_level","operating_risk_level","operational_risk_level"))out.put(key,level);
     var risks=new ArrayList<Map<String,Object>>();for(var p:rows)for(var segment:AutomationInputs.rows(p.get("risk_segments"))) {var r=new LinkedHashMap<>(segment);r.put("neighbor_well_id",p.get("neighbor_well_id"));r.put("neighbor_survey_version_id",p.get("neighbor_survey_version_id"));risks.add(r);}
     out.put("risk_segments",risks);out.put("cumulative_pair_count",rows.size());
     var latest=new LinkedHashMap<String,Object>();
-    for(String key:List.of("risk_level","min_distance","minimum_sf","scanned_pair_count","screened_pair_count","evaluation_from_md"))latest.put(key,delta.get(key));
+    for(String key:List.of("risk_level","min_distance","minimum_sf","sf_status","scanned_pair_count","screened_pair_count","evaluation_from_md"))latest.put(key,delta.get(key));
     out.put("latest_evaluation",latest);return out;
   }
 
   static Map<String,Object> pair(Map<String,Object> old,Map<String,Object> delta,double step) {
     var center=num(old.get("min_distance"),Double.POSITIVE_INFINITY)<=num(delta.get("min_distance"),Double.POSITIVE_INFINITY)?old:delta;
-    var sf=num(old.get("sf"),Double.POSITIVE_INFINITY)<=num(delta.get("sf"),Double.POSITIVE_INFINITY)?old:delta;
+    var sf=compareSf(old,delta)<=0?old:delta;
     var out=new LinkedHashMap<>(center);
-    sf.forEach((k,v)->{if(k.startsWith("sf_")||List.of("sf","operating_sf","error_envelope_radius","distance_d","reference_radius","neighbor_radius","reference_radius_method","neighbor_radius_method","physical_clearance").contains(k))out.put(k,v);});
+    var fields=Set.of("sf","operating_sf","error_envelope_radius","distance_d","reference_radius","neighbor_radius","reference_radius_method","neighbor_radius_method","physical_clearance","net_distance");
+    out.keySet().removeIf(k->k.startsWith("sf_")||fields.contains(k));
+    sf.forEach((k,v)->{if(k.startsWith("sf_")||fields.contains(k))out.put(k,v);});
     for(String key:List.of("risk_level","operating_risk_level","spacing_risk_level","separation_factor_risk_level"))out.put(key,worst(old.get(key),delta.get(key)));
     var evaluations=new LinkedHashMap<String,Object>();evaluations.put("spacing",AutomationInputs.obj(center.get("evaluations")).get("spacing"));evaluations.put("separation_factor",AutomationInputs.obj(sf.get("evaluations")).get("separation_factor"));
     out.put("evaluations",evaluations);out.put("spacing",evaluations.get("spacing"));out.put("separation_factor",evaluations.get("separation_factor"));
@@ -63,8 +67,8 @@ final class CollisionHistoryMerge {
       if(prior==null||!"COMPLETED".equals(prior.get("status"))){methods.put(key,method);continue;}
       if(!"COMPLETED".equals(method.get("status")))continue;
       var c=num(prior.get("min_distance"),Double.POSITIVE_INFINITY)<=num(method.get("min_distance"),Double.POSITIVE_INFINITY)?prior:method;
-      var s=num(prior.get("sf"),Double.POSITIVE_INFINITY)<=num(method.get("sf"),Double.POSITIVE_INFINITY)?prior:method;
-      var merged=new LinkedHashMap<>(c);s.forEach((k,v)->{if(k.startsWith("sf"))merged.put(k,v);});methods.put(key,merged);
+      var s=compareSf(prior,method)<=0?prior:method;
+      var merged=new LinkedHashMap<>(c);merged.keySet().removeIf(k->k.startsWith("sf"));s.forEach((k,v)->{if(k.startsWith("sf"))merged.put(k,v);});methods.put(key,merged);
     }
     if(!methods.isEmpty())out.put("scan_methods",new ArrayList<>(methods.values()));
     return out;
@@ -82,9 +86,17 @@ final class CollisionHistoryMerge {
       if(last!=null&&Objects.equals(last.get("risk_level"),segment.get("risk_level"))&&num(segment.get("start_md"),0)-num(last.get("end_md"),0)<=step*2+1e-8) {
         last.put("end_md",Math.max(num(last.get("end_md"),0),num(segment.get("end_md"),0)));
         for(String key:List.of("min_sf","min_center_distance")){Object a=last.get(key),b=segment.get(key);last.put(key,a==null?b:b==null?a:Math.min(num(a,0),num(b,0)));}
+        if(overlap(last)||overlap(segment)){last.put("sf_status","ELLIPSOIDS_OVERLAP");last.put("min_sf",null);}
       }else merged.add(new LinkedHashMap<>(segment));
     }
     return merged;
+  }
+  private static boolean overlap(Map<String,Object> row){return "ELLIPSOIDS_OVERLAP".equals(row.get("sf_status"));}
+  private static int compareSf(Map<String,Object> a,Map<String,Object> b){
+    int state=Boolean.compare(overlap(b),overlap(a));
+    if(state!=0)return state;
+    String key=overlap(a)?"sf_contact_scale":"sf";
+    return Double.compare(num(a.get(key),Double.POSITIVE_INFINITY),num(b.get(key),Double.POSITIVE_INFINITY));
   }
   private static Object worst(Object a,Object b){return rank(String.valueOf(a))<=rank(String.valueOf(b))?a:b;}
   private static int rank(String level){return switch(level){case "RED"->0;case "ORANGE"->1;case "YELLOW"->2;case "BLUE"->3;default->4;};}

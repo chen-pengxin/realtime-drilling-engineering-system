@@ -95,4 +95,27 @@ def test_ellipsoid_routes_keep_distinct_overlap_semantics(client, scan_input):
     distance = client.post(f'{root}/ellipsoid_distance/network-scan', json=scan_input)
     assert scaled.status_code == distance.status_code == 200
     assert scaled.json()['minimum_sf'] == pytest.approx(.75)
-    assert distance.json()['minimum_sf'] == pytest.approx(1.)
+    assert distance.json()['minimum_sf'] is None
+    assert distance.json()['sf_status'] == 'ELLIPSOIDS_OVERLAP'
+    assert distance.json()['risk_level'] == 'RED'
+
+
+def test_incompatible_selection_rejected_by_scan_route_and_config_validation(client,scan_input):
+    scan_input['error_model']['sf_formula_model']='sfwpts'
+    response=client.post('/api/algorithm/anti-collision/sf-method/traditional/network-scan',json=scan_input)
+    assert response.status_code==422
+    assert 'traditional' in response.json()['detail'] and 'sfwpts' in response.json()['detail']
+    response=client.post('/api/algorithm/engine/validate',json={'error_model':{
+        'sf_calculation_method':'traditional','sf_formula_model':'sfwpts'}})
+    assert response.status_code==422
+
+
+def test_oriented_checks_neighbor_model_before_screening(client,scan_input):
+    scan_input['error_model'].update(sf_formula_model='auto')
+    scan_input['neighbors'][0]['uncertainty']={'model_version':'md_scalar_radius','settings':{
+        'uncertainty_model':{'type':'md_scalar_radius','md_break_1_m':10.,'md_break_2_m':20.,'radius_low_m':1.,'radius_mid_m':2.,'slope_after_m2_m':.1}}}
+    response=client.post('/api/algorithm/anti-collision/sf-method/oriented/network-scan',json=scan_input)
+    assert response.status_code==200,response.text
+    result=response.json()
+    assert result['status']=='INCOMPLETE'
+    assert '均具有位置协方差' in result['failed_pairs'][0]['reason']

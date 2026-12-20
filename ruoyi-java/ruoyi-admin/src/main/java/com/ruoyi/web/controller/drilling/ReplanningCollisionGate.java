@@ -27,14 +27,22 @@ final class ReplanningCollisionGate {
         number(policy.getOrDefault("replanningSfThreshold",1.8));
     double sf=Double.POSITIVE_INFINITY,distance=Double.POSITIVE_INFINITY,firstSfHitMd=Double.POSITIVE_INFINITY,firstSfHit=Double.NaN;
     int pairCount=0,pointCount=0;
+    String envelopeStatus=null;double firstContactMd=Double.POSITIVE_INFINITY;
     for(var pair:AutomationInputs.rows(scan.get("results"))){
       boolean endpoint=false,any=false;
       for(var point:AutomationInputs.rows(pair.get("profile"))){
         double md=number(point.get("md"));if(!Double.isFinite(md)||md<from-1e-6||md>end+1e-6)continue;
         double value=number(point.get("sf")),spacing=number(point.get("center_distance"));
-        if(!Double.isFinite(value)||!Double.isFinite(spacing))return pending;
-        sf=Math.min(sf,value);distance=Math.min(distance,spacing);pointCount++;any=true;
-        boolean sfHit=forecast?value<=sfLimit:value<sfLimit;
+        String sfStatus=Objects.toString(point.get("sf_status"),"");
+        boolean overlap="ELLIPSOIDS_OVERLAP".equals(sfStatus),touch="ELLIPSOIDS_TOUCH".equals(sfStatus);
+        if(!Double.isFinite(spacing)||(!Double.isFinite(value)&&!overlap&&!"UNBOUNDED".equals(sfStatus)))return pending;
+        if(overlap||touch){
+          if(envelopeStatus==null||overlap)envelopeStatus=sfStatus;
+          firstContactMd=Math.min(firstContactMd,md);
+        }
+        if(Double.isFinite(value))sf=Math.min(sf,value);
+        distance=Math.min(distance,spacing);pointCount++;any=true;
+        boolean sfHit=Double.isFinite(value)&&(forecast?value<=sfLimit:value<sfLimit);
         if(sfHit&&md<firstSfHitMd){firstSfHitMd=md;firstSfHit=value;}
         endpoint|=Math.abs(md-end)<1e-6;
       }
@@ -44,15 +52,16 @@ final class ReplanningCollisionGate {
     if(pairCount==0)return pending;
     double distanceLimit=number(policy.getOrDefault("replanningCenterDistanceM",5.));
     boolean sfHit=Double.isFinite(firstSfHitMd),distanceHit=distance<=distanceLimit;
-    boolean requiresReplanning=forecast?sfHit:(sfHit||distanceHit);
+    boolean requiresReplanning=envelopeStatus!=null||(forecast?sfHit:(sfHit||distanceHit));
     var audit=new LinkedHashMap<String,Object>();audit.put("status","COMPLETED");audit.put("position",position);
-    audit.put("from_md",from);audit.put("through_md",end);audit.put("minimum_sf",sf);audit.put("minimum_center_distance_m",distance);
+    audit.put("from_md",from);audit.put("through_md",end);audit.put("minimum_sf",Double.isFinite(sf)&&!"ELLIPSOIDS_OVERLAP".equals(envelopeStatus)?sf:null);audit.put("minimum_center_distance_m",distance);
     audit.put("sf_threshold",sfLimit);audit.put("center_distance_threshold_m",distanceLimit);
     audit.put("sf_comparison",forecast?"<=":"<");audit.put("center_distance_comparison","<=");
     audit.put("sf_exceeded",sfHit);audit.put("center_distance_exceeded",distanceHit);audit.put("requires_replanning",requiresReplanning);
     if(sfHit){audit.put("first_sf_hit_md",firstSfHitMd);audit.put("first_sf_hit",firstSfHit);}
     audit.put("evaluated_pairs",pairCount);audit.put("evaluated_points",pointCount);
-    audit.put("trigger_reason",forecast?(sfHit?"SF":"SAFE"):
+    if(envelopeStatus!=null){audit.put("sf_status",envelopeStatus);audit.put("first_ellipsoid_contact_md",firstContactMd);}
+    audit.put("trigger_reason",envelopeStatus!=null?envelopeStatus:forecast?(sfHit?"SF":"SAFE"):
         sfHit&&distanceHit?"SF_AND_CENTER_DISTANCE":sfHit?"SF":distanceHit?"CENTER_DISTANCE":"SAFE");
     return audit;
   }

@@ -412,7 +412,8 @@ async def import_survey(file: UploadFile = File(...), coordinate_system: str = F
 
 
 def _collision_method_selection(model, reference):
-    effective=ErrorModelConfig(**model.model_dump()).calculation_policy(reference.uncertainty.model_version if reference.uncertainty else None)
+    configured=ErrorModelConfig(**model.model_dump()).for_survey(reference.uncertainty.model_dump() if reference.uncertainty else None)
+    effective=configured.calculation_policy()
     return {key: getattr(effective, key) for key in ('sf_calculation_method', 'sf_formula_model', 'distance_method')}
 
 
@@ -885,10 +886,12 @@ def validate_engine(payload: dict):
       if not isinstance(options.get('n_segments'),int) or isinstance(options.get('n_segments'),bool) or options['n_segments'] not in range(1,6):raise ValueError('原生轨迹段数必须为1至5段')
     from .tasks.anticollision.parameter_validation import validate_settings
     kind=validate_settings(settings)
+    policy=model.calculation_policy(kind)
     if payload.get('geomagnetic_reference') is not None:
         from .adapters.welleng_reference import service_config
         service_config(payload['geomagnetic_reference'])
-    return {'valid':True,'model':kind,'engine':'wellpath-engine-1.0.0'}
+    return {'valid':True,'model':kind,'engine':'wellpath-engine-1.0.0',
+            'sf_calculation_method':policy.sf_calculation_method,'sf_formula_model':policy.sf_formula_model}
 
 @app.post('/api/algorithm/units/convert')
 def convert_engineering_units(payload: dict):

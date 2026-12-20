@@ -96,12 +96,33 @@ const modelParameterKeys = Object.freeze({
   wdw: ['parameters', 'propagation_basis', 'quadrature_order']
 })
 
-const fallbackSfDefaults={covariance_models:['iscwsa','wdw','iscwsa_rev0','constant_covariance','tabulated_covariance'],method_by_model:{iscwsa:'pedal_curve',wdw:'pedal_curve'},default_method:'traditional',formula_by_method:{ellipsoid_scaling:'sfs',ellipsoid_distance:'sfs'},covariance_formula:'sfwpts',default_formula:'sfs'}
-export function resolveSeparationDefaults(model={}, recommendations=fallbackSfDefaults){
-  const kind=model.modelVersion||model.settings?.uncertainty_model?.type
-  const method=model.sfCalculationMethod==='auto'||!model.sfCalculationMethod?recommendations.method_by_model[kind]||recommendations.default_method:model.sfCalculationMethod
-  const formula=model.sfFormulaModel==='auto'||!model.sfFormulaModel?recommendations.formula_by_method[method]||(recommendations.covariance_models.includes(kind)?recommendations.covariance_formula:recommendations.default_formula):model.sfFormulaModel
+const allSfFormulas=['sfs','sfe','sfwpts']
+const pedalDefaultModels=['iscwsa','wdw','constant_covariance','tabulated_covariance','constant_isotropic','linear_std','random_walk','simplified_mwd']
+const fallbackSfDefaults={
+  covariance_models:[...pedalDefaultModels,'iscwsa_rev0'],scalar_models:['md_scalar_radius'],requires_covariance:['oriented'],
+  method_by_model:Object.fromEntries(pedalDefaultModels.map(model=>[model,'pedal_curve'])),default_method:'traditional',
+  formulas_by_method:{traditional:['sfs'],center_vector:allSfFormulas,pedal_curve:allSfFormulas,oriented:['sfe'],ellipsoid_scaling:['sfs'],ellipsoid_distance:['sfs']},
+  formula_by_method:{traditional:'sfs',oriented:'sfe',ellipsoid_scaling:'sfs',ellipsoid_distance:'sfs'},covariance_formula:'sfwpts',default_formula:'sfs'
+}
+export function separationCompatibility(model={}, catalog){
+  const policy=catalog?.formulas_by_method?catalog:fallbackSfDefaults
+  const kind=model.settings?.uncertainty_model?.type||model.modelVersion
+  const method=!model.sfCalculationMethod||model.sfCalculationMethod==='auto'?policy.method_by_model[kind]||policy.default_method:model.sfCalculationMethod
+  const formula=!model.sfFormulaModel||model.sfFormulaModel==='auto'?policy.formula_by_method[method]||(policy.covariance_models.includes(kind)?policy.covariance_formula:policy.default_formula):model.sfFormulaModel
+  const formulas=policy.formulas_by_method[method]||[]
+  const methods=Object.keys(policy.formulas_by_method).filter(key=>!policy.scalar_models.includes(kind)||!policy.requires_covariance.includes(key))
+  return {method,formula,methods,formulas,valid:methods.includes(method)&&formulas.includes(formula)}
+}
+export function resolveSeparationDefaults(model={}, recommendations){
+  const {method,formula}=separationCompatibility(model,recommendations)
   return {...model,sfCalculationMethod:method,sfFormulaModel:formula}
+}
+
+export function separationValueText(sf,status){
+  if(status==='ELLIPSOIDS_OVERLAP')return '不适用（椭球相交）'
+  if(status==='ELLIPSOIDS_TOUCH')return '1.000（椭球相切）'
+  if(status==='UNBOUNDED')return '∞'
+  return sf==null?'—':Number(sf).toFixed(3)
 }
 
 export function separationFactorParameterKeys(configuration = {}) {
@@ -248,18 +269,17 @@ export const sfCalculationMethodNames=Object.freeze({
   ellipsoid_distance:'椭球间距法'
 })
 export const sfCalculationMethodDescriptions=Object.freeze({
-  traditional:'按井间中心距及所选位置不确定半径计算。',
+  traditional:'使用两井井轴法平面误差椭圆的长半轴。',
   center_vector:'沿两井中心连线求误差椭球的径向边界。',
   pedal_curve:'沿两井中心连线求误差椭球的支撑半径。',
-  oriented:'先合成两井协方差，再沿井间中心连线计算径向边界。',
+  oriented:'在两井测量误差独立的假设下，沿井间中心连线求合成误差椭球的径向半径。',
   ellipsoid_scaling:'求两井误差椭球达到临界分离时的缩放系数；椭球相交时仍计算缩放系数。',
-  ellipsoid_distance:'计算两井误差椭球的分离系数；椭球相交时按该方法的定义返回 1。'
+  ellipsoid_distance:'计算两井误差椭球间的最短距离；相切时 SF 为 1，相交时 SF 不适用。'
 })
 
 export function separationFactorDetails(model={}) {
   model=resolveSeparationDefaults(model)
   const formulaModel=model.sfFormulaModel
-  const radius=model.radiusMethod||'auto'
   const kind=model.settings?.uncertainty_model?.type||model.modelVersion
   const formulaSpecs=[
     {key:'sfs',label:'SFs',text:'SFs = D / [K(σ₁ + σ₂)]',html:'<mrow><msub><mi>SF</mi><mi>s</mi></msub><mo>=</mo><mfrac><mi>D</mi><mrow><mi>K</mi><mo>(</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>σ</mi><mn>2</mn></msub><mo>)</mo></mrow></mfrac></mrow>'},
@@ -267,23 +287,32 @@ export function separationFactorDetails(model={}) {
     {key:'sfwpts',label:'SFwpts',text:'SFwpts = (D − Rᵣ − Rₒ − Sₘ) / [K√(σ₁² + σ₂² + σₚₐ²)]',html:'<mrow><msub><mi>SF</mi><mi>wpts</mi></msub><mo>=</mo><mfrac><mrow><mi>D</mi><mo>−</mo><msub><mi>R</mi><mi>r</mi></msub><mo>−</mo><msub><mi>R</mi><mi>o</mi></msub><mo>−</mo><msub><mi>S</mi><mi>m</mi></msub></mrow><mrow><mi>K</mi><msqrt><msup><msub><mi>σ</mi><mn>1</mn></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>σ</mi><mn>2</mn></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>σ</mi><mi>pa</mi></msub><mn>2</mn></msup></msqrt></mrow></mfrac></mrow>'}
   ]
   const mathml=body=>`<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${body}</math>`
+  const method=model.sfCalculationMethod
+  if(method==='oriented'){
+    formulaSpecs[1].text='SFe = (D − Rᵣ − Rₒ) / (Kσᵣₑₗ)'
+    formulaSpecs[1].html='<mrow><msub><mi>SF</mi><mi>e</mi></msub><mo>=</mo><mfrac><mrow><mi>D</mi><mo>−</mo><msub><mi>R</mi><mi>r</mi></msub><mo>−</mo><msub><mi>R</mi><mi>o</mi></msub></mrow><mrow><mi>K</mi><msub><mi>σ</mi><mi>rel</mi></msub></mrow></mfrac></mrow>'
+  }
   const formulas=formulaSpecs.map(item=>({key:item.key,label:item.label,text:item.text,mathml:mathml(item.html),selected:item.key===formulaModel}))
   const rows=[]
   const add=(symbol,name,unit,meaning,key,value)=>rows.push({symbol,name,unit,meaning,key,value:key?model[key]??'未设置':value})
-  add('D','两井中心距','m','两条井眼轨迹配对点之间的中心距。')
+  const contact=['ellipsoid_scaling','ellipsoid_distance'].includes(method)
+  add('D',contact?'中心连线的投影长度':'两井中心距','m',contact?'两井配对点连线在临界接触公法线方向上的投影。':'两条井眼轨迹配对点之间的中心距。')
   add('K','不确定度扩展系数','无量纲','统一放大位置不确定半径的系数。','k')
   const calculationMethod=model.sfCalculationMethod||'traditional'
   const radiusMeaning={
-    traditional:`${radiusMethodNames[radius]||radiusMethodNames.auto}；分别从两井位置协方差按选定半径规则计算。`,
+    traditional:'两井各自位置协方差在井轴法平面上的投影误差椭圆长半轴。',
     center_vector:'中心向量法；分别求两井误差椭球沿井间中心方向的射线交点半径。',
     pedal_curve:'垂足线法；分别求两井误差椭球沿井间中心方向的支撑半径。',
     oriented:'定向分离系数法；由两井协方差合成相对位置协方差，再沿井间方向计算径向不确定度。',
-    ellipsoid_scaling:'椭球缩放法；直接使用两井完整位置协方差沿优化分离方向计算，不使用标量半径下拉项。',
-    ellipsoid_distance:'椭球间距法；直接使用两井完整位置协方差求误差椭球间距，不使用标量半径下拉项。'
+    ellipsoid_scaling:'椭球缩放法；取临界接触公法线方向的支撑半径。标量模型使用等半径球。',
+    ellipsoid_distance:'椭球间距法；椭球间距为对应 K 下的最短表面距离；SF 使用临界接触公法线方向的支撑半径。'
   }
   const radiusDefinition=radiusMeaning[calculationMethod]||radiusMeaning.traditional
-  add('σ₁','正钻井位置不确定半径','m',`${radiusDefinition} 正钻井误差传播模型单独配置。`,null,'逐测点计算')
-  add('σ₂','邻井位置不确定半径','m',`${radiusDefinition} 邻井误差传播模型单独配置。`,null,'逐测点计算')
+  if(method==='oriented')add('σᵣₑₗ','合成径向位置不确定度','m','沿中心连线求合成误差椭球的径向半径，两井测量误差按独立处理。',null,'逐测点计算')
+  else {
+    add('σ₁','正钻井位置不确定半径','m',`${radiusDefinition} 正钻井误差传播模型单独配置。`,null,'逐测点计算')
+    add('σ₂','邻井位置不确定半径','m',`${radiusDefinition} 邻井误差传播模型单独配置。`,null,'逐测点计算')
+  }
   if(['sfe','sfwpts'].includes(formulaModel)){
     add('Rᵣ','正钻井井眼物理半径','m','按正钻井配对测深读取实测井径。表中数值为缺测备用直径的一半。',null,Number(model.referenceDiameterM||0)/2)
     add('Rₒ','邻井井眼物理半径','m','按邻井配对测深读取实测井径。表中数值为缺测备用直径的一半。',null,Number(model.neighborDiameterM||0)/2)
@@ -292,9 +321,9 @@ export function separationFactorDetails(model={}) {
     add('Sₘ','井间安全裕度','m','在扣除两井物理半径后额外预留的距离。','radiiMarginM')
     add('σₚₐ','前瞻位置不确定度标准差','m','WPTS 公式中的前瞻位置不确定度项。','sigmaPaM')
   }
-  const symbols={D:'<mi>D</mi>',K:'<mi>K</mi>','σ₁':'<msub><mi>σ</mi><mn>1</mn></msub>','σ₂':'<msub><mi>σ</mi><mn>2</mn></msub>','Rᵣ':'<msub><mi>R</mi><mi>r</mi></msub>','Rₒ':'<msub><mi>R</mi><mi>o</mi></msub>','Sₘ':'<msub><mi>S</mi><mi>m</mi></msub>','σₚₐ':'<msub><mi>σ</mi><mi>pa</mi></msub>'}
+  const symbols={'σᵣₑₗ':'<msub><mi>σ</mi><mi>rel</mi></msub>',D:'<mi>D</mi>',K:'<mi>K</mi>','σ₁':'<msub><mi>σ</mi><mn>1</mn></msub>','σ₂':'<msub><mi>σ</mi><mn>2</mn></msub>','Rᵣ':'<msub><mi>R</mi><mi>r</mi></msub>','Rₒ':'<msub><mi>R</mi><mi>o</mi></msub>','Sₘ':'<msub><mi>S</mi><mi>m</mi></msub>','σₚₐ':'<msub><mi>σ</mi><mi>pa</mi></msub>'}
   rows.forEach(item=>item.symbolMathml=mathml(symbols[item.symbol]||`<mi>${item.symbol}</mi>`))
-  const notes=[`分离系数计算方法：${sfCalculationMethodNames[calculationMethod]||sfCalculationMethodNames.traditional}。${sfCalculationMethodDescriptions[calculationMethod]||sfCalculationMethodDescriptions.traditional}`,`公式模型：${separationFormulaNames[formulaModel]||separationFormulaNames.sfwpts}。`,`半径计算规则：${radiusMeaning[calculationMethod]||radiusMeaning.traditional} 位置协方差由所选轨迹误差传播模型计算。`]
+  const notes=[`分离系数计算方法：${sfCalculationMethodNames[calculationMethod]||sfCalculationMethodNames.traditional}。${sfCalculationMethodDescriptions[calculationMethod]||sfCalculationMethodDescriptions.traditional}`,`公式模型：${method==='oriented'&&formulaModel==='sfe'?'SFe：井眼半径修正模型（定向变体）':separationFormulaNames[formulaModel]||separationFormulaNames.sfwpts}。`,`半径计算规则：${radiusMeaning[calculationMethod]||radiusMeaning.traditional} 位置协方差由所选轨迹误差传播模型计算。`]
   if(kind)notes.push(`轨迹误差传播模型：${errorModelName(kind)}。`)
-  return {formula:formulas.find(item=>item.selected)?.text,definition:notes.join(' '),formulas,parameters:rows,notes,method:radius,rss:['sfe','sfwpts'].includes(formulaModel)}
+  return {formula:formulas.find(item=>item.selected)?.text,definition:notes.join(' '),formulas,parameters:rows,notes,method,rss:['sfe','sfwpts'].includes(formulaModel)}
 }

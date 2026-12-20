@@ -29,6 +29,7 @@ final class EngineeringComputationConfig {
       case "SURVEY" -> copy(result,defaults,Set.of("reference","geomagneticReference","quantityUnits"));
       default -> {result.putAll(defaults);result.remove("visualization");}
     }
+    if(result.containsKey("errorModel"))result.put("sf_geometry_policy","sf-geometry-v1");
     removeFields(result,"errorModel",Set.of("ellipsoidColor"));
     // Custom unit definitions also serve file parsing and remain significant.
     removeFields(result,"quantityUnits",Set.of("displayUnits","fieldUnits","doglegIntervalM"));

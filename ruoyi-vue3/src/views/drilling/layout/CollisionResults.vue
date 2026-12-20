@@ -4,9 +4,9 @@
    <el-descriptions-item label="状态">{{loading?'正在计算':network?.input_is_current===false?'历史结果待核验':({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item>
    <el-descriptions-item label="井筒中心距计算">{{methodLabel(distanceMethodNames, network?.distance_method)}}</el-descriptions-item>
    <el-descriptions-item label="分离系数计算方法">{{methodLabel(sfCalculationMethodNames, network?.sf_calculation_method)}}</el-descriptions-item>
-   <el-descriptions-item label="分离系数公式模型">{{methodLabel(separationFormulaNames, network?.sf_formula_model)}}</el-descriptions-item>
+   <el-descriptions-item label="分离系数公式模型">{{network?.sf_policy_version&&network?.sf_calculation_method==='oriented'?'SFe：井眼半径修正模型（定向变体）':methodLabel(separationFormulaNames, network?.sf_formula_model)}}</el-descriptions-item>
    <el-descriptions-item label="最小中心距">{{lengthText(network?.min_distance??network?.minimum_distance)}}</el-descriptions-item>
-   <el-descriptions-item label="最小 SF">{{fmt(network?.minimum_sf)}}</el-descriptions-item>
+   <el-descriptions-item label="最小 SF">{{separationValueText(network?.minimum_sf,network?.sf_status)}}</el-descriptions-item>
    <el-descriptions-item v-if="branchPairs.length" label="分支井处理" :span="2"><p v-for="pair in branchPairs" :key="pairKey(pair)">{{name(pair)}}：{{pair.branch_evaluation.status==='VERIFIED_SHARED_PREFIX'?`${pair.branch_evaluation.evidence_kind==='IDENTICAL_CONFIRMED_SURVEY_HISTORY'?'依据原件完全一致的测斜历史核验公共段':'依据原件分支关系核验公共段'} 测深 ${lengthText(pair.branch_evaluation.from_md)}～${lengthText(pair.branch_evaluation.through_md)}，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价`:pair.branch_evaluation.reason}}</p></el-descriptions-item>
   </el-descriptions>
   <el-collapse v-model="openSections" @change="refreshCharts">
@@ -20,7 +20,8 @@
      <QuantityColumn prop="center_distance" label="两井间中心距离（m）" width="165"/>
      <el-table-column v-if="hasDiameter" label="正钻井井径" width="145"><template #default="{row}">{{diameterText(row,'reference')}}</template></el-table-column>
      <el-table-column v-if="hasDiameter" label="邻井井径" width="145"><template #default="{row}">{{diameterText(row,'neighbor')}}</template></el-table-column>
-     <el-table-column prop="sf" label="分离系数" width="110"><template #default="s">{{fmt(s.row.sf)}}</template></el-table-column>
+     <el-table-column prop="sf" label="分离系数" min-width="145"><template #default="s">{{separationValueText(s.row.sf,s.row.sf_status)}}</template></el-table-column>
+     <QuantityColumn v-if="network?.sf_calculation_method==='ellipsoid_distance'" prop="sf_ellipsoid_clearance_m" quantity="center_distance" label="椭球最小间距（m）" width="155"/>
      <el-table-column prop="risk_level" label="风险等级" width="100"><template #default="s"><el-tag size="small" :style="riskStyle(s.row.risk_level)">{{riskName(s.row.risk_level)}}</el-tag></template></el-table-column>
     </el-table>
     <pagination v-if="filteredScanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="filteredScanTotal" :page-sizes="[20,50,100]" />
@@ -56,7 +57,7 @@ import {neighborForScan} from '@/utils/neighborSelection'
 import request from '@/utils/request'
 import {ref,shallowRef,toRaw,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import SafetyCylinderScan from './SafetyCylinderScan.vue'
-import {distanceMethodNames,sfCalculationMethodNames,separationFormulaNames} from '@/utils/engineeringErrorModels'
+import {separationValueText,distanceMethodNames,sfCalculationMethodNames,separationFormulaNames} from '@/utils/engineeringErrorModels'
 import {provideTrajectoryLink} from '../composables/useTrajectoryLink'
 import {scanPairKey,scanSelection,nearestScanRow} from '@/utils/collisionScanGeometry'
 import {referenceFocusPoint} from '@/utils/trajectoryFocus'

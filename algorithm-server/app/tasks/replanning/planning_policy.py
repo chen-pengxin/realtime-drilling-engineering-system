@@ -55,7 +55,7 @@ def install_policy(problem,constraints,start,obstacles,reference_uncertainty,nei
                 for row in rows:minimum[indices[round(row['md'],8)]]=min(minimum[indices[round(row['md'],8)]],row['sf'])
             minimum=np.nan_to_num(minimum,nan=0.,posinf=1e6,neginf=0.)
             constraints_sf.extend((minimum-engine.threshold)/engine.threshold)
-            details.append({'neighbor':engine.neighbors[index]['name'],'minimum_sf':float(minimum.min()),'policy':policy.radius_method})
+            details.append({'neighbor':engine.neighbors[index]['name'],'minimum_sf':float(minimum.min()),'policy':policy.sf_calculation_method,'sf_formula_model':policy.sf_formula_model})
             profiles.append({'neighbor':engine.neighbors[index]['name'],'relative_md_m':query,'minimum_sf':minimum})
         centers=result['centers']
         center_g=np.asarray([(item['distance_lower_bound_m']-engine.centerline_threshold-engine.centerline_buffer)/engine.centerline_scale for item in centers])
@@ -114,7 +114,7 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
             g.extend((minimum-self.sf_threshold-self.settings['optimization_sf_buffer'])/self.sf_threshold)
             centers.append(center)
             g.append((center['distance_lower_bound_m']-self.settings['centerline_min_distance_m']-self.settings['centerline_buffer_m'])/5.)
-            details.append({'neighbor':center['neighbor'],'minimum_sf':float(minimum.min()),'policy':policy.radius_method})
+            details.append({'neighbor':center['neighbor'],'minimum_sf':float(minimum.min()),'policy':policy.sf_calculation_method,'sf_formula_model':policy.sf_formula_model})
             records.append({'neighbor':center['neighbor'],'relative_md_m':rel,'minimum_sf':minimum})
         radius=self.settings['optimization_target_radius_m'];error=e['position_error']
         e['g']=np.r_[e['g'],(radius**2-float(error@error))/(2*self.scale*.5),(radius-error)/self.scale,(radius+error)/self.scale,g]
@@ -156,7 +156,7 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
                 maximum_dls_deg_per_30m=float(e['physical'][:,0].max()),
                 segment_variable_bounds_satisfied=bool(np.all(z>=-1e-8) and np.all(z<=1+1e-8)),
                 separation_details=response.get('native_details') or [{'neighbor':self.data['neighbors'][i]['name'],
-                    'minimum_sf':value,'policy':policy.radius_method}
+                    'minimum_sf':value,'policy':policy.sf_calculation_method,'sf_formula_model':policy.sf_formula_model}
                     for i,value in enumerate(minimum_by_neighbor)],centerline_details=centers,
                 final_verification_seconds=time.perf_counter()-started)
             result=dict(check=check,md=md,relative_md=rel,positions=points,inc=inc,azi=azi,cov=cov,

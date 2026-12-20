@@ -74,4 +74,15 @@ class ReplanningCollisionGateTest {
     assertEquals("NOT_EVALUATED",ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),failed,Map.of()).get("status"));
     assertEquals("NOT_EVALUATED",ReplanningCollisionGate.evaluate("COLLISION",input(),scan(point(99,.1,1)),Map.of()).get("status"));
   }
+  @Test void intersectingEnvelopesTriggerEvenWhenDistanceSfIsUndefined(){
+    var overlap=Map.<String,Object>of("md",137.,"center_distance",20.,"sf_status","ELLIPSOIDS_OVERLAP");
+    var audit=ReplanningCollisionGate.evaluate("REPLANNING_ASSESSMENT",input(),scan(point(125,3.,25.),overlap),Map.of());
+    assertEquals("COMPLETED",audit.get("status"));assertEquals(true,audit.get("requires_replanning"));
+    assertEquals("ELLIPSOIDS_OVERLAP",audit.get("trigger_reason"));assertNull(audit.get("minimum_sf"));
+  }
+  @Test void aKnownUnboundedSfStillEvaluatesCenterDistance(){
+    var unbounded=Map.<String,Object>of("md",100.,"center_distance",4.,"sf_status","UNBOUNDED");
+    var audit=ReplanningCollisionGate.evaluate("COLLISION",Map.of("maximum_md",100.),scan(unbounded),Map.of());
+    assertEquals("CENTER_DISTANCE",audit.get("trigger_reason"));assertNull(audit.get("minimum_sf"));
+  }
 }

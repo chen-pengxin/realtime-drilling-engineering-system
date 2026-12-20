@@ -262,10 +262,11 @@ def _enforce_configured_review(result, collision, constraints):
     # Optimizer feasibility alone cannot certify a result under a different
     # distance/radius policy. Always expose and enforce the configured audit.
     if collision and (collision.get('status')!='COMPLETED' or not collision.get('results') or
-        collision.get('minimum_sf') is None or collision['minimum_sf']<constraints.minimum_sf or
+        collision.get('sf_status') in ('ELLIPSOIDS_OVERLAP','ELLIPSOIDS_TOUCH') or
+        (collision.get('sf_status')!='UNBOUNDED' and (collision.get('minimum_sf') is None or collision['minimum_sf']<constraints.minimum_sf)) or
         collision.get('min_distance') is None or collision['min_distance']<constraints.centerline_min_distance_m):
         result.update(status='INFEASIBLE',feasible_solution=False,solver_converged=False,
-                      failure_reason='未通过所配置距离关系和不确定半径方法的最终防碰复核')
+                      failure_reason='未通过所配置分离系数方法和中心距的最终防碰复核')
         result.setdefault('constraint_violations',[]).append('所配置防碰口径复核未通过')
     return result
 
@@ -676,7 +677,8 @@ def _plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),m
         from secrets import randbits
         random_seed = randbits(32)
     c=constraints or PlanningConstraints()
-    c=replace(c,error_model=c.error_model.calculation_policy((reference_uncertainty or {}).get('model_version')))
+    from wellpath.anticollision.error_models.schema import _model_type
+    c=replace(c,error_model=c.error_model.calculation_policy(_model_type(reference_uncertainty['settings']) if reference_uncertainty else None))
     settings=c.error_model.for_survey(reference_uncertainty).resolved()
     from .algorithms import ALGORITHMS
     if solver not in ALGORITHMS:raise ValueError('不支持的求解算法：'+str(solver))
@@ -736,6 +738,10 @@ def _plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),m
         raise ValueError(f'目标直线距离 {distance:.2f} m，超过 {n_segments} 段允许的总长上限 {maximum_length:.2f} m（目标容差 {tolerance:.2f} m）。请调整目标点或段长上限。')
     neighbor_models=[c.error_model.for_survey(profile) for profile in (obstacle_uncertainties or [None]*len(obstacles))]
     if len(neighbor_models)!=len(obstacles):raise ValueError('邻井误差参数与所选版本数不一致')
+    from app.shared.trajectory.uncertainty_policy import SF_DEFAULTS
+    if c.error_model.sf_calculation_method in SF_DEFAULTS['requires_covariance'] and any(
+        _model_type(model.resolved()) in SF_DEFAULTS['scalar_models'] for model in neighbor_models
+    ):raise ValueError('定向分离系数法要求正钻井和邻井均具有位置协方差')
     native_result = _native_local_plan(
         start, target, c, solver, obstacles, history=history,
         segment_bounds=segment_bounds, native_options=options,

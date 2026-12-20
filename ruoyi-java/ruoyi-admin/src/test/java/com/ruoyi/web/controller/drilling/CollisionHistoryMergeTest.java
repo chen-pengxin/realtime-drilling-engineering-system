@@ -47,4 +47,12 @@ class CollisionHistoryMergeTest {
     var inherited=AutomationInputs.rows(merged.get("results")).get(0);assertEquals("RED",merged.get("risk_level"));assertTrue(AutomationInputs.rows(inherited.get("profile")).isEmpty());
     assertTrue(AutomationInputs.rows(inherited.get("profile_blocks")).isEmpty());assertEquals(99L,inherited.get("profile_history_parent_result_id"));
   }
+  @Test void distanceOverlapSurvivesANumericResultInAnotherInterval() {
+    var old=pair("old",0,20,9.,1.,"RED");var delta=pair("new",20,25,20.,4.,"BLUE");
+    old.put("sf",null);old.put("sf_status","ELLIPSOIDS_OVERLAP");old.put("sf_contact_scale",.7);
+    var result=Map.<String,Object>of("status","COMPLETED","results",List.of(delta),"risk_level","BLUE","actual_coverage",Map.of("mode","DELTA"));
+    var merged=CollisionHistoryMerge.cumulative(Map.of("_actual_parent_pairs",List.of(old),"step",1.),result);
+    assertNull(merged.get("minimum_sf"));assertEquals("ELLIPSOIDS_OVERLAP",merged.get("sf_status"));
+    assertEquals(20.,AutomationInputs.rows(merged.get("results")).get(0).get("sf_reference_md"));
+  }
 }

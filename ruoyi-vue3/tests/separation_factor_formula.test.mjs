@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel, separationFormulaNames, sfCalculationMethodNames, separationFormulaLocked, effectiveSeparationMethod, groupToolErrorTerms } from '../src/utils/engineeringErrorModels.js'
+import { separationCompatibility, separationValueText, separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel, separationFormulaNames, sfCalculationMethodNames, separationFormulaLocked, effectiveSeparationMethod, groupToolErrorTerms } from '../src/utils/engineeringErrorModels.js'
 
-const defaults={modelVersion:'iscwsa_rev0',radiusMethod:'auto',distanceMethod:'closest',sfMethod:'major_axis_sum',sfFormulaModel:'sfwpts',k:1,referenceDiameterM:0,neighborDiameterM:0,radiiMarginM:0,sigmaPaM:0}
+const defaults={sfCalculationMethod:'pedal_curve',modelVersion:'iscwsa_rev0',radiusMethod:'auto',distanceMethod:'closest',sfMethod:'major_axis_sum',sfFormulaModel:'sfwpts',k:1,referenceDiameterM:0,neighborDiameterM:0,radiiMarginM:0,sigmaPaM:0}
 
 test('all three published SF formulas are separately named and rendered as equations',()=>{
   const details=separationFactorDetails(defaults)
@@ -17,14 +17,17 @@ test('all three published SF formulas are separately named and rendered as equat
   assert.deepEqual(Object.values(sfCalculationMethodNames),['传统分离系数法','中心向量法','垂足线法','定向分离系数法','椭球缩放法','椭球间距法'])
 })
 
-test('the selected six-method algorithm is shown separately from the selected formula model',()=>{
-  for(const method of Object.keys(sfCalculationMethodNames)){
-    const details=separationFactorDetails({...defaults,sfCalculationMethod:method,sfFormulaModel:'sfe'})
+test('the six methods each render their compatible recommended formula',()=>{
+  const expected={traditional:'sfs',center_vector:'sfwpts',pedal_curve:'sfwpts',oriented:'sfe',ellipsoid_scaling:'sfs',ellipsoid_distance:'sfs'}
+  for(const [method,formula] of Object.entries(expected)){
+    const details=separationFactorDetails({...defaults,sfCalculationMethod:method,modelVersion:'wdw',sfFormulaModel:'auto'})
     assert.ok(details.notes.some(note=>note.includes(sfCalculationMethodNames[method])))
-    assert.ok(details.notes.some(note=>note.includes('SFe')))
-    assert.equal(details.formulas.filter(item=>item.selected).length,1)
-    assert.equal(details.formulas.find(item=>item.key==='sfe').selected,true)
+    assert.deepEqual(details.formulas.filter(item=>item.selected).map(item=>item.key),[formula])
   }
+  const oriented=separationFactorDetails({...defaults,sfCalculationMethod:'oriented',sfFormulaModel:'auto'})
+  assert.match(oriented.formula,/σᵣₑₗ/)
+  assert.ok(oriented.parameters.some(item=>item.symbol==='σᵣₑₗ'))
+  assert.ok(!oriented.parameters.some(item=>['σ₁','σ₂'].includes(item.symbol)))
 })
 
 test('formula parameters reflect the selected equation and preserve configured zeros',()=>{
@@ -45,9 +48,9 @@ test('formula parameters reflect the selected equation and preserve configured z
 test('uncertainty propagation model and radius method are described as separate inputs',()=>{
   const details=separationFactorDetails({...defaults,radiusMethod:'pedal_curve',settings:{uncertainty_model:{type:'constant_covariance'}}})
   assert.match(details.definition,/SFwpts/)
-  assert.match(details.definition,/位置不确定半径/)
+  assert.match(details.definition,/支撑半径/)
   assert.match(details.definition,/恒定协方差模型/)
-  assert.ok(details.parameters.find(item=>item.symbol==='σ₁').meaning.includes('垂足曲线法'))
+  assert.ok(details.parameters.find(item=>item.symbol==='σ₁').meaning.includes('垂足线法'))
 })
 
 test('formula selection is not silently changed by propagation model or radius method',()=>{
@@ -115,19 +118,11 @@ test('ISCWSA names can fall back from codes, but propagation classes are never g
   assert.ok(Object.values(byCode).every(term=>term.name_zh&&term.name_en))
 })
 
-test('each SF method explains the geometry actually used and whether radius selection applies',()=>{
-  const cases={
-    traditional:['选定半径规则','选定半径规则'],
-    center_vector:['中心方向的射线交点半径','中心向量法'],
-    pedal_curve:['支撑半径','垂足线法'],
-    oriented:['合成相对位置协方差','定向分离系数法'],
-    ellipsoid_scaling:['完整位置协方差','椭球缩放法'],
-    ellipsoid_distance:['完整位置协方差','椭球间距法']
-  }
-  for(const [method,[geometry,label]] of Object.entries(cases)){
-    const details=separationFactorDetails({...defaults,sfCalculationMethod:method,radiusMethod:'major_axis'})
-    assert.ok(details.notes.some(note=>note.includes(label)))
-    assert.ok(details.parameters.filter(item=>['σ₁','σ₂'].includes(item.symbol)).every(item=>item.meaning.includes(geometry)))
-    if(['ellipsoid_scaling','ellipsoid_distance'].includes(method))assert.ok(details.notes.some(note=>note.includes('不使用标量半径下拉项')))
-  }
+test('incompatible selections and overlap are explicit',()=>{
+  assert.equal(separationCompatibility({...defaults,sfCalculationMethod:'traditional',sfFormulaModel:'sfwpts'}).valid,false)
+  assert.deepEqual(separationCompatibility({...defaults,sfCalculationMethod:'ellipsoid_distance',sfFormulaModel:'auto'}).formulas,['sfs'])
+  assert.ok(!separationCompatibility({modelVersion:'md_scalar_radius'}).methods.includes('oriented'))
+  assert.match(separationValueText(null,'ELLIPSOIDS_OVERLAP'),/不适用/)
+  assert.match(separationValueText(1.,'ELLIPSOIDS_TOUCH'),/相切/)
+  assert.equal(separationValueText(null,'UNBOUNDED'),'∞')
 })

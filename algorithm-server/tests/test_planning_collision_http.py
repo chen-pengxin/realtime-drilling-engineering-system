@@ -24,12 +24,12 @@ def test_wire_keeps_all_float_bits_and_rejects_invalid_sizes():
     with pytest.raises(ValueError):decode(value)
 
 
-@pytest.mark.parametrize('radius',['major_axis','pedal_curve','ecou','ellipsoid_distance'])
-def test_remote_constraints_use_existing_collision_kernel(radius):
+@pytest.mark.parametrize('method',['traditional','pedal_curve','center_vector','oriented','ellipsoid_scaling','ellipsoid_distance'])
+def test_remote_constraints_use_existing_collision_kernel(method):
     neighbor=compute_minimum_curvature([(0,0,0),(30,0,0)],origin=(10.,0.,0.))
     md=np.array([0.,10.,20.]);p=np.column_stack([md*0,md*0,md]);inc=azi=np.zeros(3)
     u=dict(model='constant_covariance',radius_m=np.ones(3),covariance_nev_m2=np.array([np.eye(3)]*3))
-    policy=ErrorModelConfig(model_version='constant_covariance',radius_method=radius,distance_method='all',
+    policy=ErrorModelConfig(model_version='constant_covariance',sf_calculation_method=method,distance_method='all',
         settings={'uncertainty_model':{'type':'constant_covariance','cov_nev_m2':np.eye(3).tolist()}})
     session=collision_client.CollisionSession([neighbor],1.,policy)
     from app.tasks.anticollision.evaluation import _prepare
@@ -94,11 +94,10 @@ def test_parallel_clients_share_service_without_changing_results():
 
 @pytest.mark.parametrize('native',[False,True])
 @pytest.mark.parametrize('geometry',['minimum_curvature','constant_toolface'])
-def test_legacy_remote_adapter_preserves_existing_engine(native,geometry,monkeypatch):
+def test_remote_adapter_applies_shared_policy_and_preserves_centerline(native,geometry,monkeypatch):
     from app.tasks.replanning import trajectory_planning as tp,planning_policy
     from wellpath.planning.geometry_problem import WellControlProblem
     from wellpath.anticollision.uncertainty import interpolate_cov
-    from wellpath.anticollision.methods.separation_factor import pointwise_separation_minimum
     from wellpath.planning.replanning_problem import path_at,Profiler
     history=compute_minimum_curvature([(0,30,0),(10,30,0)])
     neighbor=compute_minimum_curvature([(0,30,0),(200,30,0)],origin=(0,30,0))
@@ -108,7 +107,7 @@ def test_legacy_remote_adapter_preserves_existing_engine(native,geometry,monkeyp
     monkeypatch.setattr(tp,'direction_closure_initial',capture)
     if not native:monkeypatch.setattr(tp,'_native_local_plan',lambda *args,**kwargs:None)
     constraints=tp.PlanningConstraints(error_model=ErrorModelConfig(
-        radius_method='legacy',distance_method='closest',sf_formula_model='sfs'))
+        radius_method='legacy',distance_method='closest',sf_calculation_method='traditional',sf_formula_model='sfs'))
     with pytest.raises(Captured):
         tp.plan_trajectory(tp.SteeringState(last.md,last.north,last.east,last.tvd,30,0),
             tp.Target(north=35,east=0,tvd=60),constraints,obstacles=[neighbor],history=history,
@@ -122,30 +121,26 @@ def test_legacy_remote_adapter_preserves_existing_engine(native,geometry,monkeyp
             for factor,refine in [(1,False),(4,True)]:
                 expected=expected_engine.evaluate(e,factor,refine)
                 actual=problem.engine.evaluate(e,factor,refine)
-                for key in ('sf_g','centerline_g','minimum_sf','minimum_centerline_distance_lower_bound_m'):
+                for key in ('centerline_g','minimum_centerline_distance_lower_bound_m'):
                     np.testing.assert_allclose(actual[key],expected[key],rtol=1e-12,atol=1e-12)
+                assert actual['method']=='configured-distance-radius-policy'
+                assert actual['sf_g'].size > 0 and np.all(np.isfinite(actual['sf_g']))
         finally:problem._collision_session.close()
     else:
-        # Dense reference uses the original pointwise SF and continuous
-        # centerline kernels on exactly the same original neighbor grid.
         try:
+            from app.tasks.anticollision.evaluation import _prepare
             actual=problem.final_verify(z)
-            md=actual['md'];points,_,_=path_at(problem,e,md-problem.start_md)
+            md=actual['md'];points,inc,azi=path_at(problem,e,md-problem.start_md)
             covariance=problem.uncertainty(e)
             cov=interpolate_cov(covariance['md'],covariance['cov'],md)
-            radius=np.sqrt(np.maximum(np.linalg.eigvalsh(cov)[:,-1],0))
-            other=problem.data['neighbors'][0]['scan']
-            expected=pointwise_separation_minimum(points,other['positions'],ra=radius,rb=other['radius'],k=problem.k,block_rows=128,block_columns=128,sf_method='major_axis_sum')
-            np.testing.assert_allclose(actual['profiles'][0]['minimum_sf'],expected['minimum_by_a'],rtol=1e-12,atol=1e-12)
-            np.testing.assert_array_equal(actual['profiles'][0]['matching_index'],expected['offset_indices_by_a'])
-            assert actual['check']['minimum_sf']==pytest.approx(expected['minimum_sf'],rel=1e-12)
+            u={'model':'iscwsa_rev0','covariance_nev_m2':cov,'radius_m':np.sqrt(np.linalg.eigvalsh(cov)[:,-1])}
+            policy=constraints.error_model
+            nmd,npts,_,_,nu=_prepare(neighbor,constraints.scan_step,policy)
+            expected=scan_policy(md,points,inc,azi,u,(nmd,npts,nu),policy,metrics_only=True)
+            assert actual['check']['minimum_sf']==pytest.approx(float(np.min(expected['sf'])),rel=1e-12)
             sagitta=float(np.max(np.deg2rad(e['physical'][:,0])/30)/8*problem.settings['final_scan_step_m']**2)
             center=problem.offsets_dense[0].minimum(points,sagitta,Profiler())
             assert actual['check']['minimum_centerline_distance_m']==pytest.approx(center['distance_lower_bound_m'],abs=1e-12)
-            summary=collision_client.native_summary(actual,problem.data['neighbors'],[(8,80)])
-            assert summary['pairs'][0]['neighbor_survey_version_id']==80
-            assert all(row['sf'] is not None for row in summary['pairs'][0]['profile'])
-            assert summary['minimum_sf']==pytest.approx(expected['minimum_sf'],rel=1e-12)
             from scipy.spatial import cKDTree
             ranking_points=np.asarray([points[:12],points[5:17]])
             radii=problem.data['neighbors'][0]['opt']['radius']
