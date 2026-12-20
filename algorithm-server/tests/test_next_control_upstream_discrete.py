@@ -72,6 +72,10 @@ def test_objective_matches_equation():
     actual = mpc._evaluate_stand_candidates(
         pos, inc, azi, 0., lengths, (1, 1), np.array([faces]), ref, cfg
     )[0]
+    components = mpc._evaluate_stand_candidates(
+        np.array([0.5, 0.0, 0.0]), np.deg2rad(31.0), np.deg2rad(91.0), 0.,
+        lengths, (1, 1), np.array([faces]), ref, cfg, return_components=True,
+    )
     md = expected = 0.
     reference_tangent = np.array([0., 0.5, math.sqrt(0.75)])
     for length, face in zip(lengths, faces):
@@ -87,6 +91,7 @@ def test_objective_matches_equation():
     expected += 2.5 * (distance_sq + 4.5 * direction_sq)
     expected += 0.6 * (15 / 9) + 0.02 * math.radians(2) ** 2
     assert actual == pytest.approx(expected, abs=1e-10)
+    assert sum(float(value[0]) for value in components.values()) == pytest.approx(actual, abs=1e-10)
 
 
 @pytest.mark.parametrize("args", [
@@ -113,6 +118,11 @@ def test_sample_and_http_contract():
     for key in ("total_length_m", "slide_length_m", "composite_length_m", "sliding_ratio",
                 "composite_ratio", "max_single_slide_m", "objective_cost"):
         assert out["summary"][key] == pytest.approx(expected["summary"][key], abs=1e-4)
+    costs = out["summary"]["objective_components"]
+    assert set(costs) == {"path_position", "terminal_position", "path_inclination", "path_direction",
+                          "terminal_direction", "sliding", "toolface_smoothness", "total"}
+    assert sum(costs[key] for key in costs if key != "total") == pytest.approx(costs["total"], abs=1e-3)
+    assert costs["total"] == pytest.approx(out["summary"]["objective_cost"], abs=1e-4)
     assert [s["mode_code"] for s in out["single_instructions"]] == [1, 0, 0, 1, 1, 0, 1, 1, 0]
     for changes in [
         {"algorithm": "unsupported"}, {"max_continuous_slide_m": -1}, {"other_solver_option": 1},

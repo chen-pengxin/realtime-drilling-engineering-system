@@ -105,6 +105,16 @@
           <el-descriptions-item label="终点方位角偏差">{{ number(result.summary.end_azi_error_deg, 3) }}°</el-descriptions-item>
           <el-descriptions-item label="求解约束"><el-tag type="success">通过</el-tag></el-descriptions-item>
         </el-descriptions>
+        <el-descriptions v-if="result?.summary?.objective_components" :column="1" border class="objective-results" title="目标函数代价值">
+          <el-descriptions-item label="井眼位置偏差">{{ number(result.summary.objective_components.path_position, 4) }}</el-descriptions-item>
+          <el-descriptions-item label="终点位置偏差">{{ number(result.summary.objective_components.terminal_position, 4) }}</el-descriptions-item>
+          <el-descriptions-item label="井斜角偏差">{{ number(result.summary.objective_components.path_inclination, 4) }}</el-descriptions-item>
+          <el-descriptions-item label="沿程方向偏差">{{ number(result.summary.objective_components.path_direction, 4) }}</el-descriptions-item>
+          <el-descriptions-item label="终点方向偏差">{{ number(result.summary.objective_components.terminal_direction, 4) }}</el-descriptions-item>
+          <el-descriptions-item label="滑动钻进代价">{{ number(result.summary.objective_components.sliding, 4) }}</el-descriptions-item>
+          <el-descriptions-item label="工具面变化代价">{{ number(result.summary.objective_components.toolface_smoothness, 4) }}</el-descriptions-item>
+          <el-descriptions-item label="目标函数总值"><strong>{{ number(result.summary.objective_components.total, 4) }}</strong></el-descriptions-item>
+        </el-descriptions>
         <el-empty v-else-if="!response" description="暂无下步规划结果" :image-size="50" />
         <el-descriptions v-if="collision" :column="1" border class="collision-results">
           <el-descriptions-item label="防碰复核">{{ collisionLabel }}</el-descriptions-item>
@@ -362,6 +372,7 @@ onBeforeUnmount(() => { read?.abort(); clearRun(); window.removeEventListener('d
 .table-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .table-actions :deep(.el-button + .el-button) { margin-left: 0; }
 .collision-results { margin-top: 12px; }
+.objective-results { margin-top: 12px; }
 .unit { margin-left: 8px; color: var(--el-text-color-secondary); white-space: nowrap; }
 .solve-button { width: 100%; margin-top: 12px; }
 .control-table { padding: 12px; display: grid; gap: 12px; }

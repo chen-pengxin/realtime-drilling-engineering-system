@@ -346,7 +346,8 @@ def _evaluate_stand_candidates(
     cfg: SteeringMpcConfig,
     substeps_per_single: int = 3,
     limits: SteeringLimits | None = None,
-) -> np.ndarray:
+    return_components: bool = False,
+) -> np.ndarray | dict[str, np.ndarray]:
     """批量评估立根内某固定模式组合 b_seq 下多组候选工具面的目标代价值。
 
     tf_deg_batch: shape (P, M)
@@ -405,13 +406,18 @@ def _evaluate_stand_candidates(
             smooth_cost += 0.02 * (d_tf ** 2)
 
     w_inc = float(cfg.weight_inclination)
-    objective = (
-        obj_d
-        + 2.5 * end_pos_err
-        + w_inc * (obj_alpha + 1.5 * obj_dir + 2.5 * end_dir_err)
-        + slide_cost
-        + smooth_cost
-    )
+    components = {
+        "path_position": obj_d,
+        "terminal_position": 2.5 * end_pos_err,
+        "path_inclination": w_inc * obj_alpha,
+        "path_direction": w_inc * 1.5 * obj_dir,
+        "terminal_direction": w_inc * 2.5 * end_dir_err,
+        "sliding": np.full(pop_size, slide_cost, dtype=float),
+        "toolface_smoothness": smooth_cost,
+    }
+    objective = sum(components.values())
+    if return_components:
+        return components
     if limits is None:
         return objective
     # Feasible candidates retain the original objective ordering. The other
@@ -754,6 +760,15 @@ def _run_discrete_rollout(
     stand_size = max(1, int(cfg.singles_per_stand))
     trailing_slide_m = 0.0
     total_cost = 0.0
+    objective_components = {
+        "path_position": 0.0,
+        "terminal_position": 0.0,
+        "path_inclination": 0.0,
+        "path_direction": 0.0,
+        "terminal_direction": 0.0,
+        "sliding": 0.0,
+        "toolface_smoothness": 0.0,
+    }
     total_evals = 0
     stand_count = 0
     global_idx = 0
@@ -773,6 +788,13 @@ def _run_discrete_rollout(
             limits=limits, planned=simulated_stations,
         )
         total_cost += float(stand_cost)
+        stand_components = _evaluate_stand_candidates(
+            cur_pos, cur_inc_rad, cur_azi_rad, cur_md, stand_singles,
+            best_mode, np.asarray(best_tfs, dtype=float)[None, :], ref, cfg,
+            limits=limits, return_components=True,
+        )
+        for name, values in stand_components.items():
+            objective_components[name] += float(values[0])
         total_evals += int(stand_evals)
 
         for mode_code, tf_raw, single_dl in zip(best_mode, best_tfs, stand_singles):
@@ -938,6 +960,10 @@ def _run_discrete_rollout(
                     min_actual_build_deg_per_30m=min_actual_build,
                     max_actual_build_deg_per_30m=max_actual_build) if limits is not None else {}),
             "objective_cost": round(total_cost, 4),
+            "objective_components": {
+                **{name: round(value, 4) for name, value in objective_components.items()},
+                "total": round(total_cost, 4),
+            },
             "evaluations": total_evals,
             "elapsed_seconds": round(elapsed, 4),
             "elapsed_ms": round(elapsed * 1000.0, 1),
