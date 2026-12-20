@@ -25,6 +25,8 @@ class TrajectoryReferenceFramesTest {
     assertNotNull(TrajectoryReferenceFrames.incompatibility(Map.of("depth_datum","RT"),Map.of("depth_datum","MSL")));
     assertNotNull(TrajectoryReferenceFrames.incompatibility(Map.of("crs","EPSG:23031"),Map.of("crs","EPSG:23031")));
     assertTrue(TrajectoryReferenceFrames.sameFrame(Map.of("local_frame_id","A"),Map.of("local_frame_id","A")));
+    assertNotNull(TrajectoryReferenceFrames.incompatibility(Map.of("coordinate_system","LOCAL_ENU"),Map.of("coordinate_system","LOCAL_ENU")));
+    assertFalse(TrajectoryReferenceFrames.sameFrame(Map.of("coordinate_system","LOCAL_ENU"),Map.of("coordinate_system","LOCAL_ENU")));
   }
   @Test void confirmedStoredStationsAreNotReusedAcrossDifferentDatums(){
     var engine=new RecordingEngine();var service=new TrajectoryInputSupport(new JdbcTemplate(),engine);

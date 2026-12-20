@@ -60,6 +60,29 @@ def test_local_and_geodetic_coordinates_cannot_be_mixed():
         reduce_trajectory(ROWS, source, target_reference=target)
 
 
+def test_local_coordinates_require_an_explicit_matching_frame_id():
+    source = {'coordinate_system': 'LOCAL_ENU', 'local_frame_id': 'field-a'}
+    target = {'coordinate_system': 'LOCAL_ENU'}
+    with pytest.raises(ValueError, match='都提供明确的 local_frame_id'):
+        reduce_trajectory(ROWS, source, target_reference=target)
+
+    target['local_frame_id'] = 'field-b'
+    with pytest.raises(ValueError, match='不同的局部坐标基准'):
+        reduce_trajectory(ROWS, source, target_reference=target)
+
+
+def test_matching_explicit_local_frame_can_be_reduced_without_inventing_a_crs():
+    local = {
+        'coordinate_system': 'LOCAL_ENU', 'local_frame_id': 'field-a',
+        'north_reference': 'GRID_NORTH', 'origin_north': 100,
+        'origin_east': 200, 'origin_tvd': 0,
+    }
+    result = reduce_trajectory(ROWS, local, target_reference=dict(local))
+    assert result[0].north == pytest.approx(100)
+    assert result[0].east == pytest.approx(200)
+    assert result[0].tvd == pytest.approx(0)
+
+
 def test_beijing54_to_wgs84_uses_area_specific_epsg_operation():
     source = reference('EPSG:21419', 'BEIJING54')
     source['origin_east'] = 19_500_000

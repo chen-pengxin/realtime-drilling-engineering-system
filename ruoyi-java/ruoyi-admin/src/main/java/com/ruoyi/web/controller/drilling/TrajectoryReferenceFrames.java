@@ -10,7 +10,10 @@ final class TrajectoryReferenceFrames {
     String src=text(source,"crs"),dst=text(target,"crs");
     if(src.isEmpty()!=dst.isEmpty())return "坐标基准不一致，缺少坐标转换信息";
     if(src.isEmpty()){
-      for(String key:new String[]{"local_frame_id","coordinate_system","coordinate_system_text"}){
+      String sourceFrame=text(source,"local_frame_id"),targetFrame=text(target,"local_frame_id");
+      if(sourceFrame.isEmpty()||targetFrame.isEmpty())return "局部坐标框架未确认";
+      if(!sourceFrame.equalsIgnoreCase(targetFrame))return "局部坐标基准不一致";
+      for(String key:new String[]{"coordinate_system","coordinate_system_text"}){
         String a=text(source,key),b=text(target,key);
         if(!a.isEmpty()&&!b.isEmpty()&&!a.equalsIgnoreCase(b))return "局部坐标基准不一致";
       }

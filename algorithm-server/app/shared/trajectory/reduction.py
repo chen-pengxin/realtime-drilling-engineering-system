@@ -61,7 +61,13 @@ def _coordinate_transformer(source_reference, target_reference, stations):
         target_datum = _declared_geodetic_datum(target_reference)
         if source_datum or target_datum:
             raise ValueError('大地坐标系之间转换需要源、目标的完整投影 CRS')
-        for key in ('local_frame_id', 'coordinate_system', 'coordinate_system_text'):
+        source_frame = str(source_reference.get('local_frame_id') or '').strip()
+        target_frame = str(target_reference.get('local_frame_id') or '').strip()
+        if not source_frame or not target_frame:
+            raise ValueError('局部坐标归算需要源和目标都提供明确的 local_frame_id')
+        if source_frame.casefold() != target_frame.casefold():
+            raise ValueError('所选版本使用不同的局部坐标基准，请先明确可转换的 CRS 或统一局部坐标基准')
+        for key in ('coordinate_system', 'coordinate_system_text'):
             a, b = source_reference.get(key), target_reference.get(key)
             if a and b and str(a).strip().casefold() != str(b).strip().casefold():
                 raise ValueError('所选版本使用不同的局部坐标基准，请先明确可转换的 CRS 或统一局部坐标基准')
