@@ -1,4 +1,4 @@
-"""整单根离散立柱滚动优化。每根采用单一模式，逐立柱更新姿态和连续滑动进尺。"""
+"""整单根离散立根滚动优化。每根采用单一模式，逐立根更新姿态和连续滑动进尺。"""
 from __future__ import annotations
 
 import csv
@@ -21,7 +21,7 @@ from .min_curvature import (
 
 @dataclass(frozen=True)
 class SteeringMpcConfig:
-    """无钻速深度域单根/立柱导向模式与滑动/复合比例规划配置参数。"""
+    """无钻速深度域单根/立根导向模式与滑动/复合比例规划配置参数。"""
     max_dogleg_deg_per_30m: float = 6.0
     rotary_dogleg_deg_per_30m: float = 0.0
     rotary_toolface_deg: float = 0.0
@@ -265,7 +265,7 @@ class _ReferenceInterpolator:
 
 
 def _build_stand_single_lengths(remaining_md: float, single_length_m: float, singles_per_stand: int) -> list[float]:
-    """将前方 1 个立柱拆分为若干根单根长度（不足 1 立柱时按实际剩余长度截断，不产生极小碎尾）。"""
+    """将前方 1 立根拆分为若干根单根长度（不足 1 立根时按实际剩余长度截断，不产生极小碎尾）。"""
     stand_cap = single_length_m * singles_per_stand
     target_len = min(remaining_md, stand_cap)
     if target_len <= 1e-3:
@@ -343,7 +343,7 @@ def _evaluate_stand_candidates(
     cfg: SteeringMpcConfig,
     substeps_per_single: int = 3,
 ) -> np.ndarray:
-    """批量评估立柱内某固定模式组合 b_seq 下多组候选工具面的目标代价值。
+    """批量评估立根内某固定模式组合 b_seq 下多组候选工具面的目标代价值。
 
     tf_deg_batch: shape (P, M)
     """
@@ -375,7 +375,7 @@ def _evaluate_stand_candidates(
             t_diff = t_cur - t_ref
             obj_dir += np.sum(t_diff * t_diff, axis=-1)
 
-    # 窗口出口再次加权，降低与下一立柱衔接时的位置和切向误差。
+    # 窗口出口再次加权，降低与下一立根衔接时的位置和切向误差。
     ref_end_pos, ref_end_inc, ref_end_azi = ref.query(md)
     end_pos_err = np.sum((pos - ref_end_pos) ** 2, axis=-1)
     t_end = _tangent_from_angles(inc, azi)
@@ -660,7 +660,7 @@ def _run_discrete_rollout(
     ref: _ReferenceInterpolator,
     cfg: SteeringMpcConfig,
 ) -> dict[str, Any]:
-    """按立柱为单位逐立柱滚动优化整单根离散导向模式（支持单立柱与长井段滚动规划）。"""
+    """按立根为单位逐立根滚动优化整单根离散导向模式（支持单立根与长井段滚动规划）。"""
     t0 = time.perf_counter()
     cur_pos = start_pos.copy()
     cur_inc_rad = float(start_inc_rad)
@@ -814,9 +814,9 @@ def _run_discrete_rollout(
     return {
         "status": "SUCCEEDED",
         "algorithm": cfg.algorithm,
-        "algorithm_label": "整单根离散立柱滚动优化",
+        "algorithm_label": "整单根离散立根滚动优化",
         "method": "DEPTH_DOMAIN_STAND_SINGLE",
-        "table_title": "整单根滚动导向模式表" if stand_count > 1 else "单立柱导向模式表",
+        "table_title": "整单根滚动导向模式表" if stand_count > 1 else "单立根导向模式表",
         "table_subtitle": "",
         "single_instructions": single_instructions,
         "slide_sheet": slide_sheet,
@@ -874,10 +874,10 @@ def predict_steering_mode(
     config: SteeringMpcConfig | None = None,
     design_origin: tuple[float, float, float] = (0.0, 0.0, 0.0),
 ) -> dict[str, Any]:
-    """深度域单根/立柱导向模式与滑动/复合钻进比例规划主入口。
+    """深度域单根/立根导向模式与滑动/复合钻进比例规划主入口。
 
-    - 当 config.forecast_length_m 为 None 时：默认规划前方 1 个立柱（singles_per_stand 根单根）；
-    - 当 config.forecast_length_m > 0 时：按立柱为滚动窗口逐立柱递推规划指定进尺长度，并跨立柱严格满足连续滑动进尺上限。
+    - 当 config.forecast_length_m 为 None 时：默认规划前方 1 立根（singles_per_stand 根单根）；
+    - 当 config.forecast_length_m > 0 时：按立根为滚动窗口逐立根递推规划指定进尺长度，并跨立根严格满足连续滑动进尺上限。
     """
     cfg = config or SteeringMpcConfig()
     design_stations = _prepare_stations(design_stations_raw, design_origin)
@@ -930,7 +930,7 @@ def predict_steering_mode(
     stand_count = out["summary"]["stand_count"]
     out["reference_segment"] = reference_segment
     out["table_subtitle"] = (
-        f"起算井深 {start_md:.1f} m → {planned_end_md:.1f} m（共 {len(single_lengths)} 根单根 / {stand_count} 个立柱）"
+        f"起算井深 {start_md:.1f} m → {planned_end_md:.1f} m（共 {len(single_lengths)} 根单根 / {stand_count} 立根）"
     )
     out["parameters"] = _build_parameters_dict(cfg)
     return out

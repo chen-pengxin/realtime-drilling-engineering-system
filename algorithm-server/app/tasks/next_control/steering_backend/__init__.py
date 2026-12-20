@@ -1,4 +1,4 @@
-"""深度域螺杆/MWD 单根立柱导向模式与滑动/复合比例规划独立后端包。"""
+"""深度域螺杆/MWD 单根立根导向模式与滑动/复合比例规划独立后端包。"""
 from .min_curvature import (
     SurveyStation,
     compute_minimum_curvature,

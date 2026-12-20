@@ -28,7 +28,7 @@ class SurveyInput(BaseModel):
 
 
 class SteeringModeInput(BaseModel):
-    """无钻速深度域单根/立柱导向模式与滑动/复合比例规划输入契约。"""
+    """无钻速深度域单根/立根导向模式与滑动/复合比例规划输入契约。"""
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     algorithm: Literal["discrete_single"] = "discrete_single"
     well_group_id: int | None = Field(default=None, gt=0)
@@ -46,7 +46,7 @@ class SteeringModeInput(BaseModel):
     singles_per_stand: int = Field(default=3, ge=1, le=4)
     forecast_length_m: float | None = Field(default=None, gt=0, le=10000.0)
     max_continuous_slide_m: float = Field(
-        default=27.0, ge=0, le=500.0, description="连续滑动进尺上限（m），跨立柱累计，0 表示不限"
+        default=27.0, ge=0, le=500.0, description="连续滑动进尺上限（m），跨立根累计，0 表示不限"
     )
     weight_inclination: float = Field(default=5.0, ge=0, le=1000.0)
     weight_sliding: float = Field(default=0.2, ge=0, le=100.0)
