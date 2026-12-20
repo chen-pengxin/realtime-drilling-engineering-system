@@ -1,19 +1,20 @@
 <template>
   <DrillingPageFrame title="下步控制">
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
-    <EngineeringWorkspace ref="workspace" task-type="replanning" title="下步控制" table-label="下步规划表"
+    <EngineeringWorkspace ref="workspace" task-type="replanning" title="下步控制" table-label="下步规划表" context-title="当前井眼"
       :well-label="wellLabel" :inputs-loading="loading" :has-result="!!result" :trajectories="trajectories"
       :show-task-actions="false" :show-risk-footer="false" :show-targets="false" @refresh="refresh">
       <template #toolbar><el-button text icon="Refresh" :loading="loading" @click="refresh">刷新轨迹</el-button></template>
       <template #input>
         <el-form label-position="top" class="control-form">
-          <section class="form-section" aria-labelledby="interval-heading">
-            <div class="section-heading"><h3 id="interval-heading">规划井段</h3><el-button text size="small" @click="resetDefaults">恢复默认值</el-button></div>
-            <el-form-item label="数据来源" for="next-control-source">
-              <el-select id="next-control-source" v-model="source" class="full-width">
-                <el-option v-for="(label, value) in sourceLabels" :key="value" :label="label" :value="value" />
-              </el-select>
-            </el-form-item>
+          <section class="form-section">
+            <div class="section-heading">
+              <button id="interval-heading" class="section-toggle" type="button" :aria-expanded="!collapsed.interval" aria-controls="interval-fields" @click="toggleSection('interval')">
+                <span class="section-chevron" :class="{ 'is-collapsed': collapsed.interval }" aria-hidden="true"></span><span>规划井段</span>
+              </button>
+              <el-button text size="small" @click.stop="resetDefaults">恢复默认值</el-button>
+            </div>
+            <div v-show="!collapsed.interval" id="interval-fields">
             <el-form-item label="进尺单位">
               <el-radio-group v-model="lengthMode" aria-label="规划进尺单位">
                 <el-radio-button value="stands">立根数</el-radio-button>
@@ -28,10 +29,16 @@
               <el-input-number id="next-control-forecast-length" v-model="meterLength" :min="0.01" :max="180" :step="1" :precision="2" controls-position="right" />
               <span class="unit">m</span>
             </el-form-item>
+            </div>
           </section>
 
-          <section class="form-section" aria-labelledby="steering-heading">
-            <div class="section-heading"><h3 id="steering-heading">导向参数</h3></div>
+          <section class="form-section">
+            <div class="section-heading">
+              <button id="steering-heading" class="section-toggle" type="button" :aria-expanded="!collapsed.steering" aria-controls="steering-fields" @click="toggleSection('steering')">
+                <span class="section-chevron" :class="{ 'is-collapsed': collapsed.steering }" aria-hidden="true"></span><span>导向参数</span>
+              </button>
+            </div>
+            <div v-show="!collapsed.steering" id="steering-fields">
             <el-form-item label="滑动钻进造斜率" for="next-control-slide-dls">
               <el-input-number id="next-control-slide-dls" v-model="form.max_dogleg_deg_per_30m" :min="0.01" :max="30" :step="0.1" :precision="2" controls-position="right" />
               <span class="unit">°/30 m</span>
@@ -40,16 +47,22 @@
               <el-input-number id="next-control-rotary-dls" v-model="form.rotary_dogleg_deg_per_30m" :min="-10" :max="10" :step="0.1" :precision="2" controls-position="right" />
               <span class="unit">°/30 m</span>
             </el-form-item>
+            </div>
           </section>
 
-          <section class="form-section" aria-labelledby="limits-heading">
-            <div class="section-heading"><h3 id="limits-heading">求解约束</h3></div>
+          <section class="form-section">
+            <div class="section-heading">
+              <button id="limits-heading" class="section-toggle" type="button" :aria-expanded="!collapsed.limits" aria-controls="limits-fields" @click="toggleSection('limits')">
+                <span class="section-chevron" :class="{ 'is-collapsed': collapsed.limits }" aria-hidden="true"></span><span>求解约束</span>
+              </button>
+            </div>
+            <div v-show="!collapsed.limits" id="limits-fields">
             <el-form-item v-for="field in limitFields" :key="field.key" :label="field.label" :for="`next-control-${field.key}`">
               <el-input-number :id="`next-control-${field.key}`" v-model="limits[field.key]" :min="field.min" :max="field.max"
                 :step="0.1" :precision="3" controls-position="right" />
               <span v-if="field.unit" class="unit">{{ field.unit }}</span>
             </el-form-item>
-            <el-form-item v-if="!isSample && neighborOptions.length" label="防碰邻井" for="next-control-neighbors">
+            <el-form-item v-if="neighborOptions.length" label="防碰邻井" for="next-control-neighbors">
               <el-select id="next-control-neighbors" v-model="neighborIds" class="full-width" multiple filterable collapse-tags collapse-tags-tooltip>
                 <el-option v-for="item in neighborOptions" :key="item.id" :label="item.label" :value="item.id" :disabled="item.required || !item.usable" />
               </el-select>
@@ -61,6 +74,7 @@
               <el-input-number id="next-control-slide-limit" v-model="form.max_continuous_slide_m" :min="0.1" :max="500" :step="1" :precision="2" controls-position="right" />
               <span class="unit">m</span>
             </el-form-item>
+            </div>
           </section>
 
           <el-alert v-if="inputIssue" :title="inputIssue" type="info" :closable="false" show-icon />
@@ -108,14 +122,11 @@
       </template>
       <template #context>
         <el-descriptions :column="1" border>
-          <el-descriptions-item label="数据来源">{{ sourceLabels[source] }}</el-descriptions-item>
-          <template v-if="!isSample">
-            <el-descriptions-item label="预测状态">{{ predictionStatus }}</el-descriptions-item>
-            <el-descriptions-item label="防碰评价状态">{{ evaluationStatus }}</el-descriptions-item>
-            <el-descriptions-item label="实钻轨迹版本">{{ actual ? `v${actual.version_no}` : '—' }}</el-descriptions-item>
-            <el-descriptions-item label="设计轨迹版本">{{ design ? `v${design.version_no}` : '—' }}</el-descriptions-item>
-          </template>
-          <el-descriptions-item label="起算测深">{{ lastStation ? `${number(lastStation.md)} m` : '—' }}</el-descriptions-item>
+          <el-descriptions-item label="预测状态">{{ predictionStatus }}</el-descriptions-item>
+          <el-descriptions-item label="防碰评价状态">{{ evaluationStatus }}</el-descriptions-item>
+          <el-descriptions-item label="实钻轨迹版本">{{ actual ? `v${actual.version_no}` : '—' }}</el-descriptions-item>
+          <el-descriptions-item label="设计轨迹版本">{{ design ? `v${design.version_no}` : '—' }}</el-descriptions-item>
+          <el-descriptions-item label="当前测点测深">{{ lastStation ? `${number(lastStation.md)} m` : '—' }}</el-descriptions-item>
         </el-descriptions>
       </template>
     </EngineeringWorkspace>
@@ -134,8 +145,8 @@ import { useDrillingContext } from '../../composables/useDrillingContext'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
 
-const sourceLabels = { live: '当前井眼', original: '原始算例', offset: '防碰算例' }
-const source = ref('live'), isSample = computed(() => source.value !== 'live')
+const collapsed = reactive({ interval: false, steering: false, limits: false })
+function toggleSection(key) { collapsed[key] = !collapsed[key] }
 const limitFields = [
   { key: 'max_dls', label: '狗腿度上限', min: 0.01, max: 30, unit: '°/30 m' },
   { key: 'min_build', label: '造斜率下限', min: -30, max: 30, unit: '°/30 m' },
@@ -157,7 +168,7 @@ const collision = computed(() => response.value?.collision_check)
 const collisionLabel = computed(() => ({ PASSED: '通过', FAILED: '未通过', NO_NEIGHBORS: '无邻井' })[collision.value?.status] || '—')
 const sfText = computed(() => ({ UNBOUNDED: '∞', ELLIPSOIDS_OVERLAP: '误差椭球重叠', ELLIPSOIDS_TOUCH: '误差椭球相切' })[collision.value?.sf_status] || number(collision.value?.minimum_sf, 3))
 const tableRows = computed(() => (tableMode.value === 'singles' ? result.value?.single_instructions : result.value?.slide_sheet) || [])
-const standLengthM = computed(() => isSample.value ? 27 : (settings.value?.single_length_m || 9) * (settings.value?.singles_per_stand || 3))
+const standLengthM = computed(() => (settings.value?.single_length_m || 9) * (settings.value?.singles_per_stand || 3))
 const forecastLengthM = computed(() => lengthMode.value === 'stands' ? standCount.value * standLengthM.value : meterLength.value)
 const mandatoryNeighbor = item => item.included || item.requested_included || (item.auto_candidate && !item.relationship_confirmed)
 const neighborOptions = computed(() => neighbors.value.filter(item => item.survey_version_id != null).map(item => ({
@@ -166,21 +177,19 @@ const neighborOptions = computed(() => neighbors.value.filter(item => item.surve
 })))
 const predictionStatus = computed(() => evaluation.value?.prediction?.input_is_current ? '当前版本已有结果' : '无当前版本结果')
 const evaluationStatus = computed(() => ({ CURRENT: '当前版本已完成', NO_NEIGHBORS: '无邻井', RUNNING: '计算中', QUEUED: '排队中' })[evaluation.value?.evaluation_state] || '待评价')
-const wellLabel = computed(() => isSample.value ? sourceLabels[source.value] : [bore.value?.well_name, bore.value?.wellbore_name].filter(Boolean).join(' / '))
-const actualPoints = computed(() => isSample.value ? response.value?.sample_trajectories?.actual : actual.value?.plot_stations || actual.value?.stations)
-const designPoints = computed(() => isSample.value ? response.value?.sample_trajectories?.design : design.value?.plot_stations || design.value?.stations)
+const wellLabel = computed(() => [bore.value?.well_name, bore.value?.wellbore_name].filter(Boolean).join(' / '))
+const actualPoints = computed(() => actual.value?.plot_stations || actual.value?.stations)
+const designPoints = computed(() => design.value?.plot_stations || design.value?.stations)
 const lastStation = computed(() => actualPoints.value?.at(-1))
 const inRange = (value, min, max = Infinity) => Number.isFinite(value) && value >= min && value <= max
 const inputIssue = computed(() => {
   if (loading.value) return ''
   if (!wellGroupId.value) return '请选择工程井组'
   if (!settings.value) return '工程参数不可用'
-  if (!isSample.value) {
-    if (!bore.value) return '请选择正钻井眼'
-    if (!isDrillingTarget(bore.value)) return '仅正钻井眼可生成下步规划'
-    if (actual.value?.quality_status !== 'READY' || design.value?.quality_status !== 'READY') return '须具备有效实钻测斜及已发布的设计轨迹'
-    if (neighbors.value.some(item => mandatoryNeighbor(item) && !item.usable)) return '已选邻井无可用轨迹'
-  }
+  if (!bore.value) return '请选择正钻井眼'
+  if (!isDrillingTarget(bore.value)) return '仅正钻井眼可生成下步规划'
+  if (actual.value?.quality_status !== 'READY' || design.value?.quality_status !== 'READY') return '须具备有效实钻测斜及已发布的设计轨迹'
+  if (neighbors.value.some(item => mandatoryNeighbor(item) && !item.usable)) return '已选邻井无可用轨迹'
   if (lengthMode.value === 'stands' && (!Number.isInteger(standCount.value) || standCount.value < 1)) return '请填写规划立根数'
   if (!inRange(forecastLengthM.value, 0.01, 180)) return '规划进尺须在 0.01～180 m 之间'
   if (!inRange(form.max_dogleg_deg_per_30m, 0.01, 30)) return '请填写滑动钻进造斜率（0.01～30 °/30 m）'
@@ -194,7 +203,6 @@ const number = (value, digits = 2) => value == null ? '—' : Number(value).toFi
 const trajectories = computed(() => [
   ...(lastStation.value ? [{ id: 'actual', kind: 'ACTUAL', label: '实钻轨迹', points: actualPoints.value, focusPoint: lastStation.value, color: trajectoryColors.ACTUAL }] : []),
   ...(designPoints.value?.length ? [{ id: 'design', kind: 'DESIGN', label: '设计轨迹', points: designPoints.value, color: trajectoryColors.DESIGN }] : []),
-  ...(response.value?.sample_trajectories?.neighbor?.length ? [{ id: 'sample-neighbor', kind: 'NEIGHBOR', label: '邻井轨迹', points: response.value.sample_trajectories.neighbor }] : []),
   ...(result.value?.simulated_trajectory?.length ? [{ id: 'next-control', kind: 'PLANNED', label: '下步规划轨迹', points: result.value.simulated_trajectory, color: trajectoryColors.PLANNED }] : []),
 ])
 
@@ -203,11 +211,11 @@ function clearRun() { run?.abort(); run = null; busy.value = false; response.val
 function resetDefaults() {
   if (!settings.value) return
   const defaults = settings.value
-  Object.assign(form, { max_dogleg_deg_per_30m: isSample.value ? 6 : defaults.max_dogleg_deg_per_30m,
-    rotary_dogleg_deg_per_30m: isSample.value ? 0 : defaults.rotary_dogleg_deg_per_30m ?? null,
-    max_continuous_slide_m: isSample.value ? 27 : defaults.max_continuous_slide_m })
-  Object.assign(limits, defaults.engineering_limits, isSample.value ? { inc_tolerance: 1, azi_tolerance: 1 } : {})
-  lengthMode.value = defaults.default_length_mode?.toLowerCase() === 'meters' ? 'meters' : 'stands'; standCount.value = isSample.value ? 3 : Math.max(1, Number(defaults.default_stand_count) || 1); meterLength.value = isSample.value ? standCount.value * standLengthM.value : Number(defaults.default_forecast_length_m) || standCount.value * standLengthM.value
+  Object.assign(form, { max_dogleg_deg_per_30m: defaults.max_dogleg_deg_per_30m,
+    rotary_dogleg_deg_per_30m: defaults.rotary_dogleg_deg_per_30m ?? null,
+    max_continuous_slide_m: defaults.max_continuous_slide_m })
+  Object.assign(limits, defaults.engineering_limits)
+  lengthMode.value = defaults.default_length_mode?.toLowerCase() === 'meters' ? 'meters' : 'stands'; standCount.value = Math.max(1, Number(defaults.default_stand_count) || 1); meterLength.value = Number(defaults.default_forecast_length_m) || standCount.value * standLengthM.value
   slideLimitEnabled.value = form.max_continuous_slide_m > 0
   neighborIds.value = neighborOptions.value.filter(item => item.required).map(item => item.id)
   clearRun()
@@ -216,16 +224,16 @@ async function refresh() {
   read?.abort(); clearRun()
   bore.value = actual.value = design.value = evaluation.value = settings.value = undefined
   neighbors.value = []; neighborIds.value = []; error.value = ''; loading.value = false
-  const group = wellGroupId.value, id = selectedWellboreId.value, sample = isSample.value
+  const group = wellGroupId.value, id = selectedWellboreId.value
   if (!group) return
   const controller = read = new AbortController()
   const options = { signal: controller.signal, silentError: true }
   loading.value = true
   try {
-    const [config, rows] = await Promise.all([getNextControlSettings(group, controller.signal), sample || !id ? [] : listWellbores(group, options)])
+    const [config, rows] = await Promise.all([getNextControlSettings(group, controller.signal), id ? listWellbores(group, options) : []])
     if (controller.signal.aborted) return
     settings.value = config; resetDefaults()
-    if (sample || !id) return
+    if (!id) return
     const selected = rows.find(row => Number(row.wellbore_id) === Number(id))
     if (!selected) throw new Error('井眼不属于当前井组')
     bore.value = selected
@@ -248,9 +256,9 @@ const planningInputs = computed(() => ({
   ...(lengthMode.value === 'stands' ? { stand_count: standCount.value } : { forecast_length_m: meterLength.value }),
   max_dogleg_deg_per_30m: form.max_dogleg_deg_per_30m, rotary_dogleg_deg_per_30m: form.rotary_dogleg_deg_per_30m,
   max_continuous_slide_m: slideLimitEnabled.value ? form.max_continuous_slide_m : 0, engineering_limits: { ...limits },
-  ...(isSample.value ? { with_neighbor: source.value === 'offset' } : { wellbore_id: Number(selectedWellboreId.value),
-    actual_survey_version_id: actual.value?.survey_version_id, design_survey_version_id: design.value?.survey_version_id,
-    neighbor_version_ids: [...neighborIds.value] }),
+  wellbore_id: Number(selectedWellboreId.value),
+  actual_survey_version_id: actual.value?.survey_version_id, design_survey_version_id: design.value?.survey_version_id,
+  neighbor_version_ids: [...neighborIds.value],
 }))
 async function solve() {
   if (inputIssue.value || busy.value || loading.value) return
@@ -258,7 +266,7 @@ async function solve() {
   const controller = run = new AbortController()
   busy.value = true
   try {
-    const data = await calculateNextControl(planningInputs.value, controller.signal, isSample.value)
+    const data = await calculateNextControl(planningInputs.value, controller.signal)
     if (controller.signal.aborted) return
     response.value = data
     await nextTick()
@@ -272,10 +280,10 @@ function exportTable(kind) {
   if (csv) downloadBlob(new Blob([String.fromCharCode(0xfeff), csv], { type: 'text/csv;charset=utf-8' }), `下步规划表-${kind === 'singles' ? '逐单根' : '合并井段'}.csv`)
 }
 function onUpdate(event) {
-  if (!isSample.value && event.detail?.inputsChanged && Number(event.detail.wellGroupId) === Number(wellGroupId.value)) refresh()
+  if (event.detail?.inputsChanged && Number(event.detail.wellGroupId) === Number(wellGroupId.value)) refresh()
 }
 watch(planningInputs, clearRun, { flush: 'sync' })
-watch([wellGroupId, () => isSample.value ? undefined : selectedWellboreId.value, source], refresh, { immediate: true })
+watch([wellGroupId, selectedWellboreId], refresh, { immediate: true })
 window.addEventListener('drilling-automation-updated', onUpdate)
 onBeforeUnmount(() => { read?.abort(); clearRun(); window.removeEventListener('drilling-automation-updated', onUpdate) })
 </script>
@@ -283,7 +291,10 @@ onBeforeUnmount(() => { read?.abort(); clearRun(); window.removeEventListener('d
 .control-form { padding: 12px 2px 20px; }
 .form-section { padding: 14px 12px 4px; margin-bottom: 12px; border: 1px solid var(--el-border-color-lighter); border-radius: 6px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.section-heading h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--el-text-color-primary); }
+.section-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--el-text-color-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.section-toggle:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 3px; border-radius: 2px; }
+.section-chevron { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
+.section-chevron.is-collapsed { transform: rotate(-45deg); }
 .control-form :deep(.el-input-number) { flex: 1 1 120px; min-width: 120px; }
 .full-width { width: 100%; }
 .table-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
