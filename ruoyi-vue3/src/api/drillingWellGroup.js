@@ -3,6 +3,7 @@ import request from '@/utils/request'
 export function listDrillingWellGroups() { return request({ url: '/api/drilling/well-groups', method: 'get' }) }
 export function getDrillingWellGroup(wellGroupId) { return request({ url: `/api/drilling/well-groups/${wellGroupId}`, method: 'get' }) }
 export function listEngineeringConfigs() { return request({ url: `/api/drilling/engineering-config`, method: 'get' }) }
+export function deleteEngineeringConfigHistory() { return request({ url: `/api/drilling/engineering-config/history`, method: 'delete' }) }
 export function getCurrentEngineeringConfig() { return request({ url: `/api/drilling/engineering-config/current`, method: 'get' }) }
 export function createEngineeringConfig(data) { return request({ url: `/api/drilling/engineering-config`, method: 'post', data }) }
 export function patchEngineeringConfig(data) { return request({ url: `/api/drilling/engineering-config`, method: 'patch', data }) }

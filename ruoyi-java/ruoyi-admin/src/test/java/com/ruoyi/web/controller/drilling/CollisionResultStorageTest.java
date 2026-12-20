@@ -12,13 +12,24 @@ class CollisionResultStorageTest {
     var input=Map.<String,Object>of("results",List.of(pair),"pairs",List.of(pair),"nearest_pair",pair,"risk_segments",List.of(Map.of("start_md",139,"end_md",139,"risk_level","RED")));
     var summary=CollisionResultStorage.summary(input);
     assertFalse(summary.containsKey("pairs"));
-    assertFalse(((Map<?,?>)((List<?>)summary.get("results")).get(0)).containsKey("profile"));
+    assertEquals(List.of(),summary.get("results"));
     assertFalse(((Map<?,?>)summary.get("nearest_pair")).containsKey("profile"));
     assertEquals(profile,pair.get("profile"));
     var restored=CollisionResultStorage.restore(summary,List.of(Map.of("result_json",JSON.toJSONString(pair))));
     assertEquals(JSON.parse(JSON.toJSONString(input.get("results"))),JSON.parse(JSON.toJSONString(restored.get("results"))));
     assertEquals(input.get("risk_segments"),restored.get("risk_segments"));
     assertEquals(input,CollisionResultStorage.restore(input,List.of()));
+  }
+  @Test void columnBlocksPreserveSparseNullsAndDecimalPrecision() {
+    var rows=CollisionProfileBlocks.decode("""
+      {"format":"collision-columns-1","count":3,"columns":{"md":[10.01234567890123,11,12],"sf":{"i":[0,2],"v":[null,0.98765432109876]}}}
+      """);
+    assertEquals(new java.math.BigDecimal("10.01234567890123"), rows.get(0).get("md"));
+    assertTrue(rows.get(0).containsKey("sf"));
+    assertNull(rows.get(0).get("sf"));
+    assertFalse(rows.get(1).containsKey("sf"));
+    assertEquals(new java.math.BigDecimal("0.98765432109876"),rows.get(2).get("sf"));
+    assertThrows(IllegalArgumentException.class,()->CollisionProfileBlocks.decode("{\"format\":\"collision-columns-1\",\"count\":1,\"columns\":{\"md\":[1,2]}}"));
   }
   @Test void aLargeWellNetworkSummaryStaysSmallWhilePairDetailsRemainComplete() {
     var rows=new ArrayList<Map<String,Object>>();

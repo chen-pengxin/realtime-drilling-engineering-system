@@ -32,8 +32,11 @@ class CollisionHistoryMergeTest {
     var merged=CollisionHistoryMerge.cumulative(Map.of("_actual_parent_pairs",List.of(old),"step",1.),result);
     assertEquals("RED",merged.get("risk_level"));assertEquals("BLUE",result.get("risk_level"));
     assertEquals(old.get("risk_segments"),AutomationInputs.rows(merged.get("results")).get(0).get("risk_segments"));
-    var summary=CollisionResultStorage.summary(merged);var summaryPair=AutomationInputs.rows(summary.get("results")).get(0);
-    assertFalse(summaryPair.containsKey("profile"));assertFalse(summaryPair.containsKey("profile_blocks"));
+    var summary=CollisionResultStorage.summary(merged);
+    assertEquals(List.of(),summary.get("results"));
+    var stored=CollisionProfileBlocks.persistedPair(AutomationInputs.rows(merged.get("results")).get(0));
+    assertFalse(stored.containsKey("profile"));assertFalse(stored.containsKey("evaluation_profile"));
+    assertEquals(99L,stored.get("profile_history_parent_result_id"));
     assertEquals(List.of("new"),AutomationInputs.rows(AutomationInputs.rows(merged.get("results")).get(0).get("profile_blocks")).stream().map(b->b.get("key")).toList());
   }
   @Test void contiguousRiskSegmentsMergeAcrossTheCommittedBoundary() {

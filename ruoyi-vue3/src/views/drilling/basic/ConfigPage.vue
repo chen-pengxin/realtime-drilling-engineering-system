@@ -55,7 +55,7 @@
           </el-tabs>
         </el-form>
       </div>
-      <div class="panel"><div class="panel-title">工程参数历史</div><el-table :data="versions"><el-table-column prop="config_version" label="版本" width="80"/><el-table-column label="状态" width="100"><template #default="s">{{String(s.row.status)==='0'?'当前版本':'历史版本'}}</template></el-table-column><el-table-column prop="create_time" label="创建时间" min-width="160"/><el-table-column label="操作" width="100"><template #default="s"><el-button v-if="String(s.row.status)!=='0'" link type="primary" @click="activate(s.row.config_version)">启用本栏目</el-button></template></el-table-column></el-table></div>
+      <div class="panel"><div class="panel-title"><span>工程参数历史</span><el-button v-if="versions.some(row=>String(row.status)!=='0')" v-hasPermi="['drilling:wellGroup:config']" type="danger" plain :loading="pruning" @click="pruneHistory">删除全部历史版本</el-button></div><el-table :data="versions"><el-table-column prop="config_version" label="版本" width="80"/><el-table-column label="状态" width="100"><template #default="s">{{String(s.row.status)==='0'?'当前版本':'历史版本'}}</template></el-table-column><el-table-column prop="create_time" label="创建时间" min-width="160"/><el-table-column label="操作" width="100"><template #default="s"><el-button v-if="String(s.row.status)!=='0'" link type="primary" @click="activate(s.row.config_version)">启用本栏目</el-button></template></el-table-column></el-table></div>
     </section>
   </DrillingPageFrame>
 </template>
@@ -69,8 +69,8 @@ import { checkPermi } from '@/utils/permission'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { neighborScreeningMethods } from '@/utils/neighborScreening'
 import { useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { activateEngineeringConfig, patchEngineeringConfig, listEngineeringConfigs, listTrainingTemplates } from '@/api/drillingWellGroup'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { activateEngineeringConfig, deleteEngineeringConfigHistory, patchEngineeringConfig, listEngineeringConfigs, listTrainingTemplates } from '@/api/drillingWellGroup'
 import { listModels } from '@/api/drilling'
 import DrillingPageFrame from '../layout/DrillingPageFrame.vue'
 import TrajectoryStyleSettings from '../layout/TrajectoryStyleSettings.vue'
@@ -99,7 +99,7 @@ const categoryModels=computed(()=>catalog.value.models.filter(m=>modelCategory(m
 function changeModel(name){const model=catalog.value.models.find(m=>m.name===name);if(model){configForm.algorithmDefaults.errorModel.modelVersion=name;configForm.algorithmDefaults.errorModel.mode=name==='md_scalar_radius'?'NATIVE_RADIUS':'ISCWSA';configForm.algorithmDefaults.errorModel.settings=JSON.parse(JSON.stringify(model.settings))}}
 const { wellGroups,wellGroupId, currentConfig, configForm:sharedConfigForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext();
 const configForm=reactive(JSON.parse(JSON.stringify(sharedConfigForm)))
-const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['4','visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
+const versions=ref([]); const pruning=ref(false); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['4','visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
 watch(()=>configForm.algorithmDefaults.errorModel.sfFormulaModel,value=>{
   if(!value)configForm.algorithmDefaults.errorModel.sfFormulaModel='auto'
 },{immediate:true,flush:'sync'})
@@ -119,6 +119,15 @@ async function save(){
     await patchEngineeringConfig({section:configTab.value,engineeringConfigVersion:currentConfig.value.engineering_config_version,algorithmDefaultsPatch:patch})
     await loadWellGroupContext();await load();Object.assign(configForm.algorithmDefaults,drafts);ElMessage.success('当前栏目配置已保存')
   }catch(e){ElMessage.error(e.message||'配置保存失败')}finally{saving.value=false}
+}
+async function pruneHistory(){
+  try{await ElMessageBox.confirm('永久删除当前版本以外的全部工程参数历史。当前参数与业务记录中的配置快照将保留。','删除工程参数历史',{type:'warning',confirmButtonText:'永久删除',cancelButtonText:'取消'})}catch{return}
+  pruning.value=true
+  try{
+    const result=await deleteEngineeringConfigHistory()
+    versions.value=await listEngineeringConfigs()
+    ElMessage.success(`已删除 ${result.removed_versions} 个历史版本`)
+  }catch(e){ElMessage.error(e.message||'删除历史版本失败')}finally{pruning.value=false}
 }
 async function activate(version){const drafts=otherEngineeringDrafts(savedDefaults,JSON.parse(JSON.stringify(configForm.algorithmDefaults)),configTab.value);try{await activateEngineeringConfig(version,configTab.value);await loadWellGroupContext();await load();Object.assign(configForm.algorithmDefaults,drafts);ElMessage.success(`已启用本栏目配置 v${version}`)}catch(e){ElMessage.error(e.message||'配置启用失败')}}
 const parameterBores=ref([])

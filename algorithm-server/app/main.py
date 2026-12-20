@@ -464,12 +464,11 @@ def anti_collision_network(payload: CollisionNetworkInput, request: Request = No
             # transfer the MySQL COMPRESS-compatible bytes. The gateway can
             # commit them without rebuilding millions of JSON map entries.
             if wire.get('profile_block_data'):
-                import base64,struct,zlib
-                compact=[]
-                for block in wire['profile_block_data']:
-                    raw=orjson.dumps(block['payload'])
-                    compact.append({'key':block['key'],'compressed_payload':base64.b64encode(struct.pack('<I',len(raw))+zlib.compress(raw,1)).decode('ascii')})
-                wire['profile_block_data']=compact
+                from .tasks.anticollision.profile_codec import mysql_profile_block
+                wire['profile_block_data'] = [
+                    {'key': block['key'], 'compressed_payload': mysql_profile_block(block['payload'])}
+                    for block in wire['profile_block_data']
+                ]
             encoded=orjson.dumps(wire)
             future.set_result((result,encoded))
             logging.getLogger('uvicorn.error').info('防碰扫描完成 %s %.3fs',key[:12],time.perf_counter()-started)

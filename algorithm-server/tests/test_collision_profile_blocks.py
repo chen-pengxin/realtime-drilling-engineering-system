@@ -118,7 +118,19 @@ def test_wire_profiles_are_losslessly_mysql_compress_compatible(tmp_path,monkeyp
         compressed=base64.b64decode(row['compressed_payload'])
         raw=zlib.decompress(compressed[4:])
         assert struct.unpack('<I',compressed[:4])[0]==len(raw)
-        assert json.loads(raw)==blocks[row['key']]
+        payload=json.loads(raw)
+        if isinstance(payload,dict):
+            assert payload['format']=='collision-columns-1'
+            decoded=[{} for _ in range(payload['count'])]
+            for name,column in payload['columns'].items():
+                entries=enumerate(column) if isinstance(column,list) else zip(column['i'],column['v'])
+                for i,value in entries:
+                    decoded[i][name]=value
+        else:
+            decoded=payload
+        assert decoded==blocks[row['key']]
+        import orjson
+        assert len(compressed)<=len(zlib.compress(orjson.dumps(blocks[row['key']]),1))+5
 
 
 def test_compressed_neighbor_transport_has_identical_full_evaluation(tmp_path,monkeypatch):

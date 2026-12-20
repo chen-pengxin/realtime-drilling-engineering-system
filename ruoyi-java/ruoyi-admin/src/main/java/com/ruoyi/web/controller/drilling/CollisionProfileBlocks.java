@@ -1,6 +1,8 @@
 package com.ruoyi.web.controller.drilling;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -46,7 +48,7 @@ final class CollisionProfileBlocks {
           byte[] bytes=Base64.getDecoder().decode(encoded);
           if(bytes.length<6)throw new IllegalArgumentException("防碰明细压缩块无效");
           parameters.add(bytes);values.add("(?,?)");
-        }else{parameters.add(JSON.toJSONString(row.get("payload")));values.add("(?,COMPRESS(?))");}
+        }else{parameters.add(row.get("raw_profile_json") instanceof String raw ? raw : JSON.toJSONString(row.get("payload")));values.add("(?,COMPRESS(?))");}
       }
       db.update("INSERT IGNORE INTO drilling_collision_profile_block(block_key,payload) VALUES "+String.join(",",values),parameters.toArray());
     }
@@ -63,24 +65,87 @@ final class CollisionProfileBlocks {
   }
   static Map<String,Object> persistedPair(Map<?,?> pair) {
     var copy=new LinkedHashMap<String,Object>();pair.forEach((k,v)->copy.put(k.toString(),v));
-    if(pair.get("profile_blocks") instanceof List<?>) {
-      copy.put("evaluation_profile",copy.remove("profile"));
+    if(!AutomationInputs.rows(pair.get("profile_blocks")).isEmpty() || pair.get("profile_history_parent_result_id")!=null) {
+      copy.remove("profile");
+      copy.remove("evaluation_profile");
     }
     return copy;
   }
+  static Map<String,Object> storeOrdered(JdbcTemplate db,Map<String,Object> pair) {
+    if(!(pair.get("profile") instanceof List<?> profile)||profile.isEmpty())return pair;
+    var refs=new ArrayList<Map<String,Object>>();
+    var payloads=new LinkedHashMap<String,Map<String,Object>>();
+    for(int start=0;start<profile.size();start+=256){
+      var chunk=profile.subList(start,Math.min(start+256,profile.size()));
+      String raw=encodeRows(chunk);
+      String key=orderedKey(raw);
+      refs.add(Map.of("key",key,"count",chunk.size()));
+      payloads.putIfAbsent(key,Map.of("key",key,"raw_profile_json",raw));
+    }
+    var stored=new LinkedHashMap<>(pair);
+    stored.put("profile_blocks",refs);stored.put("profile_blocks_ordered",true);stored.put("profile_count",profile.size());
+    store(db,new LinkedHashMap<>(Map.of("profile_block_data",new ArrayList<>(payloads.values()),"results",List.of(stored))));
+    return persistedPair(stored);
+  }
+  private static String encodeRows(List<?> rows) {
+    return JSON.toJSONString(rows,com.alibaba.fastjson.serializer.SerializerFeature.WriteMapNullValue,
+      com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+  }
+  private static String orderedKey(String raw) {
+    try {
+      var digest=java.security.MessageDigest.getInstance("SHA-256");
+      return HexFormat.of().formatHex(digest.digest(("collision-ordered-java-1:"+raw).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+    } catch(java.security.NoSuchAlgorithmException impossible){throw new IllegalStateException(impossible);}
+  }
   static Map<String,Object> expand(JdbcTemplate db,Map<String,Object> pair) {
-    var refs=historyRefs(db,pair);if(refs.isEmpty())return pair;
+    boolean ordered=Boolean.TRUE.equals(pair.get("profile_blocks_ordered"));
+    var refs=ordered?AutomationInputs.rows(pair.get("profile_blocks")):historyRefs(db,pair);if(refs.isEmpty())return pair;
     var keys=refs.stream().map(row->String.valueOf(row.get("key"))).distinct().toList();
     var payloads=new HashMap<String,Object>();
     for(int start=0;start<keys.size();start+=500){var batch=keys.subList(start,Math.min(start+500,keys.size()));
       for(var row:db.queryForList("SELECT block_key,CONVERT(COALESCE(UNCOMPRESS(payload),payload) USING utf8mb4) AS payload FROM drilling_collision_profile_block WHERE block_key IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+")",batch.toArray()))payloads.put(String.valueOf(row.get("block_key")),row.get("payload"));}
     if(payloads.size()!=keys.size())throw new IllegalArgumentException("防碰历史明细缺失，请检查数据库备份");
     var profile=new LinkedHashMap<String,Map<String,Object>>();
-    for(var ref:refs)for(Object item:JSON.parseArray(String.valueOf(payloads.get(String.valueOf(ref.get("key")))))) {
-      var row=AutomationInputs.obj(item);profile.put(row.get("md")+"|"+row.getOrDefault("distance_method","closest"),row);
+    var rows=new ArrayList<Map<String,Object>>();
+    for(var ref:refs) {
+      var block=decode(String.valueOf(payloads.get(String.valueOf(ref.get("key")))));
+      if(ref.get("count") instanceof Number count && count.intValue()!=block.size())throw invalid();
+      if(ordered)rows.addAll(block);
+      else for(var row:block)profile.put(Double.toHexString(((Number)row.get("md")).doubleValue())+"|"+row.getOrDefault("distance_method","closest"),row);
     }
-    var expanded=new LinkedHashMap<>(pair);var rows=new ArrayList<>(profile.values());rows.sort(Comparator.comparingDouble(row->((Number)row.get("md")).doubleValue()));expanded.put("profile",rows);return expanded;
+    if(!ordered){
+      rows.addAll(profile.values());
+      rows.sort(Comparator.<Map<String,Object>>comparingDouble(row->((Number)row.get("md")).doubleValue()).thenComparing(row->String.valueOf(row.getOrDefault("distance_method","closest"))));
+    }
+    var expanded=new LinkedHashMap<>(pair);expanded.put("profile",rows);return expanded;
   }
+  static List<Map<String,Object>> decode(String json) {
+    Object data=JSON.parse(json);
+    if(data instanceof JSONArray array) {
+      var rows=new ArrayList<Map<String,Object>>(array.size());
+      for(Object value:array){if(!(value instanceof JSONObject row))throw invalid();rows.add(row.getInnerMap());}
+      return rows;
+    }
+    if(!(data instanceof JSONObject block) || !"collision-columns-1".equals(block.get("format"))
+        || !(block.get("count") instanceof Integer count) || count<0 || count>1_000_000
+        || !(block.get("columns") instanceof JSONObject columns))throw invalid();
+    var rows=new ArrayList<Map<String,Object>>(count);
+    for(int i=0;i<count;i++)rows.add(new LinkedHashMap<>());
+    columns.forEach((name,column)->{
+      if(column instanceof JSONArray values && values.size()==count){
+        for(int i=0;i<count;i++)rows.get(i).put(name,values.get(i));
+      }else if(column instanceof JSONObject sparse && sparse.get("i") instanceof JSONArray indices
+          && sparse.get("v") instanceof JSONArray values && indices.size()==values.size()){
+        int previous=-1;
+        for(int j=0;j<indices.size();j++){
+          if(!(indices.get(j) instanceof Integer i) || i<=previous || i>=count)throw invalid();
+          rows.get(i).put(name,values.get(j));previous=i;
+        }
+      }else throw invalid();
+    });
+    return rows;
+  }
+  private static IllegalArgumentException invalid(){return new IllegalArgumentException("防碰历史明细块格式无效");}
   private static List<Map<String,Object>> historyRefs(JdbcTemplate db,Map<String,Object> pair) {
     var manifests=new ArrayList<List<Map<String,Object>>>();manifests.add(AutomationInputs.rows(pair.get("profile_blocks")));
     Object parent=pair.get("profile_history_parent_result_id");var seen=new HashSet<Long>();

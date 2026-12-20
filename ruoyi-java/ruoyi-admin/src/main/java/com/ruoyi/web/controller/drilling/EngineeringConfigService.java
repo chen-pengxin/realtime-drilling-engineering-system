@@ -43,7 +43,40 @@ public class EngineeringConfigService {
     if(previous==null||current==null)return false;
     if(String.valueOf(previous).equals(String.valueOf(current)))return true;
     var a=revision(previous);var b=revision(current);
-    return a!=null&&b!=null&&EngineeringComputationConfig.matches(a,b,stage);
+    if(a!=null&&b!=null)return EngineeringComputationConfig.matches(a,b,stage);
+    var oldDigest=a==null?storedDigest(previous,stage):digest(a,stage);
+    var newDigest=b==null?storedDigest(current,stage):digest(b,stage);
+    return oldDigest!=null&&oldDigest.equals(newDigest);
+  }
+  private String storedDigest(Object version,String stage){
+    var values=db.queryForList("SELECT digest FROM drilling_engineering_config_digest WHERE config_version=? AND stage=?",String.class,Long.valueOf(version.toString()),stage);
+    return values.isEmpty()?null:values.get(0);
+  }
+  private static String digest(Map<String,Object> defaults,String stage){
+    try {
+      var hash=java.security.MessageDigest.getInstance("SHA-256");
+      return HexFormat.of().formatHex(hash.digest(EngineeringComputationConfig.signature(defaults,stage).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+    } catch(java.security.NoSuchAlgorithmException impossible){throw new IllegalStateException(impossible);}
+  }
+
+  @Transactional
+  public int pruneHistory(Long version) {
+    long latest=db.queryForObject("SELECT config_version FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR UPDATE",Long.class);
+    if(version!=null&&version>=latest)throw new IllegalArgumentException("不能删除当前工程参数");
+    var filter=version==null?"config_version<?":"config_version=?";
+    long boundary=version==null?latest:version;
+    // Keep only comparison signatures for automatic stages, including
+    // queued jobs. Survey and task snapshots own their original parameters.
+    var signatures=new ArrayList<Object[]>();
+    for(var row:db.queryForList("SELECT config_version,algorithm_defaults_json FROM drilling_engineering_config WHERE "+filter,boundary)) {
+      var defaults=DrillingAlgorithmDefaults.merged(row.get("algorithm_defaults_json"));
+      for(var stage:List.of("COLLISION","PREDICTION","REPLANNING_ASSESSMENT","REPLANNING_TRIGGER"))
+        signatures.add(new Object[]{row.get("config_version"),stage,digest(defaults,stage)});
+    }
+    if(!signatures.isEmpty())db.batchUpdate("INSERT IGNORE INTO drilling_engineering_config_digest(config_version,stage,digest) VALUES(?,?,?)",signatures);
+    int removed=db.update("DELETE FROM drilling_engineering_config WHERE "+filter,boundary);
+    revisions.clear();
+    return removed;
   }
   private Map<String,Object> revision(Object version){
     Long id=Long.valueOf(version.toString());var cached=revisions.get(id);if(cached!=null)return cached;

@@ -12,9 +12,9 @@ public final class CollisionResultStorage {
     out.remove("profile_block_data");
     Object pairs=result.containsKey("results")?result.get("results"):result.get("pairs");
     out.remove("pairs");
-    if(pairs instanceof List<?> rows)out.put("results",rows.stream().map(CollisionResultStorage::withoutProfile).toList());
+    if(pairs instanceof List<?>)out.put("results",List.of()); // Network marker; records supply pairs.
     if(out.get("nearest_pair") instanceof Map<?,?> pair)out.put("nearest_pair",withoutProfile(pair));
-    out.remove("profile");
+    for(String key:List.of("profile","evaluation_profile","profile_blocks","profile_boundary_keys"))out.remove(key);
     out.put("profiles_stored_separately",true);
     return out;
   }
@@ -44,7 +44,10 @@ public final class CollisionResultStorage {
 
   public static Map<String,Object> restore(org.springframework.jdbc.core.JdbcTemplate db,Map<String,Object> summary,List<Map<String,Object>> records) {
     var restored=restore(summary,records);var out=new LinkedHashMap<>(restored);
-    if(out.get("results") instanceof List<?> pairs)out.put("results",pairs.stream().map(value->CollisionProfileBlocks.expand(db,SourceRegistryController.obj(value))).toList());
-    return out;
+    if(out.get("results") instanceof List<?> pairs){
+      out.put("results",pairs.stream().map(value->CollisionProfileBlocks.expand(db,SourceRegistryController.obj(value))).toList());
+      return out;
+    }
+    return CollisionProfileBlocks.expand(db,out);
   }
 }

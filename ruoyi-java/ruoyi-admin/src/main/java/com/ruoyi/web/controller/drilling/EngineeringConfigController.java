@@ -101,10 +101,16 @@ public class EngineeringConfigController
     @DeleteMapping("/{version}")
     @RequiresPermissions("drilling:wellGroup:config")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void archive(@PathVariable Integer version)
+    public void deleteVersion(@PathVariable Long version)
     {
 
-        throw new IllegalArgumentException("工程参数历史版本不可删除");
+        engineeringConfigs.pruneHistory(version);
+    }
+
+    @DeleteMapping("/history")
+    @RequiresPermissions("drilling:wellGroup:config")
+    public Map<String,Object> deleteHistory() {
+        return Map.of("removed_versions",engineeringConfigs.pruneHistory(null));
     }
 
     private String currentUserName() { return ShiroUtils.getLoginName(); }
