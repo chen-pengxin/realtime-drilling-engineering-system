@@ -132,16 +132,18 @@ public class AlgorithmGatewayController
                        a.acknowledged_by, a.acknowledged_at, a.resolved_by, a.resolved_at,
                        a.rule_snapshot_json, a.create_by, a.create_time,
                        ref.well_code AS reference_well_code, neighbor.well_code AS neighbor_well_code,
-                       COALESCE(r.min_distance, JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.min_distance' RETURNING DECIMAL(24,10))) AS min_distance,
-                       COALESCE(r.sf, JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.sf' RETURNING DECIMAL(24,10))) AS sf,
-                       COALESCE(r.reference_md, JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.reference_md' RETURNING DECIMAL(24,10))) AS reference_md,
-                       COALESCE(r.neighbor_md, JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.neighbor_md' RETURNING DECIMAL(24,10))) AS neighbor_md
+                       COALESCE(r.min_distance, %s) AS min_distance,
+                       COALESCE(r.sf, %s) AS sf,
+                       COALESCE(r.reference_md, %s) AS reference_md,
+                       COALESCE(r.neighbor_md, %s) AS neighbor_md
                   FROM drilling_alarm a
                   LEFT JOIN anti_collision_result r ON r.result_id=a.result_id
                   LEFT JOIN drilling_well ref ON ref.well_id=a.well_id
-                  LEFT JOIN drilling_well neighbor ON neighbor.well_id=COALESCE(r.neighbor_well_id, JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.neighbor_well_id' RETURNING UNSIGNED))
+                  LEFT JOIN drilling_well neighbor ON neighbor.well_id=COALESCE(r.neighbor_well_id, %s)
                  WHERE a.well_group_id=? AND a.alarm_code IN ('ANTI_COLLISION_RISK', 'ANTI_COLLISION_RED')
-                """ + statusClause + " ORDER BY a.create_time DESC, a.alarm_id DESC LIMIT 500";
+                """.formatted(CollisionAlarmEvidenceSql.MIN_DISTANCE, CollisionAlarmEvidenceSql.SF,
+                        CollisionAlarmEvidenceSql.REFERENCE_MD, CollisionAlarmEvidenceSql.NEIGHBOR_MD,
+                        CollisionAlarmEvidenceSql.NEIGHBOR_WELL_ID) + statusClause + " ORDER BY a.create_time DESC, a.alarm_id DESC LIMIT 500";
         return "ALL".equals(normalizedStatus) || "ACTIVE".equals(normalizedStatus)
                 ? jdbc.queryForList(sql, wellGroupId) : jdbc.queryForList(sql, wellGroupId, normalizedStatus);
     }
@@ -1086,10 +1088,11 @@ public class AlgorithmGatewayController
                   LEFT JOIN anti_collision_task_well r ON r.task_id=a.task_id AND r.role='REFERENCE'
                   LEFT JOIN anti_collision_result n ON n.result_id=a.result_id
                  WHERE a.well_group_id=? AND ((?='ANTI_COLLISION_RISK' AND a.alarm_code IN ('ANTI_COLLISION_RISK','ANTI_COLLISION_RED')) OR a.alarm_code=?)
-                   AND ((COALESCE(r.well_id,a.well_id)=? AND COALESCE(n.neighbor_well_id,JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.neighbor_well_id' RETURNING UNSIGNED))=?)
-                     OR (COALESCE(r.well_id,a.well_id)=? AND COALESCE(n.neighbor_well_id,JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.neighbor_well_id' RETURNING UNSIGNED))=?))
+                   AND ((COALESCE(r.well_id,a.well_id)=? AND COALESCE(n.neighbor_well_id,%1$s)=?)
+                     OR (COALESCE(r.well_id,a.well_id)=? AND COALESCE(n.neighbor_well_id,%1$s)=?))
                  ORDER BY a.alarm_id DESC LIMIT 1 FOR UPDATE
-                """, wellGroupId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
+                """.formatted(CollisionAlarmEvidenceSql.NEIGHBOR_WELL_ID),
+                wellGroupId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
         List<Map<String, Object>> activeRows = jdbc.queryForList("""
                 SELECT a.alarm_id, a.current_level, a.status
                   FROM drilling_alarm a
@@ -1097,10 +1100,11 @@ public class AlgorithmGatewayController
                   LEFT JOIN anti_collision_result n ON n.result_id=a.result_id
                  WHERE a.well_group_id=? AND ((?='ANTI_COLLISION_RISK' AND a.alarm_code IN ('ANTI_COLLISION_RISK','ANTI_COLLISION_RED')) OR a.alarm_code=?)
                    AND a.status IN ('OPEN', 'ACKNOWLEDGED')
-                   AND ((COALESCE(r.well_id,a.well_id)=? AND COALESCE(n.neighbor_well_id,JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.neighbor_well_id' RETURNING UNSIGNED))=?)
-                     OR (COALESCE(r.well_id,a.well_id)=? AND COALESCE(n.neighbor_well_id,JSON_VALUE(a.rule_snapshot_json,'$.scan_evidence.neighbor_well_id' RETURNING UNSIGNED))=?))
+                   AND ((COALESCE(r.well_id,a.well_id)=? AND COALESCE(n.neighbor_well_id,%1$s)=?)
+                     OR (COALESCE(r.well_id,a.well_id)=? AND COALESCE(n.neighbor_well_id,%1$s)=?))
                  ORDER BY a.alarm_id DESC LIMIT 1 FOR UPDATE
-                """, wellGroupId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
+                """.formatted(CollisionAlarmEvidenceSql.NEIGHBOR_WELL_ID),
+                wellGroupId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
         Map<String, Object> latest = latestRows.isEmpty() ? null : latestRows.get(0);
         Map<String, Object> active = activeRows.isEmpty() ? null : activeRows.get(0);
         String previous = latest == null ? null : String.valueOf(latest.get("current_level"));
