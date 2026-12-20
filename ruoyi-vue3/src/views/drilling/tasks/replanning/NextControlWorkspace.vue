@@ -4,7 +4,22 @@
     <EngineeringWorkspace ref="workspace" task-type="replanning" title="下步控制" table-label="下步规划表" context-title="当前井眼"
       :well-label="wellLabel" :inputs-loading="loading" :has-result="!!result" :trajectories="trajectories"
       :show-task-actions="false" :show-risk-footer="false" :show-targets="false" @refresh="refresh">
-      <template #toolbar><el-button text icon="Refresh" :loading="loading" @click="refresh">刷新轨迹</el-button></template>
+      <template #toolbar>
+        <el-button text icon="Refresh" :loading="loading" @click="refresh">刷新轨迹</el-button>
+        <el-dropdown trigger="click" :disabled="!result" @command="exportResult">
+          <el-button text icon="Download" :disabled="!result">导出<el-icon><ArrowDown /></el-icon></el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="bundle" :disabled="!result">工程设计报告 ZIP</el-dropdown-item>
+              <el-dropdown-item command="docx" :disabled="!result">工程设计报告 Word</el-dropdown-item>
+              <el-dropdown-item command="pdf" :disabled="!result">工程设计报告 PDF</el-dropdown-item>
+              <el-dropdown-item command="xlsx" :disabled="!result">工程设计报告 Excel</el-dropdown-item>
+              <el-dropdown-item divided command="csv" :disabled="!result">轨道表 CSV</el-dropdown-item>
+              <el-dropdown-item command="witsml" :disabled="!result">轨道 WITSML</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </template>
       <template #input>
         <el-form label-position="top" class="control-form">
           <section class="form-section">
@@ -106,8 +121,6 @@
               <el-radio-button value="singles">逐单根</el-radio-button>
               <el-radio-button value="intervals">合并井段</el-radio-button>
             </el-radio-group>
-            <el-button size="small" @click="exportTable('singles')">导出逐单根</el-button>
-            <el-button size="small" @click="exportTable('intervals')">导出合并井段</el-button>
           </div>
           <el-table :key="tableMode" :data="tableRows" border empty-text="暂无下步规划结果">
             <el-table-column v-if="tableMode === 'singles'" prop="stand_index" label="立根" width="68" />
@@ -135,9 +148,10 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { boreNeighbors, downloadBlob, listWellbores, trajectoryVersion } from '@/api/drillingRegistry'
 import request from '@/utils/request'
-import { calculateNextControl, getNextControlSettings } from '@/api/drilling'
+import { calculateNextControl, exportDrillingReport, exportSurvey, getNextControlSettings } from '@/api/drilling'
 import { isDrillingTarget } from '@/utils/drillingTarget'
 import { liveRequestMessage } from '@/utils/liveDrillingSelection'
 import { trajectoryColors } from '@/utils/trajectoryColors'
@@ -275,9 +289,57 @@ async function solve() {
     if (!controller.signal.aborted) error.value = liveRequestMessage(e, '下步规划计算失败')
   } finally { if (!controller.signal.aborted) busy.value = false }
 }
-function exportTable(kind) {
-  const csv = result.value?.exports?.[kind]
-  if (csv) downloadBlob(new Blob([String.fromCharCode(0xfeff), csv], { type: 'text/csv;charset=utf-8' }), `下步规划表-${kind === 'singles' ? '逐单根' : '合并井段'}.csv`)
+async function exportResult(format) {
+  const value = result.value
+  if (!value) return
+  const stations = value.simulated_trajectory || []
+  try {
+    if (format === 'csv' || format === 'witsml') {
+      const blob = await exportSurvey({ well_group_id: Number(wellGroupId.value), stations, format })
+      downloadBlob(blob, `next-control-${selectedWellboreId.value}.${format}`)
+      return
+    }
+    const detailRows = (value.single_instructions || []).map((row, index) => ({
+      ...row,
+      sequence: row.step ?? index + 1,
+      md: row.end_md,
+      inclination: row.end_inclination,
+      azimuth: row.end_azimuth,
+      north: row.end_north,
+      east: row.end_east,
+      tvd: row.end_tvd,
+      remark: `${row.drilling_mode || ''}${row.mode_code === 1 && row.toolface_deg != null ? `，工具面角 ${number(row.toolface_deg, 1)}°` : ''}`,
+      toolface: row.toolface_deg,
+      sliding_ratio: row.sliding_ratio,
+      composite_ratio: 1 - Number(row.sliding_ratio || 0),
+    }))
+    const payload = {
+      ...value,
+      ...(value.summary || {}),
+      report_scope: 'TRAJECTORY_PLANNING_REPORT',
+      trajectory: stations,
+      planning_profile: stations.map((row, index) => ({ ...row, sequence: index + 1, remark: index === 0 ? '规划起点' : '' })),
+      planning_details: detailRows,
+      segments: (value.slide_sheet || []).map(row => ({ ...row, segment_no: row.sequence, segment_length: row.length_m,
+        dogleg_deg_per_30m: row.mode_code === 1 ? value.parameters?.max_dogleg_deg_per_30m : value.parameters?.rotary_dogleg_deg_per_30m })),
+      reference: actual.value?.reference || {},
+      wellbore: { wellbore_id: Number(selectedWellboreId.value), well_name: bore.value?.well_name, wellbore_name: bore.value?.wellbore_name },
+      collision_evaluation: value.collision_check || { status: 'NO_NEIGHBORS', neighbor_count: 0, pairs: [] },
+      report_sections: ['trajectory', 'constraints', 'collision', 'sources'],
+      input_versions: [actual.value?.survey_version_id, design.value?.survey_version_id, ...neighborIds.value].filter(Boolean),
+    }
+    const blob = await exportDrillingReport({
+      well_group_id: Number(wellGroupId.value),
+      title: `${bore.value?.well_name || '井眼'}下步规划方案`,
+      format,
+      payload,
+    })
+    const safeWellName = String(bore.value?.well_name || '井眼').replace(/[\/:*?"<>|]/g, '_')
+    downloadBlob(blob, `${safeWellName}_工程设计_下步规划.${format === 'bundle' ? 'zip' : format}`)
+    ElMessage.success('报告已生成并开始下载')
+  } catch (e) {
+    ElMessage.error(e.message || '导出失败')
+  }
 }
 function onUpdate(event) {
   if (event.detail?.inputsChanged && Number(event.detail.wellGroupId) === Number(wellGroupId.value)) refresh()
