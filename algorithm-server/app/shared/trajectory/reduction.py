@@ -9,8 +9,92 @@ def grid_azimuth(azimuth,north_reference='GRID_NORTH',magnetic_declination=0.,me
     correction=0 if north_reference=='GRID_NORTH' else -meridian_convergence+(magnetic_declination if north_reference=='MAGNETIC_NORTH' else 0)
     return (float(azimuth)+correction)%360
 
+_GEODETIC_DATUM_CODES = {4214: 'BEIJING54', 4610: 'XIAN80', 4490: 'CGCS2000', 4326: 'WGS84'}
+_DATUM_ALIASES = {
+    'BEIJING54': ('BEIJING54', 'BEIJING 1954', '北京54', '北京1954'),
+    'XIAN80': ('XIAN80', 'XIAN 1980', '西安80', '西安1980'),
+    'CGCS2000': ('CGCS2000', 'CHINA 2000', '2000国家大地坐标系', '中国2000'),
+    'WGS84': ('WGS84', 'WGS 84', 'WGS-84'),
+}
+
+
+def _declared_geodetic_datum(reference):
+    values = [reference.get(key) for key in ('coordinate_system', 'coordinate_datum_name', 'coordinate_system_text')]
+    normalized = [str(value).strip().upper().replace('-', '').replace('_', '').replace(' ', '')
+                  for value in values if value]
+    for datum, aliases in _DATUM_ALIASES.items():
+        if any(alias.upper().replace('-', '').replace('_', '').replace(' ', '') in value
+               for value in normalized for alias in aliases):
+            return datum
+    return None
+
+
+def _projected_crs(reference, label):
+    from pyproj import CRS
+    raw = reference.get('crs')
+    if not raw:
+        if _declared_geodetic_datum(reference):
+            raise ValueError(f'{label}已声明大地坐标基准，但缺少投影 CRS；请明确分带或中央经线')
+        return None
+    try:
+        crs = CRS.from_user_input(raw)
+    except Exception as exc:
+        raise ValueError(f'{label} CRS 无法识别：{raw}') from exc
+    if not crs.is_projected:
+        raise ValueError(f'{label} CRS 必须是米制投影坐标系；经纬度 CRS 不能直接用于井眼轨迹归算')
+    if len(crs.axis_info) < 2 or any(abs(axis.unit_conversion_factor - 1.0) > 1e-9 for axis in crs.axis_info[:2]):
+        raise ValueError(f'{label} CRS 的平面坐标单位必须为米')
+    datum_code = crs.geodetic_crs.to_epsg(min_confidence=70) if crs.geodetic_crs else None
+    actual_datum = _GEODETIC_DATUM_CODES.get(datum_code)
+    declared_datum = _declared_geodetic_datum(reference)
+    if declared_datum and actual_datum and declared_datum != actual_datum:
+        raise ValueError(f'{label}填写的坐标基准与 CRS 不一致：{declared_datum} / EPSG:{datum_code}')
+    return crs
+
+
+def _coordinate_transformer(source_reference, target_reference, stations):
+    # Use only a real, available datum operation. PROJ ballpark shifts are not safe for engineering coordinates.
+    source_crs = _projected_crs(source_reference, '源坐标')
+    target_crs = _projected_crs(target_reference, '目标坐标')
+    if source_crs is None and target_crs is None:
+        source_datum = _declared_geodetic_datum(source_reference)
+        target_datum = _declared_geodetic_datum(target_reference)
+        if source_datum or target_datum:
+            raise ValueError('大地坐标系之间转换需要源、目标的完整投影 CRS')
+        for key in ('local_frame_id', 'coordinate_system', 'coordinate_system_text'):
+            a, b = source_reference.get(key), target_reference.get(key)
+            if a and b and str(a).strip().casefold() != str(b).strip().casefold():
+                raise ValueError('所选版本使用不同的局部坐标基准，请先明确可转换的 CRS 或统一局部坐标基准')
+        return None
+    if source_crs is None or target_crs is None:
+        raise ValueError('跨坐标基准转换必须同时提供源、目标投影 CRS；局部坐标不能与大地坐标混用')
+    if source_crs.equals(target_crs):
+        return None
+    from pyproj import Transformer
+    from pyproj.aoi import AreaOfInterest
+    from pyproj.transformer import TransformerGroup
+    origin_east = source_reference.get('origin_east', source_reference.get('wellhead_east'))
+    origin_north = source_reference.get('origin_north', source_reference.get('wellhead_north'))
+    if origin_east is None or origin_north is None:
+        raise ValueError('跨坐标基准转换需要源坐标系中的井口东、北坐标，以选择适用的区域转换参数')
+    to_geographic = Transformer.from_crs(source_crs, source_crs.geodetic_crs, always_xy=True)
+    positions = [(float(origin_east), float(origin_north))]
+    positions.extend((station.east, station.north) for station in stations)
+    geographic = [to_geographic.transform(east, north, errcheck=True) for east, north in positions]
+    longitudes, latitudes = zip(*geographic)
+    margin = 1.0  # include regional EPSG operation areas around the well site
+    area = AreaOfInterest(max(-180, min(longitudes) - margin), max(-90, min(latitudes) - margin),
+                          min(180, max(longitudes) + margin), min(90, max(latitudes) + margin))
+    group = TransformerGroup(source_crs, target_crs, always_xy=True, area_of_interest=area)
+    usable = [item for item in group.transformers
+              if item.accuracy >= 0 and 'ballpark' not in item.description.lower()]
+    if not group.best_available or not usable:
+        raise ValueError('当前环境没有可用的精确坐标基准转换参数；系统拒绝使用近似平移，请安装适用的官方格网或转换参数')
+    return usable[0]
+
+
 def reduce_trajectory(rows,reference,*,target_reference=None,preserve_stored=False):
-    source=dict(reference);source['meridian_convergence']=reference_convergence(source);unit=source.get('length_unit','m');angle=source.get('angle_unit','deg')
+    source=dict(reference);_projected_crs(source,'来源坐标');source['meridian_convergence']=reference_convergence(source);unit=source.get('length_unit','m');angle=source.get('angle_unit','deg')
     if unit not in ('m','ft') or angle not in ('deg','rad'):raise ValueError('不支持的单位')
     scale=.3048 if unit=='ft' else 1.;ascale=180/math.pi if angle=='rad' else 1.
     from app.shared.engineering_units import convert_quantity
@@ -25,28 +109,15 @@ def reduce_trajectory(rows,reference,*,target_reference=None,preserve_stored=Fal
         if any(not all(k in r and math.isfinite(float(r[k])) for k in ('north','east','tvd')) for r in rows):raise ValueError('已归算坐标不完整')
         st=[replace(s,north=float(r['north']),east=float(r['east']),tvd=float(r['tvd'])) for s,r in zip(st,rows)]
     if target_reference:
-        # Cross-reference transforms require declared CRS and elevation of
-        # the depth datum. LOCAL/unknown coordinates cannot be mixed silently.
-        src=source.get('crs') or None;dst=target_reference.get('crs') or None
-        # A field using one declared local frame may leave CRS empty. In
-        # that case the stored coordinates are already in the common frame;
-        # cross-frame transforms still require both CRS and datum elevations.
-        if not src and not dst:
-            src=dst=None
-            # Existing confirmed local data remains valid, but two explicitly
-            # different local grids must not be treated as one by omission.
-            for key in ('local_frame_id','coordinate_system','coordinate_system_text'):
-                a,b=source.get(key),target_reference.get(key)
-                if a and b and str(a).strip().casefold()!=str(b).strip().casefold():
-                    raise ValueError('所选版本使用不同的局部坐标基准，请先明确可转换的CRS或统一局部坐标基准')
-        elif not src or not dst: raise ValueError('跨井归算缺少明确源/目标CRS')
+        # Survey inputs are MD/inc/azi. Origins and resulting N/E are projected
+        # metre coordinates; datum changes require a real CRS operation.
+        transformer = _coordinate_transformer(source, target_reference, st)
+        src=source.get('crs') or None
         if src is not None and (source.get('depth_datum_elevation_m') is None or target_reference.get('depth_datum_elevation_m') is None):raise ValueError('跨井归算缺少深度基准高程')
-        from pyproj import Transformer
-        transformer=Transformer.from_crs(src,dst,always_xy=True) if src!=dst else None
         from dataclasses import replace
         converted=[]
         for s in st:
-            e,n=transformer.transform(s.east,s.north) if transformer else (s.east,s.north)
+            e,n=transformer.transform(s.east,s.north,errcheck=True)[:2] if transformer else (s.east,s.north)
             source_height=source.get('depth_datum_elevation_m');target_height=target_reference.get('depth_datum_elevation_m')
             if (source_height is None or target_height is None) and source.get('depth_datum') and target_reference.get('depth_datum') and source['depth_datum']!=target_reference['depth_datum']:
                 raise ValueError('不同深度基准之间缺少可归算的高程')

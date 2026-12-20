@@ -25,12 +25,13 @@
           <el-col :sm="12" :xs="24"><el-form-item label="来源角度单位"><el-select v-model="reference.angle_unit"><el-option label="度（°）" value="deg" /><el-option label="弧度（rad）" value="rad" /></el-select></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="磁偏角"><QuantityInput quantity="magnetic_declination" canonical-unit="deg" v-model="reference.magnetic_declination" :precision="6" :controls="false" /></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="收敛角"><QuantityInput quantity="meridian_convergence" canonical-unit="deg" v-model="reference.meridian_convergence" :precision="6" :controls="false" /></el-form-item></el-col>
-          <el-col :sm="12" :xs="24"><el-form-item label="坐标系 CRS"><el-input v-model="reference.crs" placeholder="未明确时留空，不能用于跨井安全评价" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
+          <el-col :sm="12" :xs="24"><el-form-item label="大地坐标基准"><el-input v-model="reference.coordinate_system" placeholder="如 CGCS2000 / XIAN80 / BEIJING54" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
+          <el-col :sm="12" :xs="24"><el-form-item label="投影 CRS"><el-input v-model="reference.crs" placeholder="填写完整投影 CRS / EPSG 代码" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="深度基准"><el-input v-model="reference.depth_datum" placeholder="例如 KB / MSL" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="基准高程"><QuantityInput quantity="depth_datum_elevation_m" canonical-unit="m" v-model="reference.depth_datum_elevation_m" :precision="4" :controls="false" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
           <template v-if="form.importMode==='FULL'"><el-col v-for="[key,label] in originFields" :key="key" :sm="8" :xs="24"><el-form-item :label="label"><el-input-number v-model="reference[key]" :precision="6" :controls="false" /></el-form-item></el-col></template>
         </el-row>
-        <div class="form-tip">完整导入的首测点坐标使用来源长度单位；增量和复测始终沿用父版本的坐标基准及首测点坐标。</div>
+        <div class="form-tip">测斜数据按井深、井斜角和方位角归算。井口坐标须使用米制投影 CRS；跨基准转换须提供源、目标投影 CRS 和可用转换参数。局部坐标仅能在同一局部框架内使用。增量和复测沿用父版本坐标基准。</div>
       </el-collapse-item><el-collapse-item title="测斜工具与本版本误差参数" name="instrument">
         <el-row :gutter="20">
           <el-col :sm="12" :xs="24"><el-form-item label="测斜工具" required><el-input v-model="reference.survey_tool.name" placeholder="填写实际测斜工具或设计采用的工具" maxlength="120" /></el-form-item></el-col>
@@ -194,7 +195,7 @@ function resetReference() {
   // merely from the generic words MWD or gyro.
   if(reference.uncertainty.settings.uncertainty_model?.type==='iscwsa'&&source.survey_tool?.code)reference.uncertainty.settings.error_model=source.survey_tool.code
   if (form.importMode !== 'FULL')
-    for (const k of ['crs', 'depth_datum', 'depth_datum_elevation_m']) {
+    for (const k of ['coordinate_system', 'crs', 'depth_datum', 'depth_datum_elevation_m']) {
       if (base[k] != null) reference[k] = base[k];
       else delete reference[k]
     }
