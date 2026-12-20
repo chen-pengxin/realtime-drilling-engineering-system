@@ -71,6 +71,8 @@ def describe_prepared(prepared, model, segment_length_m=100):
     groups = np.floor((md[:-1]-md[0])/float(segment_length_m)).astype(np.int64)
     boundaries = np.r_[0, np.flatnonzero(np.diff(groups))+1, len(md)-1]
     shapes, reused = [], 0
+    profile=uncertainty.get('diameter_profile')
+    diameter_max=float(profile[:,1].max()) if profile is not None and len(profile) else 0.
     for start, end in zip(boundaries[:-1], boundaries[1:]):
         key = _binary_digest([md[start:end+1], points[start:end+1], radii[start:end+1], model.curve_tolerance_m])
         with _lock:
@@ -84,7 +86,7 @@ def describe_prepared(prepared, model, segment_length_m=100):
                 _shapes[key] = shape
                 while len(_shapes) > runtime_value('collision.screeningShapes'):
                     _shapes.popitem(last=False)
-        shapes.append(shape)
+        shapes.append({**shape,'diameter_max_m':diameter_max} if diameter_max else shape)
     lo, hi = points.min(axis=0)-model.curve_tolerance_m, points.max(axis=0)+model.curve_tolerance_m
     return {'segments': shapes, 'bounds': [float(lo[0]), float(hi[0]), float(lo[1]), float(hi[1])],
             'unbounded': model.radius_method == 'ecou',
@@ -139,7 +141,7 @@ def overlaps(a, b, padding, method):
 
 
 def _padding(shape, multiplier, diameter):
-    return multiplier*shape['uncertainty_radius_m']+diameter/2
+    return multiplier*shape['uncertainty_radius_m']+max(diameter,shape.get('diameter_max_m',0.))/2
 
 
 def candidates(references, neighbors, config, model, thresholds):

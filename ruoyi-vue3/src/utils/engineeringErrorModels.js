@@ -96,8 +96,16 @@ const modelParameterKeys = Object.freeze({
   wdw: ['parameters', 'propagation_basis', 'quadrature_order']
 })
 
+const fallbackSfDefaults={covariance_models:['iscwsa','wdw','iscwsa_rev0','constant_covariance','tabulated_covariance'],method_by_model:{iscwsa:'pedal_curve',wdw:'pedal_curve'},default_method:'traditional',formula_by_method:{ellipsoid_scaling:'sfs',ellipsoid_distance:'sfs'},covariance_formula:'sfwpts',default_formula:'sfs'}
+export function resolveSeparationDefaults(model={}, recommendations=fallbackSfDefaults){
+  const kind=model.modelVersion||model.settings?.uncertainty_model?.type
+  const method=model.sfCalculationMethod==='auto'||!model.sfCalculationMethod?recommendations.method_by_model[kind]||recommendations.default_method:model.sfCalculationMethod
+  const formula=model.sfFormulaModel==='auto'||!model.sfFormulaModel?recommendations.formula_by_method[method]||(recommendations.covariance_models.includes(kind)?recommendations.covariance_formula:recommendations.default_formula):model.sfFormulaModel
+  return {...model,sfCalculationMethod:method,sfFormulaModel:formula}
+}
+
 export function separationFactorParameterKeys(configuration = {}) {
-  const formula=configuration.sfFormulaModel||'sfwpts'
+  const formula=resolveSeparationDefaults(configuration).sfFormulaModel
   const keys=['k']
   if(['sfe','sfwpts'].includes(formula))keys.push('referenceDiameterM','neighborDiameterM')
   if(formula==='sfwpts')keys.push('radiiMarginM','sigmaPaM')
@@ -249,7 +257,8 @@ export const sfCalculationMethodDescriptions=Object.freeze({
 })
 
 export function separationFactorDetails(model={}) {
-  const formulaModel=model.sfFormulaModel||'sfwpts'
+  model=resolveSeparationDefaults(model)
+  const formulaModel=model.sfFormulaModel
   const radius=model.radiusMethod||'auto'
   const kind=model.settings?.uncertainty_model?.type||model.modelVersion
   const formulaSpecs=[
@@ -276,8 +285,8 @@ export function separationFactorDetails(model={}) {
   add('σ₁','正钻井位置不确定半径','m',`${radiusDefinition} 正钻井误差传播模型单独配置。`,null,'逐测点计算')
   add('σ₂','邻井位置不确定半径','m',`${radiusDefinition} 邻井误差传播模型单独配置。`,null,'逐测点计算')
   if(['sfe','sfwpts'].includes(formulaModel)){
-    add('Rᵣ','正钻井井眼物理半径','m','正钻井井眼直径的一半；从中心距中扣除。',null,Number(model.referenceDiameterM||0)/2)
-    add('Rₒ','邻井井眼物理半径','m','邻井井眼直径的一半；从中心距中扣除。',null,Number(model.neighborDiameterM||0)/2)
+    add('Rᵣ','正钻井井眼物理半径','m','按正钻井配对测深读取实测井径。表中数值为缺测备用直径的一半。',null,Number(model.referenceDiameterM||0)/2)
+    add('Rₒ','邻井井眼物理半径','m','按邻井配对测深读取实测井径。表中数值为缺测备用直径的一半。',null,Number(model.neighborDiameterM||0)/2)
   }
   if(formulaModel==='sfwpts'){
     add('Sₘ','井间安全裕度','m','在扣除两井物理半径后额外预留的距离。','radiiMarginM')

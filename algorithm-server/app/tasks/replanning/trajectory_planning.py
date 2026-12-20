@@ -675,7 +675,9 @@ def _plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),m
     if random_seed is None:
         from secrets import randbits
         random_seed = randbits(32)
-    c=constraints or PlanningConstraints();settings=c.error_model.for_survey(reference_uncertainty).resolved()
+    c=constraints or PlanningConstraints()
+    c=replace(c,error_model=c.error_model.calculation_policy((reference_uncertainty or {}).get('model_version')))
+    settings=c.error_model.for_survey(reference_uncertainty).resolved()
     from .algorithms import ALGORITHMS
     if solver not in ALGORITHMS:raise ValueError('不支持的求解算法：'+str(solver))
     if c.collision_constraint!='SEPARATION_FACTOR_AND_CENTER_DISTANCE':
@@ -746,8 +748,10 @@ def _plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),m
         if native_result.get('trajectory') and obstacles and native_result.get('native_final') is not None:
             collision_started = time.perf_counter()
             policy=c.error_model
-            configured_policy=(policy.radius_method!='legacy' or policy.distance_method!='closest'
-                or policy.reference_diameter_m or policy.neighbor_diameter_m)
+            from app.shared.trajectory.uncertainty_policy import supports_legacy_sf_shortcut
+            profiles=[reference_uncertainty,*(obstacle_uncertainties or [])]
+            configured_policy=(not supports_legacy_sf_shortcut(policy)
+                               or any((profile or {}).get('diameter_profile') for profile in profiles))
             collision = {} if configured_policy else collision_native_summary(
                 native_result['native_final'],
                 native_result.get('_native_neighbors', []),
@@ -757,7 +761,7 @@ def _plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),m
             adaptation_seconds=time.perf_counter()-collision_started
             policy=c.error_model
             review_seconds=0.0
-            if policy.radius_method!='legacy' or policy.distance_method!='closest' or policy.reference_diameter_m or policy.neighbor_diameter_m or not collision.get('results'):
+            if configured_policy or not collision.get('results'):
                 review_started=time.perf_counter()
                 collision=_configured_collision_review(native_result['trajectory'],history,start,obstacles,obstacle_identities or [(i+1,None) for i in range(len(obstacles))],c,reference_uncertainty,obstacle_uncertainties)
                 _enforce_configured_review(native_result,collision,c)

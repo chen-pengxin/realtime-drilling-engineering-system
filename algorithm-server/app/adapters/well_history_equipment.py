@@ -2,7 +2,7 @@
 import re
 import math
 
-GROUPS=('formations','bha_runs','stabilizers','motors','bits','drilling_time','mud_performance','drilling_logs')
+GROUPS=('formations','bha_runs','stabilizers','motors','bits','drilling_time','mud_performance','drilling_logs','borehole_diameters')
 EQUIPMENT_GROUPS={'bha_runs','stabilizers','motors','bits'}
 
 def clean(value):return re.sub(r'\s+','',str(value if value is not None else ''))
@@ -363,6 +363,44 @@ def _parse_drilling_logs(rows, locator):
             result[-1].setdefault('continuation_rows',[]).append(source_row)
     return result
 
+
+def _diameter_columns(header):
+    import unicodedata
+    aliases={'井深':'md','测深':'md','md':'md','measureddepth':'md',
+             '井径':'hole_diameter_m','实测井径':'hole_diameter_m','井眼直径':'hole_diameter_m',
+             'caliper':'hole_diameter_m','holediameter':'hole_diameter_m',
+             '钻头':'bit_diameter_m','钻头直径':'bit_diameter_m','bitdiameter':'bit_diameter_m'}
+    units={'m':1.,'cm':.01,'mm':.001,'in':.0254,'米':1.,'厘米':.01,'毫米':.001,'英寸':.0254}
+    columns={}
+    for i,cell in enumerate(header):
+        token=clean(unicodedata.normalize('NFKC',str(cell or ''))).lower()
+        match=re.fullmatch(r'([^(_/]+?)(?:[(_/]([a-z]+|米|厘米|毫米|英寸)\)?)?',token)
+        if match and (key:=aliases.get(match[1])):
+            unit=match[2] or ('m' if key=='md' else '')
+            columns[key]=(i,units.get(unit))
+    return columns if {'md','hole_diameter_m'}<=columns.keys() else None
+
+
+def _parse_diameter_table(rows, locator):
+    for index,header in enumerate(rows[:12]):
+        columns=_diameter_columns(header)
+        if columns is None:continue
+        result=[]
+        for number,source in enumerate(rows[index+1:],index+2):
+            raw={key:_cell(source,col) for key,(col,_) in columns.items()}
+            if numeric(raw['md']) is None or not clean(raw['hole_diameter_m']):continue
+            row={'source_locator':locator,'source_row':number}
+            for key,(_,scale) in columns.items():
+                value=numeric(raw[key])
+                if not clean(raw[key]):continue
+                if scale is not None and value is not None and (value>=0 if key=='md' else value>0):row[key]=value*scale
+                else:
+                    row.setdefault('source_values',{})[key]=str(raw[key])
+                    row.setdefault('_unit_issues',[]).append({'field':key,'unit':'未声明' if scale is None else '无效数值'})
+            result.append(row)
+        return result
+    return None
+
 def equipment_tables(document):
     result={key:[] for key in GROUPS}
     report_date=None;formation_columns=None;last_formation=None
@@ -376,6 +414,9 @@ def equipment_tables(document):
         rows=expanded_table_rows(block)
         if not rows:continue
         locator=block.get('locator')
+        diameter=_parse_diameter_table(rows,locator)
+        if diameter is not None:
+            result['borehole_diameters'].extend(diameter);continue
         equipment_role=_equipment_role(block,rows)
         heading=''.join(clean(v) for r in rows[:2] for v in r)
         if '设计分层' in heading and '垂深' in heading and '岩性简述' in heading:
@@ -490,6 +531,7 @@ def equipment_coverage(document, tables):
         if block.get('type')!='TABLE' or block.get('template') or not rows:continue
         header=clean(block.get('title','')+' '+''.join(str(v) for r in rows[:2] for v in r))
         groups=[]
+        if any(_diameter_columns(row) for row in rows[:12]):groups.append('borehole_diameters')
         if any(x in header for x in ('设计底界','设计地层','设计分层')) or ('岩性描述' in header and '层厚' in header):groups.append('formations')
         if re.search(r'钻具(?:组合|结构)(?!序号)',header):groups.append('bha_runs')
         if '稳定器' in header and '下入外径' in header:groups.append('stabilizers')

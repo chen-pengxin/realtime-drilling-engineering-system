@@ -10,6 +10,26 @@ def recommended_radius(kind):
     return RECOMMENDED_RADIUS.get(kind, 'pedal_curve')
 
 
+# Project starting choices. The operator may explicitly select another method or equation.
+SF_DEFAULTS = {
+    'covariance_models': ['iscwsa', 'wdw', 'iscwsa_rev0', 'constant_covariance', 'tabulated_covariance'],
+    'default_method': 'traditional',
+    'method_by_model': {'iscwsa': 'pedal_curve', 'wdw': 'pedal_curve'},
+    'formula_by_method': {'ellipsoid_scaling': 'sfs', 'ellipsoid_distance': 'sfs'},
+    'covariance_formula': 'sfwpts',
+    'default_formula': 'sfs',
+}
+
+
+def resolve_sf_defaults(kind, method, formula):
+    if method == 'auto':
+        method = SF_DEFAULTS['method_by_model'].get(kind, SF_DEFAULTS['default_method'])
+    if formula == 'auto':
+        formula = SF_DEFAULTS['formula_by_method'].get(method) or (
+            SF_DEFAULTS['covariance_formula'] if kind in SF_DEFAULTS['covariance_models'] else SF_DEFAULTS['default_formula'])
+    return method, formula
+
+
 def effective_sf_method(sf_method, radius_method, model_version, settings=None):
     """Keep the SF combination rule independent from uncertainty propagation.
 

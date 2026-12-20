@@ -28,4 +28,13 @@ class SurveyVersionMetadataTest {
     assertEquals(Map.of("source","version"),result.get("settings"));
     assertEquals("VERSION_CONFIRMED",result.get("parameter_source"));
   }
+  @Test void confirmedWellboreCanSelectAnotherModelWithoutChangingToolHistory() {
+    var defaults=DrillingAlgorithmDefaults.create();
+    var shared=Map.<String,Object>of("model_version","wdw","settings",Map.of("uncertainty_model",Map.of("type","wdw")),"confirmed",true);
+    assertDoesNotThrow(()->SurveyVersionMetadata.requireMatchingModel(shared));
+    var result=SurveyVersionMetadata.uncertainty(Map.of("survey_tool",Map.of("name","MWD")),Map.of("trajectory_uncertainty",shared),defaults);
+    assertEquals("wdw",result.get("model_version"));
+    assertEquals("WELLBORE_CONFIRMED",result.get("parameter_source"));
+    assertEquals(Map.of("name","MWD"),result.get("tool"));
+  }
 }

@@ -18,7 +18,7 @@ def install_policy(problem,constraints,start,obstacles,reference_uncertainty,nei
     policy=constraints.error_model
     profiles=neighbor_uncertainties or [None]*len(obstacles)
     engine=problem.engine
-    legacy=supports_legacy_sf_shortcut(policy)
+    legacy=supports_legacy_sf_shortcut(policy) and not any((profile or {}).get('diameter_profile') for profile in [reference_uncertainty,*profiles])
     session=CollisionSession(obstacles,max(constraints.scan_step,float(engine.offset_step)),policy,profiles,
         centerline=dict(kind='generic',settings=engine.settings,neighbors=engine.neighbors,n=problem.n,
                         arc_segment_model=problem.arc_segment_model,screening=engine.screening,
@@ -40,6 +40,8 @@ def install_policy(problem,constraints,start,obstacles,reference_uncertainty,nei
             local_start=float(engine.settings['planned'].get('start_md_m',0.))
             c=interpolate_cov(covariance['md'],covariance['cov'],query+local_start)
             u={'model':reference.model_version,'covariance_nev_m2':c,'radius_m':np.sqrt(np.maximum(np.linalg.eigvalsh(c)[:,-1],0.))}
+        # Only the existing surveyed MD range has measured hole diameters.
+        if reference.survey_diameter_profile:u['diameter_profile']=np.asarray(reference.survey_diameter_profile)
         result=session.evaluate(md,points,inc,azi,u,centerline={'physical':e['physical'],'records':e['records']}) if session else {'pairs':[],'centers':[]}
         constraints_sf=[];details=[];profiles=[]
         for index,rows in enumerate(result['pairs']):

@@ -53,6 +53,8 @@ public class SourceRegistryController {
   private final EngineeringTableService engineeringTables;
   private final org.springframework.transaction.support.TransactionTemplate uploadTransactions;
 
+  @org.springframework.beans.factory.annotation.Autowired private AutomationOutbox automation;
+
   public SourceRegistryController(
       SourceRegistrySupport support,
       NativeEngineSupport engine,
@@ -431,16 +433,10 @@ public class SourceRegistryController {
     var defaults=DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"));
     var common=NativeEngineSupport.modelPayload(defaults);
     var stored=obj(reference.get("trajectory_uncertainty"));
-    boolean configured=!stored.isEmpty()&&Objects.equals(common.get("model_version"),stored.get("model_version"));
-    var uncertainty=new LinkedHashMap<String,Object>();
-    if(configured)uncertainty.putAll(stored);
-    else {
-      uncertainty.put("model_version",common.get("model_version"));
-      uncertainty.put("settings",common.get("settings"));
-      uncertainty.put("parameter_source","ENGINEERING_DEFAULT");
-      uncertainty.put("confirmed",false);
-    }
-    return Map.of("wellbore_id",wellboreId,"configured",configured,"uncertainty",uncertainty);
+    boolean configured=!stored.isEmpty();
+    var inherited=Map.of("model_version",common.get("model_version"),"settings",common.get("settings"),
+        "parameter_source","ENGINEERING_DEFAULT","confirmed",false);
+    return Map.of("wellbore_id",wellboreId,"configured",configured,"uncertainty",configured?stored:inherited,"engineering_default",inherited);
   }
 
   @PutMapping("/wellbores/{wellboreId}/trajectory-uncertainty")
@@ -454,9 +450,18 @@ public class SourceRegistryController {
     var before=obj(reference.get("trajectory_uncertainty"));
     var profile=obj(body.get("uncertainty"));
     var defaults=DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"));
+    if(Boolean.TRUE.equals(body.get("inherit_engineering_default"))){
+      if(!before.isEmpty()){
+        db.update("UPDATE drilling_wellbore SET reference_json=JSON_REMOVE(reference_json,'$.trajectory_uncertainty'),update_time=NOW() WHERE wellbore_id=?",wellboreId);
+        engine.invalidateConfirmation(wellGroupId);
+        automation.engineeringChangedForLinkedGroups(wellboreId);
+        logOperation(wellGroupId,"RESET_WELLBORE_TRAJECTORY_UNCERTAINTY",Map.of("wellboreId",wellboreId,"before",before,"note",note));
+      }
+      return wellboreTrajectoryUncertainty(wellGroupId,wellboreId);
+    }
     if(!(profile.get("settings") instanceof Map<?,?>)||profile.get("model_version")==null)
       throw new IllegalArgumentException("请核对井眼统一轨道误差参数");
-    SurveyVersionMetadata.requireCommonModel(profile,defaults);
+    SurveyVersionMetadata.requireMatchingModel(profile);
     var model=new LinkedHashMap<String,Object>(NativeEngineSupport.modelPayload(defaults));
     model.put("model_version",profile.get("model_version"));model.put("settings",profile.get("settings"));
     engine.json("/engine/validate",Map.of("error_model",model));
@@ -470,6 +475,7 @@ public class SourceRegistryController {
     profile.put("confirmed_by",ShiroUtils.getLoginName());profile.put("confirmed_at",java.time.Instant.now().toString());
     db.update("UPDATE drilling_wellbore SET reference_json=JSON_SET(COALESCE(reference_json,JSON_OBJECT()),'$.trajectory_uncertainty',CAST(? AS JSON)),update_time=NOW() WHERE wellbore_id=?",JSON.toJSONString(profile),wellboreId);
     engine.invalidateConfirmation(wellGroupId);
+    automation.engineeringChangedForLinkedGroups(wellboreId);
     logOperation(wellGroupId,"SAVE_WELLBORE_TRAJECTORY_UNCERTAINTY",Map.of("wellboreId",wellboreId,"before",numericalBefore,"after",numericalAfter,"note",note));
     return Map.of("wellbore_id",wellboreId,"configured",true,"duplicate",false,"uncertainty",profile);
   }
@@ -568,7 +574,11 @@ public class SourceRegistryController {
   public Map<String,Object> uncertaintyView(@PathVariable Long wellGroupId,@PathVariable Long versionId,@RequestBody Map<String,Object> body){
     var selected=version(wellGroupId,versionId);var defaults=DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"));
     var profile=new LinkedHashMap<String,Object>(obj(selected.get("effective_uncertainty")));
-    if(body.get("settings") instanceof Map<?,?>)profile.put("settings",body.get("settings"));
+    if(body.get("settings") instanceof Map<?,?>){
+      profile.put("settings",body.get("settings"));
+      if(body.get("model_version")!=null)profile.put("model_version",body.get("model_version"));
+      SurveyVersionMetadata.requireMatchingModel(profile);
+    }
     @SuppressWarnings("unchecked")
     var stations=(List<Map<String,Object>>)selected.get("stations");
     profile.put("calculation_frame",uncertaintyCalculationFrame(obj(selected.get("reference")),stations));

@@ -5,7 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /** One location for file-to-business-record relationships; record values are never copied here. */
 final class FileDataSources {
-  static final Set<String> TABLES=Set.of("drilling_block","drilling_well_group","drilling_well","drilling_trajectory_version","drilling_target","drilling_trajectory_target_point","drilling_wellbore_basic","drilling_formation","drilling_bha_run","drilling_stabilizer","drilling_motor","drilling_bit","drilling_time","drilling_mud_property","drilling_daily_log","drilling_mwd_measurement");
+  static final Set<String> TABLES=Set.of("drilling_block","drilling_well_group","drilling_well","drilling_trajectory_version","drilling_target","drilling_trajectory_target_point","drilling_wellbore_basic","drilling_formation","drilling_bha_run","drilling_stabilizer","drilling_motor","drilling_bit","drilling_time","drilling_mud_property","drilling_daily_log","drilling_borehole_diameter","drilling_mwd_measurement");
   static void link(JdbcTemplate db,Object file,String table,Object record,String location){
     link(db,file,table,record,location,null);
   }

@@ -40,9 +40,13 @@ final class NeighborScreeningSupport {
 
   private Map<String,Object> describe(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){
     var config=NeighborSelectionPolicy.screeningSettings(defaults);
+    var versionReference=SourceRegistryController.obj(version.get("reference"));
+    var boreReference=SourceRegistryController.obj(version.get("wellbore_reference_json"));
     String key=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of(
         "version",version.get("survey_version_id"),"target",TrajectoryInputSupport.calculationFrame(target),"error_model",NativeEngineSupport.modelPayload(defaults),
-        "segment_length_m",config.get("segment_length_m"))));
+        "segment_length_m",config.get("segment_length_m"),
+        "uncertainty",SurveyVersionMetadata.uncertainty(versionReference,defaults),
+        "diameter_signature",Objects.toString(boreReference.get("borehole_diameter_signature"),""))));
     var hit=cache.get(key);if(hit!=null)return hit;
     var mine=new java.util.concurrent.CompletableFuture<Map<String,Object>>();
     var existing=inFlight.putIfAbsent(key,mine);

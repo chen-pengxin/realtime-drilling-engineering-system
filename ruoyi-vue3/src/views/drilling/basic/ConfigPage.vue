@@ -8,17 +8,18 @@
             <details open class="parameter-group" id="separationFactor"><summary>模型与扫描设置</summary><div class="config-section"><div class="field-grid model-selection-grid">
               <el-form-item label="不确定性模型类别"><el-select v-model="modelClass"><el-option label="标准" value="standard"/><el-option label="简化" value="simplified"/></el-select></el-form-item>
               <el-form-item label="不确定性模型"><el-select :model-value="configForm.algorithmDefaults.errorModel.modelVersion" @change="changeModel"><el-option v-for="m in categoryModels" :key="m.name" :label="errorModelName(m.name)" :value="m.name"/></el-select></el-form-item>
-              <el-form-item label="分离系数计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.sfCalculationMethod"><el-option v-for="(label,key) in sfCalculationMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
+              <el-form-item v-if="propagationBasis !== undefined" label="不确定性传播方法"><el-select v-model="propagationBasis"><el-option v-for="(label,key) in parameterChoices.propagation_basis" :key="key" :value="key" :label="label"/></el-select></el-form-item>
               <el-form-item label="井筒中心距计算"><el-select v-model="configForm.algorithmDefaults.errorModel.distanceMethod"><el-option v-for="(label,key) in distanceMethodNames" :key="key" :value="key" :label="key==='all'?'三项扫描（组合）':label"/></el-select></el-form-item>
               <el-form-item label="扫描步长"><QuantityInput quantity="scanStep" canonical-unit="m" v-model="configForm.algorithmDefaults.scanStep" :min="0.1" :step="0.5"/></el-form-item>
-              <el-form-item label="分离系数公式模型"><el-select v-model="configForm.algorithmDefaults.errorModel.sfFormulaModel"><el-option v-for="option in sfFormulaOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select></el-form-item>
+              <el-form-item label="分离系数计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.sfCalculationMethod"><el-option value="auto" :label="`按不确定性模型推荐：${sfCalculationMethodNames[recommendedMethod]}`"/><el-option v-for="(label,key) in sfCalculationMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
+              <el-form-item label="分离系数公式模型"><el-select v-model="configForm.algorithmDefaults.errorModel.sfFormulaModel"><el-option value="auto" :label="`按模型与方法推荐：${separationFormulaNames[recommendedFormula]}`"/><el-option v-for="option in sfFormulaOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('k')" :label="errorParameterLabel('k')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.k" :min="0.01" :step="0.1"/></el-form-item>
-              <el-form-item v-if="sfParameterKeys.includes('referenceDiameterM')" :label="errorParameterLabel('referenceDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="referenceDiameterM" v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
-              <el-form-item v-if="sfParameterKeys.includes('neighborDiameterM')" :label="errorParameterLabel('neighborDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="neighborDiameterM" v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('referenceDiameterM')" label="正钻井缺测备用直径"><QuantityInput quantity="referenceDiameterM" v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('neighborDiameterM')" label="邻井缺测备用直径"><QuantityInput quantity="neighborDiameterM" v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('radiiMarginM')" :label="errorParameterLabel('radiiMarginM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="radiiMarginM" v-model="configForm.algorithmDefaults.errorModel.radiiMarginM" :min="0" :step="0.1"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('sigmaPaM')" :label="errorParameterLabel('sigmaPaM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="sigmaPaM" v-model="configForm.algorithmDefaults.errorModel.sigmaPaM" :min="0" :step="0.01"/></el-form-item>
-            </div><SeparationFactorFormula :model="configForm.algorithmDefaults.errorModel" selected-only /></div></details>
-            <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings"/></details>
+            </div><p v-if="sfParameterKeys.includes('referenceDiameterM')" class="parameter-help">按两口井各自的配对测深调用实测井径；测量范围外或缺测时使用备用直径。</p><SeparationFactorFormula :model="effectiveSf" selected-only /></div></details>
+            <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings" :exclude="['propagation_basis']"/></details>
             <details class="parameter-group" id="scanPrecision"><summary>邻井搜索与扫描精度</summary><div class="config-section">
               <details open class="parameter-group" id="automaticScreening"><summary>自动初筛</summary>
                 <p class="parameter-help">轨迹插值固定使用最小曲率法，按测深分段建立含位置不确定性的包络。使用 KD 树检索候选段，三维方法同时按统一基准下的垂深区间筛选。</p>
@@ -61,7 +62,7 @@
 </template>
 
 <script setup>
-import {modelCategory,distanceMethodNames,separationFormulaNames,sfCalculationMethodNames,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
+import {modelCategory,distanceMethodNames,separationFormulaNames,sfCalculationMethodNames,separationFactorParameterKeys,resolveSeparationDefaults,parameterChoices} from '@/utils/engineeringErrorModels'
 
 import { engineeringConfigPatch, otherEngineeringDrafts } from '@/utils/engineeringConfigPatch'
 import RuntimeConfiguration from './RuntimeConfiguration.vue'
@@ -87,7 +88,11 @@ import { useDrillingContext } from '../composables/useDrillingContext'
 let savedDefaults={}
 const catalog=ref({models:[],algorithms:['SLSQP'],sf_methods:[]})
 const route=useRoute()
-const sfParameterKeys=computed(()=>separationFactorParameterKeys(configForm.algorithmDefaults.errorModel))
+const effectiveSf=computed(()=>resolveSeparationDefaults(configForm.algorithmDefaults.errorModel,catalog.value.sf_defaults))
+const recommendedMethod=computed(()=>resolveSeparationDefaults({...configForm.algorithmDefaults.errorModel,sfCalculationMethod:'auto'},catalog.value.sf_defaults).sfCalculationMethod)
+const recommendedFormula=computed(()=>resolveSeparationDefaults({...configForm.algorithmDefaults.errorModel,sfFormulaModel:'auto'},catalog.value.sf_defaults).sfFormulaModel)
+const sfParameterKeys=computed(()=>separationFactorParameterKeys(effectiveSf.value))
+const propagationBasis=computed({get:()=>configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.propagation_basis,set:value=>{configForm.algorithmDefaults.errorModel.settings.uncertainty_model.propagation_basis=value}})
 const sfFormulaOptions=Object.entries(separationFormulaNames).map(([value,label])=>({value,label}))
 const modelClass=computed({get:()=>modelCategory(configForm.algorithmDefaults.errorModel.modelVersion),set:category=>{const first=catalog.value.models.find(m=>modelCategory(m.name)===category);if(first)changeModel(first.name)}})
 const categoryModels=computed(()=>catalog.value.models.filter(m=>modelCategory(m.name)===modelClass.value))
@@ -96,7 +101,7 @@ const { wellGroups,wellGroupId, currentConfig, configForm:sharedConfigForm, load
 const configForm=reactive(JSON.parse(JSON.stringify(sharedConfigForm)))
 const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['4','visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
 watch(()=>configForm.algorithmDefaults.errorModel.sfFormulaModel,value=>{
-  if(!value)configForm.algorithmDefaults.errorModel.sfFormulaModel='sfwpts'
+  if(!value)configForm.algorithmDefaults.errorModel.sfFormulaModel='auto'
 },{immediate:true,flush:'sync'})
 const ellipsoidColorInput=computed(()=>configForm.algorithmDefaults.visualization.ellipsoidColor??configForm.algorithmDefaults.errorModel.ellipsoidColor??'#dc2626')
 const ellipsoidColor=computed(()=>/^#[0-9a-f]{6}$/i.test(ellipsoidColorInput.value)?ellipsoidColorInput.value:'#dc2626')

@@ -411,8 +411,9 @@ async def import_survey(file: UploadFile = File(...), coordinate_system: str = F
 
 
 
-def _collision_method_selection(model):
-    return {key: getattr(model, key) for key in ('sf_calculation_method', 'sf_formula_model', 'distance_method')}
+def _collision_method_selection(model, reference):
+    effective=ErrorModelConfig(**model.model_dump()).calculation_policy(reference.uncertainty.model_version if reference.uncertainty else None)
+    return {key: getattr(effective, key) for key in ('sf_calculation_method', 'sf_formula_model', 'distance_method')}
 
 
 @app.post("/api/algorithm/anti-collision/scan")
@@ -424,7 +425,7 @@ def anti_collision(payload: CollisionInput):
         reference_uncertainty=payload.reference.uncertainty.model_dump() if payload.reference.uncertainty else None,
         neighbor_uncertainty=payload.neighbor.uncertainty.model_dump() if payload.neighbor.uncertainty else None,
     )
-    return {**result.to_dict(), **_collision_method_selection(payload.error_model)}
+    return {**result.to_dict(), **_collision_method_selection(payload.error_model,payload.reference)}
 
 
 # Multiple open workbenches can request the same immutable well network.
@@ -488,7 +489,7 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
     cached=network_cache.read(cache_key,frozenset(payload.known_profile_blocks)) if cache_key else None
     if cached is not None:
         cached.update(pairs=cached['results'],profile_block_data=[],elapsed_seconds=time.perf_counter()-started,reused_network=True,
-                      **_collision_method_selection(payload.error_model))
+                      **_collision_method_selection(payload.error_model,payload.reference))
         return cached
     result = scan_network(
         _stations(payload.reference),
@@ -509,7 +510,7 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
         known_profile_blocks=payload.known_profile_blocks,
         profile_from_md=max((s.md for s in payload.reference.stations if not s.predicted),default=0),
     )
-    result.update(_collision_method_selection(payload.error_model))
+    result.update(_collision_method_selection(payload.error_model,payload.reference))
     if cache_key:network_cache.put(cache_key,result)
     return result
 
@@ -837,8 +838,9 @@ async def input_value_error(request: Request, exc: ValueError):
 def engine_catalog():
     from wellpath.anticollision.error_models.registry import MODEL_NAMES,load_model_settings
     from wellpath.optimization.runner import ALGORITHMS
+    from .shared.trajectory.uncertainty_policy import SF_DEFAULTS
     from .tasks.replanning.native_profiles import ensure_native_profiles
-    return {'engine':'wellpath-engine','version':'1.0.0','default_model':'iscwsa_rev0','default_solver':'ALL','models':[{'name':n,'settings':load_model_settings(n)} for n in MODEL_NAMES],'algorithms':list(ALGORITHMS),'trajectory_modes':list(ensure_native_profiles()),'segment_counts':[1,2,3,4,5],
+    return {'engine':'wellpath-engine','version':'1.0.0','default_model':'iscwsa_rev0','default_solver':'ALL','sf_defaults':SF_DEFAULTS,'models':[{'name':n,'settings':load_model_settings(n)} for n in MODEL_NAMES],'algorithms':list(ALGORITHMS),'trajectory_modes':list(ensure_native_profiles()),'segment_counts':[1,2,3,4,5],
       'arc_segment_models':['minimum_curvature','constant_toolface'],'default_arc_segment_model':'minimum_curvature','sf_methods':[
       # ``name`` is an engine contract used by the request payload.  The
       # catalog deliberately exposes only the engineering formula and symbol

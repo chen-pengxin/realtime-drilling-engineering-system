@@ -28,7 +28,7 @@
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="设计轨道详细数据" name="designDetails" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="实际轨迹测斜数据" name="surveyData" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="实钻轨迹入靶数据" name="targetPoints" />
-            <el-tab-pane v-for="(label,key) in {formations:'地层数据',tools:'钻具参数',mud_performance:'日钻井液性能',drilling_logs:'钻井日志',drilling_time:'钻时数据',trainingDataset:'模型训练数据生成表'}" :key="key" v-if="selectedNode.node_type==='WELLBORE' && access.readData" :label="label" :name="key" />
+            <el-tab-pane v-for="(label,key) in {formations:'地层数据',tools:'钻具参数',mud_performance:'日钻井液性能',drilling_logs:'钻井日志',drilling_time:'钻时数据',trainingDataset:'模型训练数据生成表',borehole_diameters:'井径'}" :key="key" v-if="selectedNode.node_type==='WELLBORE' && access.readData" :label="label" :name="key" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="轨迹误差参数" name="trajectoryParameters" />
             <el-tab-pane v-if="selectedNode.node_type!=='WELLBORE'" :label="childTabLabel || '下级列表'" name="children" />
             <el-tab-pane v-if="access.readFiles" label="文件管理" name="files" />
@@ -92,7 +92,7 @@
             </el-table>
           </section>
           <TrainingDatasetTable v-else-if="activeTab === 'trainingDataset'" :dataset="trainingDataset" :loading="trainingLoading" @refresh="loadTrainingDataset(true)"/>
-          <EngineeringEquipmentTables v-else-if="['formations','tools','mud_performance','drilling_logs','drilling_time'].includes(activeTab)" :well-group-id="Number(managementWellGroupId)" :bore-id="Number(selectedNode.wellbore_id)" :category="activeTab" :equipment="engineeringData.equipment" :revision="engineeringData.equipment_revision" :writable="access.writeData" @saved="engineeringData=$event"/>
+          <EngineeringEquipmentTables v-else-if="['formations','tools','mud_performance','drilling_logs','drilling_time','borehole_diameters'].includes(activeTab)" :well-group-id="Number(managementWellGroupId)" :bore-id="Number(selectedNode.wellbore_id)" :category="activeTab" :equipment="engineeringData.equipment" :revision="engineeringData.equipment_revision" :writable="access.writeData" :importable="canUpload" @import="sourceUpload.show(selectedNode)" @saved="engineeringData=$event"/>
 
         </template><el-empty v-else description="请从左侧选择区块、井组、井或井眼" /></main>
       </div>
@@ -349,7 +349,7 @@ async function loadOptions(){
 }
 watch(treeKeyword,v=>treeRef.value?.filter(v));onMounted(()=>{loadOptions();load()})
 function iconFor(type){return {BLOCK:'MapLocation',WELL_GROUP:'Location',INBOX:'Folder',WELL:'OfficeBuilding',WELLBORE:'Connection',PLAN:'Document',SURVEY:'Tickets'}[type]||'Document'}function filterNode(v,d){return !v||`${d.node_name} ${d.node_code||''}`.toLowerCase().includes(v.toLowerCase())}
-async function load(){loading.value=true;try{if(!wellGroups.value.length)await loadWellGroups({basicOnly:true});nodes.value=await catalogTree()||[];const visibleNodes=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const active=wellGroups.value.find(p=>Number(p.well_group_id)===Number(wellGroupId.value));const current=visibleNodes.find(n=>Number(n.node_id)===Number(selectedNode.value?.node_id))||visibleNodes.find(n=>n.scope_type==='WELL_GROUP'&&Number(n.well_group_id)===Number(active?.well_group_id))||visibleNodes.find(n=>n.scope_type==='WELL_GROUP')||visibleNodes[0];if(current){selectedNode.value=current;if(!['basicData','targetData','designNodes','designDetails','surveyData','targetPoints','trajectoryParameters','files','children','formations','tools','mud_performance','drilling_logs','drilling_time','trainingDataset'].includes(activeTab.value))activeTab.value='basicData';await loadContents()}else{selectedNode.value=null;files.value=[];children.value=[];trajectoryVersions.value=[]}}catch(e){ElMessage.error(message(e))}finally{loading.value=false}}
+async function load(){loading.value=true;try{if(!wellGroups.value.length)await loadWellGroups({basicOnly:true});nodes.value=await catalogTree()||[];const visibleNodes=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const active=wellGroups.value.find(p=>Number(p.well_group_id)===Number(wellGroupId.value));const current=visibleNodes.find(n=>Number(n.node_id)===Number(selectedNode.value?.node_id))||visibleNodes.find(n=>n.scope_type==='WELL_GROUP'&&Number(n.well_group_id)===Number(active?.well_group_id))||visibleNodes.find(n=>n.scope_type==='WELL_GROUP')||visibleNodes[0];if(current){selectedNode.value=current;if(!['basicData','targetData','designNodes','designDetails','surveyData','targetPoints','trajectoryParameters','files','children','formations','tools','mud_performance','drilling_logs','drilling_time','trainingDataset','borehole_diameters'].includes(activeTab.value))activeTab.value='basicData';await loadContents()}else{selectedNode.value=null;files.value=[];children.value=[];trajectoryVersions.value=[]}}catch(e){ElMessage.error(message(e))}finally{loading.value=false}}
 let contentsRequest=0
 async function loadContents(){
  const ticket=++contentsRequest,n=selectedNode.value;if(!n)return

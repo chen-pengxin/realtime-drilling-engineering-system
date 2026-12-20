@@ -69,11 +69,20 @@ class CollisionServiceError(RuntimeError):
         super().__init__('防碰服务调用失败（HTTP '+str(status_code)+'）：'+body)
 
 
+
+def _policy_payload(policy):
+    # The diameter curve is station data on the survey. Keep the public and
+    # internal policy overloads free of transient preparation attributes.
+    fields=asdict(policy)
+    fields.pop('survey_diameter_profile',None)
+    return fields
+
+
 class CollisionSession:
     def __init__(self,obstacles,step,policy,profiles=None,centerline=None):
         if profiles is not None and len(profiles)!=len(obstacles):raise ValueError('邻井与误差参数数量不匹配')
         self.payload=encode(dict(obstacles=[[[s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd] for s in rows] for rows in obstacles],
-            step=step,policy=asdict(policy),profiles=profiles or [None]*len(obstacles),centerline=centerline))
+            step=step,policy=_policy_payload(policy),profiles=profiles or [None]*len(obstacles),centerline=centerline))
         self.context=None
         if _sessions.get() is not None:_sessions.get().append(self)
 
@@ -112,7 +121,7 @@ def scan_network(reference,neighbors,step,error_model,*,reference_uncertainty=No
     if len(profiles)!=len(neighbors):raise ValueError('邻井与误差参数数量不匹配')
     payload=dict(reference_well_id=(reference_identity or (1,1))[0] or 1,reference_survey_version_id=(reference_identity or (1,1))[1] or 1,reference=_survey(reference,reference_uncertainty),
         neighbors=[dict(_survey(rows,p),well_id=wid or i+2,survey_version_id=vid or i+2) for i,((wid,vid,rows),p) in enumerate(zip(neighbors,profiles))],
-        step=step,error_model=asdict(error_model),evaluation_from_md=evaluation_from_md,screening=screening or {})
+        step=step,error_model=_policy_payload(error_model),evaluation_from_md=evaluation_from_md,screening=screening or {})
     # Placeholder reference identity is transport-only: real immutable identities
     # remain on neighbor records and the enclosing planning input snapshot.
     identities={n['survey_version_id'] for n in payload['neighbors']}
@@ -133,7 +142,7 @@ def review(reference,neighbors,step,policy,start_md,**kwargs):
     profiles=kwargs.pop('neighbor_uncertainties',None) or [None]*len(neighbors)
     if len(profiles)!=len(neighbors):raise ValueError('邻井与误差参数数量不匹配')
     payload=dict(reference=[s.to_dict() for s in reference],neighbors=[dict(well_id=w,survey_version_id=v,stations=[s.to_dict() for s in rows],uncertainty=p) for (w,v,rows),p in zip(neighbors,profiles)],
-        step=step,error_model=asdict(policy),start_md=start_md,**kwargs)
+        step=step,error_model=_policy_payload(policy),start_md=start_md,**kwargs)
     return _request('planning/review',payload)
 
 

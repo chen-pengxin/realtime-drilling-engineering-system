@@ -54,8 +54,8 @@
     "radiiMarginM": 0.0,
     "sigmaPaM": 0.0,
     "curveToleranceM": 0.01,
-    "sfCalculationMethod": "traditional",
-    "sfFormulaModel": "sfwpts"
+    "sfCalculationMethod": "auto",
+    "sfFormulaModel": "auto"
   },
   "planning": {
     "solver": "ALL",

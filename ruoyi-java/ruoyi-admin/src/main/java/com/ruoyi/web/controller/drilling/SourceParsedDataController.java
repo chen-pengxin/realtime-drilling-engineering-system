@@ -58,7 +58,7 @@ public class SourceParsedDataController {
     for(var entry:Map.of("serial_number","serial_number","name","tool_name","code","tool_code").entrySet())
       if(sourceTool.get(entry.getKey())!=null)basic.put(entry.getValue(),sourceTool.get(entry.getKey()));
     add(groups,titles,"basic","基础数据",basic.isEmpty()?List.of():List.of(basic));
-    for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"},{"formations","地层数据"},{"bha_runs","钻具组合"},{"stabilizers","稳定器"},{"motors","螺杆数据"},{"bits","钻头数据"},{"drilling_time","钻时数据"},{"mud_performance","日钻井液性能"},{"drilling_logs","钻井日志"},{"drilling_reports","钻井报表"},{"drilling_activities","作业记录"}}){
+    for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"},{"formations","地层数据"},{"bha_runs","钻具组合"},{"stabilizers","稳定器"},{"motors","螺杆数据"},{"bits","钻头数据"},{"drilling_time","钻时数据"},{"mud_performance","日钻井液性能"},{"drilling_logs","钻井日志"},{"borehole_diameters","井径"},{"drilling_reports","钻井报表"},{"drilling_activities","作业记录"}}){
       if(tables.get(entry[0]) instanceof List<?> rows){
         var values=rows.stream().map(SourceRegistryController::obj).toList();
         if(Set.of("design_nodes","design_details","survey").contains(entry[0])){

@@ -16,7 +16,7 @@ from copy import copy, deepcopy
 from typing import Any
 from app.shared.trajectory.min_curvature import compute_minimum_curvature
 
-BUSINESS_PARSER_VERSION='source-business-2026.12.16.1'
+BUSINESS_PARSER_VERSION='source-business-2026.12.20.1'
 
 ALIASES={
  'md':('measureddepth','measured depth','md','depth','测深','井深','测量深度'),

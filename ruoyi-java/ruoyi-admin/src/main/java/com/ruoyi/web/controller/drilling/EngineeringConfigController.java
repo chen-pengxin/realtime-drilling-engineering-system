@@ -203,11 +203,11 @@ public class EngineeringConfigController
             if(error.get("ellipsoidColor")!=null&&!error.get("ellipsoidColor").toString().matches("#[0-9a-fA-F]{6}"))
                 throw new IllegalArgumentException("椭球颜色必须是六位十六进制颜色");
             String formula=String.valueOf(defaultIfNull(error.get("sfFormulaModel"),"sfwpts"));
-            if(!List.of("sfs","sfe","sfwpts").contains(formula)) throw new IllegalArgumentException("未知分离系数公式模型");
+            if(!List.of("auto","sfs","sfe","sfwpts").contains(formula)) throw new IllegalArgumentException("未知分离系数公式模型");
             String method=String.valueOf(defaultIfNull(error.get("sfMethod"),"major_axis_sum"));
             if(!List.of("major_axis_sum","directional_sum","project_rss").contains(method)) throw new IllegalArgumentException("未知SF计算方法");
             String calculationMethod=String.valueOf(defaultIfNull(error.get("sfCalculationMethod"),"traditional"));
-            if(!List.of("traditional","center_vector","pedal_curve","oriented","ellipsoid_scaling","ellipsoid_distance").contains(calculationMethod)) throw new IllegalArgumentException("未知分离系数计算方法");
+            if(!List.of("auto","traditional","center_vector","pedal_curve","oriented","ellipsoid_scaling","ellipsoid_distance").contains(calculationMethod)) throw new IllegalArgumentException("未知分离系数计算方法");
             if(!(error.get("settings") instanceof Map<?,?> settings) || !(settings.get("uncertainty_model") instanceof Map<?,?>)) throw new IllegalArgumentException("必须配置新引擎误差模型参数");
         }
 

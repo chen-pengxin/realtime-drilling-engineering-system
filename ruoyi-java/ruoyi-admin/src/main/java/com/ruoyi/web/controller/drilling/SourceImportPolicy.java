@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Source business identity and publication are independent of file editions. */
 final class SourceImportPolicy {
-  static final String PARSER_VERSION="source-business-2026.12.16.1";
+  static final String PARSER_VERSION="source-business-2026.12.20.1";
   static boolean independentSurvey(Map<String,Object> reference){
     return Set.of("SURVEY_RECORD","DRILLING_LOG").contains(Objects.toString(reference.get("survey_source"),""));
   }

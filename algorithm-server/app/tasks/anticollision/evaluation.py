@@ -39,6 +39,12 @@ class ErrorModelConfig:
     radius_method:str='auto'
     reference_diameter_m:float=0.0
     neighbor_diameter_m:float=0.0
+    survey_diameter_profile:tuple=field(default_factory=tuple)
+    def calculation_policy(self, kind=None):
+        from app.shared.trajectory.uncertainty_policy import resolve_sf_defaults
+        method,formula=resolve_sf_defaults(kind or self.model_version,self.sf_calculation_method,self.sf_formula_model)
+        if (method,formula)==(self.sf_calculation_method,self.sf_formula_model):return self
+        return replace(self,sf_calculation_method=method,sf_formula_model=formula)
     def __post_init__(self):
         object.__setattr__(self,'sf_method',effective_sf_method(
             self.sf_method,self.radius_method,self.model_version,self.settings))
@@ -58,15 +64,17 @@ class ErrorModelConfig:
             settings['_calculation_frame']={
                 'north_reference':'GRID_NORTH',
                 'meridian_convergence':convergence(profile['calculation_frame'])}
-        model=replace(self,model_version=profile['model_version'],settings=settings)
+        from .diameter_profile import profile_points
+        model=replace(self,model_version=profile['model_version'],settings=settings,
+                      survey_diameter_profile=profile_points(profile.get('diameter_profile', ())))
         model.resolved()
         return model
     def resolved(self):
         # Configuration is explicit; no legacy diagonal/envelope formula is used.
         if self.sf_method not in ('major_axis_sum','directional_sum','project_rss'):raise ValueError('未知位置不确定半径组合方法')
         from .collision_policy import SF_CALCULATION_METHODS
-        if self.sf_calculation_method not in SF_CALCULATION_METHODS:raise ValueError('未知分离系数计算方法')
-        if self.sf_formula_model not in ('sfs','sfe','sfwpts'):raise ValueError('未知分离系数公式模型')
+        if self.sf_calculation_method not in (*SF_CALCULATION_METHODS,'auto'):raise ValueError('未知分离系数计算方法')
+        if self.sf_formula_model not in ('sfs','sfe','sfwpts','auto'):raise ValueError('未知分离系数公式模型')
         if not math.isfinite(self.k) or self.k<=0:raise ValueError('K必须大于0')
         if not math.isfinite(self.curve_tolerance_m) or self.curve_tolerance_m<=0:raise ValueError('曲线容差必须大于0')
         if any(not math.isfinite(v) or v<0 for v in (self.radii_margin_m,self.sigma_pa_m)):raise ValueError('误差边界余量和PA误差必须为非负有限数')
@@ -173,7 +181,7 @@ def _prepare(stations,step,model):
     # Coarse discovery and fine scanning have exactly the same geometry when
     # the immutable source already meets both spacing/chord-height bounds.
     # Propagate its covariance once instead of twice for every neighbor.
-    cache_key=_binary_digest([source_digest,settings,'stored' if stored_sampling else float(step),model.curve_tolerance_m])
+    cache_key=_binary_digest([source_digest,settings,'stored' if stored_sampling else float(step),model.curve_tolerance_m,model.survey_diameter_profile])
     with _prepared_lock:
         hit=_prepared_cache.get(cache_key)
         if hit is not None:
@@ -196,11 +204,13 @@ def _prepare(stations,step,model):
     cov=uncertainty['covariance_nev_m2']
     dense_relative_md=md-uncertainty_origin_md if kind in tie_on_models else md
     dense={'model':uncertainty['model'],'covariance_nev_m2':None if cov is None else interpolate_cov(propagation_md,cov,dense_relative_md),'radius_m':np.interp(dense_relative_md,propagation_md,uncertainty['radius_m']),'uncertainty_origin_md':uncertainty_origin_md}
+    if model.survey_diameter_profile:dense['diameter_profile']=np.asarray(model.survey_diameter_profile,dtype=float)
     answer=_PreparedSurvey((md,p,inc,azi,dense))
     answer.stored_sampling=stored_sampling
     answer.max_source_step=max_step
     answer.major_axis_radii=dense['radius_m'] if dense['covariance_nev_m2'] is None else np.sqrt(np.maximum(np.linalg.eigvalsh(dense['covariance_nev_m2'])[:,-1],0))
     arrays=[md,p,inc,azi,dense['radius_m']]+([] if dense['covariance_nev_m2'] is None else [dense['covariance_nev_m2'],answer.major_axis_radii])
+    if 'diameter_profile' in dense:arrays.append(dense['diameter_profile'])
     size=sum(array.nbytes for array in arrays)
     for array in arrays:array.setflags(write=False)
     if size<=(runtime_value('collision.preparedMiB')*1024*1024):
@@ -235,7 +245,7 @@ def _checkpoint_arrays(prepared,stations,checkpoints):
     return dense_md,np.asarray(new_points),np.asarray(new_inc),np.asarray(new_azi),dense
 
 
-def _slice(u,ids):return {'model':u['model'],'covariance_nev_m2':None if u['covariance_nev_m2'] is None else u['covariance_nev_m2'][ids],'radius_m':u['radius_m'][ids],'uncertainty_origin_md':u.get('uncertainty_origin_md')}
+def _slice(u,ids):return {**({'diameter_profile':u['diameter_profile']} if 'diameter_profile' in u else {}),'model':u['model'],'covariance_nev_m2':None if u['covariance_nev_m2'] is None else u['covariance_nev_m2'][ids],'radius_m':u['radius_m'][ids],'uncertainty_origin_md':u.get('uncertainty_origin_md')}
 
 from . import scan_cache
 
@@ -402,7 +412,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
 def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='BOTH',*,reference_uncertainty=None,neighbor_uncertainty=None,**kwargs):
     live=kwargs.pop('_live_collision',collision_priority.is_live())
     collision_priority.checkpoint(live)
-    model=error_model or ErrorModelConfig();th=thresholds or CollisionThresholds()
+    model=(error_model or ErrorModelConfig()).calculation_policy((reference_uncertainty or {}).get('model_version'));th=thresholds or CollisionThresholds()
     reference_model=model.for_survey(reference_uncertainty);neighbor_model=model.for_survey(neighbor_uncertainty)
     prepared=kwargs.pop('_prepared',None)
     shared_connection=kwargs.pop('_cache_connection',None)
@@ -597,7 +607,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         raise ValueError('增量评价起点之后没有有效新增轨迹段')
     live=collision_priority.is_live()
     collision_priority.checkpoint(live)
-    model=error_model or ErrorModelConfig(); th=thresholds or CollisionThresholds()
+    model=(error_model or ErrorModelConfig()).calculation_policy((reference_uncertainty or {}).get('model_version')); th=thresholds or CollisionThresholds()
     coarse_step=max(float(step),10.)
     reference_model=model.for_survey(reference_uncertainty)
     known_profile_blocks=frozenset(known_profile_blocks)
@@ -718,7 +728,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         else: failed.append(first[2])
         for item in ordered[1:]:
             lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
-            if id(item) not in auto_candidates and model.distance_method=='closest' and model.radius_method in ('legacy','auto','major_axis','pedal_curve') and not model.reference_diameter_m and not model.neighbor_diameter_m and lower>risk_limit and lower>best_distance and sf_lower>best_sf:
+            if id(item) not in auto_candidates and model.distance_method=='closest' and model.radius_method in ('legacy','auto','major_axis','pedal_curve') and not model.reference_diameter_m and not model.neighbor_diameter_m and 'diameter_profile' not in discovery[4] and 'diameter_profile' not in nprepared[4] and lower>risk_limit and lower>best_distance and sf_lower>best_sf:
                 screened.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,
                                  'lower_bound_distance':lower,'risk_limit_distance':risk_limit,
                                  'reason':'uncertainty-expanded N/E/TVD boxes disjoint'})

@@ -141,7 +141,13 @@ public class TrajectoryInputSupport {
       // Its convergence, rather than each neighbor's original projection,
       // governs the uncertainty-to-scene rotation.
       for(String axis:List.of("north","east"))frame.put("origin_"+axis,calculation.getOrDefault("wellhead_"+axis,calculation.getOrDefault("origin_"+axis,stations.get(0).get(axis))));
-      uncertainty.put("calculation_frame",frame);out.put("uncertainty",uncertainty);
+      uncertainty.put("calculation_frame",frame);
+      var boreReference=SourceRegistryController.obj(v.get("wellbore_reference_json"));
+      if(!"DESIGN".equals(v.get("trajectory_kind"))&&boreReference.get("borehole_diameter_signature")!=null){
+        var diameters=EngineeringBusinessStore.diameterProfile(db,v.get("wellbore_id"));
+        if(!diameters.isEmpty())uncertainty.put("diameter_profile",diameters);
+      }
+      out.put("uncertainty",uncertainty);
     }
     for(var axis:List.of("north","east","tvd"))out.put("origin_"+axis,stations.get(0).get(axis));
     return out;

@@ -16,7 +16,7 @@ final class EngineeringEquipmentMerge {
   }
   static String identity(String group,Map<String,Object> r){
     List<String> keys=switch(group){
-      case "drilling_time"->List.of("md");
+      case "drilling_time", "borehole_diameters"->List.of("md");
       case "formations"->!empty(r.get("base_md"))?List.of("base_md"):!empty(r.get("design_base_md"))?List.of("design_base_md"):List.of("design_base_tvd");
       case "mud_performance"->List.of("sample_date","sample_time","sample_md","sample_point");
       case "drilling_logs"->List.of("date","start_time","end_time","from_md","to_md","hole_depth_md");

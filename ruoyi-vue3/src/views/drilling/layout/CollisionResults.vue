@@ -18,6 +18,8 @@
      <QuantityColumn prop="md" label="本井测深（m）" width="125"/>
      <QuantityColumn prop="neighbor_md" label="邻井测深（m）" width="145"/>
      <QuantityColumn prop="center_distance" label="两井间中心距离（m）" width="165"/>
+     <el-table-column v-if="hasDiameter" label="正钻井井径" width="145"><template #default="{row}">{{diameterText(row,'reference')}}</template></el-table-column>
+     <el-table-column v-if="hasDiameter" label="邻井井径" width="145"><template #default="{row}">{{diameterText(row,'neighbor')}}</template></el-table-column>
      <el-table-column prop="sf" label="分离系数" width="110"><template #default="s">{{fmt(s.row.sf)}}</template></el-table-column>
      <el-table-column prop="risk_level" label="风险等级" width="100"><template #default="s"><el-tag size="small" :style="riskStyle(s.row.risk_level)">{{riskName(s.row.risk_level)}}</el-tag></template></el-table-column>
     </el-table>
@@ -67,6 +69,8 @@ import {createPlotScheduler} from '@/utils/plotScheduler'
 provideTrajectoryLink({reuse:true})
 const props=defineProps({reportMode:Boolean,loading:Boolean,network:Object,selection:Object,profileCache:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})}})
 const methodLabel=(names,key)=>names[key]||(props.network?'未记录':'—')
+const hasDiameter=computed(()=>['sfe','sfwpts'].includes(props.network?.sf_formula_model)&&scanRows.value.some(row=>row.reference_diameter_m!=null||row.neighbor_diameter_m!=null))
+const diameterText=(row,side)=>row[side+'_diameter_m']==null?'—':`${Number(row[side+'_diameter_m']).toFixed(4)} m · ${row[side+'_diameter_source']==='MEASURED_PROFILE'?'实测曲线':'备用'}`
 const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
 const openSections=ref(['scan','sf','cylinder','projection'])
 const cylinderRegion=ref(),cylinderVisible=ref(false),active=ref(true)

@@ -7,6 +7,7 @@ import math
 import numpy as np
 from scipy.optimize import minimize
 from scipy.spatial import cKDTree
+from .diameter_profile import diameter_at
 from app.shared.trajectory.uncertainty_policy import RECOMMENDED_RADIUS, recommended_radius
 
 DISTANCE_METHODS = ('all', 'closest', 'normal_plane', 'horizontal_plane')
@@ -181,6 +182,7 @@ def _major_axis_result(md,points,inc,azi,u,nmd,nu,chosen,fraction,q,centers,mode
     return [{'md':float(md[i]),'neighbor_md':float(neighbor_md[i]),'reference_point':points[i].tolist(),'neighbor_point':q[i].tolist(),
              'center_distance':float(centers[i]),'horizontal_distance':float(horizontal[i]),'normal_distance':float(normal[i]),
              'distance_d':float(clearance[i]),'physical_clearance':float(physical[i]),
+             'reference_diameter_m':model.reference_diameter_m,'neighbor_diameter_m':model.neighbor_diameter_m,'reference_diameter_source':'FALLBACK','neighbor_diameter_source':'FALLBACK',
              'reference_radius':float(ra[i]),'neighbor_radius':float(rb[i]),'reference_radius_method':'major_axis','neighbor_radius_method':'major_axis',
              'distance_method':model.distance_method,'sf_calculation_method':model.sf_calculation_method,
              'error_envelope_radius':float(boundary[i]),'net_distance':float(net[i]),'sf_formula_model':model.sf_formula_model,'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
@@ -334,6 +336,7 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
         frac=np.clip(np.einsum('ij,ij->i',points-start[guess],segment[guess])/np.maximum(lengths2[guess],1e-30),0,1)
         upper=np.linalg.norm(points-start[guess]-frac[:,None]*segment[guess],axis=1)
         nearby=tree.query_ball_point(points,upper+half_length+1e-8,return_sorted=True)
+    model=model.calculation_policy(u.get('model'))
     rows = []
     method1 = recommended_radius(u['model']) if model.radius_method == 'auto' else model.radius_method
     method2 = recommended_radius(nu['model']) if model.radius_method == 'auto' else model.radius_method
@@ -344,12 +347,12 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
     algorithm=model.sf_calculation_method
     if algorithm=='center_vector':method1=method2='center_vector'
     elif algorithm=='pedal_curve':method1=method2='pedal_curve'
-    if model.distance_method=='closest' and method1==method2=='major_axis' and algorithm=='traditional':
+    diameter_profiles='diameter_profile' in u or 'diameter_profile' in nu
+    if not diameter_profiles and model.distance_method=='closest' and method1==method2=='major_axis' and algorithm=='traditional':
         fast=_closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model,metrics_only=metrics_only)
         if fast is not None:return fast
-    if model.distance_method in ('normal_plane','horizontal_plane') and method1==method2=='major_axis' and algorithm=='traditional':
+    if not diameter_profiles and model.distance_method in ('normal_plane','horizontal_plane') and method1==method2=='major_axis' and algorithm=='traditional':
         return _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,blocks=getattr(neighbor_geometry,'plane_blocks',None),metrics_only=metrics_only)
-    wall_margin = (model.reference_diameter_m + model.neighbor_diameter_m) / 2.
     for i, p in enumerate(points):
         direction = tangent(inc[i], azi[i])
         ids=np.asarray(nearby[i],dtype=int) if nearby is not None else np.arange(len(segment))
@@ -372,6 +375,10 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
         distances = np.linalg.norm(candidates-p, axis=1)
         distances[~valid] = np.inf
         local = int(np.argmin(distances));j=int(ids[local]);t = float(fractions[local]); q = candidates[local]
+        matched_md=float(nmd[j]+t*(nmd[j+1]-nmd[j]))
+        dia_a,source_a=diameter_at(u.get('diameter_profile'),md[i],model.reference_diameter_m)
+        dia_b,source_b=diameter_at(nu.get('diameter_profile'),matched_md,model.neighbor_diameter_m)
+        wall_margin=(dia_a+dia_b)/2.
         delta = q-p; center = float(distances[local]); axis = delta / max(center, 1e-15)
         cov1, cov2 = u.get('covariance_nev_m2'), nu.get('covariance_nev_m2')
         # Scalar envelopes are isotropic spheres; retain the selected geometry.
@@ -395,7 +402,7 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
             sf=1. if algorithm=='ellipsoid_distance' and scale<1. else scale
             axis=scale_normal;clearance=scale_clearance
         else:
-            sf,clearance,boundary=separation_factor_value(metric,ra,rb,formula_model=model.sf_formula_model,k=model.k,reference_diameter_m=model.reference_diameter_m,neighbor_diameter_m=model.neighbor_diameter_m,safety_margin_m=model.radii_margin_m,sigma_pa_m=model.sigma_pa_m)
+            sf,clearance,boundary=separation_factor_value(metric,ra,rb,formula_model=model.sf_formula_model,k=model.k,reference_diameter_m=dia_a,neighbor_diameter_m=dia_b,safety_margin_m=model.radii_margin_m,sigma_pa_m=model.sigma_pa_m)
         if metrics_only:
             rows.append({'md':float(md[i]),'sf':float(sf)})
             continue
@@ -404,6 +411,7 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
                      'horizontal_distance':float(np.linalg.norm(delta[:2])),
                      'normal_distance':float(np.linalg.norm(delta-np.dot(delta,direction)*direction)),
                      'distance_d':clearance,'physical_clearance':center-wall_margin,
+                     'reference_diameter_m':dia_a,'neighbor_diameter_m':dia_b,'reference_diameter_source':source_a,'neighbor_diameter_source':source_b,
                      'reference_radius':ra,'neighbor_radius':rb,'reference_radius_method':method1,
                      'neighbor_radius_method':method2,'distance_method':model.distance_method,
                      'sf_calculation_method':algorithm,'error_envelope_radius':boundary,'net_distance':clearance-boundary,'sf_formula_model':model.sf_formula_model,'sf':sf,'operating_sf':sf})
