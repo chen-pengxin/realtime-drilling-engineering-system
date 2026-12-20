@@ -6,17 +6,58 @@
       :show-task-actions="false" :show-risk-footer="false" :show-targets="false" @refresh="refresh">
       <template #toolbar><el-button text icon="Refresh" :loading="loading" @click="refresh">刷新轨迹</el-button></template>
       <template #input>
-        <el-alert v-if="inputIssue" :title="inputIssue" type="info" :closable="false" />
+        <el-alert v-if="inputIssue" :title="inputIssue" type="info" :closable="false" show-icon />
         <el-form label-position="top" class="control-form" :disabled="loading || busy">
-          <el-form-item v-for="field in fields" :key="field.key" :label="field.label">
-            <el-input-number v-model="form[field.key]" :min="field.min" :max="field.max"
-              :step="field.step" :precision="field.precision" controls-position="right" :placeholder="field.placeholder" />
-          </el-form-item>
-          <p>规划进尺留空时计算前方一个立柱。连续滑动上限为 0 时不限。</p>
-          <el-button type="primary" :disabled="!!inputIssue || loading || !actual || !design" :loading="busy" @click="solve">生成下步规划</el-button>
+          <section class="form-section" aria-labelledby="interval-heading">
+            <div class="section-heading"><h3 id="interval-heading">井段与钻具</h3><el-button text size="small" @click="resetDefaults">恢复默认值</el-button></div>
+            <el-form-item label="单根长度">
+              <el-input-number v-model="form.single_length_m" :min="3" :max="20" :step="0.1" :precision="2" controls-position="right" />
+              <span class="unit">m</span>
+              <div class="field-help">按钻杆单根长度拆分规划井段。</div>
+            </el-form-item>
+            <el-form-item label="每立柱单根数">
+              <el-input-number v-model="form.singles_per_stand" :min="1" :max="4" :step="1" :precision="0" controls-position="right" />
+              <span class="field-help">留空规划进尺时，按一立柱计算。</span>
+            </el-form-item>
+            <el-form-item label="规划进尺">
+              <el-input-number v-model="form.forecast_length_m" :min="0.01" :max="180" :step="1" :precision="2" controls-position="right" placeholder="按一立柱" />
+              <span class="unit">m</span>
+              <div class="field-help">不填写时按一立柱（{{ number(form.single_length_m * form.singles_per_stand) }} m）规划。</div>
+            </el-form-item>
+          </section>
+
+          <section class="form-section" aria-labelledby="steering-heading">
+            <div class="section-heading"><h3 id="steering-heading">导向参数</h3></div>
+            <el-form-item label="滑动钻进造斜率">
+              <el-input-number v-model="form.max_dogleg_deg_per_30m" :min="0.01" :max="30" :step="0.1" :precision="2" controls-position="right" />
+              <span class="unit">°/30 m</span>
+              <div class="field-help">滑动钻进时按高边工具面方向计算。</div>
+            </el-form-item>
+            <el-form-item label="复合钻进狗腿度">
+              <el-input-number v-model="form.rotary_dogleg_deg_per_30m" :min="0" :max="10" :step="0.1" :precision="2" controls-position="right" />
+              <span class="unit">°/30 m</span>
+            </el-form-item>
+            <el-form-item label="复合钻进等效工具面角" :class="{'field-disabled': !form.rotary_dogleg_deg_per_30m}">
+              <el-input-number v-model="form.rotary_toolface_deg" :min="0" :max="359.99" :step="1" :precision="2" controls-position="right" :disabled="!form.rotary_dogleg_deg_per_30m" />
+              <span class="unit">°</span>
+              <div class="field-help">仅用于复合段轨迹模型；不表示现场工具面指令。0°为高边，90°为右侧。</div>
+            </el-form-item>
+          </section>
+
+          <section class="form-section" aria-labelledby="limits-heading">
+            <div class="section-heading"><h3 id="limits-heading">滑动限制</h3></div>
+            <el-form-item label="最大连续滑动进尺">
+              <el-input-number v-model="form.max_continuous_slide_m" :min="0" :max="500" :step="1" :precision="2" controls-position="right" />
+              <span class="unit">m</span>
+              <div class="field-help">设为 0 表示不限制连续滑动进尺。</div>
+            </el-form-item>
+          </section>
+          <el-alert v-if="resultStale" title="输入参数已更改，当前结果基于上次参数；请重新生成后使用。" type="warning" :closable="false" show-icon />
+          <el-button class="solve-button" type="primary" :disabled="!!inputIssue || loading || !actual || !design" :loading="busy" @click="solve">{{ resultStale ? '重新生成下步规划' : '生成下步规划' }}</el-button>
         </el-form>
       </template>
       <template #solutions>
+        <el-alert v-if="resultStale" title="参数已更改，以下为上次计算结果，请重新生成。" type="warning" :closable="false" show-icon />
         <el-descriptions v-if="result" :column="1" border>
           <el-descriptions-item label="规划进尺">{{ number(result.summary.total_length_m) }} m</el-descriptions-item>
           <el-descriptions-item label="滑动 / 复合进尺">{{ number(result.summary.slide_length_m) }} / {{ number(result.summary.composite_length_m) }} m</el-descriptions-item>
@@ -61,16 +102,10 @@ import { useDrillingContext } from '../../composables/useDrillingContext'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
 
-const fields = [
-  { key: 'single_length_m', label: '单根长度（m）', min: 3, max: 20, step: 0.1, precision: 2, initial: 9 },
-  { key: 'singles_per_stand', label: '每立柱单根数', min: 1, max: 4, step: 1, precision: 0, initial: 3 },
-  { key: 'forecast_length_m', label: '规划进尺（m）', min: 0.01, max: 180, step: 1, precision: 2, placeholder: '一个立柱' },
-  { key: 'max_dogleg_deg_per_30m', label: '滑动造斜率（°/30 m）', min: 0.01, max: 30, step: 0.1, precision: 2, initial: 6 },
-  { key: 'rotary_dogleg_deg_per_30m', label: '复合漂移狗腿度（°/30 m）', min: 0, max: 10, step: 0.1, precision: 2, initial: 0 },
-  { key: 'rotary_toolface_deg', label: '复合漂移方向（°）', min: 0, max: 359.99, step: 1, precision: 2, initial: 0 },
-  { key: 'max_continuous_slide_m', label: '连续滑动上限（m）', min: 0, max: 500, step: 1, precision: 2, initial: 27 },
-]
-const form = reactive(Object.fromEntries(fields.map(f => [f.key, f.initial])))
+const defaults = { single_length_m: 9, singles_per_stand: 3, forecast_length_m: undefined, max_dogleg_deg_per_30m: 6, rotary_dogleg_deg_per_30m: 0, rotary_toolface_deg: 0, max_continuous_slide_m: 27 }
+const form = reactive({ ...defaults })
+const resultStale = ref(false)
+function resetDefaults() { Object.assign(form, defaults) }
 const { wellGroupId, selectedWellboreId } = useDrillingContext()
 const workspace = ref(), loading = ref(false), busy = ref(false), error = ref('')
 const bore = shallowRef(), actual = shallowRef(), design = shallowRef(), result = shallowRef()
@@ -87,10 +122,11 @@ const number = value => value == null ? '—' : Number(value).toFixed(2)
 const trajectories = computed(() => [
   ...(lastStation.value ? [{ id: 'actual', kind: 'ACTUAL', label: '实钻轨迹', points: actual.value.plot_stations || actual.value.stations, focusPoint: lastStation.value, color: trajectoryColors.ACTUAL }] : []),
   ...(design.value?.stations?.length ? [{ id: 'design', kind: 'DESIGN', label: '生效设计', points: design.value.plot_stations || design.value.stations, color: trajectoryColors.DESIGN }] : []),
-  ...(result.value?.simulated_trajectory?.length ? [{ id: 'next-control', kind: 'PLANNED', label: '下步模拟轨迹', points: result.value.simulated_trajectory, color: trajectoryColors.PLANNED }] : []),
+  ...(!resultStale.value && result.value?.simulated_trajectory?.length ? [{ id: 'next-control', kind: 'PLANNED', label: '下步模拟轨迹', points: result.value.simulated_trajectory, color: trajectoryColors.PLANNED }] : []),
 ])
 
-function clearRun() { run?.abort(); run = null; busy.value = false; result.value = null }
+function clearRun() { run?.abort(); run = null; busy.value = false; result.value = null; resultStale.value = false }
+function invalidateResult() { if (result.value) resultStale.value = true }
 async function refresh() {
   read?.abort(); clearRun()
   bore.value = actual.value = design.value = undefined
@@ -118,8 +154,8 @@ async function refresh() {
 }
 async function solve() {
   clearRun(); error.value = ''
-  if (fields.some(f => f.key !== 'forecast_length_m' && !Number.isFinite(form[f.key]))) {
-    error.value = '请填写完整的导向参数'; return
+  if ([form.single_length_m, form.singles_per_stand, form.max_dogleg_deg_per_30m, form.rotary_dogleg_deg_per_30m, form.max_continuous_slide_m].some(value => !Number.isFinite(value)) || (form.forecast_length_m != null && !Number.isFinite(form.forecast_length_m))) {
+    error.value = '请检查井段、导向参数和滑动限制'; return
   }
   const controller = run = new AbortController()
   busy.value = true
@@ -129,6 +165,7 @@ async function solve() {
       design_survey_version_id: design.value.survey_version_id }, controller.signal)
     if (controller.signal.aborted) return
     result.value = response
+    resultStale.value = false
     await nextTick()
     if (!controller.signal.aborted && workspace.value) { workspace.value.view = 'table'; workspace.value.leftTab = 'solutions' }
   } catch (e) {
@@ -139,14 +176,20 @@ function onUpdate(event) {
   if (event.detail?.inputsChanged && Number(event.detail.wellGroupId) === Number(wellGroupId.value)) refresh()
 }
 watch([wellGroupId, selectedWellboreId], refresh, { immediate: true })
-watch(form, clearRun)
+watch(form, invalidateResult)
 window.addEventListener('drilling-automation-updated', onUpdate)
 onBeforeUnmount(() => { read?.abort(); clearRun(); window.removeEventListener('drilling-automation-updated', onUpdate) })
 </script>
 
 <style scoped>
-.control-form { padding-top: 12px; }
-.control-form p { font-size: 12px; color: var(--el-text-color-secondary); line-height: 1.5; }
-.control-form :deep(.el-input-number) { width: 100%; }
+.control-form { padding: 12px 2px 20px; }
+.form-section { padding: 14px 12px 4px; margin-bottom: 12px; border: 1px solid var(--el-border-color-lighter); border-radius: 6px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.section-heading h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--el-text-color-primary); }
+.control-form :deep(.el-input-number) { width: calc(100% - 38px); }
+.unit { margin-left: 8px; color: var(--el-text-color-secondary); white-space: nowrap; }
+.field-help { width: 100%; margin-top: 3px; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.5; }
+.field-disabled { opacity: .65; }
+.solve-button { width: 100%; margin-top: 12px; }
 .control-table { padding: 12px; display: grid; gap: 12px; }
 </style>
