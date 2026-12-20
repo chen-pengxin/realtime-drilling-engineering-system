@@ -1,6 +1,9 @@
 """整单根离散立根滚动优化。每根采用单一模式，逐立根更新姿态和连续滑动进尺。"""
 from __future__ import annotations
 
+from dataclasses import replace
+from .limits import NoFeasibleSteering, SteeringLimits
+
 import csv
 import io
 import itertools
@@ -342,6 +345,7 @@ def _evaluate_stand_candidates(
     ref: _ReferenceInterpolator,
     cfg: SteeringMpcConfig,
     substeps_per_single: int = 3,
+    limits: SteeringLimits | None = None,
 ) -> np.ndarray:
     """批量评估立根内某固定模式组合 b_seq 下多组候选工具面的目标代价值。
 
@@ -352,7 +356,10 @@ def _evaluate_stand_candidates(
     inc = np.full(pop_size, start_inc_rad, dtype=float)
     azi = np.full(pop_size, start_azi_rad, dtype=float)
     md = np.full(pop_size, start_md, dtype=float)
+    if limits is not None:
+        tf_deg_batch = np.round(tf_deg_batch, 1) % 360
     tf_rad_batch = np.radians(tf_deg_batch)
+    violated = np.zeros(pop_size) if limits is not None else None
 
     obj_d = np.zeros(pop_size, dtype=float)
     obj_alpha = np.zeros(pop_size, dtype=float)
@@ -363,10 +370,13 @@ def _evaluate_stand_candidates(
         b_arr = np.full(pop_size, b_val, dtype=float)
         sub_dl = single_lengths[j] / float(substeps_per_single)
         for _ in range(substeps_per_single):
+            prev_inc, prev_azi = inc, azi
             pos, inc, azi, md = _propagate_depth_step_batch(
                 pos, inc, azi, md, sub_dl, b_arr, tf_rad_batch[:, j], cfg
             )
             ref_pos, ref_inc, ref_azi = ref.query(md)
+            if limits is not None:
+                violated += limits.violation(prev_inc, prev_azi, inc, azi, sub_dl, md, pos, ref_pos, ref_inc, ref_azi)
             diff = pos - ref_pos
             obj_d += np.sum(diff * diff, axis=-1)
             obj_alpha += (inc - ref_inc) ** 2
@@ -395,13 +405,18 @@ def _evaluate_stand_candidates(
             smooth_cost += 0.02 * (d_tf ** 2)
 
     w_inc = float(cfg.weight_inclination)
-    return (
+    objective = (
         obj_d
         + 2.5 * end_pos_err
         + w_inc * (obj_alpha + 1.5 * obj_dir + 2.5 * end_dir_err)
         + slide_cost
         + smooth_cost
     )
+    if limits is None:
+        return objective
+    # Feasible candidates retain the original objective ordering. The other
+    # candidates guide local search toward the constraint boundary.
+    return np.where(violated <= 1e-8, -1 / (1 + objective), violated)
 
 
 def _optimize_stand_steering(
@@ -413,6 +428,8 @@ def _optimize_stand_steering(
     ref: _ReferenceInterpolator,
     cfg: SteeringMpcConfig,
     trailing_slide_m: float = 0.0,
+    limits: SteeringLimits | None = None,
+    planned: list | None = None,
 ) -> tuple[tuple[int, ...], np.ndarray, float, int]:
     """穷举窗口内可行的模式组合，按多初值坐标搜索所得的最低代价选择工具面。"""
     n_singles = len(single_lengths)
@@ -444,18 +461,23 @@ def _optimize_stand_steering(
     best_tfs = np.zeros(n_singles, dtype=float)
     best_cost = float("inf")
 
+    feasible = []
     coarse_angles = np.arange(0.0, 360.0, 30.0)  # 12 个均匀方位初值
 
     for b_seq in valid_modes:
+        if limits is not None:
+            limits.checkpoint()
         slide_indices = [i for i, b in enumerate(b_seq) if b == 1]
         if not slide_indices:
             zero_batch = np.zeros((1, n_singles), dtype=float)
             cost = float(
                 _evaluate_stand_candidates(
-                    start_pos, start_inc_rad, start_azi_rad, start_md, single_lengths, b_seq, zero_batch, ref, cfg
+                    start_pos, start_inc_rad, start_azi_rad, start_md, single_lengths, b_seq, zero_batch, ref, cfg, limits=limits
                 )[0]
             )
             eval_count += 1
+            if limits is not None and cost < 0:
+                feasible.append((cost, b_seq, zero_batch[0]))
             if cost < best_cost:
                 best_cost = cost
                 best_mode = b_seq
@@ -476,7 +498,7 @@ def _optimize_stand_steering(
 
         seed_batch = np.vstack(seeds)
         seed_costs = _evaluate_stand_candidates(
-            start_pos, start_inc_rad, start_azi_rad, start_md, single_lengths, b_seq, seed_batch, ref, cfg
+            start_pos, start_inc_rad, start_azi_rad, start_md, single_lengths, b_seq, seed_batch, ref, cfg, limits=limits
         )
         eval_count += int(seed_batch.shape[0])
         top_k = np.argsort(seed_costs)[: min(4, len(seeds))]
@@ -490,20 +512,24 @@ def _optimize_stand_steering(
             for step_deg in (30.0, 10.0, 3.0, 1.0, 0.5):
                 improved = True
                 while improved:
+                    if limits is not None:
+                        limits.checkpoint()
                     improved = False
                     for si in slide_indices:
                         offsets = np.array([-2.0, -1.0, 0.0, 1.0, 2.0]) * step_deg
                         cand_batch = np.repeat(cur_tf[None, :], len(offsets), axis=0)
                         cand_batch[:, si] = (cur_tf[si] + offsets) % 360.0
                         cand_costs = _evaluate_stand_candidates(
-                            start_pos, start_inc_rad, start_azi_rad, start_md, single_lengths, b_seq, cand_batch, ref, cfg
+                            start_pos, start_inc_rad, start_azi_rad, start_md, single_lengths, b_seq, cand_batch, ref, cfg, limits=limits
                         )
                         eval_count += int(cand_batch.shape[0])
                         min_i = int(np.argmin(cand_costs))
-                        if float(cand_costs[min_i]) < cur_cost - 1e-7:
+                        if float(cand_costs[min_i]) < cur_cost - (1e-7 if limits is None else 1e-12):
                             cur_cost = float(cand_costs[min_i])
                             cur_tf = cand_batch[min_i].copy()
                             improved = True
+            if limits is not None and cur_cost < 0:
+                feasible.append((cur_cost, b_seq, cur_tf.copy()))
             if cur_cost < combo_best_cost:
                 combo_best_cost = cur_cost
                 combo_best_tf = cur_tf.copy()
@@ -513,7 +539,39 @@ def _optimize_stand_steering(
             best_mode = b_seq
             best_tfs = combo_best_tf
 
-    return best_mode, best_tfs, best_cost, eval_count
+    if limits is None:
+        return best_mode, best_tfs, best_cost, eval_count
+    tried = set()
+    for score, modes, angles in sorted(feasible, key=lambda row: row[0]):
+        limits.checkpoint()
+        angles = np.round(angles, 1) % 360
+        key = (modes, tuple(angles[i] for i, mode in enumerate(modes) if mode))
+        if key in tried:
+            continue
+        tried.add(key)
+        if limits.accept_candidate is not None:
+            segment = _candidate_segment(start_pos, start_inc_rad, start_azi_rad, start_md, single_lengths, modes, angles, cfg)
+            if not limits.accept_candidate(planned + segment):
+                continue
+        return modes, angles, -1 / score - 1, eval_count
+    raise NoFeasibleSteering('当前求解未找到满足约束的下步规划')
+
+
+def _exact_station(pos, inc, azi, md):
+    return dict(md=float(md), inclination=math.degrees(inc), azimuth=math.degrees(azi) % 360,
+                north=float(pos[0]), east=float(pos[1]), tvd=float(pos[2]))
+
+
+def _candidate_segment(pos, inc, azi, md, lengths, modes, angles, cfg):
+    rows = []
+    pos, inc, azi, md = np.asarray([pos]), np.asarray([inc]), np.asarray([azi]), np.asarray([md])
+    for dl, mode, angle in zip(lengths, modes, angles):
+        for _ in range(3):
+            pos, inc, azi, md = _propagate_depth_step_batch(
+                pos, inc, azi, md, dl / 3, np.asarray([float(mode)]), np.radians([angle]), cfg
+            )
+            rows.append(_exact_station(pos[0], inc[0], azi[0], md[0]))
+    return rows
 
 
 def build_slide_sheet(single_instructions: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -659,6 +717,7 @@ def _run_discrete_rollout(
     single_lengths: list[float],
     ref: _ReferenceInterpolator,
     cfg: SteeringMpcConfig,
+    limits: SteeringLimits | None = None,
 ) -> dict[str, Any]:
     """按立根为单位逐立根滚动优化整单根离散导向模式（支持单立根与长井段滚动规划）。"""
     t0 = time.perf_counter()
@@ -686,6 +745,10 @@ def _run_discrete_rollout(
         "drilling_mode": "起点",
     }]
 
+    if limits is not None:
+        simulated_stations[0].update(_exact_station(cur_pos, cur_inc_rad, cur_azi_rad, cur_md))
+    max_actual_dls = 0.0
+    min_actual_build, max_actual_build = math.inf, -math.inf
     single_instructions: list[dict[str, Any]] = []
     substeps_per_single = 3
     stand_size = max(1, int(cfg.singles_per_stand))
@@ -707,6 +770,7 @@ def _run_discrete_rollout(
             ref,
             cfg,
             trailing_slide_m=trailing_slide_m,
+            limits=limits, planned=simulated_stations,
         )
         total_cost += float(stand_cost)
         total_evals += int(stand_evals)
@@ -720,6 +784,7 @@ def _run_discrete_rollout(
             sub_dl = single_dl / float(substeps_per_single)
 
             for _ in range(substeps_per_single):
+                prev_inc, prev_azi = cur_inc_rad, cur_azi_rad
                 next_pos, next_inc_rad, next_azi_rad, next_md = _propagate_depth_step_batch(
                     cur_pos[None, :],
                     np.asarray([cur_inc_rad]),
@@ -752,6 +817,16 @@ def _run_discrete_rollout(
                     "deviation_3d_m": round(dev, 4),
                     "drilling_mode": mode_label,
                 })
+
+                if limits is not None:
+                    simulated_stations[-1].update(_exact_station(cur_pos, cur_inc_rad, cur_azi_rad, cur_md))
+                    dogleg, build = limits.rates(prev_inc, prev_azi, cur_inc_rad, cur_azi_rad, sub_dl)
+                    max_actual_dls = max(max_actual_dls, float(dogleg))
+                    min_actual_build = min(min_actual_build, float(build))
+                    max_actual_build = max(max_actual_build, float(build))
+                    if float(limits.violation(prev_inc, prev_azi, cur_inc_rad, cur_azi_rad, sub_dl, cur_md,
+                                              cur_pos, r_pos[0], r_inc[0], r_azi[0])) > 1e-8:
+                        raise NoFeasibleSteering('规划轨迹约束复核未通过')
 
             if mode_code_i == 1:
                 trailing_slide_m += single_dl
@@ -859,6 +934,9 @@ def _run_discrete_rollout(
             "max_deviation_3d_m": round(max(deviations) if deviations else 0.0, 4),
             "mean_deviation_3d_m": round(float(np.mean(deviations)) if deviations else 0.0, 4),
             "final_deviation_3d_m": round(deviations[-1] if deviations else 0.0, 4),
+            **(dict(max_actual_dogleg_deg_per_30m=max_actual_dls,
+                    min_actual_build_deg_per_30m=min_actual_build,
+                    max_actual_build_deg_per_30m=max_actual_build) if limits is not None else {}),
             "objective_cost": round(total_cost, 4),
             "evaluations": total_evals,
             "elapsed_seconds": round(elapsed, 4),
@@ -873,6 +951,7 @@ def predict_steering_mode(
     design_stations_raw: list[dict[str, Any]],
     config: SteeringMpcConfig | None = None,
     design_origin: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    *, limits: SteeringLimits | None = None,
 ) -> dict[str, Any]:
     """深度域单根/立根导向模式与滑动/复合钻进比例规划主入口。
 
@@ -925,7 +1004,8 @@ def predict_steering_mode(
     cur_azi_rad = math.radians(start_azi_deg)
 
     out = _run_discrete_rollout(
-        cur_pos, cur_inc_rad, cur_azi_rad, start_md, single_lengths, ref, cfg
+        cur_pos, cur_inc_rad, cur_azi_rad, start_md, single_lengths, ref, cfg,
+        replace(limits, end_md=planned_end_md) if limits is not None else None,
     )
     stand_count = out["summary"]["stand_count"]
     out["reference_segment"] = reference_segment

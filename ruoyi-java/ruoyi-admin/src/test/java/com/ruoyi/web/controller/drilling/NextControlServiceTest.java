@@ -13,8 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class NextControlServiceTest {
     private static final Map<String,Object> HEADS = Map.of("engineering_status", "DRILLING", "well_status", "ACTIVE",
         "actual_id", 10L, "design_id", 11L);
+    private static final NextControlService.Limits LIMITS = new NextControlService.Limits(6., -6., 6., 1., 1., 1.5, 5.);
     private static final NextControlService.Request REQUEST = new NextControlService.Request(1L, 2L, 10L, 11L,
-        null, null, null, null, null, null, null);
+        3, null, 6., 0., 27., LIMITS, null);
 
     private static class HeadsDb extends JdbcTemplate {
         List<Map<String,Object>> rows = List.of(HEADS);
@@ -34,7 +35,7 @@ class NextControlServiceTest {
 
     @Test void foreignOrStaleVersionsNeverReachTheWorker() {
         var db = new HeadsDb();
-        var service = new NextControlService(db, null, null);
+        var service = new NextControlService(db, null, null, null, null);
         db.rows = List.of();
         assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
             () -> service.calculate(REQUEST)).getStatusCode());
@@ -56,7 +57,7 @@ class NextControlServiceTest {
                 return Map.of("wellbore_id", 2L, "trajectory_kind", id==10L ? "ACTUAL" : "DESIGN",
                     "quality_status", "READY", "version_no", 1, "reference", frame);
             }
-            @Override public Map<String,Object> prepare(Map<String,Object> version, Map<String,Object> target) {
+            @Override Map<String,Object> prepareNeighbor(Map<String,Object> version, Map<String,Object> target, Map<String,Object> defaults) {
                 assertEquals(frame, target);
                 return Map.of("stations", "ACTUAL".equals(version.get("trajectory_kind")) ? List.of(first, last) : reference);
             }
@@ -64,15 +65,44 @@ class NextControlServiceTest {
         var worker = new NativeEngineSupport(db) {
             @Override public Map<String,Object> json(String path, Object body, Duration timeout) {
                 assertEquals(NextControlService.WORKER_PATH, path);
-                assertEquals(Map.of("current_station", last, "design_trajectory", Map.of("canonical_coordinates", true, "stations", reference)), body);
+                var payload = AutomationInputs.obj(body);
+                assertEquals(last, payload.get("current_station"));
+                assertEquals(Map.of("canonical_coordinates", true, "stations", reference), payload.get("design_trajectory"));
+                assertEquals(81., payload.get("forecast_length_m"));
+                assertEquals(LIMITS.payload(), payload.get("engineering_limits"));
                 return Map.of("single_instructions", List.of());
             }
         };
-        var service = new NextControlService(db, inputs, worker);
+        var config = new EngineeringConfigService(db) {
+            @Override public Map<String,Object> defaults() { return DrillingAlgorithmDefaults.merged(null); }
+        };
+        var registry = new SourceRegistryController(new SourceRegistrySupport(db), worker, null, null, inputs,
+            null, null, null, new org.springframework.jdbc.datasource.DataSourceTransactionManager()) {
+            @Override public List<Map<String,Object>> neighbors(Long field, Long id) { return List.of(); }
+        };
+        var service = new NextControlService(db, inputs, worker, config, registry);
         var sources = AutomationInputs.obj(service.calculate(REQUEST).get("sources"));
         assertEquals(11L, sources.get("design_survey_version_id"));
         assertEquals(10L, sources.get("actual_survey_version_id"));
         assertEquals(2, db.reads);
+    }
+
+    @Test void metersAndSignedRotaryRateReachTheSampleWorker() {
+        var worker = new NativeEngineSupport(null) {
+            @Override public Map<String,Object> json(String path, Object body, Duration timeout) {
+                var payload = AutomationInputs.obj(body);
+                assertEquals(NextControlService.WORKER_PATH + "/sample", path);
+                assertEquals(81.25, payload.get("forecast_length_m"));
+                assertEquals(1.5, payload.get("rotary_dogleg_deg_per_30m"));
+                assertEquals(180., payload.get("rotary_toolface_deg"));
+                assertEquals(Boolean.TRUE, payload.get("with_neighbor"));
+                return Map.of();
+            }
+        };
+        var service = new NextControlService(null, null, worker, null, null);
+        service.sample(new NextControlService.Sample(1L, true, null, 81.25, 6., -1.5, 0., LIMITS));
+        assertThrows(IllegalArgumentException.class, () -> service.sample(
+            new NextControlService.Sample(1L, true, 3, 81.25, 6., -1.5, 0., LIMITS)));
     }
 
     private static Map<String,Object> station(double md) {

@@ -139,11 +139,14 @@ def scan_network(reference,neighbors,step,error_model,*,reference_uncertainty=No
 
 def review(reference,neighbors,step,policy,start_md,**kwargs):
     # The service owns both interval filtering and engineering summary minima.
+    timeout=kwargs.pop('timeout_seconds',None)
+    topologies=kwargs.pop('neighbor_topologies',None) or [None]*len(neighbors)
+    if len(topologies)!=len(neighbors):raise ValueError('邻井分支资料与所选版本数不一致')
     profiles=kwargs.pop('neighbor_uncertainties',None) or [None]*len(neighbors)
     if len(profiles)!=len(neighbors):raise ValueError('邻井与误差参数数量不匹配')
-    payload=dict(reference=[s.to_dict() for s in reference],neighbors=[dict(well_id=w,survey_version_id=v,stations=[s.to_dict() for s in rows],uncertainty=p) for (w,v,rows),p in zip(neighbors,profiles)],
+    payload=dict(reference=[s.to_dict() for s in reference],neighbors=[dict(well_id=w,survey_version_id=v,stations=[s.to_dict() for s in rows],uncertainty=p,branch_topology=t) for (w,v,rows),p,t in zip(neighbors,profiles,topologies)],
         step=step,error_model=_policy_payload(policy),start_md=start_md,**kwargs)
-    return _request('planning/review',payload)
+    return _request('planning/review',payload,timeout_seconds=timeout)
 
 
 def native_summary(final,neighbors,identities):

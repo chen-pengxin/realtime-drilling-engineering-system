@@ -219,8 +219,12 @@ def review(payload:dict,request:Request=None):
     result=scan_network([SurveyStation.from_record(r) for r in payload['reference']],
         [(n['well_id'],n['survey_version_id'],[SurveyStation.from_record(r) for r in n['stations']]) for n in neighbors],
         payload['step'],ErrorModelConfig(**payload['error_model']),reference_uncertainty=payload.get('reference_uncertainty'),
-        neighbor_uncertainties=[n.get('uncertainty') for n in neighbors],evaluation_from_md=start,screening=payload.get('screening'))
-    result=planned_interval(result,start)
+        neighbor_uncertainties=[n.get('uncertainty') for n in neighbors],reference_topology=payload.get('reference_topology'),
+        neighbor_topologies=[n.get('branch_topology') for n in neighbors],evaluation_from_md=start,screening=payload.get('screening'))
+    # Next control consumes the native minima on the interval already scoped
+    # in scan_network; the legacy review response keeps its display profile.
+    if not payload.get('scoped_pair_minima'):
+        result=planned_interval(result,start)
     # Internal clients can reconstruct these aliases without transmitting
     # every per-metre profile two or three times. All unique rows and fields
     # remain present, and callers without negotiation keep the old contract.

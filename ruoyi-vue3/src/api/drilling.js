@@ -128,7 +128,12 @@ export function testModelInference(wellGroupId, modelVersionId, data) {
 
 export function reviewSavedPlanCollision(wellGroupId,planId){return request({url:`/api/algorithm/trajectory-plan/${planId}/collision-review`,method:'post',params:{wellGroupId},timeout:0})}
 
-export function calculateNextControl(data, signal) {
-  return request({ url: '/api/algorithm/trajectory-plan/next-control', method: 'post', data, signal,
-    timeout: 60000, headers: { repeatSubmit: false }, silentError: true })
+const nextControlPath = '/api/algorithm/trajectory-plan/next-control'
+export function getNextControlSettings(wellGroupId, signal) {
+  return request({ url: `${nextControlPath}/settings`, params: { wellGroupId }, signal, silentError: true })
+}
+
+export function calculateNextControl(data, signal, sample = false) {
+  return request({ url: sample ? `${nextControlPath}/sample` : nextControlPath, method: 'post', data, signal,
+    timeout: 120000, headers: { repeatSubmit: false }, silentError: true })
 }

@@ -1,7 +1,10 @@
 package com.ruoyi.web.controller.drilling;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.springframework.http.HttpStatus;
@@ -9,27 +12,75 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Read-only steering suggestions bound to the current survey and published design. */
+/** Read-only steering suggestions bound to current survey and design versions. */
 @Service
 class NextControlService {
     static final String WORKER_PATH = "/internal/trajectory-plan/next-control";
+    private static final Duration TIMEOUT = Duration.ofSeconds(55);
 
+    record Limits(Double max_dls, Double min_build, Double max_build, Double inc_tolerance,
+                  Double azi_tolerance, Double minimum_sf, Double minimum_distance_m) {
+        Map<String,Object> payload() {
+            return Map.of("max_dls", max_dls, "min_build", min_build, "max_build", max_build,
+                "inc_tolerance", inc_tolerance, "azi_tolerance", azi_tolerance,
+                "minimum_sf", minimum_sf, "minimum_distance_m", minimum_distance_m);
+        }
+    }
     record Request(Long well_group_id, Long wellbore_id, Long actual_survey_version_id,
-                   Long design_survey_version_id, Double single_length_m, Integer singles_per_stand,
-                   Double forecast_length_m, Double max_dogleg_deg_per_30m,
-                   Double rotary_dogleg_deg_per_30m, Double rotary_toolface_deg,
-                   Double max_continuous_slide_m) {}
+                   Long design_survey_version_id, Integer stand_count, Double forecast_length_m,
+                   Double max_dogleg_deg_per_30m, Double rotary_dogleg_deg_per_30m,
+                   Double max_continuous_slide_m, Limits engineering_limits, List<Long> neighbor_version_ids) {}
+    record Sample(Long well_group_id, Boolean with_neighbor, Integer stand_count, Double forecast_length_m,
+                  Double max_dogleg_deg_per_30m, Double rotary_dogleg_deg_per_30m,
+                  Double max_continuous_slide_m, Limits engineering_limits) {}
+
     private final JdbcTemplate db;
     private final TrajectoryInputSupport inputs;
     private final NativeEngineSupport engine;
+    private final EngineeringConfigService engineering;
+    private final SourceRegistryController registry;
 
-    NextControlService(JdbcTemplate db, TrajectoryInputSupport inputs, NativeEngineSupport engine) {
+    NextControlService(JdbcTemplate db, TrajectoryInputSupport inputs, NativeEngineSupport engine,
+                       EngineeringConfigService engineering, SourceRegistryController registry) {
         this.db = db;
         this.inputs = inputs;
         this.engine = engine;
+        this.engineering = engineering;
+        this.registry = registry;
     }
+
+    Map<String,Object> settings() { return settings(engineering.defaults()); }
+
+    static Map<String,Object> settings(Map<String,Object> defaults) {
+        var planning = SourceRegistryController.obj(defaults.get("planning"));
+        var prediction = SourceRegistryController.obj(defaults.get("prediction"));
+        var assessment = SourceRegistryController.obj(prediction.get("trajectoryAssessment"));
+        var steering = SourceRegistryController.obj(defaults.get("nextControl"));
+        var nativeOptions = SourceRegistryController.obj(planning.get("nativeOptions"));
+        var target = SourceRegistryController.obj(planning.get("targetConstraints"));
+        double dls = number(planning, "maxDoglegDegPer30m", 6);
+        var out = new LinkedHashMap<String,Object>();
+        out.put("single_length_m", number(assessment, "rodLengthM", number(prediction, "rodLengthM", 9)));
+        out.put("singles_per_stand", number(steering, "singlesPerStand", 3));
+        out.put("max_dogleg_deg_per_30m", number(steering, "slideBuildRateDegPer30m", 6));
+        out.put("rotary_dogleg_deg_per_30m", steering.get("rotaryBuildRateDegPer30m"));
+        out.put("max_continuous_slide_m", number(steering, "maxContinuousSlideM", 27));
+        out.put("engineering_limits", new Limits(dls, number(steering, "minBuildRateDegPer30m", -dls),
+            number(steering, "maxBuildRateDegPer30m", dls), number(target, "inclinationToleranceDeg", .5),
+            number(target, "azimuthToleranceDeg", .5), number(planning, "minimumSf", 1.5),
+            number(nativeOptions, "centerline_min_distance_m", 5)).payload());
+        return out;
+    }
+
     Map<String,Object> calculate(Request request) {
         currentHeads(request);
+        var defaults = engineering.defaults();
+        var settings = settings(defaults);
+        double single = bounded(number(settings, "single_length_m", 9), 3, 20, "单根长度");
+        double singles = bounded(number(settings, "singles_per_stand", 3), 1, 4, "立根规格");
+        if (singles != Math.rint(singles)) throw new IllegalArgumentException("立根规格无效");
+        var payload = controls(request.stand_count(), request.forecast_length_m(), single * singles,
+            request.max_dogleg_deg_per_30m(), request.rotary_dogleg_deg_per_30m(), request.max_continuous_slide_m(), request.engineering_limits());
         Long actualId = request.actual_survey_version_id(), designId = request.design_survey_version_id();
         var actual = inputs.version(request.well_group_id(), actualId);
         var design = inputs.version(request.well_group_id(), designId);
@@ -38,24 +89,98 @@ class NextControlService {
         TrajectoryProvenance.confirmedRoot(db, actualId);
         TrajectoryProvenance.confirmedRoot(db, designId);
         var frame = SourceRegistryController.obj(actual.get("reference"));
-        var measured = AutomationInputs.rows(inputs.prepare(actual, frame).get("stations"));
-        var payload = new LinkedHashMap<String,Object>();
+        var history = inputs.prepareNeighbor(actual, frame, defaults);
+        var measured = AutomationInputs.rows(history.get("stations"));
+        var selected = selectedNeighbors(request);
+        var neighbors = new ArrayList<Map<String,Object>>();
+        for (var row : selected.values()) {
+            Long id = SourceRegistryController.id(row.get("survey_version_id"));
+            TrajectoryProvenance.confirmedRoot(db, id);
+            var neighbor = inputs.prepareNeighbor(inputs.version(request.well_group_id(), id), frame, defaults);
+            neighbor.put("well_id", row.get("well_id"));
+            neighbor.put("survey_version_id", id);
+            neighbors.add(neighbor);
+        }
+        payload.put("single_length_m", single);
+        payload.put("singles_per_stand", (int) singles);
         payload.put("current_station", measured.get(measured.size() - 1));
-        var prepared = inputs.prepare(design, frame);
+        payload.put("history", history);
+        var prepared = inputs.prepareNeighbor(design, frame, null);
         payload.put("design_trajectory", Map.of("canonical_coordinates", true, "stations", prepared.get("stations")));
-        add(payload, "single_length_m", request.single_length_m());
-        add(payload, "singles_per_stand", request.singles_per_stand());
-        add(payload, "forecast_length_m", request.forecast_length_m());
-        add(payload, "max_dogleg_deg_per_30m", request.max_dogleg_deg_per_30m());
-        add(payload, "rotary_dogleg_deg_per_30m", request.rotary_dogleg_deg_per_30m());
-        add(payload, "rotary_toolface_deg", request.rotary_toolface_deg());
-        add(payload, "max_continuous_slide_m", request.max_continuous_slide_m());
-        var result = new LinkedHashMap<>(engine.json(WORKER_PATH, payload, Duration.ofSeconds(30)));
-        currentHeads(request); // Do not return a suggestion based on superseded heads.
+        payload.put("neighbors", neighbors);
+        payload.put("scan_step", defaults.getOrDefault("scanStep", 1.));
+        payload.put("error_model", NativeEngineSupport.modelPayload(defaults));
+        payload.put("screening", NeighborSelectionPolicy.screeningSettings(defaults));
+        var result = new LinkedHashMap<>(engine.json(WORKER_PATH, payload, TIMEOUT));
+        if (!selected.equals(selectedNeighbors(request)) || !defaults.equals(engineering.defaults()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "邻井轨迹或工程参数已更新，请刷新后重新生成");
+        currentHeads(request);
         result.put("sources", Map.of("wellbore_id", request.wellbore_id(),
             "actual_survey_version_id", actualId, "design_survey_version_id", designId,
-            "actual_version_no", actual.get("version_no"), "design_version_no", design.get("version_no")));
+            "actual_version_no", actual.get("version_no"), "design_version_no", design.get("version_no"),
+            "neighbor_survey_version_ids", List.copyOf(selected.keySet())));
         return result;
+    }
+
+    Map<String,Object> sample(Sample request) {
+        var payload = controls(request.stand_count(), request.forecast_length_m(), 27,
+            request.max_dogleg_deg_per_30m(), request.rotary_dogleg_deg_per_30m(), request.max_continuous_slide_m(), request.engineering_limits());
+        payload.put("with_neighbor", Boolean.TRUE.equals(request.with_neighbor()));
+        return engine.json(WORKER_PATH + "/sample", payload, TIMEOUT);
+    }
+
+    private Map<Long,Map<String,Object>> selectedNeighbors(Request request) {
+        var extras = request.neighbor_version_ids() == null ? List.<Long>of() : request.neighbor_version_ids();
+        var remaining = new LinkedHashSet<>(extras);
+        if (remaining.size() != extras.size() || remaining.contains(null) || remaining.size() > 200)
+            throw new IllegalArgumentException("邻井轨迹版本选择无效");
+        var selected = new LinkedHashMap<Long,Map<String,Object>>();
+        for (var row : registry.neighbors(request.well_group_id(), request.wellbore_id())) {
+            Long id = SourceRegistryController.id(row.get("survey_version_id"));
+            boolean requested = remaining.remove(id);
+            boolean automatic = Boolean.TRUE.equals(row.get("auto_candidate")) && !Boolean.TRUE.equals(row.get("relationship_confirmed"));
+            if (requested || automatic || Boolean.TRUE.equals(row.get("included")) || Boolean.TRUE.equals(row.get("requested_included"))) {
+                if (id == null || !Boolean.TRUE.equals(row.get("usable")))
+                    throw new IllegalArgumentException("已选邻井无可用轨迹，无法完成防碰评价");
+                selected.put(id, Map.of("well_id", row.get("well_id"), "survey_version_id", id));
+            }
+        }
+        if (!remaining.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "邻井轨迹版本已更新或不可选");
+        return selected;
+    }
+
+    private static Map<String,Object> controls(Integer stands, Double meters, double standLength, Double slide,
+                                                Double rotary, Double maxSlide, Limits limits) {
+        if ((stands == null) == (meters == null) || (stands != null && stands < 1))
+            throw new IllegalArgumentException("请选择立根数或米数并填写规划进尺");
+        if (limits == null) throw new IllegalArgumentException("请填写求解约束");
+        var out = new LinkedHashMap<String,Object>();
+        out.put("forecast_length_m", bounded(meters == null ? stands * standLength : meters, .01, 180, "规划进尺"));
+        out.put("max_dogleg_deg_per_30m", bounded(slide, .01, 30, "滑动钻进造斜率"));
+        double rotaryBuild = bounded(rotary, -10, 10, "复合钻进造斜率");
+        out.put("rotary_dogleg_deg_per_30m", Math.abs(rotaryBuild));
+        out.put("rotary_toolface_deg", rotaryBuild < 0 ? 180. : 0.);
+        out.put("max_continuous_slide_m", bounded(maxSlide, 0, 500, "连续滑动进尺上限"));
+        double minBuild = bounded(limits.min_build(), -30, 30, "造斜率下限");
+        double maxBuild = bounded(limits.max_build(), -30, 30, "造斜率上限");
+        if (minBuild > maxBuild) throw new IllegalArgumentException("造斜率下限不得高于上限");
+        out.put("engineering_limits", new Limits(bounded(limits.max_dls(), .01, 30, "狗腿度上限"), minBuild, maxBuild,
+            bounded(limits.inc_tolerance(), 0, 180, "终点井斜角容差"), bounded(limits.azi_tolerance(), 0, 180, "终点方位角容差"),
+            positive(limits.minimum_sf(), "最小分离系数"), positive(limits.minimum_distance_m(), "最小中心距")).payload());
+        return out;
+    }
+
+    private static double number(Map<String,Object> settings, String key, double fallback) {
+        return settings.get(key) instanceof Number n ? n.doubleValue() : fallback;
+    }
+    private static double positive(Double value, String field) {
+        if (value == null || !Double.isFinite(value) || value <= 0) throw new IllegalArgumentException(field + "须大于0");
+        return value;
+    }
+    private static double bounded(Double value, double min, double max, String field) {
+        if (value == null || !Double.isFinite(value) || value < min || value > max)
+            throw new IllegalArgumentException(field + "超出允许范围");
+        return value;
     }
 
     private void currentHeads(Request request) {
@@ -87,7 +212,4 @@ class NextControlService {
             throw new IllegalArgumentException("下步规划须使用同一井眼的有效实钻与设计版本");
     }
 
-    private static void add(Map<String,Object> payload, String key, Number value) {
-        if (value != null) payload.put(key, value);
-    }
 }

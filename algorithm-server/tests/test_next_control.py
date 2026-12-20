@@ -67,3 +67,63 @@ def test_default_window_and_invalid_inputs(payload):
 def test_service_role_and_admission():
     assert owns(PATH, 'planning') and not owns(PATH, 'collision')
     assert lane_for(PATH) == 'planning'
+
+
+LIMITS = dict(max_dls=6, min_build=-6, max_build=6, inc_tolerance=1, azi_tolerance=1,
+              minimum_sf=1.5, minimum_distance_m=5)
+
+
+def test_original_constrained_sample_and_both_exports():
+    response = client.post(PATH + '/sample', json={'engineering_limits': LIMITS})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result['status'] == 'SUCCEEDED', result
+    assert [r['mode_code'] for r in result['single_instructions']] == [1, 0, 0, 1, 1, 0, 1, 1, 0]
+    assert result['collision_check']['status'] == 'NO_NEIGHBORS'
+    assert len(result['exports']['singles'].splitlines()) == 10
+    assert len(result['exports']['intervals'].splitlines()) == len(result['slide_sheet']) + 1
+
+
+@pytest.mark.parametrize('changed', [{'max_dls': .01}, {'min_build': 5, 'max_build': 6}, {'inc_tolerance': 0, 'azi_tolerance': 0}])
+def test_geometric_limits_reject_without_instructions(changed):
+    result = client.post(PATH + '/sample', json={'engineering_limits': LIMITS | changed}).json()
+    assert result['status'] == 'NO_FEASIBLE_PLAN', result
+    assert not {'single_instructions', 'simulated_trajectory', 'exports'} & result.keys()
+
+
+@pytest.mark.parametrize('unsafe', [{'min_distance': 4.9}, {'sf': 1.49}, {'sf_status': 'ELLIPSOIDS_TOUCH', 'sf': None}])
+def test_each_collision_constraint_blocks_release(monkeypatch, unsafe):
+    from app.tasks.next_control import api
+    pair = {'neighbor_survey_version_id': 1, 'sf': 1.5, 'sf_status': 'VALID', 'min_distance': 5.0}
+    monkeypatch.setattr(api.collision_client, 'review', lambda *args, **kwargs: {'status': 'COMPLETED', 'results': [pair | unsafe]})
+    result = client.post(PATH + '/sample', json={'engineering_limits': LIMITS, 'with_neighbor': True}).json()
+    assert result['status'] == 'NO_FEASIBLE_PLAN', result
+    assert result['collision_check']['status'] == 'FAILED'
+    assert not {'single_instructions', 'simulated_trajectory', 'exports'} & result.keys()
+
+
+def test_unsafe_candidate_is_replaced(monkeypatch):
+    from app.tasks.next_control import api
+    seen = []
+    def review(planned, *args, **kwargs):
+        seen.append(planned[-1].to_dict())
+        assert kwargs['scoped_pair_minima']
+        return {'status': 'COMPLETED', 'results': [dict(neighbor_survey_version_id=1, sf=2, sf_status='VALID',
+                                                         min_distance=4.9 if len(seen) == 1 else 5.0)]}
+    monkeypatch.setattr(api.collision_client, 'review', review)
+    result = client.post(PATH + '/sample', json={'engineering_limits': LIMITS, 'with_neighbor': True}).json()
+    assert result['status'] == 'SUCCEEDED', result
+    assert len(seen) >= 2 and seen[0] != seen[1]
+
+
+def test_invalid_hidden_neighbor_or_screening_bound_cannot_pass():
+    from app.tasks.next_control.api import CollisionUnavailable, EngineeringLimits, _collision_summary
+    limits = EngineeringLimits(**LIMITS)
+    pair = dict(neighbor_survey_version_id=1, sf=2, sf_status='VALID', min_distance=10)
+    unbounded = dict(neighbor_survey_version_id=2, sf=None, sf_status='UNBOUNDED', min_distance=20)
+    assert _collision_summary({'status': 'COMPLETED', 'results': [pair, unbounded]}, {1, 2}, limits)['minimum_sf'] == 2
+    for scan in (dict(results=[pair, unbounded | {'sf_status': 'UNKNOWN'}]),
+                 dict(results=[pair, pair], screened_pairs=[dict(neighbor_survey_version_id=2, lower_bound_sf=3, lower_bound_distance=20)]),
+                 dict(results=[pair], screened_pairs=[dict(neighbor_survey_version_id=2, lower_bound_sf=None, lower_bound_distance=20)])):
+        with pytest.raises(CollisionUnavailable):
+            _collision_summary({'status': 'COMPLETED', **scan}, {1, 2}, limits)

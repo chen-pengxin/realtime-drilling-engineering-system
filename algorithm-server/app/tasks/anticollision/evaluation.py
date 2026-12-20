@@ -750,7 +750,8 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
             lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
             if id(item) not in auto_candidates and model.distance_method=='closest' and model.radius_method in ('legacy','auto','major_axis','pedal_curve') and not model.reference_diameter_m and not model.neighbor_diameter_m and 'diameter_profile' not in discovery[4] and 'diameter_profile' not in nprepared[4] and lower>risk_limit and lower>best_distance and sf_lower>best_sf:
                 screened.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,
-                                 'lower_bound_distance':lower,'risk_limit_distance':risk_limit,
+                                 'lower_bound_distance':lower,'lower_bound_sf':sf_lower if math.isfinite(sf_lower) else None,
+                                 'risk_limit_distance':risk_limit,
                                  'reason':'uncertainty-expanded N/E/TVD boxes disjoint'})
             else:
                 candidates.append(item)

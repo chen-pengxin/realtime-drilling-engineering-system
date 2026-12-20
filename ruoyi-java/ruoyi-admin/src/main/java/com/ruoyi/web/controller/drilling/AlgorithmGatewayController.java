@@ -384,6 +384,21 @@ public class AlgorithmGatewayController
         return nextControl.calculate(request);
     }
 
+    @GetMapping("/trajectory-plan/next-control/settings")
+    public Map<String,Object> nextControlSettings(@RequestParam Long wellGroupId) {
+        authorizePath("/trajectory-plan/next-control", "GET", Map.of(), wellGroupId.toString());
+        requireWellGroupAccessFromParameter(wellGroupId.toString());
+        return nextControl.settings();
+    }
+
+    @PostMapping("/trajectory-plan/next-control/sample")
+    public Map<String,Object> nextControlSample(@RequestBody NextControlService.Sample request) {
+        Long field = request.well_group_id();
+        if (field == null || field <= 0) throw new IllegalArgumentException("请选择工程井组");
+        authorizePath("/trajectory-plan/next-control/sample", "POST", Map.of("well_group_id", field), null);
+        return nextControl.sample(request);
+    }
+
     @PostMapping("/trajectory-plan/{planId}/collision-review")
     public Map<String,Object> reviewSavedPlan(@PathVariable Long planId, @RequestParam Long wellGroupId) {
         authorizePath("/trajectory-plan/collision-review", "POST", Map.of("well_group_id",wellGroupId), null);
