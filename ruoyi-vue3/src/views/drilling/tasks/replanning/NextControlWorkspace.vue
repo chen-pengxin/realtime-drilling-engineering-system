@@ -89,8 +89,8 @@
             <el-table-column prop="single_index" label="单根" width="70" />
             <el-table-column label="井段测深（m）" min-width="172"><template #default="{row}">{{ number(row.start_md) }} – {{ number(row.end_md) }}</template></el-table-column>
             <el-table-column label="进尺（m）" min-width="90"><template #default="{row}">{{ number(row.length_m) }}</template></el-table-column>
-            <el-table-column prop="drilling_mode" label="钻进方式" min-width="90" />
-            <el-table-column label="滑动工具面角（°）" min-width="140"><template #default="{row}">{{ row.mode_code===1 ? number(row.toolface_deg) : '—' }}</template></el-table-column>
+            <el-table-column label="钻进方式" min-width="105"><template #default="{row}">{{ row.mode_code === 1 ? '滑动钻进' : '复合钻进' }}</template></el-table-column>
+            <el-table-column label="工具面角（°）" min-width="125"><template #default="{row}">{{ row.mode_code === 1 ? number(row.toolface_deg) : '' }}</template></el-table-column>
           </el-table>
         </div>
       </template>
@@ -99,7 +99,7 @@
           <el-descriptions-item label="预测状态">{{ predictionStatus }}</el-descriptions-item>
           <el-descriptions-item label="防碰评价状态">{{ evaluationStatus }}</el-descriptions-item>
           <el-descriptions-item label="实钻版本">{{ actual ? `v${actual.version_no}` : '—' }}</el-descriptions-item>
-          <el-descriptions-item label="生效设计">{{ design ? `v${design.version_no}` : '—' }}</el-descriptions-item>
+          <el-descriptions-item label="设计版本">{{ design ? `v${design.version_no}` : '—' }}</el-descriptions-item>
           <el-descriptions-item label="起算测深">{{ lastStation ? `${number(lastStation.md)} m` : '—' }}</el-descriptions-item>
         </el-descriptions>
       </template>
@@ -151,7 +151,7 @@ const inRange = (value, min, max) => Number.isFinite(value) && value >= min && v
 const inputIssue = computed(() => {
   if (loading.value || !bore.value) return ''
   if (!isDrillingTarget(bore.value)) return '仅正钻井眼可生成下步规划'
-  if (actual.value?.quality_status !== 'READY' || design.value?.quality_status !== 'READY') return '须具备有效实钻测斜及已发布设计'
+  if (actual.value?.quality_status !== 'READY' || design.value?.quality_status !== 'READY') return '须具备有效实钻测斜及已发布的设计轨迹'
   if (lengthMode.value === 'stands' && (!Number.isInteger(standCount.value) || standCount.value < 1)) return '请填写规划立根数'
   if (!inRange(forecastLengthM.value, 0.01, 180)) return '规划进尺须在 0.01～180 m 之间'
   if (!inRange(form.max_dogleg_deg_per_30m, 0.01, 30)) return '请填写滑动钻进造斜率（0.01～30 °/30 m）'
@@ -164,8 +164,8 @@ const inputIssue = computed(() => {
 const number = (value, digits = 2) => value == null ? '—' : Number(value).toFixed(digits)
 const trajectories = computed(() => [
   ...(lastStation.value ? [{ id: 'actual', kind: 'ACTUAL', label: '实钻轨迹', points: actual.value.plot_stations || actual.value.stations, focusPoint: lastStation.value, color: trajectoryColors.ACTUAL }] : []),
-  ...(design.value?.stations?.length ? [{ id: 'design', kind: 'DESIGN', label: '生效设计', points: design.value.plot_stations || design.value.stations, color: trajectoryColors.DESIGN }] : []),
-  ...(!resultStale.value && result.value?.simulated_trajectory?.length ? [{ id: 'next-control', kind: 'PLANNED', label: '下步模拟轨迹', points: result.value.simulated_trajectory, color: trajectoryColors.PLANNED }] : []),
+  ...(design.value?.stations?.length ? [{ id: 'design', kind: 'DESIGN', label: '设计轨迹', points: design.value.plot_stations || design.value.stations, color: trajectoryColors.DESIGN }] : []),
+  ...(!resultStale.value && result.value?.simulated_trajectory?.length ? [{ id: 'next-control', kind: 'PLANNED', label: '下步规划轨迹', points: result.value.simulated_trajectory, color: trajectoryColors.PLANNED }] : []),
 ])
 
 function clearRun() { run?.abort(); run = null; busy.value = false; completed.value = undefined }

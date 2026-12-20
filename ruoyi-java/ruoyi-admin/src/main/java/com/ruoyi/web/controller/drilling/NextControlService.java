@@ -76,7 +76,7 @@ class NextControlService {
         if (!DrillingTargetPolicy.eligible(heads)) throw new IllegalArgumentException("仅正钻井眼可生成下步规划");
         var actual = SourceRegistryController.id(heads.get("actual_id"));
         var design = SourceRegistryController.id(heads.get("design_id"));
-        if (actual == null || design == null) throw new IllegalArgumentException("下步规划需要实钻测斜和已发布设计");
+        if (actual == null || design == null) throw new IllegalArgumentException("下步规划需要实钻测斜和已发布的设计轨迹");
         if (!actual.equals(request.actual_survey_version_id()) || !design.equals(request.design_survey_version_id()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "轨迹版本已更新，请刷新后重新生成");
     }
