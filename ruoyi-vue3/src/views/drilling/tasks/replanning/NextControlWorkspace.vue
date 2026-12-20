@@ -10,17 +10,17 @@
         <el-form label-position="top" class="control-form" :disabled="loading || busy">
           <section class="form-section" aria-labelledby="interval-heading">
             <div class="section-heading"><h3 id="interval-heading">井段与钻具</h3><el-button text size="small" @click="resetDefaults">恢复默认值</el-button></div>
-            <el-form-item label="单根长度">
-              <el-input-number v-model="form.single_length_m" :min="3" :max="20" :step="0.1" :precision="2" controls-position="right" />
+            <el-form-item label="单根长度" for="next-control-single-length">
+              <el-input-number id="next-control-single-length" v-model="form.single_length_m" :min="3" :max="20" :step="0.1" :precision="2" controls-position="right" />
               <span class="unit">m</span>
               <div class="field-help">按钻杆单根长度拆分规划井段。</div>
             </el-form-item>
-            <el-form-item label="每立柱单根数">
-              <el-input-number v-model="form.singles_per_stand" :min="1" :max="4" :step="1" :precision="0" controls-position="right" />
+            <el-form-item label="每立柱单根数" for="next-control-singles-per-stand">
+              <el-input-number id="next-control-singles-per-stand" v-model="form.singles_per_stand" :min="1" :max="4" :step="1" :precision="0" controls-position="right" />
               <span class="field-help">留空规划进尺时，按一立柱计算。</span>
             </el-form-item>
-            <el-form-item label="规划进尺">
-              <el-input-number v-model="form.forecast_length_m" :min="0.01" :max="180" :step="1" :precision="2" controls-position="right" placeholder="按一立柱" />
+            <el-form-item label="规划进尺" for="next-control-forecast-length">
+              <el-input-number id="next-control-forecast-length" v-model="form.forecast_length_m" :min="0.01" :max="180" :step="1" :precision="2" controls-position="right" placeholder="按一立柱" />
               <span class="unit">m</span>
               <div class="field-help">不填写时按一立柱（{{ number(form.single_length_m * form.singles_per_stand) }} m）规划。</div>
             </el-form-item>
@@ -28,17 +28,17 @@
 
           <section class="form-section" aria-labelledby="steering-heading">
             <div class="section-heading"><h3 id="steering-heading">导向参数</h3></div>
-            <el-form-item label="滑动钻进造斜率">
-              <el-input-number v-model="form.max_dogleg_deg_per_30m" :min="0.01" :max="30" :step="0.1" :precision="2" controls-position="right" />
+            <el-form-item label="滑动钻进造斜率" for="next-control-slide-dls">
+              <el-input-number id="next-control-slide-dls" v-model="form.max_dogleg_deg_per_30m" :min="0.01" :max="30" :step="0.1" :precision="2" controls-position="right" />
               <span class="unit">°/30 m</span>
               <div class="field-help">滑动钻进时按高边工具面方向计算。</div>
             </el-form-item>
-            <el-form-item label="复合钻进狗腿度">
-              <el-input-number v-model="form.rotary_dogleg_deg_per_30m" :min="0" :max="10" :step="0.1" :precision="2" controls-position="right" />
+            <el-form-item label="复合钻进狗腿度" for="next-control-rotary-dls">
+              <el-input-number id="next-control-rotary-dls" v-model="form.rotary_dogleg_deg_per_30m" :min="0" :max="10" :step="0.1" :precision="2" controls-position="right" />
               <span class="unit">°/30 m</span>
             </el-form-item>
-            <el-form-item label="复合钻进等效工具面角" :class="{'field-disabled': !form.rotary_dogleg_deg_per_30m}">
-              <el-input-number v-model="form.rotary_toolface_deg" :min="0" :max="359.99" :step="1" :precision="2" controls-position="right" :disabled="!form.rotary_dogleg_deg_per_30m" />
+            <el-form-item label="复合钻进等效工具面角" for="next-control-rotary-toolface" :class="{'field-disabled': !form.rotary_dogleg_deg_per_30m}">
+              <el-input-number id="next-control-rotary-toolface" v-model="form.rotary_toolface_deg" :min="0" :max="359.99" :step="1" :precision="2" controls-position="right" :disabled="!form.rotary_dogleg_deg_per_30m" />
               <span class="unit">°</span>
               <div class="field-help">仅用于复合段轨迹模型；不表示现场工具面指令。0°为高边，90°为右侧。</div>
             </el-form-item>
@@ -46,8 +46,8 @@
 
           <section class="form-section" aria-labelledby="limits-heading">
             <div class="section-heading"><h3 id="limits-heading">滑动限制</h3></div>
-            <el-form-item label="最大连续滑动进尺">
-              <el-input-number v-model="form.max_continuous_slide_m" :min="0" :max="500" :step="1" :precision="2" controls-position="right" />
+            <el-form-item label="最大连续滑动进尺" for="next-control-slide-limit">
+              <el-input-number id="next-control-slide-limit" v-model="form.max_continuous_slide_m" :min="0" :max="500" :step="1" :precision="2" controls-position="right" />
               <span class="unit">m</span>
               <div class="field-help">设为 0 表示不限制连续滑动进尺。</div>
             </el-form-item>

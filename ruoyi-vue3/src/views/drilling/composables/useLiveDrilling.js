@@ -148,7 +148,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       // Preserve the last evaluation when unchanged inputs reuse its cache.
       if(reference.quality_status!=='READY'){error.value='当前版本不可用于防碰评价';return}
       {
-        const saved=await request({url:`/api/drilling/well-groups/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includePredicted:kind==='ACTUAL',includeProfiles:false},silentError:true})
+        const saved=await retryDrillingRead(()=>request({url:`/api/drilling/well-groups/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includePredicted:kind==='ACTUAL',includeProfiles:false},silentError:true}),valid)
         if(!valid())return
         if(kind==='ACTUAL'&&isDrillingTarget(chosen)&&(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
           await ensureCollision(p,chosen.wellbore_id)
