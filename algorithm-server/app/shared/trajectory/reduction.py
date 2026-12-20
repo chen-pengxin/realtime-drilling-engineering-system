@@ -52,6 +52,72 @@ def _projected_crs(reference, label):
     return crs
 
 
+def _configured_helmert_transform(source_crs, target_crs, source_reference, target_reference):
+    """Build a regional geodetic operation from an explicitly configured 7-parameter set.
+
+    ``datum_transform_to_target`` belongs to the source reference and names both
+    datums. Parameters use the position-vector convention: translations in m,
+    rotations in arc-seconds, and scale in ppm. They must be supplied for the
+    relevant survey area; there is no safe nationwide default for these datums.
+    """
+    operation = source_reference.get('datum_transform_to_target')
+    if not isinstance(operation, dict):
+        return None
+    source_datum = _declared_geodetic_datum(source_reference)
+    target_datum = _declared_geodetic_datum(target_reference)
+    if operation.get('from_datum') != source_datum or operation.get('to_datum') != target_datum:
+        raise ValueError('七参数转换的 from_datum/to_datum 与源、目标坐标基准不一致')
+    if source_datum == target_datum:
+        raise ValueError('七参数转换仅用于不同大地坐标基准之间')
+    try:
+        params = {key: float(operation[key]) for key in ('x', 'y', 'z', 'rx', 'ry', 'rz', 'scale')}
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError('七参数转换需提供 x、y、z（m）、rx、ry、rz（角秒）和 scale（ppm）') from exc
+    if not all(math.isfinite(value) for value in params.values()):
+        raise ValueError('七参数转换参数必须为有限数值')
+    convention = operation.get('convention', 'position_vector')
+    if convention not in ('position_vector', 'coordinate_frame'):
+        raise ValueError('七参数转换 convention 仅支持 position_vector 或 coordinate_frame')
+
+    from pyproj import Transformer
+
+    def ellipsoid_args(crs):
+        ellipsoid = crs.ellipsoid
+        a = ellipsoid.semi_major_metre
+        rf = ellipsoid.inverse_flattening
+        if not math.isfinite(a) or not math.isfinite(rf) or rf <= 0:
+            raise ValueError('无法读取源或目标 CRS 的椭球参数')
+        return f'+a={a:.12f} +rf={rf:.12f}'
+
+    source_ellipsoid = ellipsoid_args(source_crs)
+    target_ellipsoid = ellipsoid_args(target_crs)
+    # Projected coordinates -> source lon/lat -> geocentric Helmert -> target
+    # lon/lat -> projected coordinates. always_xy fixes the public order to E/N.
+    pipeline = (
+        f'+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad '
+        f'+step +proj=cart {source_ellipsoid} '
+        f'+step +proj=helmert +x={params["x"]:.12g} +y={params["y"]:.12g} '
+        f'+z={params["z"]:.12g} +rx={params["rx"]:.12g} +ry={params["ry"]:.12g} '
+        f'+rz={params["rz"]:.12g} +s={params["scale"]:.12g} +convention={convention} '
+        f'+step +inv +proj=cart {target_ellipsoid} '
+        f'+step +proj=unitconvert +xy_in=rad +xy_out=deg'
+    )
+    try:
+        datum_transformer = Transformer.from_pipeline(pipeline)
+        source_to_geographic = Transformer.from_crs(source_crs, source_crs.geodetic_crs, always_xy=True)
+        geographic_to_target = Transformer.from_crs(target_crs.geodetic_crs, target_crs, always_xy=True)
+    except Exception as exc:
+        raise ValueError('七参数转换定义无效，无法建立坐标转换') from exc
+
+    class ProjectedHelmert:
+        def transform(self, east, north, errcheck=False):
+            lon, lat = source_to_geographic.transform(east, north, errcheck=errcheck)
+            lon, lat, _ = datum_transformer.transform(lon, lat, 0.0, errcheck=errcheck)
+            return geographic_to_target.transform(lon, lat, errcheck=errcheck)
+
+    return ProjectedHelmert()
+
+
 def _coordinate_transformer(source_reference, target_reference, stations):
     # Use only a real, available datum operation. PROJ ballpark shifts are not safe for engineering coordinates.
     source_crs = _projected_crs(source_reference, '源坐标')
@@ -76,6 +142,9 @@ def _coordinate_transformer(source_reference, target_reference, stations):
         raise ValueError('跨坐标基准转换必须同时提供源、目标投影 CRS；局部坐标不能与大地坐标混用')
     if source_crs.equals(target_crs):
         return None
+    configured = _configured_helmert_transform(source_crs, target_crs, source_reference, target_reference)
+    if configured is not None:
+        return configured
     from pyproj import Transformer
     from pyproj.aoi import AreaOfInterest
     from pyproj.transformer import TransformerGroup

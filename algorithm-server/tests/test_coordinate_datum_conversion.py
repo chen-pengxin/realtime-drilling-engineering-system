@@ -50,6 +50,62 @@ def test_legacy_chinese_datum_conversion_rejects_ballpark_operation():
         reduce_trajectory(ROWS, source, target_reference=target)
 
 
+@pytest.mark.parametrize(
+    ('source_crs', 'source_datum', 'source_east', 'target_crs', 'target_datum'),
+    [
+        ('EPSG:21419', 'BEIJING54', 19_500_000, 'EPSG:2361', 'XIAN80'),
+        ('EPSG:21419', 'BEIJING54', 19_500_000, 'EPSG:4508', 'CGCS2000'),
+        ('EPSG:2361', 'XIAN80', 37_500_000, 'EPSG:21419', 'BEIJING54'),
+        ('EPSG:2361', 'XIAN80', 37_500_000, 'EPSG:4508', 'CGCS2000'),
+        ('EPSG:4508', 'CGCS2000', 500_000, 'EPSG:21419', 'BEIJING54'),
+        ('EPSG:4508', 'CGCS2000', 500_000, 'EPSG:2361', 'XIAN80'),
+    ],
+)
+def test_configured_helmert_supports_each_chinese_datum_direction(
+    source_crs, source_datum, source_east, target_crs, target_datum,
+):
+    source = reference(source_crs, source_datum)
+    source['origin_east'] = source_east
+    source['datum_transform_to_target'] = {
+        'from_datum': source_datum,
+        'to_datum': target_datum,
+        # Test configuration only; production values must come from the
+        # authoritative control network for the relevant survey area.
+        'x': 0, 'y': 0, 'z': 0, 'rx': 0, 'ry': 0, 'rz': 0, 'scale': 0,
+        'convention': 'position_vector',
+    }
+    target = reference(target_crs, target_datum)
+    result = reduce_trajectory(ROWS, source, target_reference=target)
+    assert len(result) == len(ROWS)
+    assert all(__import__('math').isfinite(station.east) and __import__('math').isfinite(station.north)
+               for station in result)
+
+
+def test_configured_helmert_rejects_datum_direction_mismatch():
+    source = reference('EPSG:21419', 'BEIJING54')
+    source['origin_east'] = 19_500_000
+    source['datum_transform_to_target'] = {
+        'from_datum': 'XIAN80', 'to_datum': 'CGCS2000',
+        'x': 0, 'y': 0, 'z': 0, 'rx': 0, 'ry': 0, 'rz': 0, 'scale': 0,
+    }
+    with pytest.raises(ValueError, match='from_datum/to_datum'):
+        reduce_trajectory(ROWS, source, target_reference=reference('EPSG:4508', 'CGCS2000'))
+
+
+def test_configured_helmert_applies_translation_in_geocentric_frame():
+    source = reference('EPSG:21419', 'BEIJING54')
+    source['origin_east'] = 19_500_000
+    source['datum_transform_to_target'] = {
+        'from_datum': 'BEIJING54', 'to_datum': 'CGCS2000',
+        'x': 1000, 'y': 0, 'z': 0, 'rx': 0, 'ry': 0, 'rz': 0, 'scale': 0,
+    }
+    target = reference('EPSG:4508', 'CGCS2000')
+    shifted = reduce_trajectory(ROWS, source, target_reference=target)
+    source['datum_transform_to_target']['x'] = 0
+    unshifted = reduce_trajectory(ROWS, source, target_reference=target)
+    assert abs(shifted[0].east - unshifted[0].east) > 500
+
+
 def test_local_and_geodetic_coordinates_cannot_be_mixed():
     source = {
         'coordinate_system': 'LOCAL_ENU', 'local_frame_id': 'field-a',
