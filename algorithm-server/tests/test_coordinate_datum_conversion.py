@@ -68,3 +68,20 @@ def test_beijing54_to_wgs84_uses_area_specific_epsg_operation():
     assert result[0].north == pytest.approx(3_998_354.77, abs=0.1)
     assert result[0].east == pytest.approx(500_044.35, abs=0.1)
     assert all(__import__('math').isfinite(station.east) for station in result)
+
+
+@pytest.mark.parametrize(
+    ('source_crs', 'source_datum', 'source_east', 'target_crs', 'target_datum'),
+    [
+        ('EPSG:21419', 'BEIJING54', 19_500_000, 'EPSG:2361', 'XIAN80'),
+        ('EPSG:2361', 'XIAN80', 37_500_000, 'EPSG:4508', 'CGCS2000'),
+    ],
+)
+def test_chinese_datum_pair_requires_available_non_ballpark_operation(
+    source_crs, source_datum, source_east, target_crs, target_datum,
+):
+    source = reference(source_crs, source_datum)
+    source['origin_east'] = source_east
+    target = reference(target_crs, target_datum)
+    with pytest.raises(ValueError, match='没有可用的精确坐标基准转换参数'):
+        reduce_trajectory(ROWS, source, target_reference=target)
