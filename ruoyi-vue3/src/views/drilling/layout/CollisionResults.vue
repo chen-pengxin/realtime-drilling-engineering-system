@@ -2,9 +2,9 @@
  <div class="collision-results">
   <el-descriptions :column="2" border>
    <el-descriptions-item label="状态">{{loading?'正在计算':network?.input_is_current===false?'历史结果待核验':({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item>
-   <el-descriptions-item label="井筒中心距计算">{{methodLabel(distanceMethodNames, network?.distance_method)}}</el-descriptions-item>
-   <el-descriptions-item label="分离系数计算方法">{{methodLabel(sfCalculationMethodNames, network?.sf_calculation_method)}}</el-descriptions-item>
-   <el-descriptions-item label="分离系数公式模型">{{network?.sf_policy_version&&network?.sf_calculation_method==='oriented'?'SFe：井眼半径修正模型（定向变体）':methodLabel(separationFormulaNames, network?.sf_formula_model)}}</el-descriptions-item>
+   <el-descriptions-item label="井筒中心距计算">{{methodLabel('distance_method')}}</el-descriptions-item>
+   <el-descriptions-item label="分离系数计算方法">{{methodLabel('sf_calculation_method')}}</el-descriptions-item>
+   <el-descriptions-item label="分离系数公式模型">{{methodLabel('sf_formula_model')}}</el-descriptions-item>
    <el-descriptions-item label="最小中心距">{{lengthText(network?.min_distance??network?.minimum_distance)}}</el-descriptions-item>
    <el-descriptions-item label="最小 SF">{{separationValueText(network?.minimum_sf,network?.sf_status)}}</el-descriptions-item>
    <el-descriptions-item v-if="branchPairs.length" label="分支井处理" :span="2"><p v-for="pair in branchPairs" :key="pairKey(pair)">{{name(pair)}}：{{pair.branch_evaluation.status==='VERIFIED_SHARED_PREFIX'?`${pair.branch_evaluation.evidence_kind==='IDENTICAL_CONFIRMED_SURVEY_HISTORY'?'依据原件完全一致的测斜历史核验公共段':'依据原件分支关系核验公共段'} 测深 ${lengthText(pair.branch_evaluation.from_md)}～${lengthText(pair.branch_evaluation.through_md)}，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价`:pair.branch_evaluation.reason}}</p></el-descriptions-item>
@@ -14,14 +14,14 @@
     <el-table v-loading="tableLoading" :data="scanRows" :row-class-name="({row})=>selectedScan&&Number(row.md)===selectedScan.md&&scanPairKey({...row,scan_method:row.distance_method||'closest'})===selectedScan.pair_key?'selected-scan-row':''" highlight-current-row @row-click="selectTableRow" border stripe max-height="360" style="width:100%;min-width:0" empty-text="暂无防碰扫描数据">
      <el-table-column label="序号" fixed="left" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
      <el-table-column prop="neighbor_name" label="井号 / 井眼" fixed="left" min-width="180" show-overflow-tooltip/>
-     <el-table-column label="扫描方法" width="120"><template #default="s">{{distanceMethodNames[s.row.distance_method||'closest']}}</template></el-table-column>
+     <el-table-column label="扫描方法" width="120"><template #default="s">{{distanceMethodNames[s.row.distance_method]||'—'}}</template></el-table-column>
      <QuantityColumn prop="md" label="本井测深（m）" width="125"/>
      <QuantityColumn prop="neighbor_md" label="邻井测深（m）" width="145"/>
      <QuantityColumn prop="center_distance" label="两井间中心距离（m）" width="165"/>
      <el-table-column v-if="hasDiameter" label="正钻井井径" width="145"><template #default="{row}">{{diameterText(row,'reference')}}</template></el-table-column>
      <el-table-column v-if="hasDiameter" label="邻井井径" width="145"><template #default="{row}">{{diameterText(row,'neighbor')}}</template></el-table-column>
      <el-table-column prop="sf" label="分离系数" min-width="145"><template #default="s">{{separationValueText(s.row.sf,s.row.sf_status)}}</template></el-table-column>
-     <QuantityColumn v-if="network?.sf_calculation_method==='ellipsoid_distance'" prop="sf_ellipsoid_clearance_m" quantity="center_distance" label="椭球最小间距（m）" width="155"/>
+     <QuantityColumn v-if="methodSelection.methods.sf_calculation_method==='ellipsoid_distance'" prop="sf_ellipsoid_clearance_m" quantity="center_distance" label="椭球最小间距（m）" width="155"/>
      <el-table-column prop="risk_level" label="风险等级" width="100"><template #default="s"><el-tag size="small" :style="riskStyle(s.row.risk_level)">{{riskName(s.row.risk_level)}}</el-tag></template></el-table-column>
     </el-table>
     <pagination v-if="filteredScanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="filteredScanTotal" :page-sizes="[20,50,100]" />
@@ -51,13 +51,14 @@
 <script setup>
 import {collisionReportImage} from '@/utils/collisionReportImage'
 import {needsStoredCollisionProfile} from '@/utils/collisionProfile'
+import {collisionResultMethods,collisionResultMethodLabel} from '@/utils/collisionResultMethods'
 import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {neighborForScan} from '@/utils/neighborSelection'
 import request from '@/utils/request'
 import {ref,shallowRef,toRaw,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import SafetyCylinderScan from './SafetyCylinderScan.vue'
-import {separationValueText,distanceMethodNames,sfCalculationMethodNames,separationFormulaNames} from '@/utils/engineeringErrorModels'
+import {separationValueText,distanceMethodNames} from '@/utils/engineeringErrorModels'
 import {provideTrajectoryLink} from '../composables/useTrajectoryLink'
 import {scanPairKey,scanSelection,nearestScanRow} from '@/utils/collisionScanGeometry'
 import {referenceFocusPoint} from '@/utils/trajectoryFocus'
@@ -69,8 +70,7 @@ import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {createPlotScheduler} from '@/utils/plotScheduler'
 provideTrajectoryLink({reuse:true})
 const props=defineProps({reportMode:Boolean,loading:Boolean,network:Object,selection:Object,profileCache:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})}})
-const methodLabel=(names,key)=>names[key]||(props.network?'未记录':'—')
-const hasDiameter=computed(()=>['sfe','sfwpts'].includes(props.network?.sf_formula_model)&&scanRows.value.some(row=>row.reference_diameter_m!=null||row.neighbor_diameter_m!=null))
+const hasDiameter=computed(()=>['sfe','sfwpts'].includes(methodSelection.value.methods.sf_formula_model)&&scanRows.value.some(row=>row.reference_diameter_m!=null||row.neighbor_diameter_m!=null))
 const diameterText=(row,side)=>row[side+'_diameter_m']==null?'—':`${Number(row[side+'_diameter_m']).toFixed(4)} m · ${row[side+'_diameter_source']==='MEASURED_PROFILE'?'实测曲线':'备用'}`
 const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
 const openSections=ref(['scan','sf','cylinder','projection'])
@@ -100,8 +100,11 @@ const rows=computed(()=>props.network?.results||props.network?.pairs||[])
 const branchPairs=computed(()=>rows.value.filter(p=>['VERIFIED_SHARED_PREFIX','UNCONFIRMED_SHARED_PREFIX'].includes(p.branch_evaluation?.status)))
 const pairKey=p=>String(p.neighbor_survey_version_id??p.neighbor_well_id??p.wellbore_id??'pair')
 const loadedPairs=shallowRef([]),remoteRows=shallowRef([]),remoteTotal=ref(0)
+const methodSelection=computed(()=>collisionResultMethods(props.network,undefined,loadedPairs.value))
+const methodLabel=key=>collisionResultMethodLabel(props.network,methodSelection.value,key)
 const profileLoading=ref(false),tableLoading=ref(false),tableError=ref('')
-const remote=computed(()=>!!props.network?.task_id&&rows.value.some(needsStoredCollisionProfile))
+// Export supplies a complete frozen profile, optionally restricted to the daily MD interval.
+const remote=computed(()=>!props.reportMode&&!!props.network?.task_id&&rows.value.some(needsStoredCollisionProfile))
 // Metadata updates (for example the timing) do not change a stored task's profiles.
 const detailKey=computed(()=>active.value&&remote.value?`${wellGroupId.value}/${props.network.task_id}`:null)
 const scanName=pair=>`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`

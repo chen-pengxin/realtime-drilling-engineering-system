@@ -22,6 +22,37 @@ def test_same_well_multiple_bores_remain_distinct_in_reports():
     assert {pair['neighbor_survey_version_id'] for pair in pairs}==set(range(101,108))
 
 
+def test_excel_native_scatter_series_cover_every_scan_and_track_point():
+    import base64,io
+    from PIL import Image
+
+    payload=report_payload()
+    payload['results']=payload['results'][:2]
+    methods=('closest','normal_plane','horizontal_plane')
+    for pair in payload['results']:
+        pair['profile']=[{**point,'distance_method':method} for point in pair['profile'] for method in methods]
+    payload['report_trajectories']=[{'label':'本井','points':payload['trajectory']}]
+    png=io.BytesIO();Image.new('RGB',(8,8)).save(png,format='PNG')
+    payload['report_images']={key:'data:image/png;base64,'+base64.b64encode(png.getvalue()).decode() for key in ('sf','horizontal')}
+    path=export_report('模拟井散点图',payload,'xlsx')
+    try:
+        book=load_workbook(path)
+        try:
+            sf=book['邻井防碰安全系数示意图']._charts[0].series
+            xy=book['防碰井网水平投影图']._charts[0].series
+            assert book['SF曲线数据'].max_row==19
+            assert len(sf)==6 and len(xy)==1
+            for index,series in enumerate(sf):
+                first=2+3*index
+                assert series.xVal.numRef.f.split('!')[-1]==f'$C${first}:$C${first+2}'
+                assert series.yVal.numRef.f.split('!')[-1]==f'$D${first}:$D${first+2}'
+                assert series.marker.symbol=='circle'
+            assert xy[0].xVal.numRef.f.split('!')[-1]=='$C$2:$C$3'
+            assert xy[0].yVal.numRef.f.split('!')[-1]=='$B$2:$B$3'
+        finally:book.close()
+    finally:path.unlink(missing_ok=True)
+
+
 @pytest.mark.parametrize('scope',['ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'])
 @pytest.mark.parametrize('fmt',['docx','xlsx','pdf'])
 def test_collision_report_formats_keep_center_distance_and_all_curves(scope,fmt):

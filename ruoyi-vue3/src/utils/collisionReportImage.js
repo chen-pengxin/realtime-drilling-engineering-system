@@ -27,8 +27,17 @@ export async function collisionReportImage(Plotly,source,{horizontal=false,polar
   if(polar){for(const trace of data)if(String(trace.type).startsWith('scatterpolar'))trace.type='scatter'
    layout.polar=undefined;layout.showlegend=layout.showlegend!==false
    layout.xaxis={...layout.xaxis,visible:false,scaleanchor:'y',scaleratio:1};layout.yaxis={...layout.yaxis,visible:false}
-   const extent=Math.max(1e-8,...data.flatMap(trace=>(trace.r||[]).map((radius,i)=>Number.isFinite(Number(radius))?Math.hypot(Number(radius)*Math.sin(Number(trace.theta?.[i]||0)*Math.PI/180),Number(radius)*Math.cos(Number(trace.theta?.[i]||0)*Math.PI/180)):0)))
-   for(const trace of data){const points=(trace.r||[]).map((radius,i)=>{const angle=Number(trace.theta?.[i]||0)*Math.PI/180;return radius==null?[null,null]:[Number(radius)*Math.sin(angle),Number(radius)*Math.cos(angle)]});trace.x=points.map(point=>point[0]);trace.y=points.map(point=>point[1]);delete trace.r;delete trace.theta}
+   let extent=1e-8
+   for(const trace of data){
+    const radii=trace.r||[],x=new Array(radii.length),y=new Array(radii.length)
+    for(let i=0;i<radii.length;i++){
+     const radius=radii[i],angle=Number(trace.theta?.[i]||0)*Math.PI/180
+     if(radius==null){x[i]=y[i]=null;continue}
+     x[i]=Number(radius)*Math.sin(angle);y[i]=Number(radius)*Math.cos(angle)
+     const length=Math.hypot(x[i],y[i]);if(Number.isFinite(length))extent=Math.max(extent,length)
+    }
+    trace.x=x;trace.y=y;delete trace.r;delete trace.theta
+   }
    layout.xaxis.range=[-extent*1.15,extent*1.15];layout.yaxis.range=[-extent*1.15,extent*1.15]
    const ring=Array.from({length:8},(_,i)=>({type:'circle',xref:'x',yref:'y',x0:-extent*(i+1)/8,x1:extent*(i+1)/8,y0:-extent*(i+1)/8,y1:extent*(i+1)/8,line:{color:i===7?'#6b91b3':'#a8c9e5',width:i===7?1.4:.65}})),spokes=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return {type:'line',xref:'x',yref:'y',x0:0,y0:0,x1:extent*Math.cos(a),y1:extent*Math.sin(a),line:{color:'#a8c9e5',width:.65}}});layout.shapes=[...ring,...spokes]
   }

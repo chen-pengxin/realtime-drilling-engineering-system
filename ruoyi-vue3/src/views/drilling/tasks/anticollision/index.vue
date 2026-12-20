@@ -57,6 +57,7 @@ import {useTrajectoryTask} from '../../composables/useTrajectoryTask'
 import {errorModelName,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
 import {collisionTiming,formatCollisionSeconds,collisionDeliveryKey,acceptsCollisionDelivery} from '@/utils/collisionTiming'
 import {needsStoredCollisionProfile} from '@/utils/collisionProfile'
+import {collisionResultMethods} from '@/utils/collisionResultMethods'
 const t=useTrajectoryTask('anticollision'),router=useRouter(),workspace=ref(),sections=ref(['well','neighbors','scan']),fromMd=ref(),toMd=ref(),autoRefreshing=ref(false),lastAutoRefresh=ref('')
 const updateError=ref(''),backgroundFailure=ref('')
 const usingDesign=computed(()=>(t.detail.value?.trajectory_kind||t.referenceKind.value)==='DESIGN')
@@ -140,7 +141,8 @@ async function collisionReportPayload(daily){
   const observed=new Set((dailyData?.stationMds||[]).map(Number))
   trajectory=hasRange?trajectory.filter(p=>observed.size?observed.has(Number(p.md)):Number(p.md)>=from&&Number(p.md)<=to):[]
  }
- const payload={...base,...range,report_content_version:1,results:pairs,report_scope:daily?'ANTI_COLLISION_DAILY_REPORT':'ANTI_COLLISION_NETWORK_REPORT',reference_version:version,wellbore,neighbors,reference,trajectory,thresholds,report_trajectories:tracks}
+ const {methods}=collisionResultMethods(base,undefined,pairs)
+ const payload={...base,...methods,...range,report_content_version:1,results:pairs,report_scope:daily?'ANTI_COLLISION_DAILY_REPORT':'ANTI_COLLISION_NETWORK_REPORT',reference_version:version,wellbore,neighbors,reference,trajectory,thresholds,report_trajectories:tracks}
  exportNeighbors.value=neighbors;exportTrajectories.value=tracks;exportThresholds.value=thresholds;exportNetwork.value=payload
  await nextTick()
  Object.assign(payload,await exportRenderer.value.reportSnapshot())
@@ -255,8 +257,7 @@ async function viewHistory(row){
     const data=parseHistoryValue(stored.record?.result_summary_json)
     if(!data||!Object.keys(data).length)throw Error(stored.record?.error_message||'该任务未保存防碰结果')
     const input=parseHistoryValue(stored.snapshot?.input_json)||{},config=parseHistoryValue(stored.snapshot?.config_snapshot_json)||{}
-    const applied=input.error_model||{}
-    historyNetwork.value={...data,...Object.fromEntries(['sf_calculation_method','sf_formula_model','distance_method'].map(key=>[key,data[key]??applied[key]]))}
+    historyNetwork.value={...data,...collisionResultMethods(data,input.error_model).methods}
     historyThresholds.value=input.thresholds||config.defaults?.thresholds||input.defaults?.thresholds||config.algorithmDefaults?.thresholds||config.thresholds||{}
     historyNeighbors.value=(stored.surveys||[]).filter(v=>v.role==='NEIGHBOR')
     const surveys=stored.surveys?.length?stored.surveys:[{survey_version_id:stored.record.reference_survey_version_id,role:'REFERENCE'}]

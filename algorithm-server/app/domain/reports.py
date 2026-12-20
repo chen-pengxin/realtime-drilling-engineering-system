@@ -716,32 +716,50 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
                     full.append([row[key] if _finite(row.get(key)) and key in {'sequence','md','neighbor_md','center_distance','sf'} else row[key] for key in COLLISION_COLUMNS])
             sf_data=workbook.create_sheet('SF曲线数据');sf_data.append(['井号 / 井眼','扫描方法','本井测深（m）','分离系数'])
             xy=workbook.create_sheet('井网水平投影数据');xy.append(['井号 / 井眼','北坐标（m）','东坐标（m）'])
+            sf_groups=[];xy_groups=[]
+            def append_series_rows(sheet,groups,name,rows):
+                first=groups[-1][2]+1 if groups else 2
+                last=first-1
+                for row in rows:
+                    sheet.append(row);last+=1
+                if last>=first:groups.append((name,first,last))
             tracks=snapshot.get('report_trajectories') or []
             for track in tracks:
-                for point in track.get('points') or []:
-                    if _finite(point.get('north')) and _finite(point.get('east')):xy.append([track.get('label'),point['north'],point['east']])
+                label=track.get('label')
+                append_series_rows(xy,xy_groups,label,(
+                    [label,point['north'],point['east']] for point in (track.get('points') or [])
+                    if _finite(point.get('north')) and _finite(point.get('east'))))
             for pair in pairs:
-                for point in pair.get('profile') or []:
-                    if _finite(point.get('md')) and _finite(point.get('sf',point.get('operating_sf'))):sf_data.append([pair['neighbor_name'],COLLISION_METHODS.get(point.get('distance_method') or 'closest'),float(point['md']),float(point.get('sf',point.get('operating_sf')))])
-                    if not tracks:
-                        for key,label in (('reference_point','本井'),('neighbor_point',pair['neighbor_name'])):
-                            coords=point.get(key)
-                            if isinstance(coords,(list,tuple)) and len(coords)>=2 and all(_finite(v) for v in coords[:2]):xy.append([label,*coords[:2]])
+                name=pair['neighbor_name'];profile=pair.get('profile') or []
+                methods={}
+                for point in profile:
+                    sf=point.get('sf',point.get('operating_sf'))
+                    if _finite(point.get('md')) and _finite(sf):
+                        method=point.get('distance_method') or 'closest'
+                        methods.setdefault(method,[]).append((float(point['md']),float(sf)))
+                for method,points in methods.items():
+                    label=COLLISION_METHODS.get(method,method)
+                    append_series_rows(sf_data,sf_groups,f'{name} · {label}',([name,label,md,sf] for md,sf in points))
+                if not tracks:
+                    for key,label in (('reference_point','本井'),('neighbor_point',name)):
+                        append_series_rows(xy,xy_groups,label,(
+                            [label,*coords[:2]] for coords in (point.get(key) for point in profile)
+                            if isinstance(coords,(list,tuple)) and len(coords)>=2 and all(_finite(v) for v in coords[:2])))
             from openpyxl.chart import Reference, ScatterChart, Series
-            def add_chart(data_sheet, target_sheet, title, x_title, y_title, x_col, y_col):
-                if data_sheet.max_row < 2:return
-                chart=ScatterChart();chart.title=title;chart.x_axis.title=x_title;chart.y_axis.title=y_title;chart.style=13
-                for row_index in range(2,data_sheet.max_row+1):
-                    name=data_sheet.cell(row_index,1).value
-                    values=Reference(data_sheet,min_col=y_col,min_row=row_index,max_row=row_index)
-                    x_values=Reference(data_sheet,min_col=x_col,min_row=row_index,max_row=row_index)
-                    series=Series(values,x_values,title=str(name or '轨迹'))
-                    series.marker.symbol='circle';series.marker.size=5
-                    series.graphicalProperties.line.noFill=True
-                    chart.series.append(series)
-                target_sheet.add_chart(chart,'A3')
-            add_chart(sf_data,workbook['邻井防碰安全系数示意图'],'邻井防碰安全系数示意图','本井测深（m）','分离系数',3,4)
-            add_chart(xy,workbook['防碰井网水平投影图'],'防碰井网水平投影图','东坐标（m）','北坐标（m）',3,2)
+            def add_charts(data_sheet,target_sheet,groups,title,x_title,y_title,x_col,y_col):
+                # Excel supports 255 series per chart; each series refers to all its points.
+                for index,start in enumerate(range(0,len(groups),255)):
+                    chart=ScatterChart();chart.title=title;chart.x_axis.title=x_title;chart.y_axis.title=y_title;chart.style=13
+                    for name,first,last in groups[start:start+255]:
+                        values=Reference(data_sheet,min_col=y_col,min_row=first,max_row=last)
+                        x_values=Reference(data_sheet,min_col=x_col,min_row=first,max_row=last)
+                        series=Series(values,x_values,title=str(name or '轨迹'))
+                        series.marker.symbol='circle';series.marker.size=5
+                        series.graphicalProperties.line.noFill=True
+                        chart.series.append(series)
+                    target_sheet.add_chart(chart,f'A{3+20*index}')
+            add_charts(sf_data,workbook['邻井防碰安全系数示意图'],sf_groups,'邻井防碰安全系数示意图','本井测深（m）','分离系数',3,4)
+            add_charts(xy,workbook['防碰井网水平投影图'],xy_groups,'防碰井网水平投影图','东坐标（m）','北坐标（m）',3,2)
             workbook.save(path);return path
         if fmt=='docx':
             from docx import Document
