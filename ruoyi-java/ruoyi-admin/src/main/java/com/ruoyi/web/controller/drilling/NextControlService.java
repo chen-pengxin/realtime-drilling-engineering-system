@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import com.ruoyi.web.controller.drilling.centers.TaskRunStore;
 
 /** Read-only steering suggestions bound to current survey and design versions. */
 @Service
@@ -39,6 +40,7 @@ class NextControlService {
     private final NativeEngineSupport engine;
     private final EngineeringConfigService engineering;
     private final SourceRegistryController registry;
+    @org.springframework.beans.factory.annotation.Autowired private TaskRunStore taskRuns;
 
     NextControlService(JdbcTemplate db, TrajectoryInputSupport inputs, NativeEngineSupport engine,
                        EngineeringConfigService engineering, SourceRegistryController registry) {
@@ -58,17 +60,20 @@ class NextControlService {
         var steering = SourceRegistryController.obj(defaults.get("nextControl"));
         var nativeOptions = SourceRegistryController.obj(planning.get("nativeOptions"));
         var target = SourceRegistryController.obj(planning.get("targetConstraints"));
-        double dls = number(planning, "maxDoglegDegPer30m", 6);
+        double dls = number(steering, "maxDoglegDegPer30m", number(planning, "maxDoglegDegPer30m", 6));
         var out = new LinkedHashMap<String,Object>();
-        out.put("single_length_m", number(assessment, "rodLengthM", number(prediction, "rodLengthM", 9)));
+        out.put("default_length_mode", steering.getOrDefault("defaultLengthMode", "STANDS"));
+        out.put("default_stand_count", number(steering, "defaultStandCount", 1));
+        out.put("default_forecast_length_m", number(steering, "defaultForecastLengthM", 27));
+        out.put("single_length_m", number(steering, "singleLengthM", number(assessment, "rodLengthM", number(prediction, "rodLengthM", 9))));
         out.put("singles_per_stand", number(steering, "singlesPerStand", 3));
         out.put("max_dogleg_deg_per_30m", number(steering, "slideBuildRateDegPer30m", 6));
         out.put("rotary_dogleg_deg_per_30m", steering.get("rotaryBuildRateDegPer30m"));
-        out.put("max_continuous_slide_m", number(steering, "maxContinuousSlideM", 27));
+        out.put("max_continuous_slide_m", number(steering, "maxContinuousSlideM", 18));
         out.put("engineering_limits", new Limits(dls, number(steering, "minBuildRateDegPer30m", -dls),
-            number(steering, "maxBuildRateDegPer30m", dls), number(target, "inclinationToleranceDeg", .5),
-            number(target, "azimuthToleranceDeg", .5), number(planning, "minimumSf", 1.5),
-            number(nativeOptions, "centerline_min_distance_m", 5)).payload());
+            number(steering, "maxBuildRateDegPer30m", dls), number(steering, "inclinationToleranceDeg", number(target, "inclinationToleranceDeg", .5)),
+            number(steering, "azimuthToleranceDeg", number(target, "azimuthToleranceDeg", .5)), number(steering, "minimumSf", number(planning, "minimumSf", 1.5)),
+            number(steering, "minimumCenterDistanceM", number(nativeOptions, "centerline_min_distance_m", 5))).payload());
         return out;
     }
 
@@ -119,6 +124,8 @@ class NextControlService {
             "actual_survey_version_id", actualId, "design_survey_version_id", designId,
             "actual_version_no", actual.get("version_no"), "design_version_no", design.get("version_no"),
             "neighbor_survey_version_ids", List.copyOf(selected.keySet())));
+        if (taskRuns != null) taskRuns.recordNextControl(request.well_group_id(), SourceRegistryController.id(actual.get("well_id")),
+            Map.of("request", request, "sources", result.get("sources")), defaults, result);
         return result;
     }
 
@@ -126,7 +133,18 @@ class NextControlService {
         var payload = controls(request.stand_count(), request.forecast_length_m(), 27,
             request.max_dogleg_deg_per_30m(), request.rotary_dogleg_deg_per_30m(), request.max_continuous_slide_m(), request.engineering_limits());
         payload.put("with_neighbor", Boolean.TRUE.equals(request.with_neighbor()));
-        return engine.json(WORKER_PATH + "/sample", payload, TIMEOUT);
+        var result = engine.json(WORKER_PATH + "/sample", payload, TIMEOUT);
+        if (taskRuns != null) {
+            var sampleWells = db.queryForList("SELECT g.well_group_id,w.well_id FROM drilling_well_group g "
+                + "JOIN drilling_well w ON w.well_group_id=g.well_group_id "
+                + "WHERE g.well_group_code='SIM-NEXT-CONTROL-01' AND w.well_code='NC-SAMPLE-01' LIMIT 1");
+            Long sampleGroup = sampleWells.isEmpty() ? request.well_group_id() : SourceRegistryController.id(sampleWells.get(0).get("well_group_id"));
+            Long sampleWell = sampleWells.isEmpty() ? null : SourceRegistryController.id(sampleWells.get(0).get("well_id"));
+            taskRuns.recordNextControl(sampleGroup, sampleWell,
+                Map.of("request", request, "source", Boolean.TRUE.equals(request.with_neighbor()) ? "OFFSET_CASE" : "ORIGINAL_CASE"),
+                engineering.defaults(), result);
+        }
+        return result;
     }
 
     private Map<Long,Map<String,Object>> selectedNeighbors(Request request) {

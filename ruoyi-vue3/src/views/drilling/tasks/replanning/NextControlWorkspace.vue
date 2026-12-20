@@ -207,7 +207,7 @@ function resetDefaults() {
     rotary_dogleg_deg_per_30m: isSample.value ? 0 : defaults.rotary_dogleg_deg_per_30m ?? null,
     max_continuous_slide_m: isSample.value ? 27 : defaults.max_continuous_slide_m })
   Object.assign(limits, defaults.engineering_limits, isSample.value ? { inc_tolerance: 1, azi_tolerance: 1 } : {})
-  lengthMode.value = 'stands'; standCount.value = isSample.value ? 3 : 1; meterLength.value = standCount.value * standLengthM.value
+  lengthMode.value = defaults.default_length_mode?.toLowerCase() === 'meters' ? 'meters' : 'stands'; standCount.value = isSample.value ? 3 : Math.max(1, Number(defaults.default_stand_count) || 1); meterLength.value = isSample.value ? standCount.value * standLengthM.value : Number(defaults.default_forecast_length_m) || standCount.value * standLengthM.value
   slideLimitEnabled.value = form.max_continuous_slide_m > 0
   neighborIds.value = neighborOptions.value.filter(item => item.required).map(item => item.id)
   clearRun()

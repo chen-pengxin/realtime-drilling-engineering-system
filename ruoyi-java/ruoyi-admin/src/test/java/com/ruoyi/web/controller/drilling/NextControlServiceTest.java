@@ -87,6 +87,18 @@ class NextControlServiceTest {
         assertEquals(2, db.reads);
     }
 
+    @Test void settingsExposeIndependentNextControlEngineeringDefaults() {
+        var defaults=DrillingAlgorithmDefaults.merged(null);
+        var settings=NextControlService.settings(defaults);
+        assertEquals(9.0,settings.get("single_length_m"));
+        assertEquals(3.0,settings.get("singles_per_stand"));
+        assertEquals(18.0,settings.get("max_continuous_slide_m"));
+        assertEquals("STANDS",settings.get("default_length_mode"));
+        var limits=(Map<?,?>)settings.get("engineering_limits");
+        assertEquals(6.0,limits.get("max_dls"));
+        assertEquals(1.5,limits.get("minimum_sf"));
+    }
+
     @Test void metersAndSignedRotaryRateReachTheSampleWorker() {
         var worker = new NativeEngineSupport(null) {
             @Override public Map<String,Object> json(String path, Object body, Duration timeout) {

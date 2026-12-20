@@ -271,6 +271,24 @@ public class EngineeringConfigController
                 throw new IllegalArgumentException("planning.maxIterations must be an integer between 1 and 5000");
         }
         if(planning!=null){ReplanningScenarios.validateProfiles(planning);ReplanningDeviationPolicy.planes(SourceRegistryController.obj(planning));}
+        Map<?, ?> nextControl = nestedMap(defaults.get("nextControl"), "nextControl");
+        if (nextControl != null) {
+            double single = number(nextControl, "singleLengthM", 9);
+            double singles = number(nextControl, "singlesPerStand", 3);
+            double stands = number(nextControl, "defaultStandCount", 1);
+            double forecast = number(nextControl, "defaultForecastLengthM", 27);
+            if (!Double.isFinite(single) || single < 3 || single > 20) throw new IllegalArgumentException("下步规划单根长度须在3～20 m之间");
+            if (!Double.isFinite(singles) || singles < 1 || singles > 4 || singles != Math.rint(singles)) throw new IllegalArgumentException("每立根单根数须为1～4的整数");
+            if (!Double.isFinite(stands) || stands < 1 || stands > 6 || stands != Math.rint(stands)) throw new IllegalArgumentException("默认规划立根数须为1～6的整数");
+            if (!Double.isFinite(forecast) || forecast < 0.01 || forecast > 180) throw new IllegalArgumentException("默认规划进尺须在0.01～180 m之间");
+            for (String key : List.of("slideBuildRateDegPer30m", "maxDoglegDegPer30m")) { double parameterValue = number(nextControl,key,6); if (!Double.isFinite(parameterValue) || parameterValue <= 0 || parameterValue > 30) throw new IllegalArgumentException("下步规划造斜率/狗腿度上限超出范围"); }
+            for (String key : List.of("rotaryBuildRateDegPer30m", "minBuildRateDegPer30m", "maxBuildRateDegPer30m")) { double parameterValue = number(nextControl,key,0); if (!Double.isFinite(parameterValue) || parameterValue < -30 || parameterValue > 30) throw new IllegalArgumentException("下步规划造斜率约束超出范围"); }
+            if (number(nextControl,"minBuildRateDegPer30m",-6) > number(nextControl,"maxBuildRateDegPer30m",6)) throw new IllegalArgumentException("下步规划造斜率下限不得高于上限");
+            double slideCap = number(nextControl,"maxContinuousSlideM",18); if (!Double.isFinite(slideCap) || slideCap < 0 || slideCap > 500) throw new IllegalArgumentException("连续滑动进尺上限须在0～500 m之间");
+            positive(nextControl,"minimumSf",1.5); positive(nextControl,"minimumCenterDistanceM",5);
+            for(String key:List.of("inclinationToleranceDeg","azimuthToleranceDeg")){double parameterValue=number(nextControl,key,.5);if(!Double.isFinite(parameterValue)||parameterValue<0||parameterValue>180)throw new IllegalArgumentException("下步规划终点角度容差须在0～180°之间");}
+            if(!List.of("STANDS","METERS").contains(String.valueOf(defaultIfNull(nextControl.get("defaultLengthMode"),"STANDS"))))throw new IllegalArgumentException("下步规划进尺单位无效");
+        }
         QuantityUnitPolicy.validate(SourceRegistryController.obj(defaults.get("quantityUnits")));
         Map<?, ?> prediction = nestedMap(defaults.get("prediction"), "prediction");
         if (prediction != null)

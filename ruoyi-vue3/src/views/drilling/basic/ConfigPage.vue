@@ -45,6 +45,26 @@
           <el-tab-pane label="单位配置" name="units"><QuantityUnitSettings v-model="configForm.algorithmDefaults.quantityUnits"/></el-tab-pane>
           <el-tab-pane label="地磁参考" name="geomagnetic"><details open class="parameter-group"><summary>地磁参考</summary><div class="config-section"><GeomagneticSettings v-model="configForm.algorithmDefaults.geomagneticReference"/></div></details></el-tab-pane>
           <el-tab-pane label="轨迹再规划" name="planning"><PlanningScenarioEditor v-model="configForm.algorithmDefaults.planning" :catalog="catalog"/></el-tab-pane>
+          <el-tab-pane label="下步规划" name="nextControl">
+            <details open class="parameter-group"><summary>规划井段与导向参数</summary><div class="config-section"><div class="field-grid">
+              <el-form-item label="单根长度（m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.singleLengthM" :min="3" :max="20" :step="0.5" :precision="2"/></el-form-item>
+              <el-form-item label="每立根单根数"><el-input-number v-model="configForm.algorithmDefaults.nextControl.singlesPerStand" :min="1" :max="4" :step="1" :precision="0"/></el-form-item>
+              <el-form-item label="默认规划立根数"><el-input-number v-model="configForm.algorithmDefaults.nextControl.defaultStandCount" :min="1" :max="6" :step="1" :precision="0"/></el-form-item>
+              <el-form-item label="默认规划进尺（m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.defaultForecastLengthM" :min="0.01" :max="180" :step="1" :precision="2"/></el-form-item>
+              <el-form-item label="滑动钻进造斜率（°/30 m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.slideBuildRateDegPer30m" :min="0.01" :max="30" :step="0.1" :precision="2"/></el-form-item>
+              <el-form-item label="复合钻进造斜率（°/30 m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.rotaryBuildRateDegPer30m" :min="-10" :max="10" :step="0.1" :precision="2"/></el-form-item>
+              <el-form-item label="连续滑动进尺上限（m，0 为不限）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.maxContinuousSlideM" :min="0" :max="500" :step="1" :precision="2"/></el-form-item>
+            </div></div></details>
+            <details open class="parameter-group"><summary>求解约束</summary><div class="config-section"><div class="field-grid">
+              <el-form-item label="狗腿度上限（°/30 m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.maxDoglegDegPer30m" :min="0.01" :max="30" :step="0.1" :precision="2"/></el-form-item>
+              <el-form-item label="造斜率下限（°/30 m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.minBuildRateDegPer30m" :min="-30" :max="30" :step="0.1" :precision="2"/></el-form-item>
+              <el-form-item label="造斜率上限（°/30 m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.maxBuildRateDegPer30m" :min="-30" :max="30" :step="0.1" :precision="2"/></el-form-item>
+              <el-form-item label="终点井斜角容差（°）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.inclinationToleranceDeg" :min="0" :max="180" :step="0.1" :precision="2"/></el-form-item>
+              <el-form-item label="终点方位角容差（°）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.azimuthToleranceDeg" :min="0" :max="180" :step="0.1" :precision="2"/></el-form-item>
+              <el-form-item label="最小允许分离系数"><el-input-number v-model="configForm.algorithmDefaults.nextControl.minimumSf" :min="0.001" :max="100" :step="0.1" :precision="3"/></el-form-item>
+              <el-form-item label="最小允许中心距（m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.minimumCenterDistanceM" :min="0.001" :max="1000" :step="0.1" :precision="3"/></el-form-item>
+            </div></div></details>
+          </el-tab-pane>
           <el-tab-pane label="工程闭环配置" name="4">
             <AutomationTriggerSettings v-model="configForm.algorithmDefaults.automation" v-model:prediction="configForm.algorithmDefaults.prediction" v-model:planning="configForm.algorithmDefaults.planning" :models="models" :templates="templates">
               <template #custom-training-source><CustomTrainingSource v-if="configTab==='4'&&wellGroupId" :key="wellGroupId" :well-group-id="wellGroupId" :templates="trainingTemplates" :well-group-name="wellGroups.find(f=>Number(f.well_group_id)===Number(wellGroupId))?.well_group_name"/></template>
@@ -99,7 +119,7 @@ const categoryModels=computed(()=>catalog.value.models.filter(m=>modelCategory(m
 function changeModel(name){const model=catalog.value.models.find(m=>m.name===name);if(model){configForm.algorithmDefaults.errorModel.modelVersion=name;configForm.algorithmDefaults.errorModel.mode=name==='md_scalar_radius'?'NATIVE_RADIUS':'ISCWSA';configForm.algorithmDefaults.errorModel.settings=JSON.parse(JSON.stringify(model.settings))}}
 const { wellGroups,wellGroupId, currentConfig, configForm:sharedConfigForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext();
 const configForm=reactive(JSON.parse(JSON.stringify(sharedConfigForm)))
-const versions=ref([]); const pruning=ref(false); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['4','visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
+const versions=ref([]); const pruning=ref(false); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['4','visualization','runtime','nextControl'].includes(route.query.tab)?route.query.tab:'1')
 watch(()=>configForm.algorithmDefaults.errorModel.sfFormulaModel,value=>{
   if(!value)configForm.algorithmDefaults.errorModel.sfFormulaModel='auto'
 },{immediate:true,flush:'sync'})
@@ -132,7 +152,7 @@ async function pruneHistory(){
 async function activate(version){const drafts=otherEngineeringDrafts(savedDefaults,JSON.parse(JSON.stringify(configForm.algorithmDefaults)),configTab.value);try{await activateEngineeringConfig(version,configTab.value);await loadWellGroupContext();await load();Object.assign(configForm.algorithmDefaults,drafts);ElMessage.success(`已启用本栏目配置 v${version}`)}catch(e){ElMessage.error(e.message||'配置启用失败')}}
 const parameterBores=ref([])
 watch(wellGroups,async rows=>{const results=await Promise.allSettled(rows.map(async f=>(await listWellbores(f.well_group_id)).map(b=>({...b,access_well_group_id:f.well_group_id}))));const unique=new Map();for(const result of results)if(result.status==='fulfilled')for(const b of result.value)if(!unique.has(b.wellbore_id))unique.set(b.wellbore_id,b);parameterBores.value=[...unique.values()]},{immediate:true})
-watch(wellGroupId,load);watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(['4','visualization','runtime'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load()})
+watch(wellGroupId,load);watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(['4','visualization','runtime','nextControl'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load()})
 </script>
 
 <style scoped>.config-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.panel{padding:16px;border:1px solid var(--el-border-color-light);background:var(--el-bg-color);min-width:0}.panel-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--el-text-color-primary);font-weight:600;margin-bottom:14px}.config-form{min-width:0}.config-form :deep(.el-form-item__label){height:auto;line-height:1.5;white-space:normal}.config-form :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.5;padding-block:8px}.config-form :deep(.el-tabs__nav-wrap){max-width:100%}.config-section{padding:14px 0;border-top:1px solid var(--el-border-color-light)}.config-section:first-child{border-top:0;padding-top:0}.config-section h3,.config-section h4{margin:0 0 12px;color:var(--el-text-color-primary)}.config-section h4{font-size:12px;color:var(--el-text-color-regular)}.parameter-help{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--el-text-color-regular)}.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.field-grid :deep(.el-input-number),.field-grid :deep(.el-select),.field-grid :deep(.el-input){width:100%}.field-grid :deep(.el-tag){white-space:nowrap}@media(max-width:1200px){.field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:900px){.config-layout{grid-template-columns:1fr}.field-grid{grid-template-columns:minmax(0,1fr)}}

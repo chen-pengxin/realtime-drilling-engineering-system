@@ -152,11 +152,32 @@ public class AutomationController {
 
   /** Detailed curves are read for the selected pair, independently of live status delivery. */
   @GetMapping("/collision-profile") @RequiresPermissions("drilling:well:list")
-  public Map<String,Object> profile(@PathVariable Long wellGroupId,@RequestParam Long taskId,@RequestParam Long surveyVersionId){
+  public Map<String,Object> profile(@PathVariable Long wellGroupId,@RequestParam Long taskId,@RequestParam Long surveyVersionId,
+      @RequestParam(defaultValue="false") boolean chart){
     DrillingDataScope.current().requireAccess(wellGroupId);
     var rows=db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.well_group_id=? AND t.task_id=?",wellGroupId,taskId);
-    for(var row:rows){var pair=AutomationInputs.obj(row.get("result_json"));if(surveyVersionId.equals(SourceRegistryController.id(pair.get("neighbor_survey_version_id"))))return CollisionProfileBlocks.expand(db,pair);}
+    for(var row:rows){
+      var pair=AutomationInputs.obj(row.get("result_json"));
+      if(!surveyVersionId.equals(SourceRegistryController.id(pair.get("neighbor_survey_version_id"))))continue;
+      var expanded=CollisionProfileBlocks.expand(db,pair);
+      if(!chart)return expanded;
+      return chartProfile(AutomationInputs.rows(expanded.get("profile")));
+    }
     throw new IllegalArgumentException("所选井对不属于当前防碰任务");
+  }
+
+  // Chart transport preserves every station and null gap. The default detail
+  // response continues to expose all evaluation fields to reports and callers.
+  private static final List<String> CHART_PROFILE_FIELDS=List.of("md","neighbor_md","center_distance","sf","operating_sf",
+      "distance_method","risk_level","reference_point","neighbor_point");
+  static Map<String,Object> chartProfile(List<Map<String,Object>> rows){
+    var values=new ArrayList<Object[]>(rows.size());
+    for(var row:rows){
+      var columns=new Object[CHART_PROFILE_FIELDS.size()];
+      for(int i=0;i<columns.length;i++)columns[i]=row.get(CHART_PROFILE_FIELDS.get(i));
+      values.add(columns);
+    }
+    return Map.of("profile_columns",CHART_PROFILE_FIELDS,"profile_values",values);
   }
 
   static Map<String,Object> lastStoredNetwork(JdbcTemplate db,Long field,Long bore){
