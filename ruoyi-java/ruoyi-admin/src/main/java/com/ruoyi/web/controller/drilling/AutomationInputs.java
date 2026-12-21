@@ -258,7 +258,7 @@ public class AutomationInputs {
     var payload=new LinkedHashMap<String,Object>();payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));payload.put("well_group_id",sealed.get("well_group_id"));payload.put("well_id",sealed.get("well_id"));payload.put("current_survey_version_id",sealed.get("survey_version_id"));
     for(var key:List.of("md","north","east","tvd","inclination","azimuth"))payload.put("start_"+key,last.get(key));
     var configured=obj(p.get("target"));
-    var target=new LinkedHashMap<String,Object>();target.put("kind","POINT");
+    var target=new LinkedHashMap<String,Object>();target.put("kind","CIRCLE");
     Map<String,Object> selectedTarget=Map.of();
     if(sealed.get("target_design_version_id")!=null){
       var design=version(id(sealed.get("well_group_id")),id(sealed.get("target_design_version_id")));
@@ -275,7 +275,7 @@ public class AutomationInputs {
     }
     for(var axis:List.of("north","east","tvd"))if(selectedTarget.isEmpty()&&configured.get(axis)!=null)target.put(axis,configured.get(axis));
     if(!target.keySet().containsAll(List.of("north","east","tvd")))throw new IllegalArgumentException("自动再规划缺少受约束设计靶点或明确目标，请先确认设计方案");
-    double tolerance=Double.parseDouble(String.valueOf(p.getOrDefault("targetToleranceM",.5)));for(var axis:List.of("north","east","tvd"))target.put("tolerance_"+axis,tolerance);
+    double tolerance=Double.parseDouble(String.valueOf(p.getOrDefault("targetToleranceM",.5)));for(var axis:List.of("north","east","tvd"))target.put("tolerance_"+axis,tolerance);target.putIfAbsent("radius_m",tolerance);
     if(selectedTarget.isEmpty()&&!configured.isEmpty()){
       if(configured.get("inclination")!=null)payload.put("target_inclination",configured.get("inclination"));
       if(configured.get("azimuth")!=null)payload.put("target_azimuth",configured.get("azimuth"));

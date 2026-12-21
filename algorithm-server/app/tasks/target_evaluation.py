@@ -44,7 +44,8 @@ def _first_entry(stations, target, extension_limit):
     frame = _target_frame(target)
     kind = str(target.get('target_type', target.get('kind', ''))).upper()
     # Rectangles and circles intersect their declared target plane (local z).
-    # A BOX is a volume, so its evaluation section remains its center cross-section.
+    # A BOX is evaluated at its center cross-section; its longitudinal range
+    # remains a separate bound in the in-plane entry check.
     normal_axis = 0 if kind == 'BOX' else 2
     def entry(md, xyz, local, inc, azi, index, fraction, **extra):
         return {'md': float(md), 'north': float(xyz[0]), 'east': float(xyz[1]), 'tvd': float(xyz[2]),
@@ -125,10 +126,18 @@ def evaluate_target(payload):
         kind = 'CIRCLE'
     elif any(token in kind for token in ('SPHERE', '球')):
         kind = 'SPHERE'
+    if kind not in {'CIRCLE', 'SPHERE', 'RECTANGLE', 'BOX'}:
+        raise ValueError('靶区类型仅支持圆形靶窗、球形靶体、矩形靶窗或盒体靶')
     target = {**target, **geometry, 'target_type': kind}
+    evaluation_basis = {
+        'CIRCLE': 'TARGET_PLANE_CENTER_DISTANCE',
+        'SPHERE': 'TARGET_PLANE_CENTER_DISTANCE',
+        'RECTANGLE': 'TARGET_PLANE_COMPONENTS',
+        'BOX': 'BOX_CENTER_SECTION_COMPONENTS',
+    }.get(kind)
     extension_limit = payload.get('terminal_extension_limit_m', math.inf if kind in ('CIRCLE', 'SPHERE') else 0.0)
     entry, frame = _first_entry(stations, target, extension_limit)
-    result = {'status': 'NO_ENTRY', 'target_type': kind, 'entry': entry,
+    result = {'status': 'NO_ENTRY', 'target_type': kind, 'evaluation_basis': evaluation_basis, 'entry': entry,
               'circle_accuracy_percent': None, 'target_box_probability': None, 'probability_status': 'NOT_APPLICABLE',
               'probability_scope': 'TRAJECTORY_UNCERTAINTY_ONLY'}
     if entry is None:
@@ -172,7 +181,7 @@ def evaluate_target(payload):
                    target.get('vertical_tolerance_m', target.get('tolerance_tvd', 0.5))]
         ext = np.asarray(ext, dtype=float)
         if ext.shape != (3,) or not np.isfinite(ext).all() or np.any(ext <= 0):
-            raise ValueError('矩形靶需要正值的纵向、横向和垂向半尺寸')
+            raise ValueError('盒体靶需要正值的纵向、横向和垂向半尺寸')
         lateral_offset = float(local[1])
         vertical_offset = float(local[2])
         result.update(status='EVALUATED', target_half_extents_m=ext.tolist(),
@@ -201,7 +210,7 @@ def evaluate_target(payload):
             if profile.get('model_version'):
                 result['uncertainty_model_version'] = profile['model_version']
     else:
-        raise ValueError('仅支持圆形靶、矩形靶、靶盒和球形靶')
+        raise ValueError('仅支持圆形靶窗、球形靶体、矩形靶窗和盒体靶')
     return result
 
 

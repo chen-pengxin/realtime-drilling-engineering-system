@@ -265,7 +265,7 @@ class ObstacleSurveyInput(SurveyInput):
 
 class TargetInput(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
-    kind: str = "POINT"
+    kind: str = "CIRCLE"
     north: float
     east: float
     tvd: float
@@ -290,14 +290,17 @@ class TargetInput(BaseModel):
     def complete_target_region(self):
         kind=self.kind.strip().upper()
         tolerances=(self.longitudinal_tolerance_m,self.lateral_tolerance_m,self.vertical_tolerance_m)
+        if kind not in {'CIRCLE','SPHERE','RECTANGLE','BOX'}:
+            raise ValueError('靶区类型仅支持圆形靶窗、球形靶体、矩形靶窗或盒体靶')
         if kind=='RECTANGLE':
             if self.longitudinal_tolerance_m is not None:
                 raise ValueError('矩形靶只接受靶面内横向和上下允许偏差')
             if self.lateral_tolerance_m is None or self.vertical_tolerance_m is None:
                 raise ValueError('矩形靶须填写横向和上下允许偏差')
-        elif any(v is not None for v in tolerances) and not all(v is not None for v in tolerances):
+        elif kind=='BOX' and not all(v is not None for v in tolerances):
             raise ValueError('盒体的纵向、横向和上下允许偏差须全部填写')
-        if kind=='CIRCLE' and self.radius_m is None:raise ValueError('圆形靶区须填写半径')
+        elif kind in {'CIRCLE','SPHERE'} and self.radius_m is None:
+            raise ValueError('圆形靶窗或球形靶体须填写半径')
         return self
 
 

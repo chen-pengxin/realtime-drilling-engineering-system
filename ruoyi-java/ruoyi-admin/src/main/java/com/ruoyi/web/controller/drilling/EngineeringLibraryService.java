@@ -430,7 +430,7 @@ public class EngineeringLibraryService {
     var bore = db.queryForList("SELECT b.well_id FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id WHERE b.wellbore_id=? AND w.well_group_id=?", wellboreId, wellGroupId);
     if (bore.isEmpty()) throw new IllegalArgumentException("井眼不属于当前井组");
     String name = required(body, "name", 128), type = required(body, "type", 16);
-    if (!Set.of("CIRCLE","SPHERE","BOX","POINT","RECTANGLE","ELLIPSE").contains(type)) throw new IllegalArgumentException("靶区类型无效");
+    if (!Set.of("CIRCLE","SPHERE","BOX","RECTANGLE").contains(type)) throw new IllegalArgumentException("靶区类型无效");
     Object geometry = body.get("geometry"), tolerance = body.get("tolerance");
     if (geometry == null) throw new IllegalArgumentException("几何参数不能为空");
     TargetRegions.validate(type,SourceRegistryController.obj(geometry),SourceRegistryController.obj(tolerance));
@@ -444,7 +444,7 @@ public class EngineeringLibraryService {
     var current = db.queryForList("SELECT * FROM drilling_target WHERE target_id=? AND well_group_id=? AND status='ACTIVE'", targetId, wellGroupId);
     if (current.isEmpty()) throw new IllegalArgumentException("靶区不存在");
     String name = required(body, "name", 128), type = required(body, "type", 16);
-    if(!Set.of("CIRCLE","SPHERE","BOX","POINT","RECTANGLE","ELLIPSE").contains(type))throw new IllegalArgumentException("靶区类型无效");
+    if(!Set.of("CIRCLE","SPHERE","BOX","RECTANGLE").contains(type))throw new IllegalArgumentException("靶区类型无效");
     TargetRegions.validate(type,SourceRegistryController.obj(body.get("geometry")),SourceRegistryController.obj(body.get("tolerance")));
     db.update("UPDATE drilling_target SET target_name=?,target_type=?,geometry_json=?,tolerance_json=?,update_time=NOW() WHERE target_id=? AND well_group_id=?", name, type, JSON.toJSONString(body.get("geometry")), JSON.toJSONString(body.getOrDefault("tolerance", Map.of())), targetId, wellGroupId);
     return db.queryForMap("SELECT * FROM drilling_target WHERE target_id=?", targetId);

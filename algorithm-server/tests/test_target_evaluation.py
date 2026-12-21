@@ -186,6 +186,13 @@ def test_sphere_uses_circular_entry_and_accuracy():
     assert result['target_box_probability'] is None
 
 
+def test_unconstrained_terminal_point_is_rejected_as_a_target_type():
+    import pytest
+    with pytest.raises(ValueError, match='靶区类型仅支持'):
+        evaluate_target({'stations': vertical_stations(), 'target': {
+            'kind': 'POINT', 'north': 0.0, 'east': 0.0, 'tvd': 10.0}})
+
+
 def test_box_probability_projects_covariance_onto_high_side_at_entry():
     sin_inc = math.sin(math.radians(60))
     stations = [{**row, 'inclination': 60.0, 'north': row['md']*sin_inc, 'tvd': row['md']/2} for row in vertical_stations()]

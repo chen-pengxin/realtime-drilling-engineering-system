@@ -5,7 +5,7 @@ import numpy as np
 def value(target,key,default=None):
     return target.get(key,default) if isinstance(target,dict) else getattr(target,key,default)
 
-def kind(target):return str(value(target,'kind','POINT')).upper()
+def kind(target):return str(value(target,'kind','CIRCLE')).upper()
 
 def basis(target):
     a=math.radians(float(value(target,'axis_azimuth_deg',0) or 0))

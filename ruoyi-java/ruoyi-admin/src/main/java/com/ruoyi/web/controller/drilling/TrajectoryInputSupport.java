@@ -401,7 +401,8 @@ public class TrajectoryInputSupport {
     }
     var point=ReplanningTarget.manualStation(selection.get("target_design_md"),actualEnd,stations);
     var target=SourceRegistryController.obj(payload.get("target"));
-    target.put("kind","POINT");
+    target.put("kind","CIRCLE");
+    target.putIfAbsent("radius_m",target.getOrDefault("tolerance_north",.5));
     for(var axis:List.of("north","east","tvd"))target.put(axis,point.get(axis));
     payload.put("target",target);
     payload.remove("target_id");

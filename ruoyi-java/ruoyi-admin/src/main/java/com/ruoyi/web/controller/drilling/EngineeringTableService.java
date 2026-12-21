@@ -164,7 +164,9 @@ public class EngineeringTableService {
         if(SurveyVersionMetadata.canonical(stored).equals(SurveyVersionMetadata.canonical(comparable)))FileDataSources.link(db,source,"drilling_target",existing.get(0).get("target_id"),Objects.toString(row.get("source_locator"),"targets"),row.get("source_row"));
         continue;
       }
-      db.update("INSERT INTO drilling_target(well_group_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(?,?,?,'POINT',?,'{}','ACTIVE',?)",wellGroup,b.get("well_id"),name,JSON.toJSONString(row),ShiroUtils.getLoginName());
+      String rawType=Objects.toString(row.getOrDefault("target_type",row.getOrDefault("shape","CIRCLE")),"CIRCLE").toUpperCase(Locale.ROOT);
+      String targetType=rawType.contains("BOX")||rawType.contains("盒")||rawType.contains("长方体")?"BOX":rawType.contains("RECT")||rawType.contains("矩形")?"RECTANGLE":rawType.contains("SPHERE")||rawType.contains("球")?"SPHERE":"CIRCLE";
+      db.update("INSERT INTO drilling_target(well_group_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(?,?,?,?,?,'{}','ACTIVE',?)",wellGroup,b.get("well_id"),name,targetType,JSON.toJSONString(row),ShiroUtils.getLoginName());
       FileDataSources.link(db,source,"drilling_target",db.queryForObject("SELECT LAST_INSERT_ID()",Long.class),Objects.toString(row.get("source_locator"),"targets"),row.get("source_row"));
     }
   }

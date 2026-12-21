@@ -20,6 +20,30 @@ function rectangleEntry(start,direction,target){
  const point=start.map((x,i)=>x+along*ray[i]),offset=point.map((x,i)=>x-center[i]),local=frame.map(axis=>dot(axis,offset))
  return {point,local}
 }
+export const TARGET_SHAPE_LABELS={
+ CIRCLE:'圆形靶窗',
+ SPHERE:'球形靶体',
+ RECTANGLE:'矩形靶窗',
+ BOX:'盒体靶',
+ POINT:'圆形靶窗'
+}
+export const targetShapeLabel=value=>{
+ const raw=String(value||'').toUpperCase()
+ if(/RECT|矩形/.test(raw))return TARGET_SHAPE_LABELS.RECTANGLE
+ if(/BOX|盒|长方体/.test(raw))return TARGET_SHAPE_LABELS.BOX
+ if(/SPHERE|球/.test(raw))return TARGET_SHAPE_LABELS.SPHERE
+ if(/POINT|无约束/.test(raw))return TARGET_SHAPE_LABELS.POINT
+ if(/CIRCLE|圆/.test(raw))return TARGET_SHAPE_LABELS.CIRCLE
+ return value||'—'
+}
+export const targetEvaluationBasis=value=>{
+ const raw=String(value||'').toUpperCase()
+ if(raw==='CIRCLE'||raw==='SPHERE'||/圆|球/.test(raw))return '靶平面内靶心距'
+ if(raw==='RECTANGLE'||/矩形/.test(raw))return '靶面内横向偏差和上下偏差'
+ if(raw==='BOX'||/盒|长方体/.test(raw))return '盒体中心截面横向偏差和上下偏差'
+ return '—'
+}
+
 export function targetPlaneIntersection(start,direction,target){
  const center=vector(target),length=Math.hypot(...direction)
  if(![...start,...direction,...center].every(Number.isFinite)||!length)return {status:'INVALID_DIRECTION',point:null,extension_m:null}
@@ -39,7 +63,7 @@ export function targetPlaneIntersection(start,direction,target){
  return {status:'INTERSECTION',point,extension_m:along,distance_m:Math.hypot(...point.map((x,i)=>x-center[i]))}
 }
 export function rayHitsTarget(start,direction,target,tolerance=.5){
- const d=vector(target).map((x,i)=>x-start[i]),kind=String(target.kind||'POINT').toUpperCase()
+ const d=vector(target).map((x,i)=>x-start[i]),kind=String(target.kind||'CIRCLE').toUpperCase()
  if(kind==='RECTANGLE'){
   const hit=rectangleEntry(start,direction,target)
   const lateral=Number(target.lateral_tolerance_m??target.width_m??target.width),vertical=Number(target.vertical_tolerance_m??target.height_m??target.height)
@@ -56,8 +80,11 @@ export function rayHitsTarget(start,direction,target,tolerance=.5){
   const hit=targetPlaneIntersection(start,direction,target)
   return hit.status==='INTERSECTION'&&hit.distance_m<=tolerance
  }
- const radius=Number(target.radius_m??target.radius??tolerance),along=Math.max(0,dot(d,direction))
- return Math.hypot(...d.map((x,i)=>x-along*direction[i]))<=radius+1e-9
+ if(kind==='SPHERE'){
+  const radius=Number(target.radius_m??target.radius??tolerance),along=Math.max(0,dot(d,direction))
+  return Math.hypot(...d.map((x,i)=>x-along*direction[i]))<=radius+1e-9
+ }
+ return false
 }
 
 export function targetRegion(point,rows=[]){
@@ -76,15 +103,21 @@ export function targetRegion(point,rows=[]){
   const extents=[shape.longitudinal_tolerance_m??row.tolerance?.longitudinal_tolerance_m??half(shape.length_m??shape.length),shape.lateral_tolerance_m??row.tolerance?.lateral_tolerance_m??half(shape.width_m??shape.width),shape.vertical_tolerance_m??row.tolerance?.vertical_tolerance_m??half(shape.height_m??shape.height)].map(Number)
   if(extents.every(v=>Number.isFinite(v)&&v>0))return {...point,kind:'BOX',longitudinal_tolerance_m:extents[0],lateral_tolerance_m:extents[1],vertical_tolerance_m:extents[2],axis_azimuth_deg:Number(shape.axis_azimuth_deg||0)}
  }
- const radius=Number(shape.radius_m??shape.radius??row.radius??row.tolerance?.radius)
- return radius>0?{...point,kind:/CIRCLE|圆/.test(type)&&!/球/.test(type)?'CIRCLE':'SPHERE',radius_m:radius,dip_angle:Number(shape.dip_angle||0),dip_direction:Number(shape.dip_direction||0)}:point
+ let radius=Number(shape.radius_m??shape.radius??row.radius??row.tolerance?.radius)
+ if(!(radius>0)&&/POINT|无约束/.test(type)){
+  const fallback=Number(point.tolerance??point.targetTolerance??row.target_tolerance_m??.5)
+  if(Number.isFinite(fallback)&&fallback>0)radius=fallback
+ }
+ if(!(radius>0))return point
+ const circleLike=/CIRCLE|圆/.test(type)&&!/球/.test(type)
+ const sphereLike=/SPHERE|球/.test(type)
+ return circleLike||sphereLike||/POINT|无约束/.test(type)?{...point,kind:circleLike?'CIRCLE':sphereLike?'SPHERE':'CIRCLE',radius_m:radius,dip_angle:Number(shape.dip_angle||0),dip_direction:Number(shape.dip_direction||0)}:point
 }
 
 export function targetGeometry(form){
  const common={north:form.north,east:form.east,tvd:form.tvd,elevation:form.elevation,closure_distance:form.closureDistance,closure_azimuth:form.closureAzimuth,remark:form.remark,shape:form.type}
- if(!['CIRCLE','SPHERE','BOX','RECTANGLE','POINT'].includes(form.type))throw Error('请选择靶区形状或无约束终止点')
+ if(!['CIRCLE','SPHERE','BOX','RECTANGLE'].includes(form.type))throw Error('请选择靶区类型')
  if(!['north','east','tvd'].every(k=>form[k]!=null&&Number.isFinite(Number(form[k]))))throw Error('请填写靶心坐标和垂深')
- if(form.type==='POINT')return {...common,shape:'无约束终止点'}
  if(form.type==='RECTANGLE'){
   for(const [key,input] of [['lateral_tolerance_m','lateralTolerance'],['vertical_tolerance_m','verticalTolerance']]){
    const n=Number(form[input]);if(!(n>0&&Number.isFinite(n)))throw Error('矩形靶的横向和上下允许偏差须大于0');common[key]=n

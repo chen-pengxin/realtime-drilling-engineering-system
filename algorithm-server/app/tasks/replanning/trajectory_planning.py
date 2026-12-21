@@ -79,7 +79,7 @@ class SteeringState:
     azimuth:float
 @dataclass(frozen=True)
 class Target:
-    kind:str='POINT'
+    kind:str='CIRCLE'
     north:float=0.
     east:float=0.
     tvd:float=0.

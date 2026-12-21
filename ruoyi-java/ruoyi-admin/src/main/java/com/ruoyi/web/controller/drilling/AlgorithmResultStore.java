@@ -224,12 +224,16 @@ public class AlgorithmResultStore {
         Long wellId = requiredLong(payload, "well_id");
         Long surveyId = requiredLong(payload, "current_survey_version_id");
         Long targetId = optionalLong(payload.get("target_id"));
-        Map<?, ?> target = map(payload.get("target"));
+        Map<String, Object> target = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map(payload.get("target")).entrySet())
+            target.put(String.valueOf(entry.getKey()), entry.getValue());
         if (targetId == null)
         {
-            String kind = textOr(target.get("kind"), "POINT").toUpperCase();
-            if (!List.of("CIRCLE", "SPHERE", "BOX", "POINT", "RECTANGLE", "ELLIPSE").contains(kind))
+            String kind = textOr(target.get("kind"), "CIRCLE").toUpperCase();
+            if (!List.of("CIRCLE", "SPHERE", "BOX", "RECTANGLE").contains(kind))
                 throw new IllegalArgumentException("靶区类型无效");
+            if ("CIRCLE".equals(kind) && target.get("radius_m") == null)
+                target.put("radius_m", target.getOrDefault("tolerance_north", 0.5));
             Map<String, Object> tolerance = new LinkedHashMap<>();
             for (String key : List.of("tolerance_north", "tolerance_east", "tolerance_tvd",
                     "shape_north", "shape_east", "shape_tvd"))

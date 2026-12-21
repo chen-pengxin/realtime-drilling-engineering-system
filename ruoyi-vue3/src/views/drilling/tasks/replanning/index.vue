@@ -41,7 +41,6 @@
             <el-collapse-item title="规划起点" name="well">
               <el-form-item label="规划起算点"><el-radio-group v-model="form.startFrom" :disabled="task.referenceKind.value==='DESIGN'"><el-radio value="SURFACE">井口（设计井）</el-radio><el-radio value="LAST_SURVEY">最新测点（正钻井）</el-radio></el-radio-group></el-form-item>
               <div v-if="planningStart" class="start-state"><b>{{ form.startFrom==='SURFACE'?'井口':'最新测点' }} · 测深 {{ num(planningStart.md) }} m</b><span>井斜角 {{ num(planningStart.inclination) }}° · 方位角 {{ num(planningStart.azimuth) }}°</span><small>北坐标 {{ num(planningStart.north) }} · 东坐标 {{ num(planningStart.east) }} · 垂深 {{ num(planningStart.tvd) }}</small></div>
-              <div class="field-help">井口起算按目标与约束重新设计；首直井段最小 {{configForm.algorithmDefaults.planning.surfaceDefaults?.initialVerticalMinimumM??300}} m，默认值可在工程参数管理中修改。</div>
             </el-collapse-item>
             <el-collapse-item title="再规划场景" name="scene">
               <el-form-item><el-select v-model="sceneMode" aria-label="再规划场景"><el-option label="自动识别" value="AUTO"/><el-option v-for="s in planningScenes" :key="s.value" :label="s.label" :value="s.value"/></el-select></el-form-item>
@@ -227,7 +226,7 @@ function selectDesignPoint(point){
 watch(()=>[form.north,form.east,form.tvd],()=>{if(selectedDesignPoint.value&&['north','east','tvd'].some(key=>Number(form[key])!==selectedDesignPoint.value[key]))selectedDesignPoint.value=null})
 watch(boreId,()=>{selectedDesignPoint.value=null;targetMode.value='AUTO'})
 const automaticTarget=computed(()=>targetMode.value==='AUTO'&&task.designTargetsReady.value&&design.value?.stations?.length?nearestUpcomingTarget(planningStart.value,design.value.stations,task.designTargets.value):null)
-const recognitionTarget=computed(()=>selectedDesignPoint.value&&targetMode.value==='MANUAL'?{kind:'POINT',north:form.north,east:form.east,tvd:form.tvd,tolerance:Number(form.targetTolerance)}:planningTargetRegion({...((automaticTarget.value)||{north:form.north,east:form.east,tvd:form.tvd}),tolerance:Number(form.targetTolerance)},task.designTargets.value))
+const recognitionTarget=computed(()=>selectedDesignPoint.value&&targetMode.value==='MANUAL'?{kind:'CIRCLE',north:form.north,east:form.east,tvd:form.tvd,radius_m:Number(form.targetTolerance),tolerance:Number(form.targetTolerance)}:planningTargetRegion({...((automaticTarget.value)||{north:form.north,east:form.east,tvd:form.tvd}),tolerance:Number(form.targetTolerance)},task.designTargets.value))
 const geometricScene=computed(()=>recognizePlanningScene(planningStart.value,recognitionTarget.value,baseTrajectories.value.filter(t=>t.kind==='NEIGHBOR').map(t=>t.points||[]),form.centerlineMinDistance,realtimeAlert.value))
 // Geometry alone cannot certify safety: SF may be unsafe even beyond 5 m.
 const trendAssessment=shallowRef(null),trendAssessmentError=ref('')
@@ -321,7 +320,7 @@ function planningPayload(){
     const obstacles=selectedNeighbors.value.map(n=>({well_id:n.well_id,survey_version_id:n.survey_version_id}))
     const nativeOptions={...(planning.nativeOptions||{}),...deepCopy(standardOptions),trajectory_mode:nativeTrajectoryMode.value,arc_segment_model:nativeArcSegmentModel.value,n_segments:Number(engineSegmentCount.value)}
     const payload={well_group_id:wellGroupId.value,well_id:detail.value.well_id,current_survey_version_id:versionId.value,alarm_id:activeAlarmId.value||undefined,
-      start_md:Number(planningStart.value?.md??0),start_north:Number(planningStart.value?.north??0),start_east:Number(planningStart.value?.east??0),start_tvd:Number(planningStart.value?.tvd??0),start_inclination:Number(planningStart.value?.inclination??0),start_azimuth:Number(planningStart.value?.azimuth??0),target_id:automaticTarget.value?.target_id||undefined,target:{kind:'POINT',north:Number(form.north),east:Number(form.east),tvd:Number(form.tvd),tolerance_north:Number(form.targetTolerance),tolerance_east:Number(form.targetTolerance),tolerance_tvd:Number(form.targetTolerance)},
+      start_md:Number(planningStart.value?.md??0),start_north:Number(planningStart.value?.north??0),start_east:Number(planningStart.value?.east??0),start_tvd:Number(planningStart.value?.tvd??0),start_inclination:Number(planningStart.value?.inclination??0),start_azimuth:Number(planningStart.value?.azimuth??0),target_id:automaticTarget.value?.target_id||undefined,target:{kind:'CIRCLE',north:Number(form.north),east:Number(form.east),tvd:Number(form.tvd),radius_m:Number(form.targetTolerance),tolerance_north:Number(form.targetTolerance),tolerance_east:Number(form.targetTolerance),tolerance_tvd:Number(form.targetTolerance)},
       min_inclination_rate_deg_per_30m:form.minInclinationRate??null,min_azimuth_rate_deg_per_30m:form.minAzimuthRate??null,
       max_inclination_rate_deg_per_30m:form.maxInclinationRate??null,max_azimuth_rate_deg_per_30m:form.maxAzimuthRate??null,solver:form.solver,constraint_mode:constraintMode.value,
       sliding_curvature_deg_per_30m:form.slidingCurvature,composite_curvature_deg_per_30m:form.compositeCurvature,

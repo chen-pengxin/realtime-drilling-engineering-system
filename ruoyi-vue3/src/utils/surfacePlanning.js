@@ -1,4 +1,4 @@
-export function surfacePlanningDefaults(config={},kind='POINT'){
+export function surfacePlanningDefaults(config={},kind='CIRCLE'){
  const mode=config.trajectoryMode||'straight-arc'
  let count=Number(config.segmentCount||3)
  if(config.followTargetType!==false&&mode!=='arc'){
