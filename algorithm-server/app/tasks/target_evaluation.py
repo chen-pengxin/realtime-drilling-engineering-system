@@ -83,9 +83,20 @@ def evaluate_target(payload):
         raise ValueError('至少需要两个包含空间坐标的设计轨迹测点')
     if any(any(row.get(k) is None for k in ('md','north','east','tvd')) for row in stations):
         raise ValueError('设计轨迹测点缺少测深或N/E/TVD坐标')
-    kind = str(target.get('target_type', target.get('kind', ''))).upper()
-    geometry = target.get('geometry') if isinstance(target.get('geometry'), dict) else target
-    target = {**target, **geometry}
+    geometry = target.get('geometry') if isinstance(target.get('geometry'), dict) else {}
+    shape = geometry.get('shape', target.get('shape'))
+    if isinstance(shape, dict):
+        geometry = {**geometry, **shape}
+        shape = shape.get('type', shape.get('kind'))
+    raw_kind = geometry.get('type') or shape or target.get('target_type') or target.get('kind') or ''
+    kind = str(raw_kind).upper()
+    if any(token in kind for token in ('BOX', 'RECT', '盒', '长方体')):
+        kind = 'BOX'
+    elif any(token in kind for token in ('CIRCLE', '圆')) and '球' not in kind:
+        kind = 'CIRCLE'
+    elif any(token in kind for token in ('SPHERE', '球')):
+        kind = 'SPHERE'
+    target = {**target, **geometry, 'target_type': kind}
     entry, frame = _first_entry(stations, target)
     result = {'status': 'NO_ENTRY', 'target_type': kind, 'entry': entry,
               'circle_accuracy_percent': None, 'target_box_probability': None, 'probability_status': 'NOT_APPLICABLE',

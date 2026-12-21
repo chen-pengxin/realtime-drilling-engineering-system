@@ -413,7 +413,14 @@ public class AlgorithmGatewayController
         var result=nativeEngine.json("/target/evaluate",payload,Duration.ofSeconds(RuntimeParameters.integer("http.requestSeconds")));
         result.put("target_id",targetId);result.put("target_name",stored.get("target_name"));
         if(planId!=null){
-            int updated=jdbc.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,JSON_OBJECT()),'$.target_evaluations',JSON_ARRAY_APPEND(COALESCE(JSON_EXTRACT(result_json,'$.target_evaluations'),JSON_ARRAY()),'$',CAST(? AS JSON))) WHERE plan_id=? AND well_group_id=? AND well_id=?",JSON.toJSONString(result),planId,field,wellId);
+            var planRows=jdbc.queryForList("SELECT result_json FROM trajectory_plan WHERE plan_id=? AND well_group_id=? AND well_id=?",planId,field,wellId);
+            if(planRows.size()!=1)throw new IllegalArgumentException("再规划方案不存在或不属于当前井");
+            var saved=SourceRegistryController.obj(planRows.get(0).get("result_json"));
+            var evaluations=new ArrayList<Map<String,Object>>();
+            Object previous=saved.get("target_evaluations");
+            if(previous instanceof List<?> list)for(Object item:list)if(item instanceof Map<?,?> row&&!Objects.equals(String.valueOf(row.get("target_id")),String.valueOf(targetId)))evaluations.add(stringMap(row));
+            evaluations.add(new LinkedHashMap<>(result));saved.put("target_evaluations",evaluations);
+            int updated=jdbc.update("UPDATE trajectory_plan SET result_json=? WHERE plan_id=? AND well_group_id=? AND well_id=?",JSON.toJSONString(saved),planId,field,wellId);
             if(updated!=1)throw new IllegalArgumentException("再规划方案不存在或不属于当前井");
             result.put("plan_id",planId);
         }else if(versionId!=null){

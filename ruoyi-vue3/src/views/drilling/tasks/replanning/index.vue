@@ -364,13 +364,18 @@ async function evaluatePlannedTargets(plan,field,bore,request){
     return ['CIRCLE','SPHERE','BOX','RECTANGLE'].includes(shape)||/圆|球|盒|矩形|长方体/.test(shape)
   })
   if(!targets.length){plan.target_evaluations=[];return}
-  const rows=await Promise.all(targets.map(async target=>{
-    try{return {...await evaluateTargetHit({well_group_id:field,wellbore_id:bore,target_id:Number(target.target_id),plan_id:plan.plan_id,design_stations:plan.trajectory}),target_name:target.target_name}}
-    catch(error){return {status:'ERROR',target_id:target.target_id,target_name:target.target_name,evaluation_error:error.message||'评价失败'}}
+  const settled=await Promise.all(targets.map(async target=>{
+    try{
+      const evaluation=await evaluateTargetHit({well_group_id:field,wellbore_id:bore,target_id:Number(target.target_id),plan_id:plan.plan_id,design_stations:plan.trajectory})
+      return {ok:true,row:{...evaluation,target_name:target.target_name}}
+    }catch(error){return {ok:false,target_name:target.target_name,message:error.message||'评价失败'}}
   }))
+  const rows=settled.filter(item=>item.ok).map(item=>item.row)
+  const failures=settled.filter(item=>!item.ok)
   if(request===solveSerial&&field===wellGroupId.value&&Number(bore)===Number(task.boreId.value)){
     plan.target_evaluations=rows
     result.value={...plan,target_evaluations:rows}
+    if(failures.length)ElMessage.warning(`${failures.length} 个靶区未完成评价：${failures.map(item=>`${item.target_name}（${item.message}）`).join('；')}`)
   }
 }
 

@@ -413,10 +413,14 @@ public class EngineeringLibraryService {
     for (var row : rows) {
       var geometry=obj(row.remove("geometry_json"));
       var tolerance=obj(row.remove("tolerance_json"));
+      var shape=geometry.get("shape") instanceof Map<?,?> nested?obj(nested):Map.<String,Object>of();
       row.put("geometry", geometry); row.put("tolerance", tolerance);
-      for (String key : List.of("elevation","north","east","tvd","closure_distance","closure_azimuth","shape","radius","height","width","remark"))
+      for (String key : List.of("elevation","north","east","tvd","closure_distance","closure_azimuth","shape","radius","radius_m","height","height_m","width","width_m","length","length_m","longitudinal_tolerance_m","lateral_tolerance_m","vertical_tolerance_m","axis_azimuth_deg","dip_angle","dip_direction","remark"))
         if (geometry.containsKey(key)) row.put(key, geometry.get(key));
+        else if (shape.containsKey(key)) row.put(key, shape.get(key));
       if (row.get("radius") == null && tolerance.get("radius") != null) row.put("radius", tolerance.get("radius"));
+      for (String key : List.of("longitudinal_tolerance_m","lateral_tolerance_m","vertical_tolerance_m"))
+        if (row.get(key) == null && tolerance.get(key) != null) row.put(key, tolerance.get(key));
     }
     return rows;
   }

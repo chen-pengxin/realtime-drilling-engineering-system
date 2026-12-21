@@ -384,7 +384,17 @@ async function loadTrainingDataset(generate=false){
 }
 function search(){query.pageNum=1;loadContents()}
 let targetRequest=0,targetPointRequest=0
-async function loadTargets(){const p=managementWellGroupId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetRequest;targetLoading.value=true;try{const rows=await listTargets(p,b);if(request===targetRequest&&b===selectedNode.value?.wellbore_id)targetRows.value=rows||[]}catch(e){if(b===selectedNode.value?.wellbore_id){targetRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetRequest)targetLoading.value=false}}
+function normalizeTargetRow(row){
+ const g=geometryObject(row),nested=typeof g.shape==='object'&&g.shape?g.shape:{},nestedGeometry=typeof g.geometry==='object'&&g.geometry?g.geometry:{},shape={...g,...nestedGeometry,...nested},t=typeof row?.tolerance==='string'?JSON.parse(row.tolerance||'{}'):row?.tolerance||{}
+ const raw=String(shape.type||g.shape||row?.target_type||'').toUpperCase(),half=value=>value==null||value===''?undefined:Number(value)/2
+ const label=/BOX|RECT|盒|长方体/.test(raw)?'盒体':/SPHERE|球/.test(raw)?'球形':/无约束|POINT/.test(raw)?'无约束终止点':/CIRCLE|圆/.test(raw)?'圆形':raw
+ return {...row,elevation:g.elevation,north:g.north,east:g.east,tvd:g.tvd,closure_distance:g.closure_distance,closure_azimuth:g.closure_azimuth,shape:label,
+  radius:shape.radius_m??shape.radius??t.radius??row.radius,
+  longitudinal_tolerance_m:shape.longitudinal_tolerance_m??shape.longitudinalTolerance??t.longitudinal_tolerance_m??t.longitudinalTolerance??half(shape.length_m??shape.length)??row.longitudinal_tolerance_m,
+  lateral_tolerance_m:shape.lateral_tolerance_m??shape.lateralTolerance??t.lateral_tolerance_m??t.lateralTolerance??half(shape.width_m??shape.width)??row.lateral_tolerance_m,
+  vertical_tolerance_m:shape.vertical_tolerance_m??shape.verticalTolerance??t.vertical_tolerance_m??t.verticalTolerance??half(shape.height_m??shape.height)??row.vertical_tolerance_m}
+}
+async function loadTargets(){const p=managementWellGroupId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetRequest;targetLoading.value=true;try{const rows=await listTargets(p,b);if(request===targetRequest&&b===selectedNode.value?.wellbore_id)targetRows.value=(rows||[]).map(normalizeTargetRow)}catch(e){if(b===selectedNode.value?.wellbore_id){targetRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetRequest)targetLoading.value=false}}
 async function loadTargetPoints(){const p=managementWellGroupId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetPointRequest;targetPointLoading.value=true;try{if(!actualVersions.value.some(v=>Number(v.survey_version_id)===Number(targetPointVersionId.value)))targetPointVersionId.value=actualVersions.value.find(v=>Number(v.is_current))?.survey_version_id||actualVersions.value[0]?.survey_version_id||null;const version=targetPointVersionId.value,rows=version?await listTrajectoryTargetPoints(p,b,version):[];if(request===targetPointRequest&&b===selectedNode.value?.wellbore_id)targetPointRows.value=rows||[]}catch(e){if(b===selectedNode.value?.wellbore_id){targetPointRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetPointRequest)targetPointLoading.value=false}}
 
 function formatStationValue(value){if(value==null||value==='')return '—';if(typeof value==='string'&&!/^[-+]?\d+(\.\d+)?$/.test(value))return value;const n=Number(value);return Number.isFinite(n)?n.toFixed(3):String(value)}
