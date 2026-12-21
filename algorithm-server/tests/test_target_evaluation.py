@@ -3,16 +3,23 @@ import math
 from app.tasks.target_evaluation import evaluate_target
 
 
-def stations_at_plane_crossing():
+def vertical_stations():
     return [
         {'md': 0.0, 'north': 0.0, 'east': 0.0, 'tvd': 0.0, 'inclination': 0.0, 'azimuth': 0.0},
         {'md': 10.0, 'north': 0.0, 'east': 0.0, 'tvd': 10.0, 'inclination': 0.0, 'azimuth': 0.0},
     ]
 
 
+def horizontal_stations(east=0.0, tvd=5.0):
+    return [
+        {'md': 0.0, 'north': 0.0, 'east': east, 'tvd': tvd, 'inclination': 90.0, 'azimuth': 0.0},
+        {'md': 10.0, 'north': 10.0, 'east': east, 'tvd': tvd, 'inclination': 90.0, 'azimuth': 0.0},
+    ]
+
+
 def test_circle_entry_and_accuracy_use_interpolated_target_plane_point():
     result = evaluate_target({
-        'stations': stations_at_plane_crossing(),
+        'stations': vertical_stations(),
         'target': {'target_type': 'CIRCLE', 'north': 0.0, 'east': 0.0, 'tvd': 5.0,
                    'radius': 2.0, 'dip_angle': 0.0, 'dip_direction': 0.0},
     })
@@ -23,25 +30,38 @@ def test_circle_entry_and_accuracy_use_interpolated_target_plane_point():
     assert result['entered'] is True
 
 
-def test_rectangle_entry_uses_rotated_target_plane_coordinates():
+def test_rectangle_checks_lateral_and_vertical_offsets_at_center_cross_section():
     result = evaluate_target({
-        'stations': stations_at_plane_crossing(),
-        'target': {'target_type': 'RECTANGLE', 'north': 0.0, 'east': 0.0, 'tvd': 5.0,
-                   'axis_azimuth_deg': 45.0, 'longitudinal_tolerance_m': 1.0,
+        'stations': horizontal_stations(east=1.1),
+        'target': {'target_type': 'RECTANGLE', 'north': 5.0, 'east': 0.0, 'tvd': 5.0,
+                   'axis_azimuth_deg': 0.0, 'longitudinal_tolerance_m': 0.1,
                    'lateral_tolerance_m': 1.0, 'vertical_tolerance_m': 1.0},
     })
-    assert result['entered'] is True
-    assert result['entry']['local_z_m'] == 0.0
+    assert math.isclose(result['entry']['local_x_m'], 0.0, abs_tol=1e-8)
+    assert math.isclose(result['target_lateral_offset_m'], 1.1, abs_tol=1e-8)
+    assert result['entered'] is False
 
 
-def test_box_probability_uses_only_trajectory_position_covariance():
+def test_rectangle_rejects_vertical_offset_even_when_lateral_is_inside():
     result = evaluate_target({
-        'stations': stations_at_plane_crossing(),
-        'target': {'target_type': 'BOX', 'north': 0.0, 'east': 0.0, 'tvd': 5.0,
+        'stations': horizontal_stations(tvd=6.1),
+        'target': {'target_type': 'BOX', 'north': 5.0, 'east': 0.0, 'tvd': 5.0,
+                   'axis_azimuth_deg': 0.0, 'longitudinal_tolerance_m': 0.1,
+                   'lateral_tolerance_m': 1.0, 'vertical_tolerance_m': 1.0},
+    })
+    assert math.isclose(result['target_lateral_offset_m'], 0.0, abs_tol=1e-8)
+    assert math.isclose(result['target_vertical_offset_m'], 1.1, abs_tol=1e-8)
+    assert result['entered'] is False
+
+
+def test_box_probability_is_paper_vertical_normal_integral_using_trajectory_covariance():
+    result = evaluate_target({
+        'stations': horizontal_stations(),
+        'target': {'target_type': 'BOX', 'north': 5.0, 'east': 0.0, 'tvd': 5.0,
                    'longitudinal_tolerance_m': 2.0, 'lateral_tolerance_m': 2.0,
                    'vertical_tolerance_m': 1.0},
         'entry_covariance_nev_m2': [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.25]],
     })
     assert result['probability_scope'] == 'TRAJECTORY_UNCERTAINTY_ONLY'
     assert result['probability_status'] == 'CALCULATED'
-    assert math.isclose(result['target_box_probability'], 0.8696158323, rel_tol=1e-7)
+    assert math.isclose(result['target_box_probability'], 0.9544997361, rel_tol=1e-7)

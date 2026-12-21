@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 import numpy as np
-from scipy.stats import multivariate_normal
+from scipy.stats import norm
 
 
 def _target_frame(target):
@@ -30,6 +30,10 @@ def _first_entry(stations, target):
     from wellpath.geometry.minimum_curvature import interpolate_minimum_curvature
     center = _point(target)
     frame = _target_frame(target)
+    kind = str(target.get('target_type', target.get('kind', ''))).upper()
+    # Circle entry is on the target plane (normal z); a target box entry plane
+    # is the cross-section through its center (normal longitudinal x).
+    normal_axis = 0 if kind in ('BOX', 'RECTANGLE') else 2
     for i in range(1, len(stations)):
         first, last = stations[i-1], stations[i]
         md0, md1 = float(first['md']), float(last['md'])
@@ -43,13 +47,13 @@ def _first_entry(stations, target):
             return xyz, frame @ (xyz-center)
         _, local0 = at(md0)
         _, local1 = at(md1)
-        z0, z1 = float(local0[2]), float(local1[2])
+        z0, z1 = float(local0[normal_axis]), float(local1[normal_axis])
         if z0 == 0.0:
             hit_md = md0
         elif z0*z1 > 0.0 or z0 == z1:
             continue
         else:
-            hit_md = float(brentq(lambda md: at(md)[1][2], md0, md1, xtol=1e-9))
+            hit_md = float(brentq(lambda md: at(md)[1][normal_axis], md0, md1, xtol=1e-9))
         xyz, local = at(hit_md)
         fraction = (hit_md-md0)/(md1-md0)
         return {'md': hit_md, 'north': float(xyz[0]), 'east': float(xyz[1]), 'tvd': float(xyz[2]),
@@ -58,29 +62,27 @@ def _first_entry(stations, target):
     return None, frame
 
 
-def _box_probability(mean_local, cov_local, half_extents):
-    cov_local = (cov_local + cov_local.T) * 0.5
-    eig = np.linalg.eigvalsh(cov_local)
-    if eig.min() < -1e-8:
-        raise ValueError('靶点位置协方差不是半正定矩阵')
-    cov_local += np.eye(3) * max(0.0, 1e-12 - eig.min())
-    lo = -np.asarray(half_extents, dtype=float) - mean_local
-    hi = np.asarray(half_extents, dtype=float) - mean_local
-    if np.max(np.diag(cov_local)) <= 1e-16:
-        return float(np.all(lo <= 0) and np.all(hi >= 0))
-    probability = multivariate_normal.cdf(hi, mean=np.zeros(3), cov=cov_local, lower_limit=lo, maxpts=100000, abseps=1e-10, releps=1e-10, rng=np.random.default_rng(0))
-    if not np.isfinite(probability):
-        raise ValueError('靶盒中靶概率数值积分未收敛')
-    return float(np.clip(probability, 0.0, 1.0))
+def _vertical_hit_probability(mean_vertical, variance_vertical, half_height):
+    """Paper's one-dimensional normal integral for the target-window thickness."""
+    if not math.isfinite(variance_vertical) or variance_vertical < -1e-10:
+        raise ValueError('靶点垂向位置方差必须为非负有限值')
+    if variance_vertical <= 1e-16:
+        return float(abs(mean_vertical) <= half_height)
+    sigma = math.sqrt(variance_vertical)
+    return float(np.clip(
+        norm.cdf((half_height - mean_vertical) / sigma)
+        - norm.cdf((-half_height - mean_vertical) / sigma),
+        0.0, 1.0,
+    ))
 
 
 def evaluate_target(payload):
     stations = payload.get('stations') or []
     target = payload.get('target') or {}
     if len(stations) < 2:
-        raise ValueError('至少需要两个包含空间坐标的实测轨迹测点')
+        raise ValueError('至少需要两个包含空间坐标的设计轨迹测点')
     if any(any(row.get(k) is None for k in ('md','north','east','tvd')) for row in stations):
-        raise ValueError('实测轨迹测点缺少测深或N/E/TVD坐标')
+        raise ValueError('设计轨迹测点缺少测深或N/E/TVD坐标')
     kind = str(target.get('target_type', target.get('kind', ''))).upper()
     geometry = target.get('geometry') if isinstance(target.get('geometry'), dict) else target
     target = {**target, **geometry}
@@ -109,8 +111,12 @@ def evaluate_target(payload):
         ext = np.asarray(ext, dtype=float)
         if ext.shape != (3,) or not np.isfinite(ext).all() or np.any(ext <= 0):
             raise ValueError('矩形靶需要正值的纵向、横向和垂向半尺寸')
+        lateral_offset = float(local[1])
+        vertical_offset = float(local[2])
         result.update(status='EVALUATED', target_half_extents_m=ext.tolist(),
-                      entered=bool(np.all(np.abs(local) <= ext)))
+                      target_lateral_offset_m=lateral_offset,
+                      target_vertical_offset_m=vertical_offset,
+                      entered=bool(abs(lateral_offset) <= ext[1] and abs(vertical_offset) <= ext[2]))
         result['probability_status'] = 'UNCERTAINTY_UNAVAILABLE'
         covariance = payload.get('entry_covariance_nev_m2')
         if covariance is None and isinstance(payload.get('uncertainty'), dict):
@@ -133,7 +139,8 @@ def evaluate_target(payload):
             if cov.shape != (3,3) or not np.isfinite(cov).all():
                 raise ValueError('入靶点位置协方差必须为有限3×3矩阵')
             cov_local = frame @ cov @ frame.T
-            result['target_box_probability'] = _box_probability(local, cov_local, ext)
+            result['target_box_probability'] = _vertical_hit_probability(
+                float(local[2]), float(cov_local[2, 2]), float(ext[2]))
             result['probability_status'] = 'CALCULATED'
             result['entry_covariance_nev_m2'] = cov.tolist()
     else:

@@ -376,26 +376,51 @@ public class AlgorithmGatewayController
     public Map<String,Object> evaluateTarget(@RequestBody Map<String,Object> request) {
         Long field=requiredLongFromValue(request.get("well_group_id"));
         Long bore=requiredLongFromValue(request.get("wellbore_id"));
-        Long versionId=requiredLongFromValue(request.get("survey_version_id"));
         Long targetId=requiredLongFromValue(request.get("target_id"));
+        Object planValue=request.get("plan_id");
+        Long planId=planValue==null?null:requiredLongFromValue(planValue);
+        Object versionValue=request.get("survey_version_id");
+        Long versionId=versionValue==null?null:requiredLongFromValue(versionValue);
         authorizePath("/target/evaluate","POST",request,null);
         ShiroUtils.getSubject().checkPermission("drilling:wellGroup:view");
-        var version=trajectoryInputs.version(field,versionId);
-        if(!"ACTUAL".equalsIgnoreCase(Objects.toString(version.get("trajectory_kind"),""))
-                || !Objects.equals(requiredLongFromValue(version.get("wellbore_id")),bore))
-            throw new IllegalArgumentException("请选择当前井眼的实测轨迹版本");
-        var targets=jdbc.queryForList("SELECT target_id,target_name,target_type,geometry_json,tolerance_json FROM drilling_target WHERE target_id=? AND well_group_id=? AND well_id=? AND status='ACTIVE'",targetId,field,version.get("well_id"));
+        Map<String,Object> version=null;
+        Long wellId;
+        List<?> stations;
+        Map<String,Object> uncertainty=Map.of();
+        if(request.get("design_stations") instanceof List<?> designStations && designStations.size()>=2){
+            stations=designStations;
+            uncertainty=Map.of("settings",NativeEngineSupport.modelPayload(loadFieldDefaults(field)).get("settings"));
+            var boreRows=jdbc.queryForList("SELECT b.well_id FROM drilling_wellbore b JOIN drilling_well_group_wellbore m ON m.wellbore_id=b.wellbore_id WHERE b.wellbore_id=? AND m.well_group_id=?",bore,field);
+            if(boreRows.size()!=1)throw new IllegalArgumentException("井眼不属于当前井组");
+            wellId=requiredLongFromValue(boreRows.get(0).get("well_id"));
+        }else{
+            if(versionId==null)throw new IllegalArgumentException("缺少设计轨迹测点");
+            version=trajectoryInputs.version(field,versionId);
+            if(!"ACTUAL".equalsIgnoreCase(Objects.toString(version.get("trajectory_kind"),""))
+                    || !Objects.equals(requiredLongFromValue(version.get("wellbore_id")),bore))
+                throw new IllegalArgumentException("请选择当前井眼的实测轨迹版本");
+            var prepared=trajectoryInputs.prepare(version,SourceRegistryController.obj(version.get("reference")),loadFieldDefaults(field));
+            stations=(List<?>)prepared.get("stations");uncertainty=SourceRegistryController.obj(prepared.get("uncertainty"));
+            wellId=requiredLongFromValue(version.get("well_id"));
+        }
+        var targets=jdbc.queryForList("SELECT target_id,target_name,target_type,geometry_json,tolerance_json FROM drilling_target WHERE target_id=? AND well_group_id=? AND well_id=? AND status='ACTIVE'",targetId,field,wellId);
         if(targets.size()!=1)throw new IllegalArgumentException("靶区不存在或不属于当前井");
         var stored=targets.get(0);var geometry=SourceRegistryController.obj(stored.get("geometry_json"));
         var tolerance=SourceRegistryController.obj(stored.get("tolerance_json"));
-        var target=new LinkedHashMap<String,Object>(geometry);target.putAll(tolerance);target.put("target_type",stored.get("target_type"));
+        var target=new LinkedHashMap<String,Object>(geometry);target.putAll(tolerance);var normalizedTarget=TargetRegions.zone(stored.get("target_type"),geometry,tolerance);target.put("target_type",normalizedTarget.getOrDefault("kind",stored.get("target_type")));
         var defaults=loadFieldDefaults(field);
-        var prepared=trajectoryInputs.prepare(version,SourceRegistryController.obj(version.get("reference")),defaults);
-        var payload=new LinkedHashMap<String,Object>();payload.put("stations",prepared.get("stations"));payload.put("uncertainty",prepared.get("uncertainty"));payload.put("target",target);
+        var payload=new LinkedHashMap<String,Object>();payload.put("stations",stations);payload.put("uncertainty",uncertainty);payload.put("target",target);
         var result=nativeEngine.json("/target/evaluate",payload,Duration.ofSeconds(RuntimeParameters.integer("http.requestSeconds")));
-        result.put("target_id",targetId);result.put("target_name",stored.get("target_name"));result.put("survey_version_id",versionId);
-        centerSnapshots.recordTargetEvaluation(field,requiredLongFromValue(version.get("well_id")),bore,
-                Map.of("target_id",targetId,"survey_version_id",versionId,"wellbore_id",bore),defaults,result);
+        result.put("target_id",targetId);result.put("target_name",stored.get("target_name"));
+        if(planId!=null){
+            int updated=jdbc.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,JSON_OBJECT()),'$.target_evaluations',JSON_ARRAY_APPEND(COALESCE(JSON_EXTRACT(result_json,'$.target_evaluations'),JSON_ARRAY()),'$',CAST(? AS JSON))) WHERE plan_id=? AND well_group_id=? AND well_id=?",JSON.toJSONString(result),planId,field,wellId);
+            if(updated!=1)throw new IllegalArgumentException("再规划方案不存在或不属于当前井");
+            result.put("plan_id",planId);
+        }else if(versionId!=null){
+            result.put("survey_version_id",versionId);
+            centerSnapshots.recordTargetEvaluation(field,wellId,bore,
+                    Map.of("target_id",targetId,"survey_version_id",versionId,"wellbore_id",bore),defaults,result);
+        }
         return result;
     }
 
