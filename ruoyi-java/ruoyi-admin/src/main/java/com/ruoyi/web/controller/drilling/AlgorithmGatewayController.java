@@ -407,7 +407,7 @@ public class AlgorithmGatewayController
         if(targets.size()!=1)throw new IllegalArgumentException("靶区不存在或不属于当前井");
         var stored=targets.get(0);var geometry=SourceRegistryController.obj(stored.get("geometry_json"));
         var tolerance=SourceRegistryController.obj(stored.get("tolerance_json"));
-        var target=new LinkedHashMap<String,Object>(geometry);target.putAll(tolerance);var normalizedTarget=TargetRegions.zone(stored.get("target_type"),geometry,tolerance);target.put("target_type",normalizedTarget.getOrDefault("kind",stored.get("target_type")));
+        var target=new LinkedHashMap<String,Object>(geometry);target.putAll(tolerance);var normalizedTarget=TargetRegions.zone(stored.get("target_type"),geometry,tolerance);if(!normalizedTarget.isEmpty())target.putAll(normalizedTarget);target.put("target_type",normalizedTarget.getOrDefault("kind",stored.get("target_type")));
         var defaults=loadFieldDefaults(field);
         var payload=new LinkedHashMap<String,Object>();payload.put("stations",stations);payload.put("uncertainty",uncertainty);payload.put("target",target);
         var result=nativeEngine.json("/target/evaluate",payload,Duration.ofSeconds(RuntimeParameters.integer("http.requestSeconds")));
@@ -532,7 +532,10 @@ public class AlgorithmGatewayController
             methodRoute.bind(payload);
             if ("/anti-collision/scan".equals(path)) validateCollisionBinding(payload);
             else if ("/anti-collision/network-scan".equals(path)) validateCollisionNetworkBinding(payload);
-            else validatePlanningBinding(payload);
+            else {
+                validatePlanningBinding(payload);
+                applyPlanningTargetRegion(payload);
+            }
             long gatewayValidationFinished = System.nanoTime();
 
             // Persist exactly the wellGroupId-controlled settings sent to the
@@ -932,6 +935,24 @@ public class AlgorithmGatewayController
         }
         else if (!(payload.get("target") instanceof Map<?, ?>))
             throw new IllegalArgumentException("target geometry is required");
+    }
+
+    /** Enrich the solver target with the stored shape and orientation. */
+    private void applyPlanningTargetRegion(Map<String, Object> payload)
+    {
+        if (!(payload.get("target") instanceof Map<?, ?> raw)) return;
+        Map<String,Object> target=new LinkedHashMap<>();raw.forEach((k,v)->target.put(String.valueOf(k),v));
+        Long targetId=optionalLong(payload.get("target_id"));
+        Map<String,Object> zone=Map.of();
+        if(targetId!=null){
+            var rows=jdbc.queryForList("SELECT target_type,geometry_json,tolerance_json FROM drilling_target WHERE target_id=? AND well_group_id=? AND status='ACTIVE'",targetId,wellGroupId(payload));
+            if(rows.size()==1){
+                var row=rows.get(0);var geometry=SourceRegistryController.obj(row.get("geometry_json"));
+                zone=new LinkedHashMap<>(TargetRegions.zone(row.get("target_type"),geometry,SourceRegistryController.obj(row.get("tolerance_json"))));
+            }
+        }
+        if(zone.isEmpty())zone=new LinkedHashMap<>(ReplanningScenarios.targetZone(jdbc,payload));
+        if(!zone.isEmpty()){zone.forEach((k,v)->target.put(k,v));payload.put("target",target);}
     }
 
     private void requireWellSurvey(Long wellGroupId, Long wellId, Long surveyId)

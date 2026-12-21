@@ -103,3 +103,61 @@ def test_box_entry_accepts_terminal_station_on_center_cross_section():
     assert math.isclose(result['target_lateral_offset_m'], 0.0, abs_tol=1e-8)
     assert math.isclose(result['target_vertical_offset_m'], 0.0, abs_tol=1e-8)
     assert math.isclose(result['target_box_probability'], 0.9544997361, rel_tol=1e-7)
+
+
+def test_rectangle_entry_solves_the_declared_target_plane_and_checks_both_in_plane_offsets():
+    result = evaluate_target({
+        'stations': horizontal_stations(east=0.4, tvd=5.0),
+        'target': {'target_type': 'RECTANGLE', 'north': 5.0, 'east': 0.0, 'tvd': 5.0,
+                   'target_plane_inclination_deg': 90.0, 'target_plane_azimuth_deg': 0.0,
+                   'lateral_tolerance_m': 0.5, 'vertical_tolerance_m': 1.0},
+    })
+    assert result['status'] == 'EVALUATED'
+    assert result['target_type'] == 'RECTANGLE'
+    assert math.isclose(result['entry']['md'], 5.0, abs_tol=1e-8)
+    assert math.isclose(result['entry']['local_z_m'], 0.0, abs_tol=1e-8)
+    assert math.isclose(result['target_lateral_offset_m'], 0.4, abs_tol=1e-8)
+    assert math.isclose(result['target_vertical_offset_m'], 0.0, abs_tol=1e-8)
+    assert result['entered'] is True
+
+
+def test_rectangle_entry_rejects_lateral_or_vertical_boundary_overrun():
+    lateral = evaluate_target({
+        'stations': horizontal_stations(east=0.6, tvd=5.0),
+        'target': {'target_type': 'RECTANGLE', 'north': 5.0, 'east': 0.0, 'tvd': 5.0,
+                   'target_plane_inclination_deg': 90.0, 'target_plane_azimuth_deg': 0.0,
+                   'lateral_tolerance_m': 0.5, 'vertical_tolerance_m': 1.0},
+    })
+    vertical = evaluate_target({
+        'stations': horizontal_stations(east=0.0, tvd=6.1),
+        'target': {'target_type': 'RECTANGLE', 'north': 5.0, 'east': 0.0, 'tvd': 5.0,
+                   'target_plane_inclination_deg': 90.0, 'target_plane_azimuth_deg': 0.0,
+                   'lateral_tolerance_m': 0.5, 'vertical_tolerance_m': 1.0},
+    })
+    assert lateral['entered'] is False
+    assert math.isclose(lateral['target_lateral_offset_m'], 0.6, abs_tol=1e-8)
+    assert vertical['entered'] is False
+    assert math.isclose(abs(vertical['target_vertical_offset_m']), 1.1, abs_tol=1e-8)
+
+
+def test_rectangle_entry_intersection_obeys_paper_plane_equation_for_tilted_plane():
+    result = evaluate_target({
+        'stations': vertical_stations(),
+        'target': {'target_type': 'RECTANGLE', 'north': 1.0, 'east': 0.0, 'tvd': 5.0,
+                   'target_plane_inclination_deg': 30.0, 'target_plane_azimuth_deg': 0.0,
+                   'lateral_tolerance_m': 2.0, 'vertical_tolerance_m': 2.0},
+    })
+    expected_tvd = 5.0 + math.tan(math.radians(30.0))
+    assert math.isclose(result['entry']['tvd'], expected_tvd, abs_tol=1e-7)
+    assert math.isclose(result['entry']['local_z_m'], 0.0, abs_tol=1e-8)
+
+
+def test_rectangle_without_a_real_trajectory_plane_intersection_has_no_entry():
+    result = evaluate_target({
+        'stations': horizontal_stations(east=0.0, tvd=5.0),
+        'target': {'target_type': 'RECTANGLE', 'north': 20.0, 'east': 0.0, 'tvd': 5.0,
+                   'target_plane_inclination_deg': 90.0, 'target_plane_azimuth_deg': 0.0,
+                   'lateral_tolerance_m': 2.0, 'vertical_tolerance_m': 2.0},
+    })
+    assert result['status'] == 'NO_ENTRY'
+    assert result['entry'] is None

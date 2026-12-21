@@ -279,6 +279,8 @@ class TargetInput(BaseModel):
     longitudinal_tolerance_m: float | None = Field(default=None, gt=0)
     lateral_tolerance_m: float | None = Field(default=None, gt=0)
     vertical_tolerance_m: float | None = Field(default=None, gt=0)
+    target_plane_inclination_deg: float = Field(default=90, ge=0, le=180)
+    target_plane_azimuth_deg: float = 0
     axis_azimuth_deg: float = 0
     dip_angle: float = Field(default=0, ge=0, le=90)
     dip_direction: float = 0
@@ -286,10 +288,16 @@ class TargetInput(BaseModel):
 
     @model_validator(mode='after')
     def complete_target_region(self):
+        kind=self.kind.strip().upper()
         tolerances=(self.longitudinal_tolerance_m,self.lateral_tolerance_m,self.vertical_tolerance_m)
-        if any(v is not None for v in tolerances) and not all(v is not None for v in tolerances):
+        if kind=='RECTANGLE':
+            if self.longitudinal_tolerance_m is not None:
+                raise ValueError('矩形靶只接受靶面内横向和上下允许偏差')
+            if self.lateral_tolerance_m is None or self.vertical_tolerance_m is None:
+                raise ValueError('矩形靶须填写横向和上下允许偏差')
+        elif any(v is not None for v in tolerances) and not all(v is not None for v in tolerances):
             raise ValueError('盒体的纵向、横向和上下允许偏差须全部填写')
-        if self.kind.upper()=='CIRCLE' and self.radius_m is None:raise ValueError('圆形靶区须填写半径')
+        if kind=='CIRCLE' and self.radius_m is None:raise ValueError('圆形靶区须填写半径')
         return self
 
 

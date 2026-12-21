@@ -2,6 +2,23 @@ const val=(t,k,d)=>t[k]??d
 const radians=x=>Number(x)*Math.PI/180
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
 const vector=t=>['north','east','tvd'].map(k=>Number(t[k]))
+function rectangleFrame(target){
+ const alpha=radians(target.target_plane_inclination_deg??90),phi=radians(target.target_plane_azimuth_deg??target.axis_azimuth_deg??0)
+ return [[Math.cos(alpha)*Math.cos(phi),Math.cos(alpha)*Math.sin(phi),-Math.sin(alpha)],
+         [-Math.sin(phi),Math.cos(phi),0],
+         [Math.sin(alpha)*Math.cos(phi),Math.sin(alpha)*Math.sin(phi),Math.cos(alpha)]]
+}
+function rectangleEntry(start,direction,target){
+ const center=vector(target),length=Math.hypot(...direction)
+ if(![...start,...direction,...center].every(Number.isFinite)||!length)return null
+ const ray=direction.map(x=>x/length),frame=rectangleFrame(target),delta=center.map((x,i)=>x-start[i]),den=dot(frame[2],ray),distance=dot(frame[2],delta)
+ const roundoff=8*Number.EPSILON*Math.max(1,...center.map(Math.abs),...start.map(Math.abs))
+ let along
+ if(Math.abs(den)<=1e-12){if(Math.abs(distance)>roundoff)return null;along=Math.max(0,dot(delta,ray))}
+ else{along=distance/den;if(along < -roundoff)return null;along=Math.max(0,along)}
+ const point=start.map((x,i)=>x+along*ray[i]),offset=point.map((x,i)=>x-center[i]),local=frame.map(axis=>dot(axis,offset))
+ return {point,local}
+}
 export function targetPlaneIntersection(start,direction,target){
  const center=vector(target),length=Math.hypot(...direction)
  if(![...start,...direction,...center].every(Number.isFinite)||!length)return {status:'INVALID_DIRECTION',point:null,extension_m:null}
@@ -22,7 +39,12 @@ export function targetPlaneIntersection(start,direction,target){
 }
 export function rayHitsTarget(start,direction,target,tolerance=.5){
  const d=vector(target).map((x,i)=>x-start[i]),kind=String(target.kind||'POINT').toUpperCase()
- if(['BOX','RECTANGLE'].includes(kind)){
+ if(kind==='RECTANGLE'){
+  const hit=rectangleEntry(start,direction,target)
+  const lateral=Number(target.lateral_tolerance_m??target.width_m??target.width),vertical=Number(target.vertical_tolerance_m??target.height_m??target.height)
+  return !!hit&&lateral>0&&vertical>0&&Math.abs(hit.local[1])<=lateral&&Math.abs(hit.local[0])<=vertical
+ }
+ if(kind==='BOX'){
   const a=radians(target.axis_azimuth_deg||0),c=Math.cos(a),s=Math.sin(a),rotate=v=>[c*v[0]+s*v[1],-s*v[0]+c*v[1],v[2]]
   const delta=rotate(d),ray=rotate(direction),half=[val(target,'longitudinal_tolerance_m',target.tolerance_north),val(target,'lateral_tolerance_m',target.tolerance_east),val(target,'vertical_tolerance_m',target.tolerance_tvd)].map(Number)
   let lo=0,hi=Infinity
@@ -41,7 +63,14 @@ export function targetRegion(point,rows=[]){
  const row=rows.find(r=>['north','east','tvd'].every(k=>r[k]!=null&&Number.isFinite(Number(r[k])))&&Math.hypot(...vector(r).map((x,i)=>x-vector(point)[i]))<=.01)
  if(!row)return point
  const g=row.geometry||row,shape=typeof g.shape==='object'?{...g,...g.shape}:g,type=String(shape.type||g.shape||row.target_type||'').toUpperCase()
- if(/BOX|RECT|盒|长方体/.test(type)){
+ if(/RECT|矩形/.test(type)){
+  const lateral=Number(shape.lateral_tolerance_m??shape.lateralTolerance??row?.tolerance?.lateral_tolerance_m??half(shape.width_m??shape.width))
+  const vertical=Number(shape.vertical_tolerance_m??shape.verticalTolerance??row?.tolerance?.vertical_tolerance_m??half(shape.height_m??shape.height))
+  if(lateral>0&&vertical>0)return {...point,kind:'RECTANGLE',lateral_tolerance_m:lateral,vertical_tolerance_m:vertical,
+   target_plane_inclination_deg:Number(shape.target_plane_inclination_deg??90),
+   target_plane_azimuth_deg:Number(shape.target_plane_azimuth_deg??shape.axis_azimuth_deg??0)}
+ }
+ if(/BOX|盒|长方体/.test(type)){
   const half=[shape.longitudinal_tolerance_m??Number(shape.length_m??shape.length)/2,shape.lateral_tolerance_m??Number(shape.width_m??shape.width)/2,shape.vertical_tolerance_m??Number(shape.height_m??shape.height)/2].map(Number)
   if(half.every(v=>Number.isFinite(v)&&v>0))return {...point,kind:'BOX',longitudinal_tolerance_m:half[0],lateral_tolerance_m:half[1],vertical_tolerance_m:half[2],axis_azimuth_deg:Number(shape.axis_azimuth_deg||0)}
  }
@@ -51,9 +80,18 @@ export function targetRegion(point,rows=[]){
 
 export function targetGeometry(form){
  const common={north:form.north,east:form.east,tvd:form.tvd,elevation:form.elevation,closure_distance:form.closureDistance,closure_azimuth:form.closureAzimuth,remark:form.remark,shape:form.type}
- if(!['CIRCLE','SPHERE','BOX','POINT'].includes(form.type))throw Error('请选择靶区形状或无约束终止点')
+ if(!['CIRCLE','SPHERE','BOX','RECTANGLE','POINT'].includes(form.type))throw Error('请选择靶区形状或无约束终止点')
  if(!['north','east','tvd'].every(k=>form[k]!=null&&Number.isFinite(Number(form[k]))))throw Error('请填写靶心坐标和垂深')
  if(form.type==='POINT')return {...common,shape:'无约束终止点'}
+ if(form.type==='RECTANGLE'){
+  for(const [key,input] of [['lateral_tolerance_m','lateralTolerance'],['vertical_tolerance_m','verticalTolerance']]){
+   const n=Number(form[input]);if(!(n>0&&Number.isFinite(n)))throw Error('矩形靶的横向和上下允许偏差须大于0');common[key]=n
+  }
+  const inclination=Number(form.targetPlaneInclination??90),azimuth=Number(form.targetPlaneAzimuth??0)
+  if(!Number.isFinite(inclination)||inclination<0||inclination>180||!Number.isFinite(azimuth))throw Error('矩形靶面法线姿态无效')
+  common.target_plane_inclination_deg=inclination;common.target_plane_azimuth_deg=azimuth
+  return common
+ }
  if(form.type==='BOX'){
   for(const [key,input] of [['longitudinal_tolerance_m','longitudinalTolerance'],['lateral_tolerance_m','lateralTolerance'],['vertical_tolerance_m','verticalTolerance']]){
    const n=Number(form[input]);if(!(n>0&&Number.isFinite(n)))throw Error('盒体的纵向、横向和上下允许偏差须大于0');common[key]=n

@@ -93,6 +93,8 @@ class Target:
     longitudinal_tolerance_m:float|None=None
     lateral_tolerance_m:float|None=None
     vertical_tolerance_m:float|None=None
+    target_plane_inclination_deg:float=90.
+    target_plane_azimuth_deg:float=0.
     axis_azimuth_deg:float=0.
     dip_angle:float=0.
     dip_direction:float=0.

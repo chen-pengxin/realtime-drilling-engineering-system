@@ -32,4 +32,16 @@ class EngineeringUnitsAndTargetsTest {
   var box=TargetRegions.zone("BOX",Map.of("shape",Map.of("type","BOX","length",40,"width",4,"height",2),"axis_azimuth_deg",75),Map.of());
   assertEquals(75,box.get("axis_azimuth_deg"));assertEquals(20.,box.get("longitudinal_tolerance_m"));
  }
+ @Test void rectangle_zone_keeps_its_plane_and_two_in_plane_limits_separate_from_a_box(){
+  var rectangle=TargetRegions.zone("RECTANGLE",Map.of("north",1,"east",2,"tvd",100,
+      "lateral_tolerance_m",3,"vertical_tolerance_m",4,"target_plane_inclination_deg",35,
+      "target_plane_azimuth_deg",120),Map.of());
+  assertEquals("RECTANGLE",rectangle.get("kind"));
+  assertEquals(3.,rectangle.get("lateral_tolerance_m"));assertEquals(4.,rectangle.get("vertical_tolerance_m"));
+  assertEquals(35,rectangle.get("target_plane_inclination_deg"));assertEquals(120,rectangle.get("target_plane_azimuth_deg"));
+  assertFalse(rectangle.containsKey("longitudinal_tolerance_m"));
+  var sizedRectangle=TargetRegions.zone("RECTANGLE",Map.of("north",1,"east",2,"tvd",100,"shape",Map.of("type","RECTANGLE","width_m",8,"height_m",6,"target_plane_inclination_deg",40)),Map.of());
+  assertEquals(4.,sizedRectangle.get("lateral_tolerance_m"));assertEquals(3.,sizedRectangle.get("vertical_tolerance_m"));
+  assertThrows(IllegalArgumentException.class,()->TargetRegions.validate("RECTANGLE",Map.of("north",0,"east",0,"tvd",100,"lateral_tolerance_m",2,"vertical_tolerance_m",1,"target_plane_inclination_deg",181),Map.of()));
+ }
 }

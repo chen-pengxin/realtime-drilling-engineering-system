@@ -8,7 +8,18 @@ from scipy.stats import norm
 
 def _target_frame(target):
     kind = str(target.get('target_type', target.get('kind', ''))).upper()
-    if kind in ('BOX', 'RECTANGLE'):
+    if kind == 'RECTANGLE':
+        # Liu (2011), §7, eq. (11).  The two angles describe the
+        # target-plane normal: inclination from vertical and azimuth from N.
+        alpha = math.radians(float(target.get('target_plane_inclination_deg', 90.0) or 0.0))
+        phi = math.radians(float(target.get('target_plane_azimuth_deg',
+                                         target.get('axis_azimuth_deg', 0.0)) or 0.0))
+        return np.array([
+            [math.cos(alpha)*math.cos(phi), math.cos(alpha)*math.sin(phi), -math.sin(alpha)],
+            [-math.sin(phi), math.cos(phi), 0.0],
+            [math.sin(alpha)*math.cos(phi), math.sin(alpha)*math.sin(phi), math.cos(alpha)],
+        ], dtype=float)
+    if kind == 'BOX':
         az = math.radians(float(target.get('axis_azimuth_deg', 0.0) or 0.0))
         return np.array([[math.cos(az), math.sin(az), 0.0], [-math.sin(az), math.cos(az), 0.0], [0.0, 0.0, 1.0]], dtype=float)
     dip = math.radians(float(target.get('dip_angle', 0.0) or 0.0))
@@ -31,9 +42,9 @@ def _first_entry(stations, target):
     center = _point(target)
     frame = _target_frame(target)
     kind = str(target.get('target_type', target.get('kind', ''))).upper()
-    # Circle entry is on the target plane (normal z); a target box entry plane
-    # is the cross-section through its center (normal longitudinal x).
-    normal_axis = 0 if kind in ('BOX', 'RECTANGLE') else 2
+    # Rectangles and circles intersect their declared target plane (local z).
+    # A BOX is a volume, so its evaluation section remains its center cross-section.
+    normal_axis = 0 if kind == 'BOX' else 2
     for i in range(1, len(stations)):
         first, last = stations[i-1], stations[i]
         md0, md1 = float(first['md']), float(last['md'])
@@ -61,7 +72,7 @@ def _first_entry(stations, target):
                 'segment_index': i-1, 'fraction': float(fraction)}, frame
     # Match the planner's forward terminal-tangent entry when the finite
     # sampled path ends just before a circular target plane.
-    if kind in ('BOX', 'RECTANGLE') and stations:
+    if kind == 'BOX' and stations:
         last = stations[-1]
         xyz = _point(last)
         local = frame @ (xyz-center)
@@ -120,7 +131,9 @@ def evaluate_target(payload):
         shape = shape.get('type', shape.get('kind'))
     raw_kind = geometry.get('type') or shape or target.get('target_type') or target.get('kind') or ''
     kind = str(raw_kind).upper()
-    if any(token in kind for token in ('BOX', 'RECT', '盒', '长方体')):
+    if any(token in kind for token in ('RECT', '矩形')):
+        kind = 'RECTANGLE'
+    elif any(token in kind for token in ('BOX', '盒', '长方体')):
         kind = 'BOX'
     elif any(token in kind for token in ('CIRCLE', '圆')) and '球' not in kind:
         kind = 'CIRCLE'
@@ -143,7 +156,28 @@ def evaluate_target(payload):
                       circle_radius_m=radius,
                       circle_accuracy_percent=(radius-je)/radius*100.0,
                       entered=je <= radius)
-    elif kind in ('BOX', 'RECTANGLE'):
+    elif kind == 'RECTANGLE':
+        lateral = float(target.get('lateral_tolerance_m',
+                                   target.get('width_m', target.get('width', 0))) or 0)
+        vertical = float(target.get('vertical_tolerance_m',
+                                    target.get('height_m', target.get('height', 0))) or 0)
+        if lateral <= 0 or vertical <= 0:
+            raise ValueError('矩形靶需要正值的横向和上下允许偏差')
+        # In the paper's target frame, x is the high-side in-plane offset and
+        # y is the lateral in-plane offset.  Both are evaluated at z=0.
+        vertical_offset = float(local[0])
+        lateral_offset = float(local[1])
+        result.update(
+            status='EVALUATED',
+            target_lateral_offset_m=lateral_offset,
+            target_vertical_offset_m=vertical_offset,
+            target_plane_offset_m=float(local[2]),
+            target_center_distance_m=float(np.linalg.norm(local[:2])),
+            target_lateral_tolerance_m=lateral,
+            target_vertical_tolerance_m=vertical,
+            entered=bool(abs(lateral_offset) <= lateral and abs(vertical_offset) <= vertical),
+        )
+    elif kind == 'BOX':
         ext = target.get('half_extents_m')
         if ext is None:
             ext = [target.get('longitudinal_tolerance_m', target.get('tolerance_north', 0.5)),
@@ -185,5 +219,5 @@ def evaluate_target(payload):
             result['probability_status'] = 'CALCULATED'
             result['entry_covariance_nev_m2'] = cov.tolist()
     else:
-        raise ValueError('仅支持圆形靶、矩形靶和靶盒')
+        raise ValueError('仅支持圆形靶、矩形靶、靶盒和球形靶')
     return result
