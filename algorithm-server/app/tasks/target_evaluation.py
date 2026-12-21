@@ -15,9 +15,9 @@ def _target_frame(target):
     az = math.radians(float(target.get('dip_direction', 0.0) or 0.0))
     # Local x/y follow the target plane; local z is its normal. Coordinates use N,E,TVD.
     return np.array([
-        [math.cos(dip)*math.cos(az), math.cos(dip)*math.sin(az), -math.sin(dip)],
+        [math.cos(dip)*math.cos(az), math.cos(dip)*math.sin(az), math.sin(dip)],
         [-math.sin(az), math.cos(az), 0.0],
-        [math.sin(dip)*math.cos(az), math.sin(dip)*math.sin(az), math.cos(dip)],
+        [-math.sin(dip)*math.cos(az), -math.sin(dip)*math.sin(az), math.cos(dip)],
     ], dtype=float)
 
 
@@ -59,6 +59,36 @@ def _first_entry(stations, target):
         return {'md': hit_md, 'north': float(xyz[0]), 'east': float(xyz[1]), 'tvd': float(xyz[2]),
                 'local_x_m': float(local[0]), 'local_y_m': float(local[1]), 'local_z_m': float(local[2]),
                 'segment_index': i-1, 'fraction': float(fraction)}, frame
+    # Match the planner's forward terminal-tangent entry when the finite
+    # sampled path ends just before a circular target plane.
+    if kind in ('BOX', 'RECTANGLE') and stations:
+        last = stations[-1]
+        xyz = _point(last)
+        local = frame @ (xyz-center)
+        # A coordinate-closure solution may terminate exactly on the box's
+        # center cross-section; accept that terminal station as the entry.
+        if abs(float(local[normal_axis])) <= 1e-6:
+            return {'md': float(last['md']), 'north': float(xyz[0]), 'east': float(xyz[1]),
+                    'tvd': float(xyz[2]), 'local_x_m': float(local[0]),
+                    'local_y_m': float(local[1]), 'local_z_m': float(local[2]),
+                    'segment_index': max(0, len(stations)-2), 'fraction': 1.0}, frame
+    if kind in ('CIRCLE', 'SPHERE') and stations:
+        last = stations[-1]
+        xyz = _point(last)
+        inc, azi = math.radians(float(last['inclination'])), math.radians(float(last['azimuth']))
+        direction = np.array([math.sin(inc)*math.cos(azi), math.sin(inc)*math.sin(azi), math.cos(inc)])
+        local = frame @ (xyz-center)
+        denominator = float((frame @ direction)[normal_axis])
+        distance = -float(local[normal_axis]) / denominator if abs(denominator) > 1e-12 else math.inf
+        if math.isfinite(distance) and distance >= -1e-8:
+            distance = max(0.0, distance)
+            hit = xyz + distance * direction
+            local_hit = frame @ (hit-center)
+            return {'md': float(last['md']) + distance, 'north': float(hit[0]), 'east': float(hit[1]),
+                    'tvd': float(hit[2]), 'local_x_m': float(local_hit[0]),
+                    'local_y_m': float(local_hit[1]), 'local_z_m': float(local_hit[2]),
+                    'segment_index': len(stations)-2, 'fraction': 1.0,
+                    'tangent_extension_m': distance}, frame
     return None, frame
 
 

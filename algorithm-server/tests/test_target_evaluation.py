@@ -65,3 +65,41 @@ def test_box_probability_is_paper_vertical_normal_integral_using_trajectory_cova
     assert result['probability_scope'] == 'TRAJECTORY_UNCERTAINTY_ONLY'
     assert result['probability_status'] == 'CALCULATED'
     assert math.isclose(result['target_box_probability'], 0.9544997361, rel_tol=1e-7)
+
+
+def test_dipping_circle_uses_same_target_plane_normal_as_planner():
+    result = evaluate_target({
+        'stations': vertical_stations(),
+        'target': {'target_type': 'CIRCLE', 'north': 1.0, 'east': 0.0, 'tvd': 5.0,
+                   'radius': 2.0, 'dip_angle': 30.0, 'dip_direction': 0.0},
+    })
+    assert result['status'] == 'EVALUATED'
+    assert math.isclose(result['entry']['tvd'], 5.0 - math.tan(math.radians(30.0)), abs_tol=1e-7)
+    assert math.isclose(result['entry']['local_z_m'], 0.0, abs_tol=1e-7)
+
+
+def test_circle_entry_uses_forward_terminal_tangent_when_path_ends_before_plane():
+    result = evaluate_target({
+        'stations': vertical_stations(),
+        'target': {'target_type': 'CIRCLE', 'north': 0.0, 'east': 0.0, 'tvd': 12.0,
+                   'radius': 2.0, 'dip_angle': 0.0, 'dip_direction': 0.0},
+    })
+    assert result['status'] == 'EVALUATED'
+    assert math.isclose(result['entry']['md'], 12.0, abs_tol=1e-7)
+    assert math.isclose(result['entry']['tangent_extension_m'], 2.0, abs_tol=1e-7)
+    assert result['entered'] is True
+
+
+def test_box_entry_accepts_terminal_station_on_center_cross_section():
+    result = evaluate_target({
+        'stations': horizontal_stations(east=0.0, tvd=5.0),
+        'target': {'target_type': 'BOX', 'north': 5.0, 'east': 0.0, 'tvd': 5.0,
+                   'longitudinal_tolerance_m': 2.0, 'lateral_tolerance_m': 2.0,
+                   'vertical_tolerance_m': 1.0},
+        'entry_covariance_nev_m2': [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.25]],
+    })
+    assert result['status'] == 'EVALUATED'
+    assert result['entered'] is True
+    assert math.isclose(result['target_lateral_offset_m'], 0.0, abs_tol=1e-8)
+    assert math.isclose(result['target_vertical_offset_m'], 0.0, abs_tol=1e-8)
+    assert math.isclose(result['target_box_probability'], 0.9544997361, rel_tol=1e-7)
