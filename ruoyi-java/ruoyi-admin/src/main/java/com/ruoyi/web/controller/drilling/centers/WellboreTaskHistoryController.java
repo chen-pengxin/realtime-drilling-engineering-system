@@ -13,7 +13,8 @@ public class WellboreTaskHistoryController {
       "COLLISION", "drilling:wellGroup:view",
       "PREDICTION", "drilling:prediction:list",
       "REPLANNING", "drilling:wellGroup:view",
-      "NEXT_CONTROL", "drilling:wellGroup:view");
+      "NEXT_CONTROL", "drilling:wellGroup:view",
+      "TARGET_HIT", "drilling:wellGroup:view");
   private final BusinessCenterSupport s;
 
   public WellboreTaskHistoryController(BusinessCenterSupport s) {

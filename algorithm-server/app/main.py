@@ -543,6 +543,15 @@ def prediction_deviation_assess(payload: dict):
     except (ValueError,KeyError,TypeError) as exc:raise HTTPException(status_code=422,detail=str(exc)) from exc
 
 
+@app.post("/api/algorithm/target/evaluate")
+def target_evaluate(payload: dict):
+    from app.tasks.target_evaluation import evaluate_target
+    try:
+        return evaluate_target(payload)
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @app.post("/api/algorithm/trajectory-plan/assess")
 def trajectory_plan_assess(payload: PlanningInput):
     from app.tasks.replanning.scenarios import resolve,no_adjustment_result

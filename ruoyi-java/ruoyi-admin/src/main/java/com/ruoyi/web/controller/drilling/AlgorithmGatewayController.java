@@ -372,6 +372,33 @@ public class AlgorithmGatewayController
         throw new IllegalArgumentException("接入计数必须为非负整数");
     }
 
+    @PostMapping("/target/evaluate")
+    public Map<String,Object> evaluateTarget(@RequestBody Map<String,Object> request) {
+        Long field=requiredLongFromValue(request.get("well_group_id"));
+        Long bore=requiredLongFromValue(request.get("wellbore_id"));
+        Long versionId=requiredLongFromValue(request.get("survey_version_id"));
+        Long targetId=requiredLongFromValue(request.get("target_id"));
+        authorizePath("/target/evaluate","POST",request,null);
+        ShiroUtils.getSubject().checkPermission("drilling:wellGroup:view");
+        var version=trajectoryInputs.version(field,versionId);
+        if(!"ACTUAL".equalsIgnoreCase(Objects.toString(version.get("trajectory_kind"),""))
+                || !Objects.equals(requiredLongFromValue(version.get("wellbore_id")),bore))
+            throw new IllegalArgumentException("请选择当前井眼的实测轨迹版本");
+        var targets=jdbc.queryForList("SELECT target_id,target_name,target_type,geometry_json,tolerance_json FROM drilling_target WHERE target_id=? AND well_group_id=? AND well_id=? AND status='ACTIVE'",targetId,field,version.get("well_id"));
+        if(targets.size()!=1)throw new IllegalArgumentException("靶区不存在或不属于当前井");
+        var stored=targets.get(0);var geometry=SourceRegistryController.obj(stored.get("geometry_json"));
+        var tolerance=SourceRegistryController.obj(stored.get("tolerance_json"));
+        var target=new LinkedHashMap<String,Object>(geometry);target.putAll(tolerance);target.put("target_type",stored.get("target_type"));
+        var defaults=loadFieldDefaults(field);
+        var prepared=trajectoryInputs.prepare(version,SourceRegistryController.obj(version.get("reference")),defaults);
+        var payload=new LinkedHashMap<String,Object>();payload.put("stations",prepared.get("stations"));payload.put("uncertainty",prepared.get("uncertainty"));payload.put("target",target);
+        var result=nativeEngine.json("/target/evaluate",payload,Duration.ofSeconds(RuntimeParameters.integer("http.requestSeconds")));
+        result.put("target_id",targetId);result.put("target_name",stored.get("target_name"));result.put("survey_version_id",versionId);
+        centerSnapshots.recordTargetEvaluation(field,requiredLongFromValue(version.get("well_id")),bore,
+                Map.of("target_id",targetId,"survey_version_id",versionId,"wellbore_id",bore),defaults,result);
+        return result;
+    }
+
     /** Backfill a missing design audit from immutable plan/version data. Never
      * re-run the optimizer or replace the saved geometry with browser points. */
     @org.springframework.beans.factory.annotation.Autowired private NextControlService nextControl;

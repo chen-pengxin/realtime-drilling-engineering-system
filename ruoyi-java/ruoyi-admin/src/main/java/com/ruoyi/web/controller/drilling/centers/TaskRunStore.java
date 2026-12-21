@@ -82,6 +82,25 @@ public class TaskRunStore {
     return key.getKey().longValue();
   }
 
+  /** Persist a synchronous target evaluation and its numerical result. */
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  public long recordTargetEvaluation(Long wellGroupId, Long wellId, Long wellboreId,
+                                     Map<String,Object> input, Object config, Map<String,Object> result) {
+    GeneratedKeyHolder key = new GeneratedKeyHolder();
+    String status = Objects.toString(result == null ? null : result.get("status"), "COMPLETED");
+    jdbc.update(c -> {
+      PreparedStatement ps = c.prepareStatement(
+          "INSERT INTO drilling_task_run(well_group_id,well_id,task_type,status,input_json,config_json,result_json,create_by,finish_time) "
+              + "VALUES(?,?,'TARGET_HIT',?,?,?,?,?,CURRENT_TIMESTAMP(3))",
+          Statement.RETURN_GENERATED_KEYS);
+      ps.setObject(1, wellGroupId); ps.setObject(2, wellId); ps.setString(3, status);
+      ps.setString(4, JSON.toJSONString(Map.of("wellbore_id", wellboreId, "request", input)));
+      ps.setString(5, JSON.toJSONString(config)); ps.setString(6, JSON.toJSONString(result));
+      ps.setString(7, ShiroUtils.getLoginName()); return ps;
+    }, key);
+    return key.getKey().longValue();
+  }
+
   public void notRequired(long execution) {
     jdbc.update("UPDATE drilling_task_run SET status='NOT_REQUIRED',finish_time=CURRENT_TIMESTAMP(3) WHERE execution_id=?",execution);
   }

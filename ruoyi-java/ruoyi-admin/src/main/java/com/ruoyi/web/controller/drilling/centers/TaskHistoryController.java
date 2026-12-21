@@ -29,8 +29,12 @@ public class TaskHistoryController {
           JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.wellbore_id'))) AS UNSIGNED),
         CONCAT('下步控制 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time
         FROM drilling_task_run WHERE source_id IS NULL AND task_type='NEXT_CONTROL'
+      UNION ALL SELECT CONCAT('TARGET_HIT:',execution_id),'TARGET_HIT',execution_id,well_group_id,well_id,
+        CAST(JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.wellbore_id')) AS UNSIGNED),
+        CONCAT('靶区入靶评价 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time
+        FROM drilling_task_run WHERE source_id IS NULL AND task_type='TARGET_HIT'
       UNION ALL SELECT CONCAT('EXECUTION:',execution_id),task_type,execution_id,well_group_id,well_id,NULL,
-        CONCAT('算法调用 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM drilling_task_run WHERE source_id IS NULL AND task_type<>'NEXT_CONTROL'
+        CONCAT('算法调用 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM drilling_task_run WHERE source_id IS NULL AND task_type NOT IN ('NEXT_CONTROL','TARGET_HIT')
       """;
   private final BusinessCenterSupport s;
 
@@ -102,6 +106,8 @@ public class TaskHistoryController {
                 "training_task",
                 "NEXT_CONTROL",
                 "drilling_task_run",
+                "TARGET_HIT",
+                "drilling_task_run",
                 "EXECUTION",
                 "drilling_task_run")
             .get(type);
@@ -117,6 +123,8 @@ public class TaskHistoryController {
                 "training_task_id",
                 "NEXT_CONTROL",
                 "execution_id",
+                "TARGET_HIT",
+                "execution_id",
                 "EXECUTION",
                 "execution_id")
             .get(type);
@@ -128,11 +136,11 @@ public class TaskHistoryController {
     Map<String, Object> r = new LinkedHashMap<>();
     r.put("summary", summary);
     r.put("record", raw);
-    var snapshots = type.equals("NEXT_CONTROL")
+    var snapshots = type.equals("NEXT_CONTROL") || type.equals("TARGET_HIT")
         ? s.jdbc.queryForList(
             "SELECT input_json,config_json AS config_snapshot_json,result_json,create_time AS started_at,finish_time AS finished_at FROM"
-                + " drilling_task_run WHERE task_type='NEXT_CONTROL' AND execution_id=? AND well_group_id=?",
-            summary.get("record_id"), wellGroupId)
+                + " drilling_task_run WHERE task_type=? AND execution_id=? AND well_group_id=?",
+            type, summary.get("record_id"), wellGroupId)
         : s.jdbc.queryForList(
             "SELECT input_json,config_json AS config_snapshot_json,create_time AS started_at,finish_time AS finished_at FROM"
                 + " drilling_task_run WHERE task_type=? AND source_id=? AND well_group_id=?",
