@@ -1,6 +1,7 @@
 """Survey based target entry, circular accuracy, and trajectory only hit probability."""
 from __future__ import annotations
 
+import logging
 import math
 import numpy as np
 from scipy.stats import norm
@@ -36,7 +37,7 @@ def _point(row):
     return np.array([row[k] for k in ('north', 'east', 'tvd')], dtype=float)
 
 
-def _first_entry(stations, target):
+def _first_entry(stations, target, extension_limit):
     from scipy.optimize import brentq
     from wellpath.geometry.minimum_curvature import interpolate_minimum_curvature
     center = _point(target)
@@ -45,61 +46,49 @@ def _first_entry(stations, target):
     # Rectangles and circles intersect their declared target plane (local z).
     # A BOX is a volume, so its evaluation section remains its center cross-section.
     normal_axis = 0 if kind == 'BOX' else 2
+    def entry(md, xyz, local, inc, azi, index, fraction, **extra):
+        return {'md': float(md), 'north': float(xyz[0]), 'east': float(xyz[1]), 'tvd': float(xyz[2]),
+                'local_x_m': float(local[0]), 'local_y_m': float(local[1]), 'local_z_m': float(local[2]),
+                'inclination': float(inc), 'azimuth': float(azi),
+                'segment_index': index, 'fraction': float(fraction), **extra}
+
+    positions = np.asarray([_point(row) for row in stations])
+    distances = (positions - center) @ frame[normal_axis]
+    epsilon = 8 * np.finfo(float).eps * max(1., float(np.max(np.abs(positions))), float(np.max(np.abs(center))))
     for i in range(1, len(stations)):
         first, last = stations[i-1], stations[i]
         md0, md1 = float(first['md']), float(last['md'])
-        def at(md):
-            position, inc, azi = interpolate_minimum_curvature(
-                [md0, md1], [first['inclination'], last['inclination']],
-                [first['azimuth'], last['azimuth']],
-                [[first['north'], first['east'], first['tvd']],
-                 [last['north'], last['east'], last['tvd']]], [md])
-            xyz = np.asarray(position[0], dtype=float)
-            return xyz, frame @ (xyz-center)
-        _, local0 = at(md0)
-        _, local1 = at(md1)
-        z0, z1 = float(local0[normal_axis]), float(local1[normal_axis])
-        if z0 == 0.0:
-            hit_md = md0
-        elif z0*z1 > 0.0 or z0 == z1:
+        z0, z1 = distances[i-1:i+1]
+        if abs(z0) <= epsilon or abs(z1) <= epsilon:
+            index = i-1 if abs(z0) <= epsilon else i
+            row = stations[index]
+            return entry(row['md'], positions[index], frame @ (positions[index]-center),
+                         row['inclination'], row['azimuth'], i-1, index-(i-1)), frame
+        if z0*z1 > 0.0:
             continue
-        else:
-            hit_md = float(brentq(lambda md: at(md)[1][normal_axis], md0, md1, xtol=1e-9))
-        xyz, local = at(hit_md)
-        fraction = (hit_md-md0)/(md1-md0)
-        return {'md': hit_md, 'north': float(xyz[0]), 'east': float(xyz[1]), 'tvd': float(xyz[2]),
-                'local_x_m': float(local[0]), 'local_y_m': float(local[1]), 'local_z_m': float(local[2]),
-                'segment_index': i-1, 'fraction': float(fraction)}, frame
-    # Match the planner's forward terminal-tangent entry when the finite
-    # sampled path ends just before a circular target plane.
-    if kind == 'BOX' and stations:
+
+        def at(md):
+            xyz, inc, azi = interpolate_minimum_curvature(
+                [md0, md1], [first['inclination'], last['inclination']],
+                [first['azimuth'], last['azimuth']], positions[i-1:i+1], [md])
+            return np.asarray(xyz[0]), inc[0], azi[0]
+
+        hit_md = brentq(lambda md: float(frame[normal_axis] @ (at(md)[0]-center)), md0, md1, xtol=1e-9)
+        xyz, inc, azi = at(hit_md)
+        return entry(hit_md, xyz, frame @ (xyz-center), inc, azi, i-1, (hit_md-md0)/(md1-md0)), frame
+
+    # For a finished plan, use only a short forward continuation of the
+    # terminal tangent. This is an estimated intersection, not a survey point.
+    if extension_limit > 0:
         last = stations[-1]
-        xyz = _point(last)
-        local = frame @ (xyz-center)
-        # A coordinate-closure solution may terminate exactly on the box's
-        # center cross-section; accept that terminal station as the entry.
-        if abs(float(local[normal_axis])) <= 1e-6:
-            return {'md': float(last['md']), 'north': float(xyz[0]), 'east': float(xyz[1]),
-                    'tvd': float(xyz[2]), 'local_x_m': float(local[0]),
-                    'local_y_m': float(local[1]), 'local_z_m': float(local[2]),
-                    'segment_index': max(0, len(stations)-2), 'fraction': 1.0}, frame
-    if kind in ('CIRCLE', 'SPHERE') and stations:
-        last = stations[-1]
-        xyz = _point(last)
         inc, azi = math.radians(float(last['inclination'])), math.radians(float(last['azimuth']))
         direction = np.array([math.sin(inc)*math.cos(azi), math.sin(inc)*math.sin(azi), math.cos(inc)])
-        local = frame @ (xyz-center)
-        denominator = float((frame @ direction)[normal_axis])
-        distance = -float(local[normal_axis]) / denominator if abs(denominator) > 1e-12 else math.inf
-        if math.isfinite(distance) and distance >= -1e-8:
-            distance = max(0.0, distance)
-            hit = xyz + distance * direction
-            local_hit = frame @ (hit-center)
-            return {'md': float(last['md']) + distance, 'north': float(hit[0]), 'east': float(hit[1]),
-                    'tvd': float(hit[2]), 'local_x_m': float(local_hit[0]),
-                    'local_y_m': float(local_hit[1]), 'local_z_m': float(local_hit[2]),
-                    'segment_index': len(stations)-2, 'fraction': 1.0,
-                    'tangent_extension_m': distance}, frame
+        denominator = float(frame[normal_axis] @ direction)
+        distance = -float(distances[-1]) / denominator if abs(denominator) > 1e-12 else math.inf
+        if 0.0 <= distance <= extension_limit and math.isfinite(distance):
+            xyz = positions[-1] + distance * direction
+            return entry(float(last['md'])+distance, xyz, frame @ (xyz-center), last['inclination'],
+                         last['azimuth'], len(stations)-2, 1.0, tangent_extension_m=distance), frame
     return None, frame
 
 
@@ -110,11 +99,8 @@ def _vertical_hit_probability(mean_vertical, variance_vertical, half_height):
     if variance_vertical <= 1e-16:
         return float(abs(mean_vertical) <= half_height)
     sigma = math.sqrt(variance_vertical)
-    return float(np.clip(
-        norm.cdf((half_height - mean_vertical) / sigma)
-        - norm.cdf((-half_height - mean_vertical) / sigma),
-        0.0, 1.0,
-    ))
+    low, high = (-half_height - mean_vertical) / sigma, (half_height - mean_vertical) / sigma
+    return float(norm.sf(low) - norm.sf(high) if low > 0 else norm.cdf(high) - norm.cdf(low))
 
 
 def evaluate_target(payload):
@@ -140,7 +126,8 @@ def evaluate_target(payload):
     elif any(token in kind for token in ('SPHERE', '球')):
         kind = 'SPHERE'
     target = {**target, **geometry, 'target_type': kind}
-    entry, frame = _first_entry(stations, target)
+    extension_limit = payload.get('terminal_extension_limit_m', math.inf if kind in ('CIRCLE', 'SPHERE') else 0.0)
+    entry, frame = _first_entry(stations, target, extension_limit)
     result = {'status': 'NO_ENTRY', 'target_type': kind, 'entry': entry,
               'circle_accuracy_percent': None, 'target_box_probability': None, 'probability_status': 'NOT_APPLICABLE',
               'probability_scope': 'TRAJECTORY_UNCERTAINTY_ONLY'}
@@ -194,30 +181,70 @@ def evaluate_target(payload):
                       entered=bool(abs(lateral_offset) <= ext[1] and abs(vertical_offset) <= ext[2]))
         result['probability_status'] = 'UNCERTAINTY_UNAVAILABLE'
         covariance = payload.get('entry_covariance_nev_m2')
-        if covariance is None and isinstance(payload.get('uncertainty'), dict):
-            profile = payload['uncertainty']
-            settings = profile.get('settings')
-            if settings:
-                from wellpath.api import calculate_uncertainty
-                raw = np.asarray([[r[k] for k in ('md','inclination','azimuth','north','east','tvd')] for r in stations], dtype=float)
-                if raw.shape[0] >= 2 and np.isfinite(raw).all():
-                    from wellpath.anticollision.error_models.schema import _model_type
-                    model_kind = _model_type(settings)
-                    calc_md = raw[:,0] - raw[0,0] if model_kind in ('iscwsa_rev0','iscwsa','wdw') else raw[:,0]
-                    propagated = calculate_uncertainty(calc_md, raw[:,1], raw[:,2], raw[:,3:], settings)
-                    matrices = propagated.get('covariance_nev_m2')
-                    if matrices is not None:
-                        i = int(entry['segment_index']); f = float(entry['fraction'])
-                        covariance = (1-f)*np.asarray(matrices[i], float) + f*np.asarray(matrices[i+1], float)
+        profile = payload.get('uncertainty') or {}
+        if covariance is None and profile.get('settings'):
+            try:
+                covariance = _entry_covariance(payload, stations, entry, profile['settings'])
+            except (ValueError, TypeError, KeyError, ArithmeticError):
+                logging.getLogger(__name__).exception('靶盒入靶点轨迹不确定性传播未完成')
         if covariance is not None:
             cov = np.asarray(covariance, dtype=float)
             if cov.shape != (3,3) or not np.isfinite(cov).all():
                 raise ValueError('入靶点位置协方差必须为有限3×3矩阵')
-            cov_local = frame @ cov @ frame.T
-            result['target_box_probability'] = _vertical_hit_probability(
-                float(local[2]), float(cov_local[2, 2]), float(ext[2]))
+            inc, azi = map(math.radians, (entry['inclination'], entry['azimuth']))
+            high_side = np.array([math.cos(inc)*math.cos(azi), math.cos(inc)*math.sin(azi), -math.sin(inc)])
+            variance = float(high_side @ cov @ high_side)
+            result['target_box_probability'] = _vertical_hit_probability(float(local[2]), variance, float(ext[2]))
+            result['probability_sigma_high_side_m'] = math.sqrt(max(0.0, variance))
             result['probability_status'] = 'CALCULATED'
             result['entry_covariance_nev_m2'] = cov.tolist()
+            if profile.get('model_version'):
+                result['uncertainty_model_version'] = profile['model_version']
     else:
         raise ValueError('仅支持圆形靶、矩形靶、靶盒和球形靶')
     return result
+
+
+
+def _entry_covariance(payload, stations, entry, settings):
+    from wellpath.api import calculate_uncertainty
+    from wellpath.anticollision.error_models.schema import _model_type
+    # Carry the actual prefix to the landing point. For a planned suffix use
+    # segment boundaries and the entry station, not extra plotting samples as
+    # independent surveys (which would change random error with plot density).
+    stop = float(entry['md'])
+    history = payload.get('history_stations') or []
+    boundaries = payload.get('segment_end_mds')
+    rows = [r for r in history if float(r['md']) < float(stations[0]['md']) - 1e-8]
+    rows += [r for i, r in enumerate(stations) if float(r['md']) < stop - 1e-8 and (
+        i == 0 or boundaries is None or any(abs(float(r['md']) - md) < 1e-6 for md in boundaries))]
+    rows.append(entry)
+    raw = np.asarray([[r[k] for k in ('md','inclination','azimuth','north','east','tvd')] for r in rows], dtype=float)
+    md = raw[:,0] - raw[0,0] if _model_type(settings) in ('iscwsa_rev0','iscwsa','wdw') else raw[:,0]
+    uncertainty = calculate_uncertainty(md, raw[:,1], raw[:,2], raw[:,3:], settings)
+    matrices = uncertainty.get('covariance_nev_m2')
+    return matrices[-1] if matrices is not None else None
+
+
+def evaluate_planned_target(result, target, history, error_model, reference_profile):
+    stations = result.get('trajectory') or []
+    if not target or len(stations) < 2 or result.get('status') == 'FAILED':
+        return []
+    identity = {k: target[k] for k in ('target_id', 'target_name') if target.get(k) is not None}
+    audit = result.get('target_position_audit') or {}
+    limit = 0.0
+    if audit.get('passed') and result.get('feasible_solution'):
+        limit = float(audit['maximum_distance_m'])
+        if audit.get('method') == 'CIRCLE_PLANE_INTERSECTION':
+            limit = max(limit, float(audit.get('extension_m') or 0.0) + 1e-8)
+    try:
+        payload = {'stations': stations, 'target': target, 'terminal_extension_limit_m': limit}
+        if target.get('kind') == 'BOX':
+            model = error_model.for_survey(reference_profile)
+            payload.update(uncertainty={'settings': model.resolved(), 'model_version': model.model_version},
+                           history_stations=[vars(r) for r in history or []],
+                           segment_end_mds=[float(r['end_md']) for r in result.get('segments', []) if r.get('end_md') is not None])
+        return [{**evaluate_target(payload), **identity}]
+    except (ValueError, TypeError, KeyError, ArithmeticError):
+        logging.getLogger(__name__).exception('再规划靶区评价未完成：%s', identity.get('target_id'))
+        return [{**identity, 'target_type': target.get('kind'), 'status': 'ERROR'}]

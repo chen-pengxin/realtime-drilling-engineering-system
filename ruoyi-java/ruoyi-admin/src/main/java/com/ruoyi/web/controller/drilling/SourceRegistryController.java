@@ -2322,11 +2322,17 @@ public class SourceRegistryController {
     catch(Exception e){throw new IllegalArgumentException(label+"必须为有效数值");}
   }
 
+  private Map<String,Object> lockPlan(Long wellGroupId,Long planId){
+    var rows=db.queryForList("SELECT p.*,t.wellbore_id FROM trajectory_plan p JOIN drilling_trajectory_version t ON t.survey_version_id=p.current_survey_version_id WHERE p.plan_id=? AND p.well_group_id=? FOR UPDATE",planId,wellGroupId);
+    if(rows.isEmpty())throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"再规划方案已不存在或不属于当前井场，请刷新方案历史");
+    return rows.get(0);
+  }
+
   @PutMapping("/plans/{planId}/name")
   @RequiresPermissions("drilling:well:survey:import") @Transactional
   public Map<String,Object> renamePlan(@PathVariable Long wellGroupId,@PathVariable Long planId,@RequestBody Map<String,Object> body){
     write(wellGroupId);String name=required(body,"name",128);
-    var plan=db.queryForMap("SELECT p.*,t.wellbore_id FROM trajectory_plan p JOIN drilling_trajectory_version t ON t.survey_version_id=p.current_survey_version_id WHERE p.plan_id=? AND p.well_group_id=? FOR UPDATE",planId,wellGroupId);
+    var plan=lockPlan(wellGroupId,planId);
     writeBore(wellGroupId,id(plan.get("wellbore_id")));
     db.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,JSON_OBJECT()),'$.design_name',?) WHERE plan_id=?",name,planId);
     db.update("UPDATE drilling_trajectory_version SET label=? WHERE wellbore_id=? AND JSON_EXTRACT(reference_json,'$.source_plan_id')=?",name,plan.get("wellbore_id"),planId);
@@ -2338,7 +2344,7 @@ public class SourceRegistryController {
   @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
   public Map<String,Object> publishPlan(@PathVariable Long wellGroupId,@PathVariable Long planId,@RequestBody Map<String,Object> body){
     write(wellGroupId);
-    var plan=db.queryForMap("SELECT p.*,t.wellbore_id FROM trajectory_plan p JOIN drilling_trajectory_version t ON t.survey_version_id=p.current_survey_version_id WHERE p.plan_id=? AND p.well_group_id=? FOR UPDATE",planId,wellGroupId);
+    var plan=lockPlan(wellGroupId,planId);
     Long bid=id(plan.get("wellbore_id")),well=id(plan.get("well_id"));writeBore(wellGroupId,bid);trajectories.lockWell(well);
     if(!Set.of("UNPLANNED","PLANNED","DRILLING","SUSPENDED").contains(db.queryForObject("SELECT engineering_status FROM drilling_wellbore WHERE wellbore_id=?",String.class,bid)))throw new IllegalArgumentException("当前井眼施工状态不支持发布设计方案");
     var already=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_version WHERE wellbore_id=? AND trajectory_kind='DESIGN' AND JSON_EXTRACT(reference_json,'$.source_plan_id')=?",bid,planId);

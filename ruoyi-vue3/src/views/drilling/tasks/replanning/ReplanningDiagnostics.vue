@@ -8,7 +8,7 @@
    <el-descriptions-item v-if="initialization.physicalSeconds!=null" label="物理可行性搜索阶段">{{number(initialization.physicalSeconds)}} s</el-descriptions-item>
    <el-descriptions-item v-if="initialization.reason" label="回退原因">{{initialization.reason}}</el-descriptions-item>
   </el-descriptions>
-  <p v-if="result.target_selection" class="solver-message">本次目标：{{result.target_selection.target_name||'设计靶点'}}；设计测深 {{number(result.target_selection.target_design_md)}} m；距起始测点 {{number(result.target_selection.distance_m)}} m</p>
+  <p v-if="result.target_selection" class="solver-message">本次目标：{{result.target_selection.target_name||'设计靶点'}}<template v-if="result.target_selection.target_design_md != null">；设计测深 {{number(result.target_selection.target_design_md)}} m</template><template v-if="result.target_selection.distance_m != null">；距起始测点 {{number(result.target_selection.distance_m)}} m</template></p>
   <p v-if="circleAudit" class="solver-message">圆形靶区：入靶点与靶点距离 {{number(circleAudit.intersection_distance_m)}} m；轨迹终点与靶点距离 {{number(circleAudit.terminal_distance_m)}} m；两项均须小于目标容差 {{number(circleAudit.maximum_distance_m)}} m。<template v-if="circleAudit.entry?.entry">入靶点：北 {{number(circleAudit.entry.entry.north)}} m，东 {{number(circleAudit.entry.entry.east)}} m，垂深 {{number(circleAudit.entry.entry.tvd)}} m。</template><template v-else>无有效前向入靶点。</template></p>
   <el-alert v-if="!result.feasible_solution" :title="candidateTitle" type="warning" :closable="false" show-icon>
    <ul v-if="failures.length"><li v-for="reason in failures" :key="reason">{{reason}}</li></ul>

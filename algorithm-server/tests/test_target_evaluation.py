@@ -161,3 +161,56 @@ def test_rectangle_without_a_real_trajectory_plane_intersection_has_no_entry():
     })
     assert result['status'] == 'NO_ENTRY'
     assert result['entry'] is None
+
+
+def test_planned_box_reaches_center_plane_by_short_forward_tangent_only():
+    from app.tasks.target_evaluation import evaluate_planned_target
+    from app.tasks.anticollision.evaluation import ErrorModelConfig
+    plan = {'trajectory': horizontal_stations(), 'status': 'SUCCESS', 'feasible_solution': True,
+            'target_position_audit': {'passed': True, 'maximum_distance_m': 0.5}}
+    box = {'kind': 'BOX', 'target_id': 2851, 'north': 10.001, 'east': 0.0, 'tvd': 5.0,
+           'longitudinal_tolerance_m': 3.0, 'lateral_tolerance_m': 2.0, 'vertical_tolerance_m': 1.0}
+    result, = evaluate_planned_target(plan, box, [], ErrorModelConfig(), None)
+    assert result['entered'] is True and result['target_id'] == 2851
+    assert math.isclose(result['entry']['tangent_extension_m'], 0.001)
+    far, = evaluate_planned_target(plan, {**box, 'north': 11.0}, [], ErrorModelConfig(), None)
+    assert far['status'] == 'NO_ENTRY'
+    assert evaluate_planned_target(plan, None, [], ErrorModelConfig(), None) == []
+
+
+def test_sphere_uses_circular_entry_and_accuracy():
+    result = evaluate_target({'stations': vertical_stations(), 'target': {
+        'kind': 'SPHERE', 'north': 1.0, 'east': 0.0, 'tvd': 5.0, 'radius_m': 2.0}})
+    assert result['entered'] is True
+    assert result['circle_accuracy_percent'] == 50.0
+    assert result['target_box_probability'] is None
+
+
+def test_box_probability_projects_covariance_onto_high_side_at_entry():
+    sin_inc = math.sin(math.radians(60))
+    stations = [{**row, 'inclination': 60.0, 'north': row['md']*sin_inc, 'tvd': row['md']/2} for row in vertical_stations()]
+    result = evaluate_target({'stations': stations, 'target': {
+        'kind': 'BOX', 'north': 5*sin_inc, 'east': 0.0, 'tvd': 2.5,
+        'longitudinal_tolerance_m': 2., 'lateral_tolerance_m': 2., 'vertical_tolerance_m': 1.},
+        'entry_covariance_nev_m2': [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]})
+    assert math.isclose(result['probability_sigma_high_side_m'], 0.5)
+    assert math.isclose(result['target_box_probability'], 0.9544997361, rel_tol=1e-7)
+
+
+
+def test_planned_box_uses_selected_survey_error_model():
+    from types import SimpleNamespace
+    from app.tasks.target_evaluation import evaluate_planned_target
+    from app.tasks.anticollision.evaluation import ErrorModelConfig
+    from wellpath.anticollision.error_models.registry import load_model_settings
+
+    stations = [{**row, 'md': 100.0 + 5*row['md'], 'north': 60.0 + 5*row['north'], 'tvd': 50.0}
+                for row in horizontal_stations()]
+    prefix = [SimpleNamespace(md=0.0, inclination=0.0, azimuth=0.0, north=0.0, east=0.0, tvd=0.0)]
+    plan = {'trajectory': stations, 'segments': [{'end_md': 150.0}], 'status': 'SUCCESS'}
+    box = {'kind': 'BOX', 'north': 110.0, 'east': 0.0, 'tvd': 50.0, 'vertical_tolerance_m': 0.1}
+    results = [evaluate_planned_target(plan, box, prefix, ErrorModelConfig(),
+               {'model_version': kind, 'settings': load_model_settings(kind)})[0] for kind in ('iscwsa_rev0', 'wdw')]
+    assert [row['uncertainty_model_version'] for row in results] == ['iscwsa_rev0', 'wdw']
+    assert all(row['entered'] and 0.0 < row['target_box_probability'] < 1.0 for row in results)
+    assert results[0]['target_box_probability'] > results[1]['target_box_probability']

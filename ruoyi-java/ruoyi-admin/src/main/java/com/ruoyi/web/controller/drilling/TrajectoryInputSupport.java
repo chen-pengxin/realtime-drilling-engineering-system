@@ -320,7 +320,20 @@ public class TrajectoryInputSupport {
         nativeOptions.put("target_selection",selection);
       }
       nativeOptions.remove("target_zone");
-      if(!manualDesignTarget){var zone=ReplanningScenarios.targetZone(db,payload);if(!zone.isEmpty())nativeOptions.put("target_zone",zone);}
+      if(!manualDesignTarget){
+        var zone=ReplanningScenarios.targetZone(db,payload);
+        if(!zone.isEmpty()){
+          nativeOptions.put("target_zone",zone);
+          var requestedTarget=SourceRegistryController.obj(payload.get("target"));
+          requestedTarget.putAll(zone);
+          requestedTarget.remove("target_id");requestedTarget.remove("target_name");
+          payload.put("target",requestedTarget);
+          if(zone.get("target_id")!=null)payload.put("target_id",zone.get("target_id"));
+          selection=new LinkedHashMap<>();selection.put("policy","ENGINEERING_TARGET");
+          for(String key:List.of("target_id","target_name"))if(zone.get(key)!=null)selection.put(key,zone.get(key));
+          nativeOptions.put("target_selection",selection);
+        }
+      }
       var stations=(List<Map<String,Object>>)prepared.get("stations");
       boolean surface=designAdjustment||"SURFACE".equals(nativeOptions.get("start_from"));
       nativeOptions.put("start_from",surface?"SURFACE":"LAST_SURVEY");

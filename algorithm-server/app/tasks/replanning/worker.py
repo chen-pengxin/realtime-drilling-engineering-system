@@ -39,6 +39,7 @@ def calculate(payload):
                                       error_model=ErrorModelConfig(**p.error_model.model_dump()),screening=p.screening.model_dump())
     neighbors = [stations(o) for o in p.obstacles]
     history = stations(p.history) if p.history else None
+    reference_uncertainty = p.history.uncertainty.model_dump() if p.history and p.history.uncertainty else None
     input_preparation_seconds = time.perf_counter() - started
     result = plan_trajectory(SteeringState(p.start_md, p.start_north, p.start_east, p.start_tvd, p.start_inclination, p.start_azimuth),
         Target(**p.target.model_dump()), constraints, p.solver,
@@ -47,8 +48,17 @@ def calculate(payload):
         segment_bounds=p.segment_bounds, native_options=p.native_options,
         target_inclination=p.target_inclination, target_azimuth=p.target_azimuth,
         obstacle_identities=[(o.well_id, o.survey_version_id) for o in p.obstacles],
-        reference_uncertainty=p.history.uncertainty.model_dump() if p.history and p.history.uncertainty else None,
+        reference_uncertainty=reference_uncertainty,
         obstacle_uncertainties=[o.uncertainty.model_dump() if o.uncertainty else None for o in p.obstacles]).to_dict()
+    from app.tasks.target_evaluation import evaluate_planned_target
+    zone = p.native_options.get('target_zone') or {}
+    # A scene profile may change the endpoint of an unbound planning request.
+    # Evaluate only the zone actually used by the solver after scene resolution.
+    if not all(axis in zone and abs(float(zone[axis])-getattr(p.target, axis)) <= .01
+               for axis in ('north', 'east', 'tvd')):
+        zone = None
+    result['target_evaluations'] = evaluate_planned_target(
+        result, zone, history, constraints.error_model, reference_uncertainty)
     result['scene_audit']=scene_audit
     result.setdefault('timing', {})['input_preparation_seconds'] = input_preparation_seconds
     return result

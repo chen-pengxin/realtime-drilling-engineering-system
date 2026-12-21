@@ -74,18 +74,25 @@ final class ReplanningScenarios {
     /** Use the stored target region only when it matches this task target. */
     static Map<String,Object> targetZone(org.springframework.jdbc.core.JdbcTemplate db,Map<String,Object> payload){
         if(!(payload.get("target") instanceof Map<?,?> point))return Map.of();
-        var rows=db.queryForList("SELECT target_id,target_type,geometry_json,tolerance_json FROM drilling_target WHERE well_group_id=? AND well_id=? AND status='ACTIVE' ORDER BY target_id",payload.get("well_group_id"),payload.get("well_id"));
+        Long selected=SourceRegistryController.id(payload.get("target_id"));
+        String sql="SELECT target_id,target_name,target_type,geometry_json,tolerance_json FROM drilling_target WHERE well_group_id=? AND well_id=? AND status='ACTIVE'";
+        var rows=selected==null?db.queryForList(sql,payload.get("well_group_id"),payload.get("well_id")):
+                db.queryForList(sql+" AND target_id=?",payload.get("well_group_id"),payload.get("well_id"),selected);
+        if(selected!=null&&rows.isEmpty())throw new IllegalArgumentException("靶区已停用或不属于当前井，请重新选择目标");
+        Map<String,Object> matched=Map.of();
         for(var row:rows){
-            var geometry=JSON.parseObject(String.valueOf(row.get("geometry_json")),Map.class);
-            if(geometry==null)continue;
+            var geometry=SourceRegistryController.obj(row.get("geometry_json"));
             try{
                 if(Math.sqrt(Math.pow(number(geometry,"north")-number(point,"north"),2)+Math.pow(number(geometry,"east")-number(point,"east"),2)+Math.pow(number(geometry,"tvd")-number(point,"tvd"),2))>.01)continue;
-                var tolerance=SourceRegistryController.obj(row.get("tolerance_json"));
-                var zone=TargetRegions.zone(row.get("target_type"),geometry,tolerance);
-                if(!zone.isEmpty())return zone;
+                var zone=TargetRegions.zone(row.get("target_type"),geometry,SourceRegistryController.obj(row.get("tolerance_json")));
+                if(zone.isEmpty())continue;
+                if(!matched.isEmpty())return Map.of(); // No implicit choice between colocated regions.
+                if(row.get("target_id")!=null)zone.put("target_id",row.get("target_id"));
+                if(row.get("target_name")!=null)zone.put("target_name",row.get("target_name"));
+                matched=zone;
             }catch(IllegalArgumentException|NullPointerException ignored){ /* No unverified region is invented. */ }
         }
-        return Map.of();
+        return matched;
     }
     static void validateProfiles(Map<?,?> planning){
         if(planning.get("surfaceDefaults") instanceof Map<?,?> surface){

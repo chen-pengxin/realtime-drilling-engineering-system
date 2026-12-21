@@ -1,4 +1,5 @@
 const val=(t,k,d)=>t[k]??d
+const half=value=>value==null||value===''?undefined:Number(value)/2
 const radians=x=>Number(x)*Math.PI/180
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
 const vector=t=>['north','east','tvd'].map(k=>Number(t[k]))
@@ -60,9 +61,10 @@ export function rayHitsTarget(start,direction,target,tolerance=.5){
 }
 
 export function targetRegion(point,rows=[]){
- const row=rows.find(r=>['north','east','tvd'].every(k=>r[k]!=null&&Number.isFinite(Number(r[k])))&&Math.hypot(...vector(r).map((x,i)=>x-vector(point)[i]))<=.01)
+ const matches=rows.filter(r=>['north','east','tvd'].every(k=>r[k]!=null&&Number.isFinite(Number(r[k])))&&Math.hypot(...vector(r).map((x,i)=>x-vector(point)[i]))<=.01)
+ const row=point.target_id==null?(matches.length===1?matches[0]:null):matches.find(r=>String(r.target_id)===String(point.target_id))
  if(!row)return point
- const g=row.geometry||row,shape=typeof g.shape==='object'?{...g,...g.shape}:g,type=String(shape.type||g.shape||row.target_type||'').toUpperCase()
+ const g=row.geometry||row,shape={...g,...g.geometry,...(typeof g.shape==='object'?g.shape:{})},type=String(shape.type||g.shape||row.target_type||'').toUpperCase()
  if(/RECT|矩形/.test(type)){
   const lateral=Number(shape.lateral_tolerance_m??shape.lateralTolerance??row?.tolerance?.lateral_tolerance_m??half(shape.width_m??shape.width))
   const vertical=Number(shape.vertical_tolerance_m??shape.verticalTolerance??row?.tolerance?.vertical_tolerance_m??half(shape.height_m??shape.height))
@@ -71,8 +73,8 @@ export function targetRegion(point,rows=[]){
    target_plane_azimuth_deg:Number(shape.target_plane_azimuth_deg??shape.axis_azimuth_deg??0)}
  }
  if(/BOX|盒|长方体/.test(type)){
-  const half=[shape.longitudinal_tolerance_m??Number(shape.length_m??shape.length)/2,shape.lateral_tolerance_m??Number(shape.width_m??shape.width)/2,shape.vertical_tolerance_m??Number(shape.height_m??shape.height)/2].map(Number)
-  if(half.every(v=>Number.isFinite(v)&&v>0))return {...point,kind:'BOX',longitudinal_tolerance_m:half[0],lateral_tolerance_m:half[1],vertical_tolerance_m:half[2],axis_azimuth_deg:Number(shape.axis_azimuth_deg||0)}
+  const extents=[shape.longitudinal_tolerance_m??row.tolerance?.longitudinal_tolerance_m??half(shape.length_m??shape.length),shape.lateral_tolerance_m??row.tolerance?.lateral_tolerance_m??half(shape.width_m??shape.width),shape.vertical_tolerance_m??row.tolerance?.vertical_tolerance_m??half(shape.height_m??shape.height)].map(Number)
+  if(extents.every(v=>Number.isFinite(v)&&v>0))return {...point,kind:'BOX',longitudinal_tolerance_m:extents[0],lateral_tolerance_m:extents[1],vertical_tolerance_m:extents[2],axis_azimuth_deg:Number(shape.axis_azimuth_deg||0)}
  }
  const radius=Number(shape.radius_m??shape.radius??row.radius??row.tolerance?.radius)
  return radius>0?{...point,kind:/CIRCLE|圆/.test(type)&&!/球/.test(type)?'CIRCLE':'SPHERE',radius_m:radius,dip_angle:Number(shape.dip_angle||0),dip_direction:Number(shape.dip_direction||0)}:point

@@ -452,7 +452,9 @@ public class EngineeringLibraryService {
 
   @Transactional public void archiveTarget(Long wellGroupId, Long targetId) {
     access(wellGroupId, true);
-    if (db.update("UPDATE drilling_target SET status='ARCHIVED',update_time=NOW() WHERE target_id=? AND well_group_id=? AND status='ACTIVE'", targetId, wellGroupId) != 1) throw new IllegalArgumentException("靶区不存在");
+    int updated=db.update("UPDATE drilling_target SET status='ARCHIVED',update_time=NOW() WHERE target_id=? AND well_group_id=? AND status='ACTIVE'", targetId, wellGroupId);
+    if(updated==0&&!db.queryForList("SELECT target_id FROM drilling_target WHERE target_id=? AND well_group_id=? AND status='ARCHIVED'",targetId,wellGroupId).isEmpty())return;
+    if(updated!=1)throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"靶区不存在，请刷新靶区列表");
   }
 
   /** Return the structured target points attached to the selected actual survey version. */

@@ -6,6 +6,7 @@ import java.util.*;
 final class TargetRegions {
   static Map<String,Object> zone(Object rawType,Map<String,Object> geometry,Map<String,Object> tolerance){
     var shape=new LinkedHashMap<String,Object>(geometry);
+    shape.putAll(SourceRegistryController.obj(geometry.get("geometry")));
     if(geometry.get("shape") instanceof Map<?,?> map)shape.putAll(SourceRegistryController.obj(map));
     String type=Objects.toString(shape.getOrDefault("type",geometry.getOrDefault("shape",rawType)),"").toUpperCase(Locale.ROOT);
     var out=new LinkedHashMap<String,Object>();for(String key:List.of("north","east","tvd"))if(geometry.get(key)!=null)out.put(key,geometry.get(key));
@@ -23,7 +24,7 @@ final class TargetRegions {
     if(type.contains("BOX")||type.contains("RECT")||type.contains("盒")||type.contains("长方体")){
       out.put("kind","BOX");
       for(String[] axis:new String[][]{{"longitudinal_tolerance_m","length_m","length"},{"lateral_tolerance_m","width_m","width"},{"vertical_tolerance_m","height_m","height"}}){
-        Object value=shape.get(axis[0]);if(value==null){Object full=shape.getOrDefault(axis[1],shape.get(axis[2]));if(full!=null)value=number(full)/2;}
+        Object value=shape.get(axis[0]);if(value==null)value=tolerance.get(axis[0]);if(value==null){Object full=shape.getOrDefault(axis[1],shape.get(axis[2]));if(full!=null)value=number(full)/2;}
         if(value==null||number(value)<=0)return Map.of();out.put(axis[0],number(value));
       }
       out.put("axis_azimuth_deg",shape.getOrDefault("axis_azimuth_deg",0));return out;
@@ -32,7 +33,7 @@ final class TargetRegions {
     if(radius==null||number(radius)<=0)return Map.of();
     out.put("radius_m",number(radius));
     out.put("kind",type.contains("CIRCLE")||type.contains("圆")&&!type.contains("球")?"CIRCLE":"SPHERE");
-    if("CIRCLE".equals(out.get("kind")))for(String key:List.of("dip_angle","dip_direction"))out.put(key,shape.getOrDefault(key,0));
+    for(String key:List.of("dip_angle","dip_direction"))out.put(key,shape.getOrDefault(key,0));
     return out;
   }
   static void validate(String type,Map<String,Object> geometry,Map<String,Object> tolerance){

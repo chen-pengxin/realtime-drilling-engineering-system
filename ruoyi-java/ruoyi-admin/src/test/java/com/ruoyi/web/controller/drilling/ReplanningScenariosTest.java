@@ -84,6 +84,20 @@ class ReplanningScenariosTest {
   assertEquals("BOX",region.get("kind"));assertEquals(15.,region.get("longitudinal_tolerance_m"));assertEquals(20.,region.get("lateral_tolerance_m"));assertEquals(25.,region.get("vertical_tolerance_m"));
   payload.put("target",Map.of("north",11,"east",20,"tvd",30));assertTrue(ReplanningScenarios.targetZone(db,payload).isEmpty());
  }
+ @Test void selectedTargetKeepsItsIdentityAndReadsImportedNestedBoxDimensions(){
+  var db=new org.springframework.jdbc.core.JdbcTemplate(){
+   @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+    assertTrue(sql.contains("well_id=?"));assertTrue(sql.contains("AND target_id=?"));assertEquals(2851L,args[2]);
+    return List.of(Map.of("target_id",2851L,"target_name","T1","target_type","POINT","tolerance_json","{}",
+      "geometry_json","{\"north\":10,\"east\":20,\"tvd\":30,\"shape\":\"盒体\",\"geometry\":{\"length\":8,\"width\":12,\"height\":20}}"));
+   }
+  };
+  var region=ReplanningScenarios.targetZone(db,Map.of("well_group_id",93,"well_id",877,"target_id",2851L,
+      "target",Map.of("north",10,"east",20,"tvd",30)));
+  assertEquals("BOX",region.get("kind"));assertEquals("T1",region.get("target_name"));
+  assertEquals(4.,region.get("longitudinal_tolerance_m"));assertEquals(6.,region.get("lateral_tolerance_m"));
+  assertEquals(10.,region.get("vertical_tolerance_m"));
+ }
  @Test void drillingResponsesRemainIndependentOfSafetyLimitsAndSceneSnapshots(){
   var planning=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
   assertEquals(10.,((Number)planning.get("slidingCurvatureDegPer30m")).doubleValue());

@@ -412,7 +412,23 @@ function geometryObject(row){let value=row?.geometry;try{if(typeof value==='stri
 function targetNumber(value){return value==null||value===''?null:Number(value)}
 function openTargetDialog(row=null){const g=geometryObject(row),shape={...g,...g.geometry,...(typeof g.shape==='object'?g.shape:{})},t=typeof row?.tolerance==='string'?JSON.parse(row.tolerance||'{}'):row?.tolerance||{};const raw=String(shape.type||g.shape||row?.target_type||'CIRCLE').toUpperCase();const type=/RECT|矩形/.test(raw)?'RECTANGLE':/BOX|盒|长方体/.test(raw)?'BOX':/SPHERE|球/.test(raw)?'SPHERE':/无约束|POINT/.test(raw)?'POINT':raw==='ELLIPSE'?null:'CIRCLE';targetEditId.value=row?.target_id||null;Object.assign(targetForm,{name:row?.target_name||'',type,elevation:targetNumber(g.elevation),north:targetNumber(g.north),east:targetNumber(g.east),tvd:targetNumber(g.tvd),radius:targetNumber(shape.radius_m??shape.radius??t.radius),longitudinalTolerance:targetNumber(shape.longitudinal_tolerance_m??(shape.length_m??shape.length)/2),lateralTolerance:targetNumber(shape.lateral_tolerance_m??shape.lateralTolerance??t.lateral_tolerance_m??(shape.width_m??shape.width)/2),verticalTolerance:targetNumber(shape.vertical_tolerance_m??shape.verticalTolerance??t.vertical_tolerance_m??(shape.height_m??shape.height)/2),axisAzimuth:Number(shape.axis_azimuth_deg||0),dipAngle:Number(shape.dip_angle||0),dipDirection:Number(shape.dip_direction||0),targetPlaneInclination:Number(shape.target_plane_inclination_deg??90),targetPlaneAzimuth:Number(shape.target_plane_azimuth_deg??shape.axis_azimuth_deg??0),remark:g.remark||''});targetOpen.value=true}
 async function saveTarget(){if(!targetForm.name.trim())return ElMessage.warning('请输入靶区名称');let geometry;try{geometry=targetGeometry(targetForm)}catch(e){return ElMessage.warning(e.message)}const tolerance=targetForm.type==='BOX'?{longitudinal_tolerance_m:targetForm.longitudinalTolerance,lateral_tolerance_m:targetForm.lateralTolerance,vertical_tolerance_m:targetForm.verticalTolerance}:targetForm.type==='RECTANGLE'?{lateral_tolerance_m:targetForm.lateralTolerance,vertical_tolerance_m:targetForm.verticalTolerance}:targetForm.type==='POINT'?{}:{radius:targetForm.radius};targetSaving.value=true;try{const body={name:targetForm.name.trim(),type:targetForm.type,geometry,tolerance};if(targetEditId.value)await updateTarget(managementWellGroupId.value,targetEditId.value,body);else await createTarget(managementWellGroupId.value,selectedNode.value.wellbore_id,body);targetOpen.value=false;await loadTargets();ElMessage.success('靶区数据已保存')}catch(e){ElMessage.error(message(e))}finally{targetSaving.value=false}}
-async function commandTarget(command,row){if(command==='edit')return openTargetDialog(row);if(command==='delete'){try{await ElMessageBox.confirm(`确定删除“${row.target_name}”？`,'删除靶区',{type:'warning'});await archiveTarget(managementWellGroupId.value,row.target_id);await loadTargets();ElMessage.success('靶区已删除')}catch(e){if(e!=='cancel')ElMessage.error(message(e))}}}
+async function commandTarget(command,row){
+ if(command==='edit')return openTargetDialog(row)
+ if(command!=='delete')return
+ const field=managementWellGroupId.value,bore=selectedNode.value?.wellbore_id
+ const current=()=>field===managementWellGroupId.value&&bore===selectedNode.value?.wellbore_id
+ try{
+  await ElMessageBox.confirm(`确定删除“${row.target_name}”？`,'删除靶区',{type:'warning'})
+  if(!current())return
+  await archiveTarget(field,row.target_id)
+  if(current())await loadTargets()
+  ElMessage.success('靶区已删除')
+ }catch(e){
+  if(e==='cancel'||e==='close')return
+  if(e?.response?.status===404&&current())await loadTargets()
+  ElMessage.error(message(e))
+ }
+}
 async function commandTrajectory(command,row){if(command==='data'||command==='visual')return showTrajectoryVersion(row);if(command==='original')return exportSource(row,'ORIGINAL');if(command==='source')return exportSource(row,'PATCHED');if(command==='current')return activateTrajectory(row);if(command==='edit')return catalogData.value?.openDesignEditor(row)}
 function commandFile(command,row){if(command==='rename')return editFileDisplayName(managementWellGroupId.value,row,loadContents);if(command==='export')return download(row);if(command==='preview')return showSourceContent(row);if(command==='status')return changeFileStatus(row);if(command==='delete')return deleteFile(row)}
 async function exportSelectedFiles(){
