@@ -6,6 +6,7 @@
       :show-task-actions="false" :show-risk-footer="false" :show-targets="false" @refresh="refresh">
       <template #toolbar>
         <el-button text icon="Refresh" :loading="loading" @click="refresh">刷新轨迹</el-button>
+        <el-button text icon="Clock" :disabled="!selectedWellboreId" @click="historyState.showHistory">历史结果</el-button>
         <el-dropdown trigger="click" :disabled="!result" @command="exportResult">
           <el-button text icon="Download" :disabled="!result">导出<el-icon><ArrowDown /></el-icon></el-button>
           <template #dropdown>
@@ -153,13 +154,14 @@
         </el-descriptions>
       </template>
     </EngineeringWorkspace>
+    <TaskHistoryDialog :state="historyState" title="下步控制历史" :well-label="wellLabel" @view="viewHistory" />
   </DrillingPageFrame>
 </template>
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { boreNeighbors, downloadBlob, listWellbores, trajectoryVersion } from '@/api/drillingRegistry'
+import { boreNeighbors, downloadBlob, listWellbores, taskHistory, taskHistoryDetail, trajectoryVersion } from '@/api/drillingRegistry'
 import request from '@/utils/request'
 import { calculateNextControl, exportDrillingReport, exportSurvey, getNextControlSettings } from '@/api/drilling'
 import { isDrillingTarget } from '@/utils/drillingTarget'
@@ -168,6 +170,8 @@ import { trajectoryColors } from '@/utils/trajectoryColors'
 import { useDrillingContext } from '../../composables/useDrillingContext'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
+import TaskHistoryDialog from '../../layout/TaskHistoryDialog.vue'
+import { useTaskHistory } from '../../composables/useTaskHistory'
 
 const collapsed = reactive({ interval: false, steering: false, limits: false })
 function toggleSection(key) { collapsed[key] = !collapsed[key] }
@@ -184,6 +188,7 @@ const form = reactive({ max_dogleg_deg_per_30m: null, rotary_dogleg_deg_per_30m:
 const limits = reactive({})
 const lengthMode = ref('stands'), standCount = ref(1), meterLength = ref(27), slideLimitEnabled = ref(false)
 const { wellGroupId, selectedWellboreId } = useDrillingContext()
+const historyState = useTaskHistory(wellGroupId, selectedWellboreId, 'NEXT_CONTROL', taskHistory)
 const workspace = ref(), loading = ref(false), busy = ref(false), error = ref(''), tableMode = ref('singles')
 const settings = shallowRef(), evaluation = shallowRef(), bore = shallowRef(), actual = shallowRef(), design = shallowRef()
 const neighbors = shallowRef([]), neighborIds = ref([]), response = shallowRef()
@@ -232,7 +237,41 @@ const trajectories = computed(() => [
 
 let read, run
 function clearRun() { run?.abort(); run = null; busy.value = false; response.value = undefined }
-function resetDefaults() {
+function parseJson(value) {
+  if (value == null || typeof value !== 'string') return value
+  try { return JSON.parse(value) } catch { return undefined }
+}
+async function restoreLatestResult(group, wellboreId, actualVersionId, designVersionId, signal) {
+  const history = await taskHistory(group, 'next-control', wellboreId, { pageNum: 1, pageSize: 1, sort: 'created_at', order: 'desc' }, { signal, silentError: true })
+  const row = history?.rows?.[0]
+  if (!row?.record_key || signal.aborted) return false
+  const detail = await taskHistoryDetail(group, row.record_key, wellboreId, { signal, silentError: true })
+  if (signal.aborted) return false
+  const detailData = detail?.data || detail
+  const snapshot = Array.isArray(detailData?.snapshot) ? detailData.snapshot[0] : detailData?.snapshot
+  const saved = parseJson(snapshot?.result_json)
+  const sources = saved?.sources || {}
+  if (!saved || saved.status !== 'SUCCEEDED' || Number(sources.actual_survey_version_id) !== Number(actualVersionId)
+      || Number(sources.design_survey_version_id) !== Number(designVersionId)) return false
+  response.value = saved
+  return true
+}
+async function viewHistory(row) {
+  try {
+    const detail = await taskHistoryDetail(wellGroupId.value, row.record_key, selectedWellboreId.value)
+    const detailData = detail?.data || detail
+    const snapshot = Array.isArray(detailData?.snapshot) ? detailData.snapshot[0] : detailData?.snapshot
+    const saved = parseJson(snapshot?.result_json)
+    if (!saved) throw new Error('历史结果内容不可用')
+    response.value = saved
+    historyState.historyOpen.value = false
+    await nextTick()
+    if (workspace.value) { workspace.value.view = 'table'; workspace.value.leftTab = 'solutions' }
+  } catch (e) {
+    ElMessage.error(e.message || '历史结果读取失败')
+  }
+}
+function resetDefaults(preserveResult = false) {
   if (!settings.value) return
   const defaults = settings.value
   Object.assign(form, { max_dogleg_deg_per_30m: defaults.max_dogleg_deg_per_30m,
@@ -242,26 +281,35 @@ function resetDefaults() {
   lengthMode.value = defaults.default_length_mode?.toLowerCase() === 'meters' ? 'meters' : 'stands'; standCount.value = Math.max(1, Number(defaults.default_stand_count) || 1); meterLength.value = Number(defaults.default_forecast_length_m) || standCount.value * standLengthM.value
   slideLimitEnabled.value = form.max_continuous_slide_m > 0
   neighborIds.value = neighborOptions.value.filter(item => item.required).map(item => item.id)
-  clearRun()
+  if (!preserveResult) clearRun()
 }
 async function refresh() {
-  read?.abort(); clearRun()
-  bore.value = actual.value = design.value = evaluation.value = settings.value = undefined
-  neighbors.value = []; neighborIds.value = []; error.value = ''; loading.value = false
+  read?.abort()
+  run?.abort(); run = null; busy.value = false
+  error.value = ''
   const group = wellGroupId.value, id = selectedWellboreId.value
-  if (!group) return
+  if (!group) { response.value = undefined; return }
   const controller = read = new AbortController()
   const options = { signal: controller.signal, silentError: true }
   loading.value = true
   try {
     const [config, rows] = await Promise.all([getNextControlSettings(group, controller.signal), id ? listWellbores(group, options) : []])
     if (controller.signal.aborted) return
-    settings.value = config; resetDefaults()
-    if (!id) return
+    settings.value = config
+    resetDefaults(true)
+    if (!id) {
+      bore.value = actual.value = design.value = evaluation.value = undefined
+      neighbors.value = []; neighborIds.value = []; response.value = undefined
+      return
+    }
     const selected = rows.find(row => Number(row.wellbore_id) === Number(id))
     if (!selected) throw new Error('井眼不属于当前井组')
-    bore.value = selected
-    if (!isDrillingTarget(selected) || !selected.actual_version_id || !selected.design_version_id) return
+    if (!isDrillingTarget(selected) || !selected.actual_version_id || !selected.design_version_id) {
+      bore.value = selected
+      actual.value = design.value = evaluation.value = undefined
+      neighbors.value = []; neighborIds.value = []; response.value = undefined
+      return
+    }
     const [a, d, latest, candidates] = await Promise.all([
       trajectoryVersion(group, selected.actual_version_id, undefined, options),
       trajectoryVersion(group, selected.design_version_id, selected.actual_version_id, options),
@@ -269,8 +317,10 @@ async function refresh() {
       boreNeighbors(group, id, options),
     ])
     if (controller.signal.aborted) return
-    actual.value = a; design.value = d; evaluation.value = latest; neighbors.value = candidates
+    bore.value = selected; actual.value = a; design.value = d; evaluation.value = latest; neighbors.value = candidates
     neighborIds.value = neighborOptions.value.filter(item => item.required).map(item => item.id)
+    const restored = await restoreLatestResult(group, id, a.survey_version_id, d.survey_version_id, controller.signal)
+    if (!restored && !controller.signal.aborted) response.value = undefined
   } catch (e) {
     if (!controller.signal.aborted) error.value = liveRequestMessage(e, '下步规划数据读取失败')
   } finally { if (!controller.signal.aborted) loading.value = false }

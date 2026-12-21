@@ -12,7 +12,8 @@ public class WellboreTaskHistoryController {
   private static final Map<String, String> PERMISSIONS = Map.of(
       "COLLISION", "drilling:wellGroup:view",
       "PREDICTION", "drilling:prediction:list",
-      "REPLANNING", "drilling:wellGroup:view");
+      "REPLANNING", "drilling:wellGroup:view",
+      "NEXT_CONTROL", "drilling:wellGroup:view");
   private final BusinessCenterSupport s;
 
   public WellboreTaskHistoryController(BusinessCenterSupport s) {

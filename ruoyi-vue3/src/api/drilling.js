@@ -130,7 +130,7 @@ export function reviewSavedPlanCollision(wellGroupId,planId){return request({url
 
 const nextControlPath = '/api/algorithm/trajectory-plan/next-control'
 export function getNextControlSettings(wellGroupId, signal) {
-  return request({ url: `${nextControlPath}/settings`, params: { wellGroupId }, signal, silentError: true })
+  return request({ url: `${nextControlPath}/settings`, params: { wellGroupId }, signal, timeout: 30000, silentError: true })
 }
 
 export function calculateNextControl(data, signal, sample = false) {

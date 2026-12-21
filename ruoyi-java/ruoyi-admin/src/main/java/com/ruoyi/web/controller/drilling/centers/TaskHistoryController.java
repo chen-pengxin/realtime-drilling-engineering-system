@@ -23,8 +23,14 @@ public class TaskHistoryController {
       UNION ALL SELECT CONCAT('TRAINING:',t.training_task_id),'TRAINING',t.training_task_id,COALESCE(t.well_group_id,d.well_group_id),NULL,NULL,
         CONCAT('模型更新 #',t.training_task_id),t.status COLLATE utf8mb4_general_ci,t.create_by COLLATE utf8mb4_general_ci,t.create_time,t.finish_time
         FROM training_task t JOIN training_dataset d ON d.dataset_id=t.dataset_id
+      UNION ALL SELECT CONCAT('NEXT_CONTROL:',execution_id),'NEXT_CONTROL',execution_id,well_group_id,well_id,
+        CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.sources.wellbore_id')),
+          JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.request.wellbore_id')),
+          JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.wellbore_id'))) AS UNSIGNED),
+        CONCAT('下步控制 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time
+        FROM drilling_task_run WHERE source_id IS NULL AND task_type='NEXT_CONTROL'
       UNION ALL SELECT CONCAT('EXECUTION:',execution_id),task_type,execution_id,well_group_id,well_id,NULL,
-        CONCAT('算法调用 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM drilling_task_run WHERE source_id IS NULL
+        CONCAT('算法调用 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM drilling_task_run WHERE source_id IS NULL AND task_type<>'NEXT_CONTROL'
       """;
   private final BusinessCenterSupport s;
 
@@ -94,6 +100,8 @@ public class TaskHistoryController {
                 "trajectory_plan",
                 "TRAINING",
                 "training_task",
+                "NEXT_CONTROL",
+                "drilling_task_run",
                 "EXECUTION",
                 "drilling_task_run")
             .get(type);
@@ -107,6 +115,8 @@ public class TaskHistoryController {
                 "plan_id",
                 "TRAINING",
                 "training_task_id",
+                "NEXT_CONTROL",
+                "execution_id",
                 "EXECUTION",
                 "execution_id")
             .get(type);
@@ -118,8 +128,12 @@ public class TaskHistoryController {
     Map<String, Object> r = new LinkedHashMap<>();
     r.put("summary", summary);
     r.put("record", raw);
-    var snapshots =
-        s.jdbc.queryForList(
+    var snapshots = type.equals("NEXT_CONTROL")
+        ? s.jdbc.queryForList(
+            "SELECT input_json,config_json AS config_snapshot_json,result_json,create_time AS started_at,finish_time AS finished_at FROM"
+                + " drilling_task_run WHERE task_type='NEXT_CONTROL' AND execution_id=? AND well_group_id=?",
+            summary.get("record_id"), wellGroupId)
+        : s.jdbc.queryForList(
             "SELECT input_json,config_json AS config_snapshot_json,create_time AS started_at,finish_time AS finished_at FROM"
                 + " drilling_task_run WHERE task_type=? AND source_id=? AND well_group_id=?",
             type,
