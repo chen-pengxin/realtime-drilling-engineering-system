@@ -73,7 +73,7 @@ const props=defineProps({reportMode:Boolean,loading:Boolean,network:Object,selec
 const hasDiameter=computed(()=>['sfe','sfwpts'].includes(methodSelection.value.methods.sf_formula_model)&&scanRows.value.some(row=>row.reference_diameter_m!=null||row.neighbor_diameter_m!=null))
 const diameterText=(row,side)=>row[side+'_diameter_m']==null?'—':`${Number(row[side+'_diameter_m']).toFixed(4)} m · ${row[side+'_diameter_source']==='MEASURED_PROFILE'?'实测曲线':'备用'}`
 const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
-const openSections=ref(['scan','sf','cylinder','projection'])
+const openSections=ref(['scan'])
 const cylinderRegion=ref(),cylinderVisible=ref(false),active=ref(true)
 watch([cylinderRegion,()=>openSections.value.includes('cylinder'),active],([region,open,isActive],_,clean)=>{
  if(!region||!open||!isActive){cylinderVisible.value=false;return}
@@ -107,7 +107,8 @@ const profileLoading=ref(false),tableLoading=ref(false),tableError=ref('')
 // Export supplies a complete frozen profile, optionally restricted to the daily MD interval.
 const remote=computed(()=>!props.reportMode&&!!props.network?.task_id&&rows.value.some(needsStoredCollisionProfile))
 // Metadata updates (for example the timing) do not change a stored task's profiles.
-const detailKey=computed(()=>active.value&&remote.value?`${wellGroupId.value}/${props.network.task_id}`:null)
+const taskKey=computed(()=>active.value&&remote.value?`${wellGroupId.value}/${props.network.task_id}`:null)
+const detailKey=computed(()=>taskKey.value&&(props.reportMode||openSections.value.includes('sf')||openSections.value.includes('cylinder'))?taskKey.value:null)
 const scanName=pair=>`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`
 const chartPairs=computed(()=>(remote.value?loadedPairs.value:rows.value).flatMap(value=>{
  const pair=toRaw(value),methods=new Map()
@@ -154,7 +155,7 @@ watch(detailKey,async(key,_,clean)=>{
  }
 },{immediate:true})
 watch(()=>remote.value?detailKey.value:props.network,()=>{scanPage.value=1;localSelection.value=null})
-watch([detailKey,scanPage,scanLimit],async([key,page,limit],[previous],clean)=>{
+watch([taskKey,scanPage,scanLimit],async([key,page,limit],[previous],clean)=>{
  tableLoading.value=!!key;tableError.value='';remoteRows.value=[]
  if(key!==previous)remoteTotal.value=0
  if(!key)return
@@ -194,7 +195,7 @@ const reportProfiles=computed(()=>(remote.value?loadedPairs.value:rows.value).ma
  }
  return {...pair,profile:selected}
 }))
-async function reportSnapshot(){
+async function reportSnapshot(scanSourceRows){
  await nextTick();await renderer.whenIdle();await projectionChart.value?.whenRendered?.()
  if(profileLoading.value||chartError.value)throw Error(chartError.value||'防碰曲线尚未读取完成')
  const images={}
@@ -202,7 +203,8 @@ async function reportSnapshot(){
  const cylinder=await reportCylinder.value?.imageData()
  if(cylinder)images.cylinder=cylinder
  if(projectionChart.value&&props.trajectories.some(track=>track.points?.length))images.horizontal=await projectionChart.value.imageData('png',{collisionReport:true})
- const scan_rows=reportProfiles.value.flatMap(pair=>pair.profile.map(row=>({md:row.md,neighbor_md:row.neighbor_md,center_distance:row.center_distance,sf:row.sf??row.operating_sf,risk_level:row.risk_level,distance_method:row.distance_method,neighbor_name:name(pair)})))
+ const sourceRows=Array.isArray(scanSourceRows)?scanSourceRows:reportProfiles.value.flatMap(pair=>pair.profile.map(row=>({...row,neighbor_name:name(pair)})))
+ const scan_rows=sourceRows.map((row,index)=>({sequence:index+1,neighbor_name:row.neighbor_name||name(row),distance_method:row.distance_method||'closest',md:row.md,neighbor_md:row.neighbor_md,center_distance:row.center_distance,sf:row.sf??row.operating_sf,risk_level:row.risk_level??row.operating_risk_level}))
  const fields=['md','neighbor_md','center_distance'],policy=unitPolicy.value
  const convert=fields.map(key=>displayQuantityConverter(key,policy))
  return {report_images:images,report_length_unit:lengthUnit.value,report_column_units:Object.fromEntries(fields.map(key=>[key,unitLabel(displayUnit(key,policy))])),report_scan_rows:scan_rows.map(row=>({...row,md:convert[0](row.md??null),neighbor_md:convert[1](row.neighbor_md??null),center_distance:convert[2](row.center_distance??null)}))}

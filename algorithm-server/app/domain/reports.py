@@ -353,6 +353,15 @@ VALUE_LABELS.update({
 
 def _field_label(key, section=None):
     if section == 'daily_alarms' and key == 'status':return '处理状态'
+    if section in {'planning_profile', 'planning_details', 'trajectory'}:
+        return {
+            'remark': '站点说明', 'md': '测深（m）', 'inclination': '井斜角（°）',
+            'azimuth': '方位角（°）', 'tvd': '垂深（m）', 'north': '北坐标（m）',
+            'east': '东坐标（m）', 'apparent_horizontal_length': '视平移（m）',
+            'dogleg': '狗腿度（°/30m）', 'dogleg_deg_per_30m': '狗腿度（°/30m）',
+            'toolface': '工具面（°）', 'toolface_deg': '工具面（°）',
+            'sliding_ratio': '滑动比例', 'composite_ratio': '复合比例',
+        }.get(key, FIELD_LABELS.get(key,key))
     return FIELD_LABELS.get(key,key)
 
 def _parameter_label(path):
@@ -575,26 +584,6 @@ def _collision_cell(row,key):
     return _safe_value(value)
 
 
-def _iter_anticollision_full_scan_rows(snapshot):
-    sequence=0
-    for pair in snapshot['collision_evaluation']['pairs']:
-        for point in pair.get('profile') or []:
-            if not isinstance(point,dict):continue
-            sequence+=1
-            method=point.get('distance_method') or 'closest'
-            risk=point.get('risk_level',point.get('operating_risk_level'))
-            yield {
-                'sequence':sequence,
-                'neighbor_name':pair['neighbor_name'],
-                'distance_method':COLLISION_METHODS.get(method,method),
-                'md':point.get('md'),
-                'neighbor_md':point.get('neighbor_md'),
-                'center_distance':point.get('center_distance'),
-                'sf':point.get('sf',point.get('operating_sf')),
-                'risk_level':COLLISION_RISKS.get(risk,risk or '—'),
-            }
-
-
 def _anticollision_headers(snapshot):
     unit=snapshot.get('report_length_unit') or 'm'
     units=snapshot.get('report_column_units') or {}
@@ -606,8 +595,6 @@ COLLISION_FIGURES = {
     'cylinder': ('安全圆柱防碰扫描图', '暂无可绘制的井对坐标或井眼方向'),
     'horizontal': ('防碰井网水平投影图', '暂无可绘制的井网轨迹'),
 }
-DAILY_STATION_FIELDS = ('md','inclination','azimuth','tvd','north','east')
-DAILY_STATION_HEADERS = ('测深（m）','井斜角（°）','网格方位角（°）','垂深（m）','北坐标（m）','东坐标（m）')
 
 
 def _collision_report_context(snapshot, pair_count, scan_count):
@@ -669,17 +656,17 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
     pairs=snapshot['collision_evaluation']['pairs']
     scan_rows=_anticollision_scan_rows(snapshot)
     headers=_anticollision_headers(snapshot)
-    full_headers=_anticollision_headers({})
     scan_title='1. 井轨道防碰扫描数据'
     modern=snapshot.get('report_content_version')
     figure_keys=list(COLLISION_FIGURES) if modern or 'cylinder' in (snapshot.get('report_images') or {}) else ['sf','horizontal']
     figure_start=3 if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT' else 2
     figures=[(key,f'{n}. {COLLISION_FIGURES[key][0]}',*COLLISION_FIGURES[key]) for n,key in enumerate(figure_keys,figure_start)]
     section_names=[scan_title,*[figure[1] for figure in figures]]
-    context=_collision_report_context(snapshot,len(pairs),sum(len(pair['profile']) for pair in pairs))
-    daily_stations=(snapshot.get('trajectory') or []) if modern and snapshot.get('daily_coverage')=='OBSERVED' else []
+    has_daily_scope=any(snapshot.get(key) is not None for key in ('date','from_md','to_md','point_count'))
+    context=(_collision_report_context(snapshot,len(pairs),len(scan_rows))
+             if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT' and (modern or has_daily_scope) else [])
     if fmt=='json':
-        path.write_text(json.dumps({'title':title,'sections':section_names,'columns':headers,'rows':scan_rows,'payload':snapshot},ensure_ascii=False,indent=2),encoding='utf-8');return path
+        path.write_text(json.dumps({'title':title,'scope':snapshot.get('report_scope'),'sections':section_names,'columns':headers,'rows':scan_rows,'context':context},ensure_ascii=False,indent=2),encoding='utf-8');return path
     with tempfile.TemporaryDirectory(prefix='anticollision-report-') as temp:
         image_files=_collision_image_files(snapshot,Path(temp))
         if fmt in {'xlsx','excel'}:
@@ -697,73 +684,14 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             for row in scan.iter_rows(min_row=3,min_col=4,max_col=7):
                 for cell in row:cell.number_format='0.000' if cell.column==7 else '0.##########'
             if context:
-                info=workbook.create_sheet('井眼基本信息' if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT' else '评价与报表范围');info.append(['项目','数值']);info.column_dimensions['A'].width=25;info.column_dimensions['B'].width=55
+                info=workbook.create_sheet('评价与报表范围' if modern else '井眼基本信息');info.append(['项目','数值']);info.column_dimensions['A'].width=25;info.column_dimensions['B'].width=55
                 for field,value in context:info.append([field,_safe_value(value) if value is None else value])
-            if daily_stations:
-                stations=workbook.create_sheet('当日实钻测斜数据');stations.append(DAILY_STATION_HEADERS);stations.freeze_panes='A2'
-                for station in daily_stations:stations.append([station.get(field) for field in DAILY_STATION_FIELDS])
             for key,name,label,note in figures:
                 sheet=workbook.create_sheet(label);sheet.append([name])
                 if key in image_files:
                     image=Image(str(image_files[key]));scale=min(1100/image.width,780/image.height);image.width*=scale;image.height*=scale
                     sheet.add_image(image,'A3')
                 else:sheet.append([note])
-            if modern:
-                # A worksheet holds at most 1,048,576 rows including the header.
-                full=None;sequence=0
-                for row in _iter_anticollision_full_scan_rows(snapshot):
-                    if sequence%1048575==0:
-                        suffix=f' {sequence//1048575+1}' if sequence else ''
-                        full=workbook.create_sheet('完整扫描数据'+suffix);full.append(full_headers);full.freeze_panes='A2'
-                        for col,width in enumerate((10,34,20,20,20,26,18,14),1):full.column_dimensions[get_column_letter(col)].width=width
-                    sequence+=1
-                    full.append([row[key] if _finite(row.get(key)) and key in {'sequence','md','neighbor_md','center_distance','sf'} else row[key] for key in COLLISION_COLUMNS])
-            sf_data=workbook.create_sheet('SF曲线数据');sf_data.append(['井号 / 井眼','扫描方法','本井测深（m）','分离系数'])
-            xy=workbook.create_sheet('井网水平投影数据');xy.append(['井号 / 井眼','北坐标（m）','东坐标（m）'])
-            sf_groups=[];xy_groups=[]
-            def append_series_rows(sheet,groups,name,rows):
-                first=groups[-1][2]+1 if groups else 2
-                last=first-1
-                for row in rows:
-                    sheet.append(row);last+=1
-                if last>=first:groups.append((name,first,last))
-            tracks=snapshot.get('report_trajectories') or []
-            for track in tracks:
-                label=track.get('label')
-                append_series_rows(xy,xy_groups,label,(
-                    [label,point['north'],point['east']] for point in (track.get('points') or [])
-                    if _finite(point.get('north')) and _finite(point.get('east'))))
-            for pair in pairs:
-                name=pair['neighbor_name'];profile=pair.get('profile') or []
-                methods={}
-                for point in profile:
-                    sf=point.get('sf',point.get('operating_sf'))
-                    if _finite(point.get('md')) and _finite(sf):
-                        method=point.get('distance_method') or 'closest'
-                        methods.setdefault(method,[]).append((float(point['md']),float(sf)))
-                for method,points in methods.items():
-                    label=COLLISION_METHODS.get(method,method)
-                    append_series_rows(sf_data,sf_groups,f'{name} · {label}',([name,label,md,sf] for md,sf in points))
-                if not tracks:
-                    for key,label in (('reference_point','本井'),('neighbor_point',name)):
-                        append_series_rows(xy,xy_groups,label,(
-                            [label,*coords[:2]] for coords in (point.get(key) for point in profile)
-                            if isinstance(coords,(list,tuple)) and len(coords)>=2 and all(_finite(v) for v in coords[:2])))
-            from openpyxl.chart import Reference, ScatterChart, Series
-            def add_charts(data_sheet,target_sheet,groups,title,x_title,y_title,x_col,y_col):
-                # Excel supports 255 series per chart; each series refers to all its points.
-                for index,start in enumerate(range(0,len(groups),255)):
-                    chart=ScatterChart();chart.title=title;chart.x_axis.title=x_title;chart.y_axis.title=y_title;chart.style=13
-                    for name,first,last in groups[start:start+255]:
-                        values=Reference(data_sheet,min_col=y_col,min_row=first,max_row=last)
-                        x_values=Reference(data_sheet,min_col=x_col,min_row=first,max_row=last)
-                        series=Series(values,x_values,title=str(name or '轨迹'))
-                        series.marker.symbol='circle';series.marker.size=5
-                        series.graphicalProperties.line.noFill=True
-                        chart.series.append(series)
-                    target_sheet.add_chart(chart,f'A{3+20*index}')
-            add_charts(sf_data,workbook['邻井防碰安全系数示意图'],sf_groups,'邻井防碰安全系数示意图','本井测深（m）','分离系数',3,4)
-            add_charts(xy,workbook['防碰井网水平投影图'],xy_groups,'防碰井网水平投影图','东坐标（m）','北坐标（m）',3,2)
             workbook.save(path);return path
         if fmt=='docx':
             from docx import Document
@@ -784,18 +712,11 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
                     for cell,value in zip(table.add_row().cells,row):cell.text=_safe_value(value)
             document.add_heading(title,0)
             if context:
-                if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT':document.add_heading('1. 井眼基本信息',1)
+                if not modern:document.add_heading('1. 井眼基本信息',1)
                 add_table(('项目','数值'),context)
             document.add_heading('2. 井轨道防碰扫描数据' if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT' else scan_title,1)
             if scan_rows or not modern:add_table(headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in scan_rows))
             else:document.add_paragraph('暂无防碰扫描记录')
-            if modern:
-                document.add_heading('完整扫描数据',1)
-                full_rows=_iter_anticollision_full_scan_rows(snapshot)
-                add_table(full_headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in full_rows))
-            if daily_stations:
-                document.add_heading('当日实钻测斜数据',1)
-                add_table(DAILY_STATION_HEADERS,([_collision_cell(station,key) for key in DAILY_STATION_FIELDS] for station in daily_stations))
             for key,name,label,note in figures:
                 from PIL import Image
                 if key in image_files:
@@ -832,13 +753,6 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             story.append(Paragraph(scan_title,styles['Heading2']))
             if scan_rows or not modern:add_table(headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in scan_rows),(.05,.21,.12,.12,.12,.17,.1,.11))
             else:story.append(cell('暂无防碰扫描记录'))
-            if modern:
-                story.append(Paragraph('完整扫描数据',styles['Heading2']))
-                full_rows=_iter_anticollision_full_scan_rows(snapshot)
-                add_table(full_headers,([_collision_cell(row,key) for key in COLLISION_COLUMNS] for row in full_rows),(.05,.21,.12,.12,.12,.17,.1,.11))
-            if daily_stations:
-                story.append(Paragraph('当日实钻测斜数据',styles['Heading2']))
-                add_table(DAILY_STATION_HEADERS,([_collision_cell(station,key) for key in DAILY_STATION_FIELDS] for station in daily_stations),(1/6,)*6)
             for key,name,label,note in figures:
                 if key in image_files:
                     from PIL import Image as PillowImage
@@ -888,17 +802,97 @@ def _write_svg_curve(path: Path, title: str, rows: list[dict[str, Any]], x_key: 
     path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" font-family="sans-serif">'+"".join(elements)+"</svg>",encoding="utf-8")
 
 
+def _generic_txt_content(title: str, payload: dict[str, Any]) -> str:
+    sections = _structured_sections(payload)
+    lines = [title, "=" * max(12, min(72, len(title) * 2)), ""]
+    for name, headers, rows in sections:
+        if not rows:
+            continue
+        lines.extend((SECTION_LABELS.get(name, name), "-" * 48))
+        if name in {"summary", "configuration_and_audit", "source_versions", "limitations"} and len(headers) == 2:
+            for row in rows:
+                if len(row) >= 2:
+                    lines.append(f"{_safe_value(row[0])}\t{_safe_value(row[1])}")
+        else:
+            lines.append("\t".join(_field_label(header, name) for header in headers))
+            for row in rows:
+                lines.append("\t".join(_safe_value(value).replace("\t", " ").replace("\r", " ").replace("\n", " ") for value in row))
+        lines.append("")
+    return "\ufeff" + "\r\n".join(lines).rstrip() + "\r\n"
+
+
+def _planning_txt_content(title: str, payload: dict[str, Any]) -> str:
+    lines = [title, "=" * max(12, min(72, len(title) * 2)), "", "规划结果摘要", "-" * 48]
+    lines.append(f"方案名称\t{_safe_value(payload.get('design_name') or title)}")
+    bore = payload.get('wellbore') if isinstance(payload.get('wellbore'), dict) else {}
+    well_name = bore.get('well_name') or bore.get('well_code')
+    bore_name = bore.get('wellbore_name') or bore.get('wellbore_code')
+    if well_name is not None:lines.append(f"井号\t{_safe_value(well_name)}")
+    if bore_name is not None:lines.append(f"井眼\t{_safe_value(bore_name)}")
+    excluded = {'design_name', 'report_scope', 'report_sections', 'well_group_id'}
+    for key, value in payload.items():
+        if key in excluded or isinstance(value, (dict, list, tuple)) or value is None:
+            continue
+        label = FIELD_LABELS.get(key)
+        if label:
+            lines.append(f"{label}\t{_safe_value(value).replace(chr(9), ' ').replace(chr(10), ' ')}")
+    instructions = [row for row in payload.get('planning_details') or [] if isinstance(row, dict)]
+    profile = [row for row in payload.get('planning_profile') or [] if isinstance(row, dict)]
+    trajectory = [row for row in payload.get('trajectory') or [] if isinstance(row, dict)]
+    if instructions and any(row.get('end_md') is not None for row in instructions):
+        rows = instructions
+        columns = ['step', 'end_md', 'end_inclination', 'end_azimuth', 'end_tvd', 'end_north', 'end_east', 'drilling_mode', 'toolface_deg', 'sliding_ratio', 'composite_ratio']
+        aliases = {'end_md': 'md', 'end_inclination': 'inclination', 'end_azimuth': 'azimuth', 'end_tvd': 'tvd', 'end_north': 'north', 'end_east': 'east'}
+        header_labels = {'end_md': '单根终点测深（m）'}
+        title_line = '单根导向控制表'
+    elif profile:
+        rows = profile
+        columns = ['remark', 'md', 'inclination', 'azimuth', 'tvd', 'north', 'east', 'apparent_horizontal_length', 'dogleg_deg_per_30m', 'dogleg', 'toolface_deg', 'toolface', 'sliding_ratio', 'composite_ratio']
+        aliases = {}
+        header_labels = {}
+        title_line = '设计轨迹测点表'
+    elif instructions:
+        rows = instructions
+        columns = ['step', 'md', 'inclination', 'azimuth', 'tvd', 'north', 'east', 'drilling_mode', 'toolface_deg', 'sliding_ratio', 'composite_ratio']
+        aliases = {}
+        header_labels = {}
+        title_line = '轨迹设计明细表'
+    else:
+        rows = trajectory
+        columns = ['remark', 'md', 'inclination', 'azimuth', 'tvd', 'north', 'east', 'apparent_horizontal_length', 'dogleg_deg_per_30m', 'dogleg', 'toolface_deg', 'toolface', 'sliding_ratio', 'composite_ratio']
+        aliases = {}
+        header_labels = {}
+        title_line = '轨迹测点表'
+    columns = [key for key in columns if any(row.get(key) is not None for row in rows)]
+    lines.extend(("", title_line, "-" * 48))
+    if not rows or not columns:
+        lines.append("暂无规划轨迹数据")
+    else:
+        lines.append("\t".join(header_labels.get(key, _field_label(aliases.get(key, key), 'trajectory')) for key in columns))
+        for row in rows:
+            lines.append("\t".join(
+                _safe_value(row.get(key)).replace("\t", " ").replace("\r", " ").replace("\n", " ")
+                for key in columns
+            ))
+    return "\ufeff" + "\r\n".join(lines).rstrip() + "\r\n"
+
+
 def _export_single(title: str, payload: dict[str, Any], file_format: str) -> Path:
     fmt = file_format.lower()
-    suffix = {"xlsx": ".xlsx", "excel": ".xlsx", "docx": ".docx", "pdf": ".pdf", "json": ".json"}.get(fmt)
+    suffix = {"xlsx": ".xlsx", "excel": ".xlsx", "docx": ".docx", "pdf": ".pdf", "json": ".json", "txt": ".txt"}.get(fmt)
     if not suffix:
-        raise ValueError("format must be xlsx, docx, pdf or json")
+        raise ValueError("format must be xlsx, docx, pdf, json or txt")
     if payload.get('report_scope') in {'ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'}:
         return _export_anticollision_single(title,payload,fmt,suffix)
     handle = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
     path = Path(handle.name)
     handle.close()
-    if fmt == "json":
+    if fmt == "txt":
+        content = (_planning_txt_content(title, payload)
+                   if payload.get('report_scope') == 'TRAJECTORY_PLANNING_REPORT'
+                   else _generic_txt_content(title, payload))
+        path.write_text(content, encoding="utf-8")
+    elif fmt == "json":
         path.write_text(json.dumps({"title": title, "payload": payload}, ensure_ascii=False, indent=2), encoding="utf-8")
     elif fmt in {"xlsx", "excel"}:
         try:
@@ -1142,6 +1136,10 @@ def export_report(title: str, payload: dict[str, Any], file_format: str) -> Path
                 child = _export_single(title, payload, child_fmt)
                 members.append(child)
                 archive.write(child, arcname=name)
+            if payload.get("report_scope") == "TRAJECTORY_PLANNING_REPORT":
+                child = _export_single(title, payload, "txt")
+                members.append(child)
+                archive.write(child, arcname="drilling-report.txt")
             collision_report=payload.get('report_scope') in {'ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'}
             if collision_report:
                 with tempfile.TemporaryDirectory(prefix='collision-bundle-') as folder:
@@ -1159,7 +1157,7 @@ def export_report(title: str, payload: dict[str, Any], file_format: str) -> Path
                 _write_svg_curve(curve, "规划段长 / 狗腿曲线", list(segments), "segment_no", ["segment_length", "dogleg_deg_per_30m"])
                 archive.write(curve, arcname="planning-segments.svg")
             results = payload.get("results")
-            if isinstance(results, (list, tuple)) and results and ('report_sections' not in payload or 'collision' in payload['report_sections']):
+            if isinstance(results, (list, tuple)) and results and not (collision_report and payload.get('report_images')) and ('report_sections' not in payload or 'collision' in payload['report_sections']):
                 curve = Path(tempfile.NamedTemporaryFile(suffix=".svg", delete=False).name)
                 members.append(curve)
                 _write_svg_curve(curve, "全邻井最小中心距 / 分离系数", list(results), "neighbor_well_id", ["min_distance", "operating_sf"])

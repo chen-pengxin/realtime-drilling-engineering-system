@@ -40,6 +40,74 @@ def test_circle_audit_labels_distinguish_entry_and_finite_endpoint():
     assert FIELD_LABELS['entry']=='入靶点'
 
 
+def test_replanning_txt_uses_design_nodes_instead_of_dense_solver_trajectory():
+    payload={
+        'report_scope':'TRAJECTORY_PLANNING_REPORT',
+        'design_name':'模拟再规划方案',
+        'status':'SUCCESS',
+        'solver':'SLSQP_ECI',
+        'planning_profile':[
+            {'remark':'规划起点','md':0,'inclination':0,'azimuth':0,'tvd':0,'north':0,'east':0},
+            {'remark':'靶点','md':100,'inclination':30,'azimuth':90,'tvd':90,'north':60,'east':20},
+        ],
+        'planning_details':[{'remark':'全轨迹明细','md':50,'inclination':15,'azimuth':90,'tvd':49,'north':30,'east':10}],
+        'trajectory':[{'md':index,'inclination':0,'azimuth':0,'north':0,'east':0,'tvd':index} for index in range(17000)],
+        'report_sections':['trajectory','constraints','sources'],
+    }
+    path=export_report('模拟再规划方案',payload,'txt')
+    try:
+        raw=path.read_bytes()
+        text=raw.decode('utf-8-sig')
+        assert '规划结果摘要' in text
+        assert '设计轨迹测点表' in text
+        assert '测深（m）' in text
+        assert '井斜角（°）' in text
+        assert '靶点' in text
+        assert '100	30	90	90	60	20' in text
+        assert '全轨迹明细' not in text
+        assert len(text.splitlines()) < 15
+        assert '求解器	SLSQP_ECI' in text
+        assert b'\x89PNG' not in raw and b'data:image' not in raw
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def test_next_control_txt_uses_single_instruction_rows_not_substep_trajectory():
+    payload={
+        'report_scope':'TRAJECTORY_PLANNING_REPORT',
+        'wellbore':{'well_name':'模拟井','wellbore_name':'主井眼'},
+        'trajectory':[{'md':index,'inclination':12,'azimuth':30,'north':index,'east':2,'tvd':index-1} for index in range(6000)],
+        'planning_profile':[{'md':index,'inclination':12,'azimuth':30,'north':index,'east':2,'tvd':index-1} for index in range(300)],
+        'planning_details':[{'step':1,'end_md':9,'end_inclination':12,'end_azimuth':30,'end_tvd':8,'end_north':9,'end_east':2,'drilling_mode':'滑动','toolface_deg':45,'sliding_ratio':1,'composite_ratio':0}],
+    }
+    path=export_report('下步规划方案',payload,'txt')
+    try:
+        text=path.read_text(encoding='utf-8-sig')
+        assert '单根导向控制表' in text
+        assert '单根终点测深（m）' in text
+        assert '井号	模拟井' in text and '井眼	主井眼' in text
+        assert '滑动' in text
+        assert len(text.splitlines()) < 15
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def test_replanning_bundle_includes_txt_export(tmp_path):
+    from zipfile import ZipFile
+    payload={'report_scope':'TRAJECTORY_PLANNING_REPORT','segments':[],
+        'trajectory':[{'md':0,'north':0,'east':0,'tvd':0}],
+        'report_sections':['trajectory']}
+    path=export_report('模拟再规划方案',payload,'bundle')
+    try:
+        with ZipFile(path) as archive:
+            assert 'drilling-report.txt' in archive.namelist()
+            text=archive.read('drilling-report.txt').decode('utf-8-sig')
+            assert '轨迹测点表' in text
+            assert '测深（m）' in text
+    finally:
+        path.unlink(missing_ok=True)
+
+
 def test_planning_docx_honors_selected_sections_without_generating_unselected_figures(tmp_path, monkeypatch):
     from app.domain import planning_report
 

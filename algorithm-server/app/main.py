@@ -13,11 +13,15 @@ import os
 import subprocess
 import sys
 import time
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
 from collections import deque
 from pathlib import Path
+from threading import Lock
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, WebSocket, WebSocketDisconnect, Form, Query, Request
 from fastapi.responses import StreamingResponse, FileResponse, Response
+from starlette.background import BackgroundTask
 
 from .adapters.realtime import RealtimeIngestService
 from .adapters.survey_io import (inspect_survey_rows, merge_incremental_survey, parse_file, parse_witsml,
@@ -26,8 +30,8 @@ from .tasks.anticollision.evaluation import CollisionThresholds, ErrorModelConfi
 from .shared.trajectory.min_curvature import compute_minimum_curvature
 from .tasks.replanning.trajectory_planning import PlanningConstraints, SteeringState, Target, plan_trajectory
 from .domain.inference import run_inference
+from .domain.report_worker import initialize_report_worker, render_report
 from .tasks.prediction.prediction import manager as prediction_manager
-from .domain.reports import export_report
 from .domain.training import manager as training_manager, resource_status
 from .schemas import (CollisionInput, CollisionNetworkInput, IncrementalSurveyInput, InferenceInput, PlanningInput,
                       PredictionStartInput, ReportInput, SurveyExportInput, SurveyInput,
@@ -43,6 +47,9 @@ _service_started_monotonic = time.monotonic()
 _memory_samples = deque(maxlen=2_000)
 _memory_sampler_task = None
 _scan_cache_maintenance_task = None
+_report_executor = None
+_report_executor_lock = Lock()
+_report_export_slots = asyncio.Semaphore(1)
 
 
 def _process_rss() -> tuple[int | None, str]:
@@ -118,7 +125,7 @@ def warm_replanning_workers():
 
 @app.on_event("shutdown")
 def close_replanning_workers():
-    global _memory_sampler_task, _scan_cache_maintenance_task
+    global _memory_sampler_task, _scan_cache_maintenance_task, _report_executor
     if _memory_sampler_task is not None:
         _memory_sampler_task.cancel()
         _memory_sampler_task = None
@@ -132,6 +139,10 @@ def close_replanning_workers():
     close_planning_workers()
     from .adapters.source_inspection import close_inspection_workers
     close_inspection_workers()
+    with _report_executor_lock:
+        executor, _report_executor = _report_executor, None
+    if executor is not None:
+        executor.shutdown(wait=False, cancel_futures=True)
 def _stations(value: SurveyInput):
     if value.canonical_coordinates:
         from .shared.trajectory.min_curvature import canonical_stations
@@ -824,22 +835,44 @@ def cancel_prediction(task_id: str):
 
 
 @app.post("/api/algorithm/report/export")
-def report_export(payload: ReportInput):
+async def report_export(payload: ReportInput):
     file_format = payload.format.strip().lower()
     try:
         report_payload = dict(payload.payload)
         if payload.well_group_id is not None:
             report_payload.setdefault("well_group_id", payload.well_group_id)
-        path = export_report(payload.title, report_payload, file_format)
+        async with _report_export_slots:
+            global _report_executor
+            with _report_executor_lock:
+                if _report_executor is None:
+                    _report_executor = ProcessPoolExecutor(
+                        max_workers=1,
+                        mp_context=multiprocessing.get_context("spawn"),
+                        initializer=initialize_report_worker,
+                    )
+                executor = _report_executor
+            loop = asyncio.get_running_loop()
+            rendered = await loop.run_in_executor(
+                executor,
+                render_report,
+                payload.title,
+                report_payload,
+                file_format,
+            )
+        path = Path(rendered)
     except (ImportError, ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        logging.getLogger("uvicorn.error").exception("报表后台生成失败")
+        raise HTTPException(status_code=503, detail="报表生成失败，请稍后重试") from exc
     media_types = {"bundle": "application/zip", "all": "application/zip",
                    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                    "excel": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                   "pdf": "application/pdf", "json": "application/json"}
+                   "pdf": "application/pdf", "json": "application/json", "txt": "text/plain; charset=utf-8"}
     filename = "drilling-report.zip" if file_format in {"bundle", "all"} else f"drilling-report.{path.suffix[1:]}"
-    return FileResponse(path, media_type=media_types[file_format], filename=filename)
+    return FileResponse(path, media_type=media_types[file_format], filename=filename,
+                        background=BackgroundTask(path.unlink, missing_ok=True))
 
 @app.exception_handler(ValueError)
 async def input_value_error(request: Request, exc: ValueError):

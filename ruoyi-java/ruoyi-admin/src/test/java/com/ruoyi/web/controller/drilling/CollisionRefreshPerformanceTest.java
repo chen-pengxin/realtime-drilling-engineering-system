@@ -89,8 +89,13 @@ class CollisionRefreshPerformanceTest {
           if(sample==sampleCount-1) {
             var detailed=controller.profile(fieldId,AutomationInputs.id(network.get("task_id")),AutomationInputs.id(pair.get("neighbor_survey_version_id")),false);
             assertEquals(pair.get("profile"),detailed.get("profile"));
-            var page=controller.scanRows(fieldId,AutomationInputs.id(network.get("task_id")),1,20);
+            var taskId=AutomationInputs.id(network.get("task_id"));
+            var page=controller.scanRows(fieldId,taskId,1,20);
             assertTrue(((Number)page.get("total")).intValue()>0);assertFalse(AutomationInputs.rows(page.get("rows")).isEmpty());
+            var all=controller.scanRows(fieldId,taskId,1,20,true,false,null,null);
+            var allRows=AutomationInputs.rows(all.get("rows"));
+            assertEquals(((Number)all.get("total")).intValue(),allRows.size());
+            assertEquals(AutomationInputs.rows(page.get("rows")),allRows.subList(0,AutomationInputs.rows(page.get("rows")).size()));
           }
         }
       }

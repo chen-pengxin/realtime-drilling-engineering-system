@@ -50,7 +50,7 @@ const fields=Object.keys(profileRows[0][0])
   }else if(p.endsWith('/collision-profile')){
    const rows=profileRows[Number(q.get('surveyVersionId'))-902]
    data=q.get('chart')?{profile_columns:fields,profile_values:rows.map(row=>fields.map(field=>row[field]))}:{profile:rows}
-  }else if(p.endsWith('/collision-rows'))data={rows:profileRows.flatMap((rows,i)=>rows.slice(0,20).map(row=>({...row,neighbor_survey_version_id:902+i}))).slice(0,20),total:neighbors.length*methods.length*scanStations.length}
+  }else if(p.endsWith('/collision-rows'))data=q.get('all')==='true'?{rows:q.get('daily')==='true'&&(!q.has('fromMd')||empty)?[]:neighbors.map((n,i)=>({...profileRows[i][0],...(q.get('daily')==='true'?{md:Number(q.get('fromMd')),neighbor_md:Number(q.get('fromMd'))+1}:{}),neighbor_well_id:n.well_id,neighbor_survey_version_id:n.survey_version_id})),total:q.get('daily')==='true'&&(!q.has('fromMd')||empty)?0:neighbors.length}:{rows:profileRows.flatMap((rows,i)=>rows.slice(0,20).map(row=>({...row,neighbor_survey_version_id:902+i}))).slice(0,20),total:neighbors.length*methods.length*scanStations.length}
   else if(p.includes('/library/')||p.endsWith('/neighbors'))data=[]
   else {unexpected.push([route.request().method(),p]);data=[]}
   return route.fulfill({json:data})
@@ -74,10 +74,11 @@ const fields=Object.keys(profileRows[0][0])
    await download('防碰状态报表 Excel','status-large.xlsx')
    assert.equal(reports.length,1)
    const {payload}=reports[0]
-   assert.equal(payload.results.reduce((n,p)=>n+p.profile.length,0),165165)
+   assert.equal(payload.report_scan_rows.length,55)
+   assert.equal(payload.results.reduce((n,p)=>n+p.profile.length,0),0)
    assert.deepEqual(Object.keys(payload.report_images).sort(),['cylinder','horizontal','sf'])
    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[])
-   console.log('PASS: recovered method labels and downloaded 165,165 scan rows with three figures')
+   console.log('PASS: report contains 55 page-matched table rows once, no duplicate profile rows, and three figures')
    return
   }
   const button=(plot,name)=>plot.locator(`[data-title="${name}"]`)
@@ -181,11 +182,13 @@ const fields=Object.keys(profileRows[0][0])
   for(const [i,{payload}] of reports.entries()){
    const daily=i%2===1,rows=payload.results.flatMap(pair=>pair.profile)
    assert.deepEqual(Object.keys(payload.report_images).sort(),i===6?['horizontal']:['cylinder','horizontal','sf'])
-   assert.equal(rows.length,i===6?0:daily?18:30)
-   if(i<6){assert.equal(payload.report_scan_rows.length,6);assert.equal(new Set(payload.report_scan_rows.map(row=>row.distance_method)).size,3)}
+   assert.equal(rows.length,0)
+   assert.equal(payload.report_scan_rows.length,i===6?0:2)
+   if(i<6)assert.equal(new Set(payload.report_scan_rows.map(row=>row.distance_method)).size,3)
    if(daily){
-    assert.deepEqual(payload.trajectory.map(p=>p.md),[10,20])
+    assert.equal(payload.report_scope,'ANTI_COLLISION_DAILY_REPORT')
     assert.ok(payload.report_scan_rows.every(p=>p.md>=10&&p.md<=20))
+    assert.equal('trajectory' in payload,false)
    }
   }
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[])
