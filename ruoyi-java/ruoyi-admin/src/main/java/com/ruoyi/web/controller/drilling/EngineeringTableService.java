@@ -107,7 +107,7 @@ public class EngineeringTableService {
         for(String[] coordinate:new String[][]{{"north","wellhead_n"},{"east","wellhead_e"},{"magnetic_declination","magnetic_declination"},{"meridian_convergence","meridian_convergence"}}){
           Object value=incoming.get(coordinate[0]);if(value instanceof Number number&&Double.isFinite(number.doubleValue()))db.update("UPDATE drilling_well SET "+coordinate[1]+"=? WHERE well_id=?",value,target);
         }
-        String kind=Objects.toString(incoming.get("well_type"),"");kind=Map.of("直井","VERTICAL","定向井","DIRECTIONAL").getOrDefault(kind,kind.toUpperCase(Locale.ROOT));if(Set.of("VERTICAL","DIRECTIONAL").contains(kind))db.update("UPDATE drilling_well SET well_type=? WHERE well_id=?",kind,target);
+        String kind=Objects.toString(incoming.get("well_type"),"");kind=Map.of("直井","VERTICAL","定向井","DIRECTIONAL","水平井","HORIZONTAL").getOrDefault(kind,kind.toUpperCase(Locale.ROOT));if(Set.of("VERTICAL","DIRECTIONAL","HORIZONTAL").contains(kind))db.update("UPDATE drilling_well SET well_type=? WHERE well_id=?",kind,target);
       }
       FileDataSources.link(db,fileId,table,target,"entity_basic.values."+scope);
     }
@@ -125,11 +125,10 @@ public class EngineeringTableService {
       var previous=EngineeringBusinessStore.equipment(db,bore);
       var merged=EngineeringEquipmentMerge.merge(List.of(Map.of("source_id","stored","engineering_tables",previous),Map.of("source_id",source,"engineering_tables",incoming)),Map.of());
       if(incoming.containsKey("borehole_diameters")){
-        Long file=db.queryForObject("SELECT file_id FROM "+FileSql.SOURCES+" WHERE source_id=?",Long.class,source);
         var group="borehole_diameters";
         var diameters=EngineeringEquipmentMerge.merge(List.of(
             Map.of("source_id","stored","engineering_tables",Map.of(group,previous.get(group))),
-            Map.of("source_id",file,"engineering_tables",Map.of(group,incoming.get(group)))),Map.of());
+            Map.of("source_id",source,"engineering_tables",Map.of(group,incoming.get(group)))),Map.of());
         merged.put(group,diameters.get(group));
       }
       for(String group:incoming.keySet())EngineeringBusinessStore.equipment(db,bore,group,merged.get(group));

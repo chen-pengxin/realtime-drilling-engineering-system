@@ -11,8 +11,13 @@ final class SourceReviewSummary {
     var metadata=value.get("metadata") instanceof Map<?,?> raw?raw:Map.of();
     var tables=metadata.get("engineering_tables") instanceof Map<?,?> rawTables?rawTables:Map.of();
     var categories=new ArrayList<Map<String,Object>>();
+    var extractionKinds=new HashSet<String>();
+    if(value.get("extractions") instanceof List<?> extractions)for(Object item:extractions)
+      if(item instanceof Map<?,?> extraction && extraction.get("row_count") instanceof Number count && count.intValue()>0)
+        extractionKinds.add(Objects.toString(extraction.get("kind"),""));
     for(String key:List.of("basic","targets","design_nodes","design_details","survey","target_points","formations","bha_runs","stabilizers","motors","bits","drilling_time","mud_performance","drilling_logs","borehole_diameters","drilling_reports","drilling_activities")){
-      Object rows=tables.get(key);int count=rows instanceof List<?> list?list.size():rows instanceof Map<?,?>?1:0;
+      if(("survey".equals(key)&&extractionKinds.contains("ACTUAL"))||("design_details".equals(key)&&extractionKinds.contains("DESIGN")))continue;
+      Object rows=tables.get(key);int count=rows instanceof List<?> list?list.size():rows instanceof Map<?,?> fields&&!fields.isEmpty()?1:0;
       if(count>0)categories.add(Map.of("key",key,"count",count));
     }
     Object measurements=metadata.get("business_measurements");

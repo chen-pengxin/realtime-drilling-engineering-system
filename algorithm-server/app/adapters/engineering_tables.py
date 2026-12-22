@@ -366,17 +366,18 @@ def engineering_tables(document, text, metadata, *, extractions=None):
         # Coordinates of the wellhead in a target-coordinate table are
         # explicit absolute coordinates; trajectory N/E columns are offsets.
         if semantic == 'TARGETS':
-            header = next((r for r in rows[:5] if any(re.search('控制点|靶点名称|靶点名|^靶点$|Target Name', str(c), re.I) for c in r)), None)
+            horizontal_targets = bool(re.search(r'水平段靶点设计表', re.sub(r'\s+', '', str(title))))
+            header = next((r for r in rows[:5] if any(re.search(r'控制点|靶点名称|靶点编号|靶点名|^靶点$|TargetName', re.sub(r'\s+', '', str(c)), re.I) for c in r)), None)
             if header:
                 def index(pattern):
                     return next((i for i,c in enumerate(header) if re.search(pattern, re.sub(r'\s+', '', str(c)), re.I)), None)
-                mapping = {'name': index('控制点|靶点名称|靶点名|^靶点$|TargetName'), 'north': index('纵坐标|北坐标|North'),
+                mapping = {'name': index('控制点|靶点名称|靶点编号|靶点名|^靶点$|TargetName'), 'north': index('纵坐标|北坐标|North'),
                            'east': index('横坐标|东坐标|East'), 'elevation': index('海拔|Elevation'),
                            'tvd': index('垂深|TVD'), 'radius': index('半径|Radius'), 'height': index('高度|Height'),
                            'width': index('宽度|Width'), 'shape': index('形状|Shape'), 'remark': index('备注|Comment')}
                 plane_angles = {'target_plane_inclination_deg': index('^井斜|^Inclination'),
                                 'target_plane_azimuth_deg': index('^网格方位|^方位|^Azimuth')}
-                for row in rows[rows.index(header)+1:]:
+                for source_row, row in enumerate(rows[rows.index(header)+1:], rows.index(header)+2):
                     ni=mapping['name']
                     if ni is None or ni>=len(row) or not str(row[ni]).strip(): continue
                     record={}
@@ -392,6 +393,11 @@ def engineering_tables(document, text, metadata, *, extractions=None):
                             if '补心' in str(record.get('remark','')):basic['kelly_bushing_elevation_m']=record['elevation']
                         continue
                     if record.get('north') is not None and record.get('east') is not None:
+                        record.update(source_locator=block.get('locator',''), source_row=source_row)
+                        if horizontal_targets:
+                            record['name'] = re.sub(r'\s+', '', record['name'])
+                            # Sand thickness and offsets to bed boundaries do not define a target window.
+                            record.setdefault('shape', 'RECTANGLE')
                         dim=index('尺寸|Dimensions')
                         if dim is not None and dim<len(row):
                             text_dim=str(row[dim]);values=re.findall(r'\d+(?:\.\d+)?',text_dim)

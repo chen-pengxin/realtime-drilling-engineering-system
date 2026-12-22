@@ -188,7 +188,7 @@ const catalogConstructionLabels={UNPLANNED:'未完成',COMPLETED:'完成',PLANNE
 const emptyCatalogForm=()=>({code:'',name:'',province:'',authorizedUser:'',location:'',operatorName:'',structuralPosition:'',constructionStatus:'UNPLANNED',enabled:'1',description:''})
 const provinceOptions=['北京市','天津市','河北省','山西省','内蒙古自治区','辽宁省','吉林省','黑龙江省','上海市','江苏省','浙江省','安徽省','福建省','江西省','山东省','河南省','湖北省','湖南省','广东省','广西壮族自治区','海南省','重庆市','四川省','贵州省','云南省','西藏自治区','陕西省','甘肃省','青海省','宁夏回族自治区','新疆维吾尔自治区','香港特别行政区','澳门特别行政区','台湾省']
 const coordinateOptions=[{label:'2000国家大地坐标系',value:'CGCS2000'},{label:'WGS-84坐标系',value:'WGS84'},{label:'西安80坐标系',value:'XIAN80'},{label:'北京54坐标系',value:'BEIJING54'},{label:'局部东—北—垂向坐标',value:'LOCAL_ENU'}]
-const wellTypeOptions=[{label:'直井',value:'VERTICAL'},{label:'定向井',value:'DIRECTIONAL'}]
+const wellTypeOptions=[{label:'直井',value:'VERTICAL'},{label:'定向井',value:'DIRECTIONAL'},{label:'水平井',value:'HORIZONTAL'}]
 const wellCategoryOptions=computed(()=>[...new Set(['探井','评价井','开发井','开发评价井','注入井','观察井','试验井',...nodes.value.map(node=>node.well_metadata?.well_category),editForm.wellMetadata?.well_category].filter(Boolean))])
 
 import {useDrillingContext} from '../composables/useDrillingContext'
@@ -312,7 +312,7 @@ function wellDisplayFields(node){
   return [
     {key:'name',label:'井名',value:nodeLabel(node)},
     {key:'code',label:'井号',value:node?.well_code||node?.node_code},
-    {key:'well_type',label:'井型',value:value('well_type')},
+    {key:'well_type',label:'井型',value:wellTypeOptions.find(item=>item.value===value('well_type'))?.label||value('well_type')},
     ...wellAdditionalFields.map(item=>({key:item.key,label:item.label,value:metadata[item.key]})),
     {key:'location',label:'井位置',value:value('well_location')||value('location')},
     {key:'province',label:'省份',value:metadata.province},

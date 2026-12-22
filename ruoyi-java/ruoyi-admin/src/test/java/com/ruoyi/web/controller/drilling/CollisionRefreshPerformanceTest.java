@@ -87,7 +87,7 @@ class CollisionRefreshPerformanceTest {
           var pair=CollisionProfileBlocks.expand(db,AutomationInputs.obj(stored.get(0).get("result_json")));
           assertEquals(md,((Number)AutomationInputs.rows(pair.get("profile")).getLast().get("md")).doubleValue(),1e-6);
           if(sample==sampleCount-1) {
-            var detailed=controller.profile(fieldId,AutomationInputs.id(network.get("task_id")),AutomationInputs.id(pair.get("neighbor_survey_version_id")));
+            var detailed=controller.profile(fieldId,AutomationInputs.id(network.get("task_id")),AutomationInputs.id(pair.get("neighbor_survey_version_id")),false);
             assertEquals(pair.get("profile"),detailed.get("profile"));
             var page=controller.scanRows(fieldId,AutomationInputs.id(network.get("task_id")),1,20);
             assertTrue(((Number)page.get("total")).intValue()>0);assertFalse(AutomationInputs.rows(page.get("rows")).isEmpty());

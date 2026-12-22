@@ -37,7 +37,10 @@ FIELDS={
  'torque':('torque','扭矩','钻头扭矩'), 'mud_density':('mudweight','mud density','mudweightin','泥浆密度','钻井液密度'),
  'viscosity':('viscosity','动力黏度','动力粘度'), 'plastic_viscosity':('plasticviscosity','塑性黏度','塑性粘度'), 'apparent_viscosity':('apparentviscosity','表观黏度','表观粘度'),
 }
-MWD=set(FIELDS)-{'md','timestamp','inclination','azimuth'}
+GEOMETRY_FIELDS = {'md','timestamp','inclination','azimuth','tvd','horizontal_length','total_displacement',
+                   'offset_north','offset_east','closure_distance','closure_azimuth','northing','easting',
+                   'north','east','dogleg','build_rate','turn_rate'}
+MWD = set(FIELDS) - GEOMETRY_FIELDS
 
 ENTITY_FIELDS={
  'operator_name':('施工单位','作业单位','钻井作业单位','钻井单位','承钻单位','drillingcontractor','operator'),
@@ -93,7 +96,7 @@ def entity_basic(document,engineering=None,basic=None):
             result.setdefault('WELL',{})[key]=value
             evidence.append({'scope':'WELL','field':key,'source_path':'engineering_tables.basic.'+key})
     if engineering.get('well_type'):
-        result.setdefault('WELL',{})['well_type']={'水平井':'定向井','垂直井':'直井'}.get(engineering['well_type'],engineering['well_type'])
+        result.setdefault('WELL',{})['well_type']={'垂直井':'直井'}.get(engineering['well_type'],engineering['well_type'])
     return {'values':result,'evidence':evidence}
 
 
@@ -128,11 +131,13 @@ def measurements(document,raw=b'',name=''):
         rows=block.get('rows') or []
         for i,row in enumerate(rows[:15]):
             mapping={j:_field(value) for j,value in enumerate(row) if _field(value)}
-            # MD/TVD-only curves lack instrument/directional channels and may
-            # be design helper data in an actual survey workbook.
-            measured=set(mapping.values())&({'inclination','azimuth'} | (MWD-{'tvd','horizontal_length','total_displacement','offset_north','offset_east','closure_distance','closure_azimuth','northing','easting','north','east','dogleg','build_rate','turn_rate'}))
-            if measured and set(mapping.values())&{'md','timestamp'}:
-                tables.append((block.get('locator'),row,mapping,rows[i+1:],i+2,block.get('columns',[])));break
+            if MWD.intersection(mapping.values()) and set(mapping.values()) & {'md','timestamp'}:
+                # Do not read a second table using the preceding survey/log headers.
+                def new_header(candidate):
+                    fields = {_field(cell) for cell in candidate}
+                    return 'md' in fields and len(fields - {None}) >= 3
+                stop = next((j for j in range(i+1,len(rows)) if new_header(rows[j])), len(rows))
+                tables.append((block.get('locator'),row,mapping,rows[i+1:stop],i+2,block.get('columns',[])));break
     if name.lower().endswith(('.witsml','.xml')) and document.get('format') not in ('edm','witsml-log'):
         if re.search(br'<!\s*(?:DOCTYPE|ENTITY)\b',raw,re.I):raise ValueError('XML禁止包含DOCTYPE或ENTITY')
         from xml.etree import ElementTree as ET

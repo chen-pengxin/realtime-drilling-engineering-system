@@ -94,7 +94,7 @@ def subject_basic_form(document, well):
                         from app.shared.source_values import angle_degrees
                         try:value=angle_degrees(raw)
                         except ValueError:value=None
-                    if key=='well_type':value={'水平井':'定向井','垂直井':'直井'}.get(value,value)
+                    if key=='well_type':value={'垂直井':'直井'}.get(value,value)
                     if value is not None:
                         engineering[eng_key] = value
                         basic[key] = value

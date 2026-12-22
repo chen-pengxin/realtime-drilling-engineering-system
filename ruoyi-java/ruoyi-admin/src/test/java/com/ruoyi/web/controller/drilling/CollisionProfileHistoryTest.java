@@ -36,6 +36,21 @@ class CollisionProfileHistoryTest {
     assertEquals(1100.,((Number)profile.get(1100).get("sf")).doubleValue(),"the newer boundary replaces its older copy");
     assertEquals(9,batches.size());assertTrue(batches.stream().allMatch(n->n<=128));
   }
+  @Test void chartTransportKeepsEveryMethodAtTheSameDepthAndPreservesMissingValues() {
+    var point=List.of(12.25,8.0,99.0);
+    var rows=List.of(Map.<String,Object>of("md",0,"neighbor_md",2,"center_distance",4,"sf",1.25,"distance_method","closest",
+            "risk_level","RED","reference_point",point,"engineering_evidence","retained by full endpoint"),
+        Map.<String,Object>of("md",0,"distance_method","normal_plane","operating_sf",1.5,"neighbor_point",point),
+        Map.<String,Object>of("md",0,"distance_method","horizontal_plane"));
+    var series=AutomationController.chartProfile(rows);
+    assertEquals(List.of("md","neighbor_md","center_distance","sf","operating_sf","distance_method","risk_level","reference_point","neighbor_point"),series.get("profile_columns"));
+    var values=(List<?>)series.get("profile_values");
+    assertEquals(3,values.size());
+    assertArrayEquals(new Object[]{0,2,4,1.25,null,"closest","RED",point,null},(Object[])values.get(0));
+    assertArrayEquals(new Object[]{0,null,null,null,1.5,"normal_plane",null,null,point},(Object[])values.get(1));
+    assertArrayEquals(new Object[]{0,null,null,null,null,"horizontal_plane",null,null,null},(Object[])values.get(2));
+    assertEquals("retained by full endpoint",rows.get(0).get("engineering_evidence"));
+  }
   @Test void missingOrCrossNeighborParentIsReportedAsMissingEvidence() {
     var missing=new JdbcTemplate(){@Override public List<Map<String,Object>> queryForList(String sql,Object... args){return List.of();}};
     assertThrows(IllegalArgumentException.class,()->CollisionProfileBlocks.expand(missing,pair(1)));

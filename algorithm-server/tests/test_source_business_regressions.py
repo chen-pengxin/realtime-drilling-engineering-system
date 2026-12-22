@@ -100,9 +100,34 @@ def test_design_form_cleans_once_for_entity_and_wellbore():
 
 def test_xls_design_auxiliary_curve_is_not_an_actual_measurement():
     raw=source_fixture(17)
-    values=measurements(raw)['records']
-    assert len(values)==386
-    assert not any(r['locator']=='sheet:Sheet1' for r in values)
+    assert measurements(raw)['records']==[]
+    survey=engineering_tables(raw,'',{})['survey']
+    assert len(survey)==386
+
+
+def test_mwd_keeps_real_channels_and_stops_at_embedded_target_table():
+    raw={'blocks':[{'locator':'sheet:单点','semantic_type':'SURVEY_STATIONS','rows':[
+        ['井深(m)','井斜(°)','方位(°)','泵压(MPa)'],[100,20,30,14],[110,21,30,None],
+        ['靶点编号','井深(m)','井斜(°)','方位(°)','脱靶距(m)'],[1,112,22,31,1.4],
+    ]}]}
+    records=measurements(raw)['records']
+    assert len(records)==1
+    assert records[0]['values']['md']==100 and records[0]['values']['standpipe_pressure']==14
+
+
+def test_horizontal_target_table_preserves_absolute_coordinates_and_unknown_tolerances():
+    from app.adapters.document_structure import semantic_type
+    title='表3-4-2  水平段靶点设计表'
+    rows=[['靶点编号','北坐标(m)','东坐标(m)','海拔(m)','垂深(m)','砂厚(m)','距顶(m)'],
+          ['A点（入靶点）',4163592,18682271,-2340,3851.36,8,2]]
+    kind=semantic_type(title,rows,'DESIGN')
+    assert kind=='TARGETS'
+    tables=engineering_tables({'blocks':[{'title':title,'rows':rows,'semantic_type':kind,
+                                         'locator':'page:16:table:1'}]},'',{'trajectory_kind':'DESIGN'})
+    target,=tables['targets']
+    assert (target['north'],target['east'],target['tvd'])==(4163592,18682271,3851.36)
+    assert target['shape']=='RECTANGLE' and target['coordinate_type']=='ABSOLUTE'
+    assert not set(target)&{'radius','lateral_tolerance_m','vertical_tolerance_m'}
 
 
 def test_real_multi_report_pages_keep_bores_locales_and_sigma_separate():

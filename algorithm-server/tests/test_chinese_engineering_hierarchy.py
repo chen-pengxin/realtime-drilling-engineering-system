@@ -159,7 +159,7 @@ def test_inline_change_design_labels_are_normalized_and_kept():
 项目组提供的提前完钻申请。"""
     d = describe_document("米41-37YH3井钻井工程变更设计.pdf", text)
     assert d["well"] == "米41-37YH3"
-    assert d["well_type"] == "定向井" and d["well_category"] == "开发评价井"
+    assert d["well_type"] == "水平井" and d["well_category"] == "开发评价井"
     assert d["risk_level"] == "二级风险井"
     assert d["change_reason"] == "因地层变化提前完钻"
     assert d["design_basis"] == "项目组提供的提前完钻申请"

@@ -16,7 +16,7 @@ from copy import copy, deepcopy
 from typing import Any
 from app.shared.trajectory.min_curvature import compute_minimum_curvature
 
-BUSINESS_PARSER_VERSION='source-business-2026.12.20.1'
+BUSINESS_PARSER_VERSION='source-business-2026.12.22.1'
 
 ALIASES={
  'md':('measureddepth','measured depth','md','depth','测深','井深','测量深度'),
@@ -356,7 +356,6 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  from .engineering_forms import subject_basic_form
  source_form=subject_basic_form(result.get('document',{}),result['engineering'].get('well',''))
  result['engineering'].update(source_form['engineering'])
- if result['engineering'].get('well_type')=='水平井':result['engineering']['well_type']='定向井'
  if source_form['evidence']:result['metadata']['subject_basic_form']=source_form
  from .image_basic_information import extract_image_basic_information
  image_basic=extract_image_basic_information(data,name,result.get('document',{}),result['engineering'].get('well',''))

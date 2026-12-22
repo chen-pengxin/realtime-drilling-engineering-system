@@ -45,7 +45,13 @@ def decode_text(data):
 
 def semantic_type(title, rows=(), kind='ACTUAL'):
     text = str(title) + ' ' + ' '.join(str(c) for row in list(rows)[:3] for c in row)
-    if re.search(r'轨道设计表$', re.sub(r'\s+', '', str(title))) and rows and any(
+    compact_title = re.sub(r'\s+', '', str(title))
+    if re.search(r'(?:水平段)?靶点设计表(?:[（(]续[）)])?$', compact_title) and any(
+            any(re.fullmatch(r'靶点(?:名称|编号)?', re.sub(r'\s+', '', str(cell))) for cell in row)
+            and all(re.search(axis, re.sub(r'\s+', '', ''.join(map(str, row))))
+                    for axis in (r'北坐标|纵坐标', r'东坐标|横坐标')) for row in list(rows)[:5]):
+        return 'TARGETS'
+    if re.search(r'轨道设计表$', compact_title) and rows and any(
             re.sub(r'\s+', '', str(c)) in ('描述', '节点', '节点名称') for c in rows[0]):
         return 'DESIGN_NODES'
     rules = [('TOOL_PROGRAM', r'Survey (?:Tool )?Program|测斜工具|仪器分段'),
