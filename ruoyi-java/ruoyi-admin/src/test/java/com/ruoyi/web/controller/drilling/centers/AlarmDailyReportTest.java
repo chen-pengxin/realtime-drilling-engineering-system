@@ -39,6 +39,31 @@ class AlarmDailyReportTest {
     assertNull(db.sql);
   }
 
+  @Test
+  void dailyRangeUsesCanonicalSourceTimeAndReturnsExactObservedDepths() {
+    var depthRows=List.<Map<String,Object>>of(Map.of("md", 0), Map.of("md", 35));
+    var db = new DailyReportJdbc(Map.of()) {
+      @Override public <T> T queryForObject(String sql, Class<T> type, Object... args) {
+        assertTrue(sql.contains("v.trajectory_kind='ACTUAL'"));
+        assertArrayEquals(new Object[]{7L, 18L, 99L}, args);
+        return type.cast(1);
+      }
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
+        super.queryForList(sql,args);
+        return depthRows;
+      }
+    };
+    var controller=new AlarmCenterController(new Support(db));
+    var result=controller.dailyReportRange(7L,18L,99L,"2026-12-15");
+    assertEquals(List.of(0,35),result.get("stationMds"));
+    assertEquals(2,result.get("pointCount"));
+    assertEquals(0,result.get("fromMd"));
+    assertEquals(35,result.get("toMd"));
+    assertTrue(db.sql.contains("st.source_timestamp>=? AND st.source_timestamp<?"));
+    assertTrue(db.sql.contains("st.source_timestamp IS NULL"));
+    assertArrayEquals(new Object[]{99L,Timestamp.valueOf("2026-12-15 00:00:00"),Timestamp.valueOf("2026-12-16 00:00:00"),"2026-12-15"},db.args);
+  }
+
   static class Support extends BusinessCenterSupport {
     Support(JdbcTemplate jdbc) { super(jdbc); }
     @Override public void access(Long wellGroupId) { assertEquals(7L, wellGroupId); }

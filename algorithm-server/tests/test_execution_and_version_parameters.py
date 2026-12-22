@@ -34,8 +34,10 @@ def test_each_well_uses_its_own_budget_and_invalidates_cached_covariance(tmp_pat
     one=scan_pair(a,b,step=5,reference_uncertainty=profile(1),neighbor_uncertainty=profile(1)).to_dict()
     two=scan_pair(a,b,step=5,reference_uncertainty=profile(1),neighbor_uncertainty=profile(2)).to_dict()
     again=scan_pair(a,b,step=5,reference_uncertainty=profile(1),neighbor_uncertainty=profile(2)).to_dict()
-    assert one['sf']==pytest.approx(5)
-    assert two['sf']==pytest.approx(10/3)
+    assert one['sf']==pytest.approx(10/(2**.5))
+    assert two['sf']==pytest.approx(10/(5**.5))
+    assert two['sf_calculation_method']=='pedal_curve'
+    assert two['sf_formula_model']=='sfwpts'
     assert two['survey_models']['neighbor']['tool']['name']=='tool-2'
     assert two['incremental']['reused_blocks']==0
     assert again['incremental']['reused_blocks']>0
@@ -83,10 +85,10 @@ def test_all_solver_selection_keeps_first_valid_parallel_result(monkeypatch):
     calls=[]
     def fake_worker(payload, seconds, command=None, pool=None, deadline=None):
         calls.append(payload['solver'])
-        time.sleep({'SLSQP':0.02,'trust-constr':0.15,'COBYLA':0.2,'COBYQA':0.25,'SLSQP_ECI':0.18}[payload['solver']])
+        time.sleep({'SLSQP':0.02,'trust-constr':0.15,'COBYLA':0.2,'COBYQA':0.25,'SLSQP_ECI':0.18,'SLSQP_D2ECI':0.19}[payload['solver']])
         return {'status':'SUCCESS','solver_converged':True,'feasible_solution':True,
                 'solver_metadata':{'actual_solver':payload['solver']},
-                'total_length':float({'SLSQP':40,'trust-constr':30,'COBYLA':50,'COBYQA':35,'SLSQP_ECI':32}[payload['solver']]),
+                'total_length':float({'SLSQP':40,'trust-constr':30,'COBYLA':50,'COBYQA':35,'SLSQP_ECI':32,'SLSQP_D2ECI':31}[payload['solver']]),
                 'target_error':0.1,'trajectory':[{'md':1}],'segments':[],'timing':{'execution_total_seconds':0.01}}
     monkeypatch.setattr('app.tasks.replanning.execution._run_worker', fake_worker)
     payload=PlanningInput(start_md=0,start_north=0,start_east=0,start_tvd=0,
@@ -145,6 +147,61 @@ def test_parallel_worker_queue_does_not_restart_the_wait_budget():
     result = pool.run({}, 0.15, deadline=started + 0.15)
     assert result['status'] == 'SUCCESS'
     assert received[0] <= 0.10
+
+
+def test_resident_timeout_returns_before_replacement_and_recovery_shares_deadline(monkeypatch):
+    import subprocess
+    from app.tasks.replanning import execution
+    starts = []
+    real_popen = subprocess.Popen
+    script = '''import json,sys,time
+time.sleep(float(sys.argv[1]))
+print('{"ready":true}', flush=True)
+for line in sys.stdin:
+    value = json.loads(line)
+    if value.get('hang'): time.sleep(20)
+    print(json.dumps({'result': {'status': 'SUCCESS'}}), flush=True)
+'''
+
+    def spawn(command, **kwargs):
+        # A replacement deliberately has expensive imports/startup.
+        delay = 0 if not starts else .8
+        process = real_popen([sys.executable, '-c', script, str(delay)], **kwargs)
+        starts.append(process)
+        return process
+
+    monkeypatch.setattr(execution.subprocess, 'Popen', spawn)
+    worker = execution._PersistentWorker()
+    try:
+        started = time.monotonic()
+        with pytest.raises(PlanningDeadline):
+            worker.run({'hang': True}, .12)
+        assert time.monotonic() - started < .6
+        assert len(starts) == 1 and worker._process is None
+        assert starts[0].poll() is not None
+
+        started = time.monotonic()
+        with pytest.raises(PlanningDeadline):
+            worker.run({}, .12)
+        assert time.monotonic() - started < .6
+        assert starts[-1].poll() is not None and worker._process is None
+
+        assert worker.run({}, 3)['status'] == 'SUCCESS'
+        assert len(starts) == 3
+    finally:
+        worker._stop()
+
+
+def test_cancelled_resident_recovery_does_not_start_a_process(monkeypatch):
+    import threading
+    from app.tasks.replanning import execution
+    worker = execution._PersistentWorker.__new__(execution._PersistentWorker)
+    worker._lock = threading.Lock()
+    worker._process = None
+    stopped = threading.Event(); stopped.set()
+    monkeypatch.setattr(worker, '_start', lambda *args: pytest.fail('Cancelled request started a worker'))
+    with pytest.raises(execution.PlanningWorkerFailed, match='已停止'):
+        worker.run({}, 1, stopped)
 
 
 def test_real_worker_returns_a_validated_plan():

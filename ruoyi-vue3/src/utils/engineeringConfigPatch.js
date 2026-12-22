@@ -1,6 +1,6 @@
 export const engineeringConfigSections={
   '1':['errorModel','thresholds','scanStep','neighborSearchMarginM','neighborManualSearchRadiusM','neighborScreeningMethod','neighborScreeningSegmentLengthM'],
-  units:['quantityUnits'],geomagnetic:['geomagneticReference'],planning:['planning'],
+  units:['quantityUnits'],geomagnetic:['geomagneticReference'],planning:['planning'],nextControl:['nextControl'],
   '4':['automation','prediction'],visualization:['visualization'],prediction:['prediction']
 }
 const plain=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)

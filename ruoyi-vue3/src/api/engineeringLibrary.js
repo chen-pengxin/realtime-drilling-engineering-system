@@ -25,6 +25,7 @@ export const libraryDocumentHistory = (wellGroupId, documentId) => request({ sil
 export const updateLibraryFileStatus = (wellGroupId, documentId, usageState, documentFileId) => request({ silentError: true, url: `${root(wellGroupId)}/documents/${documentId}/status`, method: 'put', data: { usageState, documentFileId } })
 export const libraryDocument = (wellGroupId, documentId) => request({ silentError: true, url: `${root(wellGroupId)}/documents/${documentId}`, method: 'get' })
 export const listTargets = (wellGroupId, wellboreId) => request({ silentError: true, url: `${root(wellGroupId)}/wellbores/${wellboreId}/targets`, method: 'get', timeout: 30000 })
+export const evaluateTargetHit=data=>request({url:'/api/algorithm/target/evaluate',method:'post',data,timeout:120000})
 export const createTarget = (wellGroupId, wellboreId, data) => request({ silentError: true, url: `${root(wellGroupId)}/wellbores/${wellboreId}/targets`, method: 'post', data })
 export const updateTarget = (wellGroupId, targetId, data) => request({ silentError: true, url: `${root(wellGroupId)}/targets/${targetId}`, method: 'put', data })
 export const archiveTarget = (wellGroupId, targetId) => request({ silentError: true, url: `${root(wellGroupId)}/targets/${targetId}`, method: 'delete' })

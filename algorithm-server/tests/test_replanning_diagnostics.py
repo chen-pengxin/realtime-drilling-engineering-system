@@ -128,7 +128,7 @@ def test_worker_timeout_preserves_streamed_checkpoint(monkeypatch):
         stdout = Output()
         def poll(self): return None
     worker._process = Process()
-    monkeypatch.setattr(worker, 'restart', lambda: None)
+    monkeypatch.setattr(worker, '_stop', lambda: None)
     result = worker.run({'solver': 'SLSQP'}, .04)
     assert result['trajectory'] and result['target_error'] == 3
     assert result['status'] == 'TIMEOUT' and result['solver_metadata']['actual_solver'] == 'SLSQP'
@@ -155,7 +155,7 @@ def test_worker_failure_preserves_streamed_candidate_without_claiming_timeout(mo
         stdout = type('Output', (), {'readline': lambda self: next(lines, '')})()
         def poll(self): return None
     worker._process = Process()
-    monkeypatch.setattr(worker, 'restart', lambda: None)
+    monkeypatch.setattr(worker, '_stop', lambda: None)
     result = worker.run({'solver': 'SLSQP'}, 1)
     assert result['trajectory'] and result['target_error'] == 3
     assert result['status'] == 'FAILED' and result['stop_reason'] == 'SOLVER_ERROR'

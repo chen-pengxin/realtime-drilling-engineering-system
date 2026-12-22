@@ -1,12 +1,13 @@
 <template><div class="trajectory-plot" :data-link-revision="link?.state.value?.revision" :data-view="view" :data-selected-md="selection?.md" :data-selected-pair="selection?.pair_key"><div ref="el" class="plot-canvas"/><el-empty v-if="!visibleTrajectories.length" description="暂无所选版本的轨迹数据" :image-size="50"/><div v-if="error" class="plot-error">{{error}}</div></div></template>
 <script setup>
+import {collisionReportImage} from '@/utils/collisionReportImage'
 import {referenceFocusPoint,localFocusPoints,paddedRange} from '@/utils/trajectoryFocus'
 import {scanPoint} from '@/utils/collisionScanGeometry'
 import {trajectoryPlotUnits} from '@/utils/plotUnits'
 import {displayQuantity} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {ref,computed,watch,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
-import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
+import {loadPlotly,chartPalette,plotConfig,dragModeButton,cartesianDragButtons,defaultCartesianDragMode,defaultSceneDragMode} from '@/utils/plotlyRuntime'
 import {mergeRiskSegments,insertRiskBoundaries} from '@/utils/collisionRiskDisplay'
 import {riskColors,riskLabels} from '@/utils/trajectoryColors'
 import {trajectoryCategory} from '@/utils/trajectoryStyles'
@@ -17,8 +18,8 @@ import {cameraAtAzimuth,sectionAzimuth,sameAzimuth} from '@/utils/trajectoryCame
 import {useTrajectoryLink} from '@/views/drilling/composables/useTrajectoryLink'
 import {viewportFromProjection,projectionViewport,viewportFromCamera,cameraFromViewport,sceneViewportRanges} from '@/utils/trajectoryViewport'
 import {createPlotScheduler} from '@/utils/plotScheduler'
-const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},camera:{type:Object,default:null},selection:{type:Object,default:null},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]}})
-const emit=defineEmits(['visibility-change','camera-change'])
+const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},camera:{type:Object,default:null},selection:{type:Object,default:null},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]},selectable:{type:Boolean,default:false}})
+const emit=defineEmits(['visibility-change','camera-change','point-select'])
 const link=useTrajectoryLink(),linkSource=Symbol('plot');let applyingLink=0,linkTimer
 const el=ref(),error=ref('');let P,observer,theme,serial=0,disposed=false,renderedIdentity='',fullView=null
 let currentCamera=props.camera&&sameAzimuth(sectionAzimuth(props.camera),props.azimuth)?props.camera:cameraAtAzimuth(props.azimuth,props.camera),lastCameraAzimuth=null,cameraTimer=null,pendingCamera=null,cameraSettleTimer=null
@@ -38,7 +39,7 @@ const point=p=>Array.isArray(p)?{north:p[0],east:p[1],tvd:p[2]}:p
 const risks=riskColors
 async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!disposed)error.value='图形组件加载失败，请刷新重试：'+e.message;return;}if(disposed||n!==serial||!el.value?.isConnected)return;if(!props.trajectories.some(t=>t.points?.length)){if(el.value._fullLayout)P.purge(el.value);error.value='';renderedIdentity='';fullView=null;return}const palette=chartPalette();const a=props.azimuth*Math.PI/180;const reference=props.trajectories.find(t=>trajectoryCategory(t).role==='REFERENCE');const first=point(reference?.points?.[0]||props.trajectories[0]?.points?.[0]||{}),frame=reference?.reference||{};const origin={north:frame.wellhead_north??frame.origin_north??first.north??0,east:frame.wellhead_east??frame.origin_east??first.east??0,tvd:0};let traces=[],riskTraces=[],annotations=[],shapes=[];const riskSegments=mergeRiskSegments(props.riskSegments)
  let targetLabelIndex=0
- props.trajectories.filter(t=>(t.points||[]).length).forEach((t,i)=>{const sourcePoints=insertRiskBoundaries((t.points||[]).map(point),riskSegments);const trackTargets=trajectoryTargets(t,props.targetPoints);const trackMds=trackTargets.map(target=>Number(target.md)).filter(Number.isFinite);const requiredMds=[...(t.key_mds||[]),...(t.segment_endpoints||[]),...(t.segmentEndpointMds||[]),...trackMds,...(props.selection?[Number(props.selection.md)]:[]),...riskSegments.flatMap(s=>[s.start_md,s.end_md])];const points=simplifyTrajectory(sourcePoints,.02,requiredMds);const style=appearance.styleFor(t),c=style.color;const coords=points.map(p=>props.view==='horizontal'?[p.east-(origin.east||0),p.north-(origin.north||0)]:props.view==='vertical'?[(p.north-(origin.north||0))*Math.cos(a)+(p.east-(origin.east||0))*Math.sin(a),p.tvd-(origin.tvd||0)]:[p.north-(origin.north||0),p.east-(origin.east||0),p.tvd-(origin.tvd||0)]);
+ props.trajectories.filter(t=>(t.points||[]).length).forEach((t,i)=>{const sourcePoints=insertRiskBoundaries((t.points||[]).map(point),riskSegments);const trackTargets=trajectoryTargets(t,props.targetPoints);const trackMds=trackTargets.map(target=>Number(target.md)).filter(Number.isFinite);const requiredMds=[...(t.key_mds||[]),...(t.segment_endpoints||[]),...(t.segmentEndpointMds||[]),...trackMds,...(props.selection?[Number(props.selection.md)]:[]),...riskSegments.flatMap(s=>[s.start_md,s.end_md])];const points=props.selectable?sourcePoints:simplifyTrajectory(sourcePoints,.02,requiredMds);const style=appearance.styleFor(t),c=style.color;const coords=points.map(p=>props.view==='horizontal'?[p.east-(origin.east||0),p.north-(origin.north||0)]:props.view==='vertical'?[(p.north-(origin.north||0))*Math.cos(a)+(p.east-(origin.east||0))*Math.sin(a),p.tvd-(origin.tvd||0)]:[p.north-(origin.north||0),p.east-(origin.east||0),p.tvd-(origin.tvd||0)]);
  const {role,type}=trajectoryCategory(t);const design=type==='DESIGN'||type==='PLANNED';
  // The source trajectory may contain dense stations for interpolation.  A
  // marker is meaningful only at a design node/segment endpoint; measured and
@@ -59,7 +60,7 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  });
  const fallbackKeys=new Set(points.length?[Number(points[0].md),Number(points[points.length-1].md)]:[]);
  const markerKeys=new Set(keyMds);if(!markerKeys.size)for(const md of (metadataKeys.size?metadataKeys:fallbackKeys))markerKeys.add(md)
- const markerSizes=points.map(p=>!props.markers||!design?0:(markerKeys.has(Number(p.md))?style.nodeSize:0));const markerSymbols=points.map(()=>'circle');const hasMarkers=markerSizes.some(v=>v>0);
+ const markerSizes=points.map(p=>!props.markers||!design?0:(props.selectable||markerKeys.has(Number(p.md))?style.nodeSize:0));const markerSymbols=points.map(()=>'circle');const hasMarkers=markerSizes.some(v=>v>0);
  const fullName=t.label||`轨迹 ${i+1}`,name=fullName.length>24?`${fullName.slice(0,12)}…${fullName.slice(-9)}`:fullName
  const base={type:plotType.value,name,legendgroup:String(t.id??i),_neighbor:role==='NEIGHBOR',_surveyVersionId:t.survey_version_id,_role:role,_trajectoryIds:[String(t.id??i)],visible:props.hidden.includes(String(t.id??i))?'legendonly':true,mode:hasMarkers?'lines+markers':'lines',opacity:style.opacity,line:{color:c,width:style.width,dash:style.dash},marker:{size:markerSizes,color:c,symbol:markerSymbols,line:{color:c,width:1}},x:coords.map(p=>p[0]),y:coords.map(p=>p[1]),customdata:points.map(p=>[p.md??null,p.inclination??null,p.azimuth??null,p.tvd,fullName,targetKeys.has(Number(p.md))?'靶点':'',p.md,t.survey_version_id,{north:p.north,east:p.east,tvd:p.tvd}]),hovertemplate:'%{customdata[4]}<br>测深 %{customdata[0]:.2f} m<br>井斜角 %{customdata[1]:.2f}° 方位角 %{customdata[2]:.2f}°<br>垂深 %{customdata[3]:.2f} m<br>%{customdata[5]}<extra></extra>'};if(props.view==='3d')base.z=coords.map(p=>p[2]);traces.push(base)
  if(props.showStartPoint&&coords.length){
@@ -107,7 +108,7 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  // the trajectory bounds or add a legend item.
  if(props.view!=='3d'&&traces.length)traces.push({type:plotType.value,mode:'markers',x:[traces[0].x[0]],y:[traces[0].y[0]],yaxis:'y2',marker:{opacity:0,size:0},showlegend:false,hoverinfo:'skip'})
  const pair=props.nearestPair,visibleReference=visibleTrajectories.value.some(t=>{const c=trajectoryCategory(t);return c.role==='REFERENCE'&&c.type==='ACTUAL'}),visibleNeighbor=visibleTrajectories.value.some(t=>trajectoryCategory(t).role==='NEIGHBOR'&&(pair?.neighbor_survey_version_id?Number(t.survey_version_id)===Number(pair.neighbor_survey_version_id):Number(t.well_id)===Number(pair?.neighbor_well_id)));if(pair?.reference&&pair?.neighbor&&props.view==='3d'&&visibleReference&&visibleNeighbor){const ps=[point(pair.reference),point(pair.neighbor)];traces.push({type:'scatter3d',mode:'lines',x:ps.map(p=>p.north-(origin.north||0)),y:ps.map(p=>p.east-(origin.east||0)),z:ps.map(p=>p.tvd-(origin.tvd||0)),name:'最近中心距',line:{color:risks[pair.risk_level]||'#6B7280',width:2.5,dash:'dash'},hoverinfo:'skip',showlegend:false})}
- const axis=title=>({automargin:props.view!=='3d',title:{text:title,standoff:12},gridcolor:appearance.gridStyle.color,gridwidth:appearance.gridStyle.width,zerolinecolor:palette.border,showgrid:props.grid,showline:true,linecolor:palette.text,mirror:true,ticks:'outside'});const compact=el.value.clientWidth<420;const sceneAxis=title=>({...axis(title),showbackground:props.grid,backgroundcolor:props.grid?palette.background:'rgba(0,0,0,0)'});const layout={autosize:true,margin:{l:props.view==='3d'?0:60,r:props.view==='3d'?15:65,t:props.legend?65:12,b:props.view==='3d'?0:65},paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{family:'Arial, Microsoft YaHei, sans-serif',size:11,color:palette.text},showlegend:props.legend,legend:{orientation:'h',y:1.02,yanchor:'bottom',maxheight:65,entrywidthmode:'fraction',entrywidth:compact?1:.5,font:{size:10}},uirevision:props.view==='3d'?'camera-preserved':`${props.view}-${props.view==='horizontal'?0:props.azimuth}`,scene:{xaxis:sceneAxis('北向偏移（m）'),yaxis:sceneAxis('东向偏移（m）'),zaxis:{...sceneAxis('垂深（m）'),autorange:'reversed'},aspectmode:'data',camera:currentCamera},xaxis:axis(props.view==='horizontal'?'西（−）/东（+）（m）':`垂直剖面位移（m）<br>方位 ${props.azimuth.toFixed(2)}°`),yaxis:{...axis(props.view==='horizontal'?'南（−）/北（+）（m）':'垂深（m）'),autorange:props.view==='horizontal'?true:'reversed',scaleanchor:'x',scaleratio:1},annotations,shapes,...(props.view!=='3d'?{yaxis2:{automargin:true,title:{standoff:12,text:props.view==='horizontal'?'南（−）/北（+）（m）':'垂深（m）'},overlaying:'y',matches:'y',side:'right',showgrid:false,zeroline:false,autorange:props.view==='horizontal'?true:'reversed'}}:{})}
+ const axis=title=>({automargin:props.view!=='3d',title:{text:title,standoff:12},gridcolor:appearance.gridStyle.color,gridwidth:appearance.gridStyle.width,zerolinecolor:palette.border,showgrid:props.grid,showline:true,linecolor:palette.text,mirror:true,ticks:'outside'});const compact=el.value.clientWidth<420;const sceneAxis=title=>({...axis(title),showbackground:props.grid,backgroundcolor:props.grid?palette.background:'rgba(0,0,0,0)'});const layout={autosize:true,dragmode:defaultCartesianDragMode,margin:{l:props.view==='3d'?0:60,r:props.view==='3d'?15:65,t:props.legend?65:12,b:props.view==='3d'?0:65},paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{family:'Arial, Microsoft YaHei, sans-serif',size:11,color:palette.text},showlegend:props.legend,legend:{orientation:'h',y:1.02,yanchor:'bottom',maxheight:65,entrywidthmode:'fraction',entrywidth:compact?1:.5,font:{size:10}},uirevision:props.view==='3d'?'camera-preserved':`${props.view}-${props.view==='horizontal'?0:props.azimuth}`,scene:{xaxis:sceneAxis('北向偏移（m）'),yaxis:sceneAxis('东向偏移（m）'),zaxis:{...sceneAxis('垂深（m）'),autorange:'reversed'},aspectmode:'data',dragmode:defaultSceneDragMode,camera:currentCamera},xaxis:axis(props.view==='horizontal'?'西（−）/东（+）（m）':`垂直剖面位移（m）<br>方位 ${props.azimuth.toFixed(2)}°`),yaxis:{...axis(props.view==='horizontal'?'南（−）/北（+）（m）':'垂深（m）'),autorange:props.view==='horizontal'?true:'reversed',scaleanchor:'x',scaleratio:1},annotations,shapes,...(props.view!=='3d'?{yaxis2:{automargin:true,title:{standoff:12,text:props.view==='horizontal'?'南（−）/北（+）（m）':'垂深（m）'},overlaying:'y',matches:'y',side:'right',showgrid:false,zeroline:false,autorange:props.view==='horizontal'?true:'reversed'}}:{})}
  const rangeTraces=traces.filter(trace=>trace.visible!=='legendonly'&&trace.visible!==false&&trace.yaxis!=='y2')
  if(props.view==='vertical'){
   const depth=rangeTraces.reduce((maximum,trace)=>(trace.y||[]).reduce((value,y)=>Number.isFinite(y)?Math.max(value,y):value,maximum),0)
@@ -130,8 +131,9 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  fullView=JSON.parse(JSON.stringify({xaxis:layout.xaxis,yaxis:layout.yaxis,yaxis2:layout.yaxis2}));
  const identity=JSON.stringify([props.view,props.view==='vertical'?props.azimuth:null,reference?.wellbore_id||reference?.id,reference?.reference?.crs,configForm.algorithmDefaults.quantityUnits])
  if(identity===renderedIdentity&&el.value._fullLayout){
-  layout.dragmode=el.value.layout?.dragmode
-  if(props.view==='3d')layout.scene.dragmode=el.value.layout?.scene?.dragmode
+  layout.meta=el.value.layout?.meta
+  layout.dragmode=el.value.layout?.dragmode??defaultCartesianDragMode
+  if(props.view==='3d')layout.scene.dragmode=el.value.layout?.scene?.dragmode??defaultSceneDragMode
   if(props.view==='3d'){const camera=renderedCamera();if(camera){currentCamera=camera;layout.scene.camera=camera}for(const axis of ['xaxis','yaxis','zaxis']){const previous=el.value.layout?.scene?.[axis];if(previous?.autorange===false&&previous.range)layout.scene[axis]={...layout.scene[axis],range:[...previous.range],autorange:false}}}
   else for(const axis of ['xaxis','yaxis','yaxis2']){const previous=el.value.layout?.[axis];if(previous?.range){layout[axis]={...layout[axis],range:[...previous.range],autorange:false}}}
  }
@@ -152,26 +154,35 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  renderedIdentity=identity;await focusSelection();if(!props.selection||link?.state.value?.selection_key===selectionKey())await applyLinkedView(link?.state.value,true);target.removeAllListeners?.('plotly_relayout');target.removeAllListeners?.('plotly_relayouting');target.on('plotly_relayout',event=>{if(applyingLink)return;clearTimeout(linkTimer);cameraChanged(event);clearTimeout(cameraTimer);publishCamera();publishViewport(event);if(props.view==='3d'&&event['scene.camera']){clearTimeout(cameraSettleTimer);cameraSettleTimer=setTimeout(()=>{if(disposed||applyingLink)return;pendingCamera=renderedCamera();publishCamera();publishViewport({'scene.camera':currentCamera})},150)}});target.on('plotly_relayouting',event=>{if(applyingLink)return;cameraChanged(event);clearTimeout(linkTimer);linkTimer=setTimeout(()=>publishViewport(event),70)});
  target.removeAllListeners?.('plotly_legendclick');target.removeAllListeners?.('plotly_legenddoubleclick');
  const change=(event,isolate)=>{const ids=traces[event.curveNumber]?._trajectoryIds;if(ids?.length){emit('visibility-change',legendVisibility(props.hidden,ids,isolate,props.trajectories.map((t,i)=>String(t.id??i))));return false}};
- // Trajectory gestures and clicks never select a station or change the viewport.
+ // Picking is opt-in for the original-design target dialog. Ordinary plots
+ // retain their existing camera/gesture behavior.
  target.removeAllListeners?.('plotly_click');
+ if(props.selectable)target.on('plotly_click',event=>{
+   const hit=event.points?.[0],trace=hit&&traces[hit.curveNumber]
+   const track=trace?._trajectoryIds?.length===1?props.trajectories.find((t,i)=>String(t.id??i)===trace._trajectoryIds[0]&&t.kind==='DESIGN'):null
+   const md=hit?.customdata?.[6]
+   if(!track||md==null)return
+   const station=track.points.find(p=>Number(p.md)===Number(md))
+   if(station)emit('point-select',{station,surveyVersionId:track.survey_version_id})
+ })
  target.on('plotly_legendclick',event=>change(event,false));target.on('plotly_legenddoubleclick',event=>change(event,true));error.value=''}catch(e){if(!disposed)error.value='图形加载失败：'+e.message}finally{applyingLink--}
  if(props.view==='3d'&&link&&!link.state.value&&visibleTrajectories.value.length)publishViewport({'scene.camera':renderedCamera()})
 }
 async function exportImage(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');await P.downloadImage(el.value,{format,filename:props.view==='vertical'?'轨迹垂直投影':props.view==='horizontal'?'轨迹水平投影':'轨迹三维视图',width:1400,height:1000})}
-async function imageData(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');return P.toImage(el.value,{format,width:1400,height:1000})}
+async function imageData(format='png',options={}){if(!P||!el.value)throw Error('轨迹图尚未生成');if(options.collisionReport&&props.view==='horizontal')return collisionReportImage(P,el.value,{horizontal:true});return P.toImage(el.value,{format,width:1400,height:1000})}
 const focusPoint=computed(()=>referenceFocusPoint(props.trajectories))
 function modeBarButtons(){
  const focus={name:'聚焦局部',icon:{width:1000,height:1000,path:'M400 0H0V400H100V100H400ZM600 0H1000V400H900V100H600ZM0 600V1000H400V900H100V600ZM1000 600V1000H600V900H900V600ZM400 400H600V600H400Z'},click:focusCurrent}
  const reset={name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:resetFullView}
- const mode=(name,value,icon)=>({name,attr:'scene.dragmode',val:value,icon:P.Icons[icon],click:()=>setCameraMode(value)})
- return props.view==='3d'?[['toImage'],[mode('缩放','zoom','zoombox'),mode('平移','pan','pan'),mode('自由旋转','orbit','3d_rotate'),mode('水平旋转','turntable','z-axis'),focus,reset]]:[['toImage'],['zoom2d','pan2d','zoomIn2d','zoomOut2d',focus,reset]]
+ const mode=(name,value,icon)=>dragModeButton(P,name,value,icon,setCameraMode)
+ return props.view==='3d'?[['toImage'],[mode('缩放','zoom','zoombox'),mode('平移','pan','pan'),mode('自由旋转','orbit','3d_rotate'),mode('水平旋转','turntable','z-axis'),focus,reset]]:[['toImage'],[...cartesianDragButtons(P),'zoomIn2d','zoomOut2d',focus,reset]]
 }
 async function setCameraMode(mode){
  if(!P||disposed||!el.value?._fullLayout)return
  // Mode changes rebuild the scene from the public layout. Include the camera
  // actually displayed by WebGL so a preceding pan/zoom cannot be rolled back.
  currentCamera=JSON.parse(JSON.stringify(renderedCamera()||currentCamera))
- await quietRelayout({'scene.camera':currentCamera,'scene.dragmode':mode,dragmode:mode==='pan'?'pan':'zoom'})
+ await quietRelayout({'scene.camera':currentCamera,'scene.dragmode':mode??defaultSceneDragMode,dragmode:mode&&mode!=='pan'?'zoom':defaultCartesianDragMode,meta:{...el.value.layout?.meta,dragTool:mode}})
  pendingCamera=currentCamera;publishCamera();publishViewport({'scene.camera':currentCamera},true)
 }
 function centeredCamera(){

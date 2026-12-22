@@ -1,3 +1,5 @@
+import math
+from dataclasses import replace
 import numpy as np
 import pytest
 from app.tasks.anticollision.collision_policy import covariance_radius,ellipsoid_normal,scan_policy,recommended_radius
@@ -20,16 +22,14 @@ def test_api_and_engine_defaults_use_model_recommendations():
         assert model.reference_diameter_m==model.neighbor_diameter_m==0
 
 
-@pytest.mark.parametrize('kind,expected',[
-    ('iscwsa_rev0','major_axis_sum'),('md_scalar_radius','major_axis_sum'),
-    ('iscwsa','directional_sum'),('wdw','directional_sum'),('constant_covariance','directional_sum'),
-])
-def test_automatic_formula_is_fixed_at_validation_and_engine_entry(kind,expected):
+@pytest.mark.parametrize('kind',['iscwsa_rev0','md_scalar_radius','iscwsa','wdw','constant_covariance'])
+def test_formula_selection_is_independent_from_uncertainty_model(kind):
     from app.schemas import ErrorModelInput
-    data={'model_version':kind,'radius_method':'auto','sf_method':'project_rss',
-          'settings':{'uncertainty_model':{'type':kind}}}
-    assert ErrorModelInput(**data).sf_method==expected
-    assert ErrorModelConfig(**data).sf_method==expected
+    for radius in ('auto','major_axis','pedal_curve'):
+        data={'model_version':kind,'radius_method':radius,'sf_method':'project_rss',
+              'settings':{'uncertainty_model':{'type':kind}}}
+        assert ErrorModelInput(**data).sf_method=='project_rss'
+        assert ErrorModelConfig(**data).sf_method=='project_rss'
 
 
 @pytest.mark.parametrize('radius',['major_axis','pedal_curve','ellipsoid_distance','ecou'])
@@ -42,8 +42,24 @@ def test_manual_radius_keeps_custom_rss_formula(radius):
 def test_rss_formula_applies_diameter_and_margin_once():
     row=scan_policy(*data(),ErrorModelConfig(radius_method='pedal_curve',sf_method='project_rss',k=2.,sigma_pa_m=1.,reference_diameter_m=2.,neighbor_diameter_m=4.,radii_margin_m=1.))[0]
     assert row['distance_d']==6.
-    assert row['error_envelope_radius']==6.
-    assert row['sf']==1.
+    assert row['error_envelope_radius']==pytest.approx(6.)
+    assert row['sf']==pytest.approx(1.)
+
+
+def test_scalar_legacy_rss_boundary_uses_root_sum_square_and_pa_error():
+    from app.tasks.anticollision.evaluation import _pair_error_boundary
+    reference={'radius_m':np.array([3.]),'covariance_nev_m2':None}
+    neighbor={'radius_m':np.array([4.]),'covariance_nev_m2':None}
+    model=ErrorModelConfig(radius_method='legacy',sf_method='project_rss',k=2.,sigma_pa_m=12.)
+    assert _pair_error_boundary([0,0,0],[10,0,0],reference,neighbor,model,0,0)==pytest.approx(26.)
+
+
+def test_covariance_rss_boundary_uses_same_k_and_pa_definition():
+    from app.tasks.anticollision.evaluation import _pair_error_boundary
+    reference={'radius_m':np.array([1.]),'covariance_nev_m2':np.array([np.diag([9.,1.,1.])])}
+    neighbor={'radius_m':np.array([1.]),'covariance_nev_m2':np.array([np.diag([16.,1.,1.])])}
+    model=ErrorModelConfig(radius_method='legacy',sf_method='project_rss',k=2.,sigma_pa_m=12.)
+    assert _pair_error_boundary([0,0,0],[10,0,0],reference,neighbor,model,0,0)==pytest.approx(26.)
 
 
 @pytest.mark.parametrize('method',['closest','normal_plane','horizontal_plane'])
@@ -51,7 +67,7 @@ def test_distance_relations_and_physical_diameter(method):
     rows=scan_policy(*data(),ErrorModelConfig(radius_method='pedal_curve',distance_method=method,reference_diameter_m=2.,neighbor_diameter_m=4.))
     assert all(row['center_distance']==pytest.approx(10) for row in rows)
     assert all(row['distance_d']==pytest.approx(7) for row in rows)
-    assert all(row['sf']==pytest.approx(7/4) for row in rows)
+    assert all(row['sf']==pytest.approx(7/math.sqrt(8)) for row in rows)
 
 
 def test_radius_methods_are_not_relabelled_major_axes():
@@ -76,7 +92,7 @@ def test_all_radius_modes_run_and_report_their_definition():
     for mode in ['major_axis','pedal_curve','ellipsoid_distance','ecou','auto']:
         rows=scan_policy(*data(),ErrorModelConfig(radius_method=mode,distance_method='closest'))
         assert len(rows)==2
-        assert rows[0]['sf']==pytest.approx(2.5,abs=1e-6)
+        assert rows[0]['sf']==pytest.approx(10/math.sqrt(8),abs=1e-6)
         assert rows[0]['reference_radius_method']!='legacy'
 
 
@@ -105,14 +121,14 @@ def test_anisotropic_ellipsoid_common_normal_is_stationary_and_symmetric():
     np.testing.assert_allclose(ellipsoid_normal(-delta,b,a,1.),-n,atol=1e-5)
 
 
-def test_auto_resolves_each_surveys_own_model():
-    args=list(data());cov=np.array([np.diag([1.,4.,9.])]*2)
-    args[4]={**args[4],'model':'iscwsa','covariance_nev_m2':cov}
-    args[5]=(args[5][0],args[5][1],{**args[4],'model':'iscwsa_rev0'})
-    row=scan_policy(*args,ErrorModelConfig(radius_method='auto'))[0]
+def test_auto_uses_reference_method_for_both_wells_and_each_wells_own_covariance():
+    args=list(data())
+    args[4]={**args[4],'model':'iscwsa','covariance_nev_m2':np.array([np.diag([1.,4.,9.])]*2)}
+    args[5]=(args[5][0],args[5][1],{**args[4],'model':'iscwsa_rev0','covariance_nev_m2':np.array([np.diag([9.,1.,4.])]*2)})
+    row=scan_policy(*args,ErrorModelConfig())[0]
     assert row['reference_radius']==pytest.approx(1)
     assert row['neighbor_radius']==pytest.approx(3)
-    assert row['sf']==pytest.approx(2.5)
+    assert row['reference_radius_method']==row['neighbor_radius_method']=='pedal_curve'
 
 
 def test_planned_audit_removes_history_and_enforces_selected_policy():
@@ -127,14 +143,16 @@ def test_planned_audit_removes_history_and_enforces_selected_policy():
     assert result['feasible_solution'] is False and result['status']=='INFEASIBLE'
 
 
-@pytest.mark.parametrize('radius,expected',[('pedal_curve',5.),('major_axis',10/6),('ecou',5.)])
-def test_public_scan_uses_selected_anisotropic_radius(tmp_path,monkeypatch,radius,expected):
+@pytest.mark.parametrize('method,radius,expected',[('pedal_curve','pedal_curve',10/math.sqrt(2)),
+    ('traditional','well_normal_major_axis',10/4),('center_vector','center_vector',10/math.sqrt(2))])
+def test_public_scan_uses_selected_anisotropic_radius(tmp_path,monkeypatch,method,radius,expected):
     from app.tasks.anticollision.evaluation import scan_pair
     from app.shared.trajectory.min_curvature import compute_minimum_curvature
     monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'scan.sqlite3'))
     reference=compute_minimum_curvature([(0,0,0),(100,0,0)])
     neighbor=compute_minimum_curvature([(0,0,0),(100,0,0)],origin=(10,0,0))
-    model=ErrorModelConfig(model_version='constant_covariance',radius_method=radius,settings={'uncertainty_model':{'type':'constant_covariance','cov_nev_m2':np.diag([1.,4.,9.]).tolist()}})
+    model=ErrorModelConfig(model_version='constant_covariance', sf_calculation_method=method,
+                           radius_method='ecou',settings={'uncertainty_model':{'type':'constant_covariance','cov_nev_m2':np.diag([1.,4.,9.]).tolist()}})
     result=scan_pair(reference,neighbor,step=5,error_model=model).to_dict()
     assert result['sf']==pytest.approx(expected)
     assert all(row['reference_radius_method']==radius for row in result['profile'])
@@ -204,3 +222,62 @@ def test_summary_sf_variables_refer_to_the_same_depth(tmp_path,monkeypatch):
     assert result['reference_radius']==pytest.approx(row['reference_radius'])
     assert result['neighbor_radius']==pytest.approx(row['neighbor_radius'])
     assert result['distance_d']==pytest.approx(result['sf']*result['error_envelope_radius'])
+
+
+@pytest.mark.parametrize(('formula','expected'),[('sfs',10/4),('sfe',7/math.sqrt(8)),('sfwpts',(10-1-2-1)/math.sqrt(8+9))])
+def test_published_sf_formula_models_are_numerically_distinct(formula,expected):
+    from app.tasks.anticollision.collision_policy import separation_factor_value
+    value,numerator,denominator=separation_factor_value(10,2,2,formula_model=formula,k=1,reference_diameter_m=2,neighbor_diameter_m=4,safety_margin_m=1,sigma_pa_m=3)
+    assert value==pytest.approx(expected)
+    assert value==pytest.approx(numerator/denominator)
+
+
+def test_schema_keeps_sf_formula_and_radius_combination_as_separate_fields():
+    from app.schemas import ErrorModelInput
+    model=ErrorModelInput(sf_calculation_method='center_vector',sf_formula_model='sfe',sf_method='project_rss',radius_method='pedal_curve')
+    assert model.sf_calculation_method=='center_vector'
+    assert model.sf_formula_model=='sfe'
+    assert model.sf_method=='project_rss'
+    assert model.radius_method=='pedal_curve'
+
+
+def test_legacy_planning_shortcut_cannot_replace_well_normal_ellipse():
+    from app.shared.trajectory.uncertainty_policy import supports_legacy_sf_shortcut
+    assert not supports_legacy_sf_shortcut(ErrorModelConfig(radius_method='legacy',distance_method='closest',
+                                                           sf_calculation_method='traditional',sf_formula_model='sfs'))
+
+
+@pytest.mark.parametrize(('method','formula','expected'),[
+    ('traditional','sfs',10/6), ('center_vector','sfs',math.sqrt(17)),
+    ('pedal_curve','sfs',50/math.sqrt(388)), ('oriented','sfe',math.sqrt(34)),
+    ('ellipsoid_scaling','sfs',math.sqrt(17)), ('ellipsoid_distance','sfs',math.sqrt(17)),
+])
+def test_six_methods_against_closed_form_for_anisotropic_envelopes(method,formula,expected):
+    md=np.array([0.,10.]); points=np.array([[0.,0.,0.],[0.,0.,10.]])
+    reference={'model':'constant_covariance','radius_m':np.array([12.,12.]),
+               'covariance_nev_m2':np.array([np.diag([9.,1.,144.])]*2)}
+    neighbor=(md,points+[6.,8.,0.],reference)
+    model=ErrorModelConfig(sf_calculation_method=method,sf_formula_model='auto',
+                           radius_method='pedal_curve',distance_method='closest')
+    row=scan_policy(md,points,np.zeros(2),np.zeros(2),reference,neighbor,model)[0]
+    assert row['sf_calculation_method']==method
+    predicted_formula='sfwpts' if method in ('center_vector','pedal_curve') else formula
+    assert row['sf_formula_model']==predicted_formula
+    row=scan_policy(md,points,np.zeros(2),np.zeros(2),reference,neighbor,replace(model,sf_formula_model=formula))[0]
+    assert row['sf']==pytest.approx(expected)
+    assert row['sf']==pytest.approx(row['distance_d']/row['error_envelope_radius'])
+    if method=='oriented':
+        assert row['reference_radius'] is row['neighbor_radius'] is None
+        assert row['sf_combined_uncertainty_m']==pytest.approx(10/math.sqrt(34))
+
+
+def test_three_sf_equations_have_independent_expected_values():
+    from app.tasks.anticollision.collision_policy import separation_factor_value
+    expected={'sfs':(10.,7.),'sfe':(7.,5.),'sfwpts':(6.,math.sqrt(29.))}
+    for formula,(numerator,denominator) in expected.items():
+        sf,n,d=separation_factor_value(10.,3.,4.,formula_model=formula,k=1.,
+                                       reference_diameter_m=2.,neighbor_diameter_m=4.,
+                                       safety_margin_m=1.,sigma_pa_m=2.)
+        assert n==pytest.approx(numerator)
+        assert d==pytest.approx(denominator)
+        assert sf==pytest.approx(n/d)

@@ -54,6 +54,7 @@
         <el-col :span="24" v-if="review?.extractions?.length">
           <el-form-item label="解析到的测斜表">
             <el-table :data="review.extractions" border size="small" max-height="180">
+              <el-table-column label="测斜来源" min-width="155"><template #default="s">{{ s.row.reference?.survey_source_label || '—' }}</template></el-table-column>
               <el-table-column prop="locator" label="来源定位" min-width="200" show-overflow-tooltip />
               <el-table-column prop="kind" label="类型" width="90" />
               <el-table-column prop="row_count" label="测点数" width="80" />

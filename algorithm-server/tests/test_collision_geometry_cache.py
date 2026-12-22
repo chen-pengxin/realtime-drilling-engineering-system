@@ -46,6 +46,31 @@ def test_compressed_geometry_preserves_coordinates_dogleg_and_cache_identity(mon
     assert cache.resolve(CollisionNeighborInput(**source),_stations)==expected
 
 
+def test_immutable_geometry_reuses_numeric_source_without_reusing_changed_model(monkeypatch):
+    import numpy as np
+    from dataclasses import replace
+    from app.tasks.anticollision import evaluation
+    monkeypatch.setattr(cache,'_entries',cache.OrderedDict());monkeypatch.setattr(cache,'_points',0)
+    rows=cache.resolve(survey('source'),_stations)
+    calls=[];build=evaluation._preparation_source
+    def observed(stations):
+        calls.append(len(stations));return build(stations)
+    monkeypatch.setattr(evaluation,'_preparation_source',observed)
+    model=evaluation.ErrorModelConfig()
+    first=evaluation._prepare(rows,1.,model)
+    assert evaluation._prepare(rows,10.,model) is first
+    changed=evaluation._prepare(rows,1.,replace(model,model_version='constant_covariance',
+        settings={'uncertainty_model':{'type':'constant_covariance','cov_nev_m2':np.eye(3).tolist()}}))
+    assert not np.array_equal(first[4]['covariance_nev_m2'],changed[4]['covariance_nev_m2'])
+    assert calls==[len(rows)]
+    assert not rows._source[0].flags.writeable
+    # A caller-owned list may be edited; it never enters the identity shortcut.
+    mutable=list(rows);original=evaluation._prepare(mutable,1.,model)
+    mutable[-1]=replace(mutable[-1],east=10.)
+    assert evaluation._prepare(mutable,1.,model) is not original
+    assert len(calls)==3
+
+
 @pytest.mark.parametrize('case',['base64','truncated','nonfinite','decreasing','oversized','trailing'])
 def test_bad_compressed_geometry_is_rejected_before_evaluation(monkeypatch,case):
     import base64,zlib

@@ -34,4 +34,14 @@ class TrajectoryStationCacheTest {
     assertNotEquals(TrajectoryInputSupport.calculationFrame(a),TrajectoryInputSupport.calculationFrame(b));
   }
 
+  @Test void oversizedGeometryRemainsImmutableAndCompleteWithoutEnteringSharedCache(){
+    var cache=new TrajectoryStationCache(1,2);cache.put("kept",rows(2));
+    var input=rows(5000);input.get(1).remove("north");
+    var retained=cache.put("large",input);input.clear();
+    assertEquals(5000,retained.size());assertEquals(4999.,retained.get(4999).get("md"));assertNull(retained.get(1).get("north"));
+    assertThrows(UnsupportedOperationException.class,()->retained.remove(0));
+    assertThrows(UnsupportedOperationException.class,()->retained.get(0).put("md",3));
+    assertNull(cache.readOnly("large"));assertEquals(2,cache.stationCount());assertNotNull(cache.readOnly("kept"));
+  }
+
 }

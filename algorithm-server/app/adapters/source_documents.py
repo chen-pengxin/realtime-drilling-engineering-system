@@ -16,6 +16,8 @@ from copy import copy, deepcopy
 from typing import Any
 from app.shared.trajectory.min_curvature import compute_minimum_curvature
 
+BUSINESS_PARSER_VERSION='source-business-2026.12.22.1'
+
 ALIASES={
  'md':('measureddepth','measured depth','md','depth','测深','井深','测量深度'),
  'inclination':('inclination','incl','inc','井斜角','井斜','斜度'),
@@ -121,6 +123,9 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL',*,_split_columns=Tru
    header=' '.join(str(v) for v in row)
    ref={**(metadata or {}),**survey_metadata('\n'.join(context))}
    ref['source_units']={key:header_unit(row[col]) for key,col in mapping.items() if header_unit(row[col])}
+   for field in ('md','tvd','offset_north','offset_east','closure_distance'):
+    if field in mapping and re.search(r'\s+m$',str(row[mapping[field]]).strip()):
+     ref['source_units'].setdefault(field,'m')
    ref['field_units']=dict(ref['source_units'])
    for key,ref_key in (('md','length_unit'),('inclination','angle_unit')):
     unit=ref['source_units'].get(key)
@@ -238,7 +243,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None,
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.08.3'
+ result['metadata']['business_parser_version']=BUSINESS_PARSER_VERSION
  from app.shared.engineering_units import current_custom_units
  result['metadata']['parser_custom_units']=current_custom_units()
  for trajectory in result.get('trajectories',[]):trajectory.setdefault('reference',{})['parser_custom_units']=current_custom_units()
@@ -279,11 +284,18 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
     texts.extend(' | '.join(str(c) for c in row) for row in (block.get('rows',[])[:1] if block.get('semantic_type')=='LOG_CURVES' else block.get('rows',[])))
     if not specialized and block.get('semantic_type')!='LOG_CURVES' and not block.get('template') and not block['locator'].startswith('text:') and block['locator']!='text':
      table_kind=block.get('trajectory_kind') or kind
-     extracted=extract_tables(block.get('rows',[]),block['locator'],block.get('reference',{}),table_kind)
+     extracted=[] if block.get('paired_target_table') else extract_tables(block.get('rows',[]),block['locator'],block.get('reference',{}),table_kind)
      tables+=extracted;block_extractions[block['locator']]=extracted
+  if not specialized and result['format'] in ('pdf','docx'):
+   from .paged_surveys import join_pages
+   tables=join_pages(document,block_extractions)
   alltext='\n'.join(texts)
   tables += [ExtractedTrajectory(**t) for t in specialized]
   if result['format'] in ('xls','xlsx'):
+   if any(b.get('sheet')=='基本信息' and any(r[:2]==['测斜数据范围','完整模拟井段'] for r in b.get('rows',[])) for b in document['blocks']):
+    for table in tables:
+     if table.kind=='ACTUAL' and table.rows and table.rows[0]['md']==0:
+      table.reference['complete_simulation']=True
    result['metadata']['workbook_sheets']=list(dict.fromkeys(b['sheet'] for b in document['blocks'] if b.get('sheet')))
   if result['format'] in ('text','txt','csv','tsv','asc','dat','mwd','survey','md'):
    alltext,enc=decode(data);result['metadata']['encoding']=enc;tables=_text_tables(alltext,kind)
@@ -326,7 +338,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  # Extract explicit reference metadata, never assume a projection/height datum.
  from .survey_metadata import survey_metadata
  result['metadata'].update(survey_metadata(alltext))
- for key,pattern in {'wellhead_north':r'纵坐标\s*[（(]?X[)）]?\s*[：:]\s*([\d.]+)','wellhead_east':r'横坐标\s*[（(]?Y[)）]?\s*[：:]\s*([\d.]+)','magnetic_declination':r'磁偏角\s*[：:]\s*([+-]?[\d.]+)','meridian_convergence':r'子午线收敛角\s*[：:]\s*([+-]?[\d.]+)'}.items():
+ for key,pattern in {'wellhead_north':r'纵坐标\s*[（(]?X[)）]?\s*[：:]\s*([\d.]+)','wellhead_east':r'横坐标\s*[（(]?Y[)）]?\s*[：:]\s*([\d.]+)'}.items():
   found=re.search(pattern,alltext,re.I)
   if found:result['metadata'][key]=float(found.group(1))
  from .engineering_tables import engineering_tables
@@ -344,8 +356,30 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  from .engineering_forms import subject_basic_form
  source_form=subject_basic_form(result.get('document',{}),result['engineering'].get('well',''))
  result['engineering'].update(source_form['engineering'])
- if result['engineering'].get('well_type')=='水平井':result['engineering']['well_type']='定向井'
  if source_form['evidence']:result['metadata']['subject_basic_form']=source_form
+ from .image_basic_information import extract_image_basic_information
+ image_basic=extract_image_basic_information(data,name,result.get('document',{}),result['engineering'].get('well',''))
+ result['diagnostics'].extend(image_basic['diagnostics'])
+ if image_basic['evidence']:
+  result['metadata']['image_basic_information']=image_basic
+  result['diagnostics'].append({'code':'OCR_REVIEW_REQUIRED','message':'基本信息图片识别结果需要对照原图核对数值、符号和单位'})
+  for key,value in image_basic['values'].items():
+   target=result['metadata'];field=key
+   if key.startswith('survey_tool.'):
+    target=target.setdefault('survey_tool',{});field=key.split('.',1)[1]
+   existing=target.get(field)
+   if existing in (None,''):existing=result['engineering'].get(key)
+   if existing not in (None,'') and existing!=value:
+    result['diagnostics'].append({'code':'IMAGE_BASIC_FIELD_CONFLICT','message':f'基本信息图片的{key}与表格或正文记录不同，请核对'})
+    continue
+   target[field]=value
+   if key in result['engineering']:result['engineering'][key]=value
+   if key=='coordinate_system_text' and str(value).startswith('EPSG:'):
+    result['metadata'].setdefault('crs',value)
+  basic_aliases={'ground_elevation_m':'elevation','kelly_height':'kelly_height','kelly_bushing_elevation_m':'kelly_bushing_elevation_m','wellhead_north':'north','wellhead_east':'east','magnetic_declination':'magnetic_declination','meridian_convergence':'meridian_convergence','depth_datum':'depth_datum','depth_datum_elevation_m':'depth_datum_elevation_m','north_reference':'north_reference','coordinate_system_text':'coordinate_system'}
+  basic=result['metadata'].setdefault('subject_basic_form',{'engineering':{},'basic':{},'targets':[],'evidence':[]})
+  for key,alias in basic_aliases.items():
+   if key in image_basic['values'] and result['metadata'].get(key)==image_basic['values'][key]:basic['basic'].setdefault(alias,image_basic['values'][key])
  if result['format']=='las':
   headers={str(v.get('mnemonic','')).upper():v.get('value') for v in result['metadata'].get('las',{}).get('well',[])}
   if headers.get('WELL') and not result['engineering'].get('well'):result['engineering']['well']=str(headers['WELL'])
@@ -385,6 +419,9 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   if value not in (None,''):
    result['metadata'][key]=value
  result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'],extractions=block_extractions)
+ if result['format'] in ('docx','pdf') and result['document'].get('status')!='FAILED' and not specialized:
+  from .paged_surveys import log_surveys
+  tables.extend(log_surveys(document,result['metadata']['engineering_tables'].get('drilling_logs',[])))
  from .source_unit_evidence import apply_units
  result['metadata']['source_unit_declarations']=apply_units(result['metadata']['engineering_tables'],result.get('document',{}),source_unit_evidence)
  from .well_history_equipment import equipment_coverage
@@ -430,8 +467,8 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  result['metadata']['business_cleaning']={'excluded_semantic_types':['CASING'],'excluded_locators':excluded,'original_preserved':True}
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
-  table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations','source_unit_declarations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.08.3'
+  table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations','source_unit_declarations','engineering_unit_issues','engineering_table_coverage')},**table.reference}
+  table.reference['business_parser_version']=BUSINESS_PARSER_VERSION
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):
@@ -583,6 +620,8 @@ def _select_extraction(extraction: dict | None, trajectories: list[dict]) -> dic
 def _patch_rows(rows: list[list[Any]], extraction: dict, stations: list[dict], *, numeric: bool = False) -> list[list[Any]]:
     """Patch only the selected source table, retaining all unrelated cells."""
     mapping = {str(k): int(v) for k, v in (extraction.get("mapping") or {}).items()}
+    if mapping.get('true_azimuth') == mapping.get('azimuth'):
+        mapping.pop('true_azimuth', None)
     source_rows = extraction.get("rows") or []
     if not mapping or not source_rows:
         raise ValueError("来源提取表没有可回写的字段映射")
@@ -784,32 +823,48 @@ def export_source_document(data: bytes, original_name: str, stations: list[dict]
         document = Document(io.BytesIO(data))
         if not locator.startswith("table:"):
             raise ValueError("Word 来源表 locator 无效")
-        table_index = int(locator.split(":", 1)[1].split(":header", 1)[0]) - 1
-        if table_index < 0 or table_index >= len(document.tables):
-            raise ValueError("Word 来源表不存在")
-        table = document.tables[table_index]
-        values = [[cell.text for cell in row.cells] for row in table.rows]
-        _patch_rows(values, extraction, stations)
-        old_rows = extraction.get('rows') or []
-        extra = max(0, len(stations) - len(old_rows))
-        if extra:
-            anchor = table.rows[int(old_rows[-1]['source_row']) - 1]._tr
-            for _ in range(extra):
-                clone=deepcopy(anchor);anchor.addnext(clone);anchor=clone
-        for r, row in enumerate(values):
-            cells = table.rows[r].cells
-            for c, value in enumerate(row):
-                if c < len(cells) and cells[c].text != str(value):
-                    # Keep cell borders, paragraph properties and first-run
-                    # font formatting instead of replacing the whole cell.
-                    paragraphs = cells[c].paragraphs
-                    first = paragraphs[0]
-                    runs = first.runs
-                    if runs:runs[0].text=str(value)
-                    else:first.add_run(str(value))
-                    for run in first.runs[1:]:run.text=''
-                    for paragraph in paragraphs[1:]:
-                        for run in paragraph.runs:run.text=''
+        from .paged_surveys import physical_rows
+        groups = {}
+        for index, row in physical_rows(extraction):
+            target = row.get('source_locator', locator)
+            match = re.fullmatch(r'table:(\d+)(?::header:\d+)?', target)
+            if not match:
+                raise ValueError("Word 来源表 locator 无效")
+            table_index = int(match[1]) - 1
+            if table_index < 0 or table_index >= len(document.tables):
+                raise ValueError("Word 来源表不存在")
+            sources, replacements = groups.setdefault(table_index, ([], []))
+            sources.append(row)
+            if index < len(stations):
+                replacements.append(stations[index])
+        if not groups:
+            raise ValueError("来源提取表没有可回写的字段映射")
+        groups[max(groups)][1].extend(stations[len(extraction['rows']):])
+        for table_index, (sources, replacements) in groups.items():
+            segment = {**extraction, 'rows':sources, 'mapping':sources[0].get('source_mapping', extraction['mapping'])}
+            table = document.tables[table_index]
+            values = [[cell.text for cell in row.cells] for row in table.rows]
+            _patch_rows(values, segment, replacements)
+            old_rows = sources
+            extra = max(0, len(replacements) - len(old_rows))
+            if extra:
+                anchor = table.rows[int(old_rows[-1]['source_row']) - 1]._tr
+                for _ in range(extra):
+                    clone=deepcopy(anchor);anchor.addnext(clone);anchor=clone
+            for r, row in enumerate(values):
+                cells = table.rows[r].cells
+                for c, value in enumerate(row):
+                    if c < len(cells) and cells[c].text != str(value):
+                        # Keep cell borders, paragraph properties and first-run
+                        # font formatting instead of replacing the whole cell.
+                        paragraphs = cells[c].paragraphs
+                        first = paragraphs[0]
+                        runs = first.runs
+                        if runs:runs[0].text=str(value)
+                        else:first.add_run(str(value))
+                        for run in first.runs[1:]:run.text=''
+                        for paragraph in paragraphs[1:]:
+                            for run in paragraph.runs:run.text=''
         out = io.BytesIO(); document.save(out)
         return out.getvalue(), original_name, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 

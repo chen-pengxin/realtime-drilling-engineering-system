@@ -3,6 +3,17 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 class ReplanningScenariosTest {
+ @Test void diffusionEciCanBeConfiguredAndRetainedInIndependentScenes(){
+  var defaults=DrillingAlgorithmDefaults.create();
+  var planning=(Map<String,Object>)defaults.get("planning");
+  planning.put("solver","SLSQP_D2ECI");
+  var profiles=(Map<String,Object>)planning.get("scenarios");
+  ((Map<String,Object>)profiles.get("DEVIATION")).put("solver","SLSQP_D2ECI");
+  assertDoesNotThrow(()->EngineeringConfigController.validateAlgorithmDefaults(defaults));
+  var restored=(Map<?,?>)DrillingAlgorithmDefaults.merged(defaults).get("planning");
+  assertEquals("SLSQP_D2ECI",ReplanningScenarios.select(restored,"DEVIATION").get("solver"));
+  assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(restored));
+ }
  @Test void legacyDefaultsExpandToIndependentFullScenes(){
   var result=DrillingAlgorithmDefaults.merged(Map.of("planning",Map.of("maxDoglegDegPer30m",5.0,"maxIterations",700)));
   var planning=(Map<?,?>)result.get("planning");
@@ -34,6 +45,23 @@ class ReplanningScenariosTest {
   var restored=(Map<?,?>)DrillingAlgorithmDefaults.merged(DrillingAlgorithmDefaults.snapshot(withNull)).get("planning");
   assertNull(ReplanningScenarios.select(restored,"COLLISION").get("maxInclinationRateDegPer30m"));
  }
+ @Test void rateBoundsSurviveSceneSerializationAndRejectInvertedRanges(){
+  var p=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
+  var profiles=(Map<String,Object>)p.get("scenarios");
+  var deviation=(Map<String,Object>)profiles.get("DEVIATION");
+  deviation.put("minInclinationRateDegPer30m",1.25);
+  deviation.put("minAzimuthRateDegPer30m",2.5);
+  deviation.put("maxAzimuthRateDegPer30m",null);
+  assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(p));
+  var restored=(Map<?,?>)DrillingAlgorithmDefaults.merged(DrillingAlgorithmDefaults.snapshot(Map.of("planning",p))).get("planning");
+  var selected=ReplanningScenarios.select(restored,"DEVIATION");
+  assertEquals(1.25,((Number)selected.get("minInclinationRateDegPer30m")).doubleValue());
+  assertEquals(2.5,((Number)selected.get("minAzimuthRateDegPer30m")).doubleValue());
+  assertNull(selected.get("maxAzimuthRateDegPer30m"));
+  assertNull(ReplanningScenarios.select(restored,"COLLISION").get("minAzimuthRateDegPer30m"));
+  deviation.put("maxAzimuthRateDegPer30m",2.0);
+  assertTrue(assertThrows(IllegalArgumentException.class,()->ReplanningScenarios.validateProfiles(p)).getMessage().contains("方位角变化率下限不能大于上限"));
+ }
  @Test void invalidSceneIsRejectedIndependently(){
   var p=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
   assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(p));
@@ -55,6 +83,20 @@ class ReplanningScenariosTest {
   var region=ReplanningScenarios.targetZone(db,payload);
   assertEquals("BOX",region.get("kind"));assertEquals(15.,region.get("longitudinal_tolerance_m"));assertEquals(20.,region.get("lateral_tolerance_m"));assertEquals(25.,region.get("vertical_tolerance_m"));
   payload.put("target",Map.of("north",11,"east",20,"tvd",30));assertTrue(ReplanningScenarios.targetZone(db,payload).isEmpty());
+ }
+ @Test void selectedTargetKeepsItsIdentityAndReadsImportedNestedBoxDimensions(){
+  var db=new org.springframework.jdbc.core.JdbcTemplate(){
+   @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+    assertTrue(sql.contains("well_id=?"));assertTrue(sql.contains("AND target_id=?"));assertEquals(2851L,args[2]);
+    return List.of(Map.of("target_id",2851L,"target_name","T1","target_type","POINT","tolerance_json","{}",
+      "geometry_json","{\"north\":10,\"east\":20,\"tvd\":30,\"shape\":\"盒体\",\"geometry\":{\"length\":8,\"width\":12,\"height\":20}}"));
+   }
+  };
+  var region=ReplanningScenarios.targetZone(db,Map.of("well_group_id",93,"well_id",877,"target_id",2851L,
+      "target",Map.of("north",10,"east",20,"tvd",30)));
+  assertEquals("BOX",region.get("kind"));assertEquals("T1",region.get("target_name"));
+  assertEquals(4.,region.get("longitudinal_tolerance_m"));assertEquals(6.,region.get("lateral_tolerance_m"));
+  assertEquals(10.,region.get("vertical_tolerance_m"));
  }
  @Test void drillingResponsesRemainIndependentOfSafetyLimitsAndSceneSnapshots(){
   var planning=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");

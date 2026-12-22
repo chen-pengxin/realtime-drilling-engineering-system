@@ -33,7 +33,8 @@ def test_gateway_wellbore_identity_is_accepted_by_both_planning_endpoints(monkey
     payload=planning(context()).model_dump()
     payload.update(well_group_id=13,well_id=68,wellbore_id=208,current_survey_version_id=271)
     received=[]
-    def solve(value):
+    def solve(value, *, fixed_solver=None):
+        assert fixed_solver is None
         received.append(value.wellbore_id)
         return {'status':'NOT_REQUIRED'}
     monkeypatch.setattr(execution,'execute_planning',solve)

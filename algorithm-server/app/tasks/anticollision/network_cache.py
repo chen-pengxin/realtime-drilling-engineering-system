@@ -13,9 +13,11 @@ _bytes=0
 
 def key(payload,neighbors):
     from .geometry_cache import digest
+    from .collision_policy import SF_POLICY_VERSION
     raw=payload.model_dump(exclude={'neighbors','known_profile_blocks','input_versions','evaluation_context'})
     # Hash resolved geometry as well: an evicted/restarted geometry cache or
     # an internal caller reusing an ID must never revive an older summary.
+    raw['sf_policy_version']=SF_POLICY_VERSION
     raw['neighbors']=[]
     for item,(_,_,stations) in zip(payload.neighbors,neighbors):
         row=item.model_dump(exclude={'stations','geometry_f64le_zlib'})

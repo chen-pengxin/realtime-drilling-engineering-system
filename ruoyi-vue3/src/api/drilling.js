@@ -95,7 +95,7 @@ export function downloadModel(modelVersionId, wellGroupId) {
 }
 
 export function exportDrillingReport(data) {
-  return request({ url: '/api/algorithm/report/export', method: 'post', data, responseType: 'blob', timeout: 0 })
+  return request({ url: '/api/algorithm/report/export', method: 'post', data, responseType: 'blob', timeout: 0, headers: { repeatSubmit: false } })
 }
 
 export function collisionDailyReport(wellGroupId, date) {
@@ -127,3 +127,13 @@ export function testModelInference(wellGroupId, modelVersionId, data) {
 }
 
 export function reviewSavedPlanCollision(wellGroupId,planId){return request({url:`/api/algorithm/trajectory-plan/${planId}/collision-review`,method:'post',params:{wellGroupId},timeout:0})}
+
+const nextControlPath = '/api/algorithm/trajectory-plan/next-control'
+export function getNextControlSettings(wellGroupId, signal) {
+  return request({ url: `${nextControlPath}/settings`, params: { wellGroupId }, signal, timeout: 30000, silentError: true })
+}
+
+export function calculateNextControl(data, signal, sample = false) {
+  return request({ url: sample ? `${nextControlPath}/sample` : nextControlPath, method: 'post', data, signal,
+    timeout: 120000, headers: { repeatSubmit: false }, silentError: true })
+}

@@ -79,13 +79,17 @@ class ConnectorCredentialPersistenceTest {
     var db = new JdbcTemplate(session);
     try {
       db.execute("CREATE TEMPORARY TABLE drilling_well (well_group_id BIGINT,well_id BIGINT,well_name VARCHAR(100),status VARCHAR(20))");
-      db.execute("CREATE TEMPORARY TABLE drilling_wellbore (wellbore_id BIGINT,well_id BIGINT)");
+      db.execute("CREATE TEMPORARY TABLE drilling_wellbore (wellbore_id BIGINT,well_id BIGINT,wellbore_name VARCHAR(100))");
+      db.execute("CREATE TEMPORARY TABLE drilling_well_group (well_group_id BIGINT,block_id BIGINT,well_group_name VARCHAR(100),status VARCHAR(1))");
+      db.execute("CREATE TEMPORARY TABLE drilling_block (block_id BIGINT,block_name VARCHAR(100),status VARCHAR(1))");
       db.execute("CREATE TEMPORARY TABLE drilling_well_group_wellbore (well_group_id BIGINT,wellbore_id BIGINT)");
       db.execute("CREATE TEMPORARY TABLE drilling_realtime_connector (connector_id BIGINT AUTO_INCREMENT PRIMARY KEY,well_group_id BIGINT,well_id BIGINT,connector_name VARCHAR(128),connector_type VARCHAR(32),endpoint_uri VARCHAR(512),credential_ref VARCHAR(4096),config_json TEXT,cursor_json TEXT,status VARCHAR(20),last_heartbeat DATETIME,last_error TEXT,create_by VARCHAR(64),create_time DATETIME DEFAULT CURRENT_TIMESTAMP,update_by VARCHAR(64),update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)");
       db.execute("CREATE TEMPORARY TABLE drilling_connector_run (run_id BIGINT AUTO_INCREMENT PRIMARY KEY,connector_id BIGINT,well_group_id BIGINT,outcome VARCHAR(20),record_count INT,received_count INT,sent_count INT,acknowledged_count INT,parsed_count INT,invalid_count INT,duplicate_count INT,isolated_count INT,backfill_count INT,completeness_ratio DOUBLE,parse_success_ratio DOUBLE,latency_avg_ms DOUBLE,latency_p50_ms DOUBLE,latency_p95_ms DOUBLE,reconnect_count INT,source_time_skew_ms BIGINT,memory_start_bytes BIGINT,memory_end_bytes BIGINT,memory_growth_ratio DOUBLE,retention_until DATETIME,survey_version_id BIGINT,message TEXT,timings_json TEXT,create_by VARCHAR(64),create_time DATETIME)");
       db.execute("CREATE TEMPORARY TABLE drilling_operation_log (well_group_id BIGINT,user_id BIGINT,action VARCHAR(32),resource_type VARCHAR(32),resource_id VARCHAR(64),detail_json TEXT)");
       db.update("INSERT INTO drilling_well VALUES(13,42,'isolated-well','ACTIVE')");
-      db.update("INSERT INTO drilling_wellbore VALUES(84,42)");
+      db.update("INSERT INTO drilling_wellbore VALUES(84,42,'isolated-bore')");
+      db.update("INSERT INTO drilling_block VALUES(6,'isolated-block','0')");
+      db.update("INSERT INTO drilling_well_group VALUES(13,6,'isolated-group','0')");
       db.update("INSERT INTO drilling_well_group_wellbore VALUES(13,84)");
 
       var controller = controller(db, KEY);

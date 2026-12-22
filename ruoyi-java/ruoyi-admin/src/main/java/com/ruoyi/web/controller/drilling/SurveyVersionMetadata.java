@@ -34,10 +34,10 @@ final class SurveyVersionMetadata {
     var result=new LinkedHashMap<String,Object>();
     var common=NativeEngineSupport.modelPayload(defaults);
     String selected=Objects.toString(common.get("model_version"),"iscwsa_rev0");
-    // A source's historical model is provenance, not a second policy selector.
-    // Use its budget only with the common model's schema. Never merge Rev.0
-    // coefficients into another model or rewrite an immutable source version.
-    if(!stored.isEmpty() && selected.equals(Objects.toString(stored.get("model_version"),""))) {
+    // A confirmed wellbore override is a live propagation choice. Imported
+    // version profiles retain their historical model and are used only when
+    // compatible with the engineering default.
+    if(!stored.isEmpty() && (shared || selected.equals(Objects.toString(stored.get("model_version"),"")))) {
       if(!Boolean.TRUE.equals(stored.get("confirmed")) || !(stored.get("settings") instanceof Map<?,?>) || stored.get("model_version")==null)
         throw new IllegalArgumentException("测斜版本的仪器误差参数尚未确认，请在版本导入中核对参数后保存新版本");
       for(String key:List.of("model_version","settings","parameter_source"))if(stored.get(key)!=null)result.put(key,stored.get(key));
@@ -64,6 +64,12 @@ final class SurveyVersionMetadata {
     return uncertainty(effectiveReference(trajectoryReference,wellboreReference),defaults);
   }
 
+  static void requireMatchingModel(Map<String,Object> profile) {
+    var spec=SourceRegistryController.obj(SourceRegistryController.obj(profile.get("settings")).get("uncertainty_model"));
+    if(profile.get("model_version")==null||!Objects.equals(profile.get("model_version"),spec.get("type")))
+      throw new IllegalArgumentException("轨道不确定性模型须与误差参数类型一致");
+  }
+
   static void requireCommonModel(Map<String,Object> profile,Map<String,Object> defaults) {
     var common=NativeEngineSupport.modelPayload(defaults);
     String selected=Objects.toString(common.get("model_version"),"");
@@ -74,6 +80,10 @@ final class SurveyVersionMetadata {
 
   static Map<String,Object> identity(Map<String,Object> reference) {
     var result=new TreeMap<String,Object>();
+    if(SourceImportPolicy.independentSurvey(reference)){
+      result.put("survey_source",reference.get("survey_source"));
+      result.put("survey_source_label",reference.get("survey_source_label"));
+    }
     result.put("survey_tool",reference.get("survey_tool"));
     for(String key:List.of("crs","depth_datum","depth_datum_elevation_m","origin_md","origin_north","origin_east","origin_tvd","wellhead_north","wellhead_east","meridian_convergence","magnetic_declination","magnetic_dip","magnetic_field_strength","latitude","longitude"))
       result.put(key,reference.get(key));

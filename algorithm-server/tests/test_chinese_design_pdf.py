@@ -45,6 +45,8 @@ def test_subject_form_excludes_neighbour_and_does_not_conflate_elevation_and_hei
     assert any(e['raw_value'] == '≤50' for e in result['evidence'])
     result_tables = engineering_tables({'blocks': []}, '', {'subject_basic_form': result})
     # Coordinates rounded in the form yield slightly different geometry. Keep the printed values.
+    from tools.backfill_engineering_tables import target_type
+    assert target_type(result_tables['targets'][0]) == 'CIRCLE'
     assert result_tables['targets'][0]['closure_distance'] == 506.89
     assert result_tables['targets'][0]['closure_azimuth'] == 38.86
     assert result_tables['basic']['kelly_bushing_elevation_m'] == 1478.5

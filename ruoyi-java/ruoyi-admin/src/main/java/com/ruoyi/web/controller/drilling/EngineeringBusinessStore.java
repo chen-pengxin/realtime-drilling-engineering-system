@@ -9,7 +9,7 @@ final class EngineeringBusinessStore {
   static final Map<String,String> TABLES=Map.ofEntries(
       Map.entry("formations","drilling_formation"),Map.entry("bha_runs","drilling_bha_run"),
       Map.entry("stabilizers","drilling_stabilizer"),Map.entry("motors","drilling_motor"),Map.entry("bits","drilling_bit"),
-      Map.entry("drilling_time","drilling_time"),Map.entry("mud_performance","drilling_mud_property"),Map.entry("drilling_logs","drilling_daily_log"));
+      Map.entry("drilling_time","drilling_time"),Map.entry("mud_performance","drilling_mud_property"),Map.entry("drilling_logs","drilling_daily_log"),Map.entry("borehole_diameters","drilling_borehole_diameter"));
   private static Map<String,Object> obj(Object value){return SourceRegistryController.obj(value);}
   static void schema(JdbcTemplate db){
     for(String name:TABLES.values())db.execute("CREATE TABLE IF NOT EXISTS "+name+" (record_id BIGINT AUTO_INCREMENT PRIMARY KEY,wellbore_id BIGINT NOT NULL,row_order INT NOT NULL,record_json JSON NOT NULL,UNIQUE KEY uk_business_order(wellbore_id,row_order),FOREIGN KEY(wellbore_id) REFERENCES drilling_wellbore(wellbore_id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
@@ -28,15 +28,27 @@ final class EngineeringBusinessStore {
     var out=new LinkedHashMap<String,Object>();
     for(var group:TABLES.entrySet()){
       var rows=new ArrayList<Map<String,Object>>();
+      Map<Object,List<Map<String,Object>>> groupedSources=new HashMap<>();
+      if("borehole_diameters".equals(group.getKey()))for(var source:db.queryForList("SELECT s.data_record_id,s.file_id source_id,s.source_location source_locator,s.source_row_no source_row FROM drilling_file_data_source s JOIN drilling_borehole_diameter d ON d.record_id=s.data_record_id WHERE s.data_table='drilling_borehole_diameter' AND d.wellbore_id=? ORDER BY s.file_id",bore)){
+        Object record=source.remove("data_record_id");groupedSources.computeIfAbsent(record,key->new ArrayList<>()).add(source);
+      }
       for(var stored:db.queryForList("SELECT record_id,record_json FROM "+group.getValue()+" WHERE wellbore_id=? ORDER BY row_order",bore)){
         var row=obj(stored.get("record_json"));row.put("_record_id",stored.get("record_id"));
-        var sources=db.queryForList("SELECT file_id source_id,source_location source_locator,source_row_no source_row FROM drilling_file_data_source WHERE data_table=? AND data_record_id=? ORDER BY file_id",group.getValue(),stored.get("record_id"));
+        var sources="borehole_diameters".equals(group.getKey())?groupedSources.getOrDefault(stored.get("record_id"),List.of()):db.queryForList("SELECT file_id source_id,source_location source_locator,source_row_no source_row FROM drilling_file_data_source WHERE data_table=? AND data_record_id=? ORDER BY file_id",group.getValue(),stored.get("record_id"));
         if(!sources.isEmpty()){row.put("_provenance",sources);row.put("_source_count",sources.size());}
         rows.add(row);
       }
       out.put(group.getKey(),rows);
     }
     return out;
+  }
+  static List<Map<String,Object>> diameterProfile(JdbcTemplate db,Object bore){
+    if(bore==null)return List.of();
+    return db.queryForList("SELECT record_json FROM drilling_borehole_diameter WHERE wellbore_id=? ORDER BY row_order",bore).stream()
+        .map(row->obj(row.get("record_json")))
+        .filter(row->!EngineeringEquipmentMerge.conflicted(row)&&row.get("md") instanceof Number&&row.get("hole_diameter_m") instanceof Number)
+        .map(row->Map.of("md",row.get("md"),"hole_diameter_m",row.get("hole_diameter_m")))
+        .sorted(Comparator.comparingDouble(row->((Number)row.get("md")).doubleValue())).toList();
   }
   static void equipment(JdbcTemplate db,Object bore,String group,Object values){
     String table=TABLES.get(group);if(table==null)throw new IllegalArgumentException("未知工程数据表");
@@ -59,6 +71,11 @@ final class EngineeringBusinessStore {
       if(evidence instanceof List<?> sources)for(Object item:sources){var source=obj(item);Object sourceFile=source.get("source_id");Long file=sourceFile!=null&&sourceFile.toString().matches("[0-9]+")?SourceRegistryController.id(sourceFile):null;if(file!=null){FileDataSources.link(db,file,table,record,Objects.toString(source.get("source_locator"),""),source.get("source_row"));}}
     }
     for(Object record:available)if(!retained.contains(record)){db.update("DELETE FROM drilling_file_data_source WHERE data_table=? AND data_record_id=?",table,record);db.update("DELETE FROM "+table+" WHERE record_id=? AND wellbore_id=?",record,bore);}
+    if("borehole_diameters".equals(group)){
+      var profile=diameterProfile(db,bore);
+      if(profile.isEmpty())db.update("UPDATE drilling_wellbore SET reference_json=JSON_REMOVE(reference_json,'$.borehole_diameter_signature') WHERE wellbore_id=?",bore);
+      else db.update("UPDATE drilling_wellbore SET reference_json=JSON_SET(COALESCE(reference_json,JSON_OBJECT()),'$.borehole_diameter_signature',?) WHERE wellbore_id=?",NativeEngineSupport.hash(SurveyVersionMetadata.canonical(profile)),bore);
+    }
 
   }
   static Map<String,Object> basic(JdbcTemplate db,Object bore){var rows=db.queryForList("SELECT values_json FROM drilling_wellbore_basic WHERE wellbore_id=?",bore);return rows.isEmpty()?new LinkedHashMap<>():obj(rows.get(0).get("values_json"));}

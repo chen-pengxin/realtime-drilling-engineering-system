@@ -15,6 +15,16 @@ class EngineeringConfigPatchTest {
     var scene=AutomationInputs.obj(AutomationInputs.obj(AutomationInputs.obj(after.get("planning")).get("scenarios")).get("DEVIATION"));
     assertEquals(6,scene.get("maxInclinationRateDegPer30m"));assertEquals(100,scene.get("maxIterations"));
   }
+  @Test void nextControlConfigurationHasItsOwnSectionAndPreservesOtherSections(){
+    var defaults=DrillingAlgorithmDefaults.merged(null);
+    var next=AutomationInputs.obj(defaults.get("nextControl"));
+    assertEquals(9.0,((Number)next.get("singleLengthM")).doubleValue());
+    assertEquals(18.0,((Number)next.get("maxContinuousSlideM")).doubleValue());
+    var patch=EngineeringConfigPatch.apply("{\"planning\":{\"maxIterations\":90},\"nextControl\":{\"singleLengthM\":9}}","nextControl",Map.of("nextControl",Map.of("maxContinuousSlideM",12.0)));
+    assertEquals(90,AutomationInputs.obj(patch.get("planning")).get("maxIterations"));
+    assertEquals(12.0,((Number)AutomationInputs.obj(patch.get("nextControl")).get("maxContinuousSlideM")).doubleValue());
+    assertThrows(IllegalArgumentException.class,()->EngineeringConfigPatch.apply("{}","nextControl",Map.of("planning",Map.of())));
+  }
   @Test void sectionBoundariesAndExplicitModelClearingAreEnforced(){
     assertThrows(IllegalArgumentException.class,()->EngineeringConfigPatch.apply("{}","planning",Map.of("errorModel",Map.of("k",2))));
     assertThrows(IllegalArgumentException.class,()->EngineeringConfigPatch.apply("{}","unknown",Map.of()));

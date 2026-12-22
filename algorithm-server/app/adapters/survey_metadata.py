@@ -75,6 +75,15 @@ def survey_metadata(text):
         'meridian_convergence':r'(?:Grid\s+Convergence|Meridian\s+Convergence|子午线收敛角)(?:\s*[（(](?:deg|°)[）)])?',
     }
     for key,label in numeric.items():
+        if key in ('magnetic_declination','meridian_convergence'):
+            from app.shared.source_values import angle_degrees
+            found=re.search(label+r'\s*[:：|]\s*([^\n|；;]+)',text,re.I)
+            if found:
+                raw=re.split(r'\s+(?=(?:'+ '|'.join(numeric.values()) +r')\s*[:：|])',found.group(1),maxsplit=1,flags=re.I)[0]
+                try:value=angle_degrees(raw.strip())
+                except ValueError:continue
+                result[key]=value;evidence.append({'field':key,'text':found.group(0),'line':text.count('\n',0,found.start())+1})
+            continue
         found=re.search(label+r'\s*[:：|]\s*([+-]?\d+(?:\.\d+)?)\s*(m|ft|deg|°)?',text,re.I)
         if found:
             value=float(found.group(1))

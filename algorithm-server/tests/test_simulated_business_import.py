@@ -54,6 +54,27 @@ def test_design_identity_targets_nodes_and_details_have_distinct_roles(tmp_path)
  assert t['targets'][0]['name']=='T1' and t['targets'][0]['geometry']=={'length':30.,'width':30.,'height':30.}
  assert result['engineering']['document_roles']==['ENGINEERING_REPORT']
 
+def test_generated_planar_targets_keep_dimensions_and_orientation(tmp_path):
+ doc=Document()
+ doc.add_paragraph('设计靶点表')
+ rows=[['靶点','北坐标N（m）','东坐标E（m）','TVD（m）','井斜（°）','网格方位（°）','靶区形状','尺寸（m）'],
+       ['T1',2000080,2000100,830,45,30,'圆形靶','半径7.884'],
+       ['T2',2000180,2000200,835,89.5,127.5,'矩形靶','纵向±2.759；横向±3.301；上下±12.443']]
+ table=doc.add_table(rows=0,cols=len(rows[0]))
+ for row in rows:
+  for cell,value in zip(table.add_row().cells,row):cell.text=str(value)
+ path=tmp_path/'设计文档.docx';doc.save(path)
+ parsed=inspect_document(path)['metadata']['engineering_tables']['targets']
+ assert [(t['name'],t['shape']) for t in parsed]==[('T1','圆形靶'),('T2','矩形靶')]
+ circle,rectangle=parsed
+ assert circle['radius']==7.884
+ assert rectangle['longitudinal_tolerance_m']==2.759
+ assert rectangle['lateral_tolerance_m']==3.301
+ assert rectangle['vertical_tolerance_m']==12.443
+ assert rectangle['target_plane_inclination_deg']==89.5
+ assert rectangle['target_plane_azimuth_deg']==127.5
+
+
 def test_cover_and_bottom_target_are_read_without_duplicate_survey(tmp_path):
  book=Workbook();cover=book.active;cover.title='基本信息'
  for row in BASIC:cover.append(row)

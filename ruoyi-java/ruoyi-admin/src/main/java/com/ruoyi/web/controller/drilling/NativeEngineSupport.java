@@ -75,13 +75,14 @@ public class NativeEngineSupport {
       for(var row:neighbors)sent.add(CollisionGeometryWire.neighbor(row,collisionGeometry.containsKey(row.get("geometry_key"))));
       compact.put("neighbors",sent);
       Map<String,Object> result;
-      try {result=jsonRequest(path,compact);}catch(IllegalArgumentException error){
+      boolean live=Boolean.TRUE.equals(request.get("_realtime_collision"));
+      try {result=collisionRequest(path,compact,live);}catch(IllegalArgumentException error){
         if(error.getMessage()==null||!error.getMessage().contains("COLLISION_GEOMETRY_CACHE_MISS"))throw error;
         // Pure evaluation only: a restarted/evicted worker safely requests
         // full immutable geometry before doing numerical work or persistence.
         collisionGeometry.clear();
         complete.put("neighbors",neighbors.stream().map(row->CollisionGeometryWire.neighbor(row,false)).toList());
-        result=jsonRequest(path,complete);
+        result=collisionRequest(path,complete,live);
       }
       for(String key:keys)collisionGeometry.put(key,true);return result;
     }
@@ -108,7 +109,7 @@ public class NativeEngineSupport {
     return jsonRequest(path,planningInputPath(path)&&body instanceof Map<?,?> request?planningWire(request):body,timeout);
   }
   private static boolean planningInputPath(String path){
-    return "/trajectory-plan/solve".equals(path)||"/trajectory-plan/assess".equals(path);
+    return EngineeringAlgorithmRoute.planningSolve(path)||"/trajectory-plan/assess".equals(path);
   }
   static Map<String,Object> planningWire(Map<?,?> request){
     var wire=new LinkedHashMap<String,Object>();
@@ -120,12 +121,19 @@ public class NativeEngineSupport {
     return wire;
   }
   private Map<String,Object> jsonRequest(String path,Object body,Duration timeout) {
+    return jsonRequest(path,body,timeout,false);
+  }
+  private Map<String,Object> collisionRequest(String path,Object body,boolean live){
+    return jsonRequest(path,body,Duration.ofSeconds(RuntimeParameters.integer("http.requestSeconds")),live);
+  }
+  private Map<String,Object> jsonRequest(String path,Object body,Duration timeout,boolean live) {
     try {
       long serializationStarted=System.nanoTime();
       String encoded=body==null?null:JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
       long serialized=System.nanoTime();
       var builder =
           com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path))).timeout(timeout);
+      if(live)builder.header("X-Collision-Priority","live");
       var req =
           body == null
               ? builder.GET().build()
@@ -149,7 +157,7 @@ public class NativeEngineSupport {
         throw new IllegalArgumentException(
             "计算服务拒绝请求：" + res.body().substring(0, Math.min(1000, res.body().length())));
       var result=JSON.parseObject(res.body(), Map.class);
-      if("/anti-collision/network-scan".equals(path)||"/trajectory-plan/solve".equals(path))result.put("transport_timing",Map.of(
+      if("/anti-collision/network-scan".equals(path)||EngineeringAlgorithmRoute.planningSolve(path))result.put("transport_timing",Map.of(
           "request_serialization_seconds",(serialized-serializationStarted)/1e9,
           "http_round_trip_seconds",(returned-serialized)/1e9,
           "response_decode_seconds",(System.nanoTime()-returned)/1e9,
@@ -434,6 +442,8 @@ public class NativeEngineSupport {
           {"modelVersion", "model_version"},
           {"k", "k"},
           {"sfMethod", "sf_method"},
+          {"sfCalculationMethod", "sf_calculation_method"},
+          {"sfFormulaModel", "sf_formula_model"},
           {"distanceMethod", "distance_method"},
           {"radiusMethod", "radius_method"},
           {"referenceDiameterM", "reference_diameter_m"},

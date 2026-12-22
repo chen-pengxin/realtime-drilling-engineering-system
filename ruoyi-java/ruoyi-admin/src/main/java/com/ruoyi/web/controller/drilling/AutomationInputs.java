@@ -118,7 +118,8 @@ public class AutomationInputs {
     catch(IllegalArgumentException unavailable) { return affected; }
     if(rows(changedVersion.get("stations")).size()<2)return affected;
     var defaults=DrillingAlgorithmDefaults.merged(db.queryForObject("SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1",String.class));
-    for(var row:db.queryForList("SELECT b.wellbore_id,h.survey_version_id,n.included,n.version_policy FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' LEFT JOIN drilling_neighbor_selection n ON n.well_group_id=x.well_group_id AND n.reference_wellbore_id=b.wellbore_id AND n.neighbor_wellbore_id=? WHERE x.well_group_id=? AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",changed,field)) {
+    for(var row:db.queryForList("SELECT b.wellbore_id,b.engineering_status,w.status AS well_status,h.survey_version_id,n.included,n.version_policy FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' LEFT JOIN drilling_neighbor_selection n ON n.well_group_id=x.well_group_id AND n.reference_wellbore_id=b.wellbore_id AND n.neighbor_wellbore_id=? WHERE x.well_group_id=? AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND "+DrillingTargetPolicy.AUTOMATIC_SQL,changed,field)) {
+      if(!DrillingTargetPolicy.eligible(row))continue;
       Long bore=id(row.get("wellbore_id"));
       if(bore.equals(changed)||known.contains(bore)||"PINNED".equals(row.get("version_policy")))continue;
       Boolean manual=row.get("included")==null?null:truth(row.get("included"));
@@ -145,7 +146,7 @@ public class AutomationInputs {
     return db.queryForList("SELECT r.wellbore_id,r.row_order,SHA2(CAST(r.record_json AS CHAR),256) AS run_sha256 FROM drilling_bha_run r JOIN drilling_well_group_wellbore x ON x.wellbore_id=r.wellbore_id WHERE x.well_group_id=? ORDER BY r.wellbore_id,r.row_order",field);
   }
   String scopeHash(Long field){
-    var heads=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.trajectory_uncertainty') AS CHAR),'{}'),256) AS uncertainty_signature,w.status,h.trajectory_kind,h.survey_version_id,t.quality_status,f.status AS file_status "
+    var heads=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.trajectory_uncertainty') AS CHAR),'{}'),256) AS uncertainty_signature,JSON_UNQUOTE(JSON_EXTRACT(b.reference_json,'$.borehole_diameter_signature')) AS diameter_signature,w.status,h.trajectory_kind,h.survey_version_id,t.quality_status,f.status AS file_status "
       +"FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id "
       +"LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id "
       +"LEFT JOIN drilling_trajectory_version s ON s.survey_version_id=h.survey_version_id LEFT JOIN "+FileSql.FILES+" f ON f.file_id=s.source_file_id "
@@ -157,7 +158,7 @@ public class AutomationInputs {
     // Reference documents include every design station. Sort only their fixed
     // size digest, retaining change detection without MySQL filesort copying
     // megabytes of document JSON per wellbore into its sort buffer.
-    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.trajectory_uncertainty') AS CHAR),'{}'),256) AS uncertainty_signature,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,h.survey_version_id AS reference_version FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.well_group_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
+    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.trajectory_uncertainty') AS CHAR),'{}'),256) AS uncertainty_signature,JSON_UNQUOTE(JSON_EXTRACT(b.reference_json,'$.borehole_diameter_signature')) AS diameter_signature,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,h.survey_version_id AS reference_version FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.well_group_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
     for(var row:relationships){
       Object version=row.remove("reference_version");
       row.put("reference_sha256",version==null?null:referenceDigests.computeIfAbsent(id(version),key->db.queryForObject("SELECT SHA2(reference_json,256) FROM drilling_trajectory_version WHERE survey_version_id=?",String.class,key)));
@@ -193,15 +194,19 @@ public class AutomationInputs {
   /** Called only in the short publication transaction, never during an RPC. */
   void lockPublication(Long field){
     var wells=db.queryForList("SELECT DISTINCT b.well_id FROM drilling_wellbore b JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? ORDER BY b.well_id",Long.class,field);
-    // Lock exact primary keys in one order. Joined FOR UPDATE could acquire
-    // wellbore rows in query-plan order and deadlock independent publishers.
-    for(Long well:wells)db.queryForList("SELECT well_id FROM drilling_well WHERE well_id=? FOR SHARE",well);
+    // Single-table primary-key ranges retain the complete publication guard,
+    // in ascending key order, without one database round trip for every row.
+    lockRows("drilling_well","well_id","well_id",wells);
     var bores=db.queryForList("SELECT wellbore_id FROM drilling_well_group_wellbore WHERE well_group_id=? ORDER BY wellbore_id FOR SHARE",Long.class,field);
-    for(Long bore:bores){
-      db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR SHARE",bore);
-      db.queryForList("SELECT wellbore_id,trajectory_kind FROM drilling_trajectory_head WHERE wellbore_id=? ORDER BY trajectory_kind FOR SHARE",bore);
-    }
+    lockRows("drilling_wellbore","wellbore_id","wellbore_id",bores);
+    lockRows("drilling_trajectory_head","wellbore_id","wellbore_id,trajectory_kind",bores);
     db.queryForList("SELECT config_version FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR SHARE");
+  }
+  private void lockRows(String table,String key,String order,List<Long> ids){
+    for(int from=0;from<ids.size();from+=512){
+      var batch=ids.subList(from,Math.min(ids.size(),from+512));
+      db.queryForList("SELECT "+order+" FROM "+table+" FORCE INDEX(PRIMARY) WHERE "+key+" IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+") ORDER BY "+order+" FOR SHARE",batch.toArray());
+    }
   }
   List<Map<String,Object>> versionReferences(Map<String,Object> sealed){
     var refs=new ArrayList<Map<String,Object>>(rows(sealed.get("neighbors")));
@@ -257,7 +262,7 @@ public class AutomationInputs {
     var payload=new LinkedHashMap<String,Object>();payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));payload.put("well_group_id",sealed.get("well_group_id"));payload.put("well_id",sealed.get("well_id"));payload.put("current_survey_version_id",sealed.get("survey_version_id"));
     for(var key:List.of("md","north","east","tvd","inclination","azimuth"))payload.put("start_"+key,last.get(key));
     var configured=obj(p.get("target"));
-    var target=new LinkedHashMap<String,Object>();target.put("kind","POINT");
+    var target=new LinkedHashMap<String,Object>();target.put("kind","CIRCLE");
     Map<String,Object> selectedTarget=Map.of();
     if(sealed.get("target_design_version_id")!=null){
       var design=version(id(sealed.get("well_group_id")),id(sealed.get("target_design_version_id")));
@@ -274,7 +279,7 @@ public class AutomationInputs {
     }
     for(var axis:List.of("north","east","tvd"))if(selectedTarget.isEmpty()&&configured.get(axis)!=null)target.put(axis,configured.get(axis));
     if(!target.keySet().containsAll(List.of("north","east","tvd")))throw new IllegalArgumentException("自动再规划缺少受约束设计靶点或明确目标，请先确认设计方案");
-    double tolerance=Double.parseDouble(String.valueOf(p.getOrDefault("targetToleranceM",.5)));for(var axis:List.of("north","east","tvd"))target.put("tolerance_"+axis,tolerance);
+    double tolerance=Double.parseDouble(String.valueOf(p.getOrDefault("targetToleranceM",.5)));for(var axis:List.of("north","east","tvd"))target.put("tolerance_"+axis,tolerance);target.putIfAbsent("radius_m",tolerance);
     if(selectedTarget.isEmpty()&&!configured.isEmpty()){
       if(configured.get("inclination")!=null)payload.put("target_inclination",configured.get("inclination"));
       if(configured.get("azimuth")!=null)payload.put("target_azimuth",configured.get("azimuth"));

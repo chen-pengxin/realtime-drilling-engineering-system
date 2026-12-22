@@ -55,6 +55,7 @@ services:
     environment:
       <<: *environment
       DRILLING_SERVICE_ROLE: planning
+      DRILLING_COLLISION_URL: http://algorithm-server:8000
   training:
     <<: *role
     environment:

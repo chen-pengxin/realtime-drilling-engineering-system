@@ -639,6 +639,7 @@ CREATE TABLE `drilling_realtime_ingest_event` (
   KEY `fk_realtime_well` (`well_id`),
   KEY `fk_realtime_survey` (`survey_version_id`),
   KEY `idx_realtime_field_status` (`well_group_id`,`well_id`,`status`,`event_id`),
+  KEY `ix_realtime_source_event` (`well_group_id`,`well_id`,`source_name`,`event_key`),
   CONSTRAINT `fk_realtime_survey` FOREIGN KEY (`survey_version_id`) REFERENCES `drilling_trajectory_version` (`survey_version_id`),
   CONSTRAINT `fk_realtime_well` FOREIGN KEY (`well_id`) REFERENCES `drilling_well` (`well_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='实时测斜事件幂等接入与恢复记录';
@@ -807,7 +808,7 @@ CREATE TABLE `drilling_trajectory_revision` (
   KEY `parent_version_id` (`parent_version_id`),
   CONSTRAINT `drilling_trajectory_revision_ibfk_1` FOREIGN KEY (`survey_version_id`) REFERENCES `drilling_trajectory_version` (`survey_version_id`),
   CONSTRAINT `drilling_trajectory_revision_ibfk_2` FOREIGN KEY (`parent_version_id`) REFERENCES `drilling_trajectory_version` (`survey_version_id`),
-  CONSTRAINT `drilling_trajectory_revision_chk_1` CHECK ((`revision_type` in (_utf8mb4'FULL',_utf8mb4'INCREMENTAL',_utf8mb4'RESURVEY')))
+  CONSTRAINT `drilling_trajectory_revision_chk_1` CHECK ((`revision_type` in (_utf8mb4'FULL',_utf8mb4'INCREMENTAL',_utf8mb4'RESURVEY',_utf8mb4'RESURVEY_APPEND')))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `drilling_trajectory_station` (
@@ -890,7 +891,7 @@ CREATE TABLE `drilling_trajectory_version` (
   CONSTRAINT `fk_survey_source_file` FOREIGN KEY (`source_file_id`) REFERENCES `data_file` (`file_id`),
   CONSTRAINT `fk_survey_well` FOREIGN KEY (`well_id`) REFERENCES `drilling_well` (`well_id`),
   CONSTRAINT `fk_trajectory_wellbore` FOREIGN KEY (`wellbore_id`) REFERENCES `drilling_wellbore` (`wellbore_id`),
-  CONSTRAINT `chk_survey_import_mode` CHECK ((`import_mode` in (_utf8mb4'FULL',_utf8mb4'INCREMENTAL',_utf8mb4'REPLACE')))
+  CONSTRAINT `chk_survey_import_mode` CHECK ((`import_mode` in (_utf8mb4'FULL',_utf8mb4'INCREMENTAL',_utf8mb4'REPLACE',_utf8mb4'RESURVEY_APPEND')))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='测斜轨迹版本';
 
 CREATE TABLE `drilling_ui_preference` (

@@ -50,7 +50,10 @@ public class AlgorithmResultStore {
         long phase=System.nanoTime();var phases=new LinkedHashMap<String,Object>();
         // Copy the trusted gateway context, never an algorithm/client claim.
         result.put("evaluation_context",payload.getOrDefault("evaluation_context",Map.of()));
-        CollisionProfileBlocks.store(jdbc,result);
+        ActualCollisionCoverage.certify(payload,result);
+        var storedResult=CollisionHistoryMerge.cumulative(payload,result);
+        CollisionProfileBlocks.store(jdbc,storedResult);
+        result.remove("profile_block_data");
         phases.put("profile_blocks_seconds",(System.nanoTime()-phase)/1e9);phase=System.nanoTime();
         Long wellGroupId = wellGroupId(payload);
         Long referenceWellId = requiredLong(payload, "reference_well_id");
@@ -60,10 +63,12 @@ public class AlgorithmResultStore {
         List<?> neighbors = (List<?>) payload.get("neighbors");
         String evaluationScope = evaluationScope(payload);
         result.put("evaluation_scope", evaluationScope);
+        storedResult.put("evaluation_scope",evaluationScope);
         var alarmDefaults=payload.get("_alarm_defaults") instanceof Map<?,?>?SourceRegistryController.obj(payload.get("_alarm_defaults")):engineeringConfigs==null?DrillingAlgorithmDefaults.create():engineeringConfigs.defaults();
         var alarmPolicy=AutomationPolicy.from(alarmDefaults);
         boolean publishSource="DESIGN".equals(evaluationScope)||AutomationPolicy.contains(alarmPolicy,"alarmSources",evaluationScope);
         result.put("alarm_positions",alarmPolicy.get("alarmPositions"));
+        storedResult.put("alarm_positions",alarmPolicy.get("alarmPositions"));
         String thresholdJson = JSON.toJSONString(Map.of("thresholds",thresholds,"alarm_positions",alarmPolicy.get("alarmPositions")));
 
         jdbc.update("""
@@ -74,7 +79,7 @@ public class AlgorithmResultStore {
                 VALUES (?, ?, ?, 'BOTH', ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 """, wellGroupId, referenceWellId, referenceSurveyId, number(payload.get("step"), 1.0),
                 number(errorModel.get("k"), 1.0), JSON.toJSONString(thresholds),
-                textOr(errorModel.get("mode"), "ISCWSA"), "COMPLETED".equals(result.get("status"))?"SUCCESS":"INCOMPLETE", JSON.toJSONString(CollisionResultStorage.summary(result)), actor.get(), evaluationScope);
+                textOr(errorModel.get("mode"), "ISCWSA"), "COMPLETED".equals(result.get("status"))?"SUCCESS":"INCOMPLETE", JSON.toJSONString(CollisionResultStorage.summary(storedResult)), actor.get(), evaluationScope);
         Long taskId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         result.put("task_id", taskId);
         result.put("history_record_key", "COLLISION:" + taskId);
@@ -87,6 +92,8 @@ public class AlgorithmResultStore {
             for (Object row : rows)
                 if (row instanceof Map<?, ?> value)
                     evaluated.put(requiredLongFromValue(value.get("neighbor_survey_version_id")), value);
+        Map<Long,Map<?,?>> persisted=new HashMap<>();
+        for(var pair:AutomationInputs.rows(storedResult.get("results")))persisted.put(requiredLongFromValue(pair.get("neighbor_survey_version_id")),pair);
         Map<Long, Map<?, ?>> screened = new HashMap<>();
         if (result.get("screened_pairs") instanceof List<?> rows)
             for (Object row : rows)
@@ -95,7 +102,7 @@ public class AlgorithmResultStore {
         var pairRows=new ArrayList<Object[]>();var wellRows=new ArrayList<Object[]>();
         for(Object raw:neighbors) {
             var neighbor=(Map<?,?>)raw;Long neighborWell=requiredLongFromValue(neighbor.get("well_id"));Long version=requiredLongFromValue(neighbor.get("survey_version_id"));
-            wellRows.add(new Object[]{taskId,neighborWell,version,"NEIGHBOR"});var scan=evaluated.get(version);if(scan==null)continue;
+            wellRows.add(new Object[]{taskId,neighborWell,version,"NEIGHBOR"});var scan=persisted.get(version);if(scan==null)continue;
             String risk=textOr(scan.get("operating_risk_level"),textOr(scan.get("risk_level"),"BLUE")).toUpperCase();
             pairRows.add(new Object[]{taskId,neighborWell,number(scan.get("min_distance"),0.),nullableNumber(scan.get("horizontal_distance")),nullableNumber(scan.get("normal_distance")),nullableNumber(scan.get("reference_md")),nullableNumber(scan.get("neighbor_md")),nullableNumber(scan.get("sf")==null?scan.get("operating_sf"):scan.get("sf")),risk,JSON.toJSONString(CollisionProfileBlocks.persistedPair(scan))});
         }
@@ -217,12 +224,16 @@ public class AlgorithmResultStore {
         Long wellId = requiredLong(payload, "well_id");
         Long surveyId = requiredLong(payload, "current_survey_version_id");
         Long targetId = optionalLong(payload.get("target_id"));
-        Map<?, ?> target = map(payload.get("target"));
+        Map<String, Object> target = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map(payload.get("target")).entrySet())
+            target.put(String.valueOf(entry.getKey()), entry.getValue());
         if (targetId == null)
         {
-            String kind = textOr(target.get("kind"), "POINT").toUpperCase();
-            if (!List.of("CIRCLE", "SPHERE", "BOX", "POINT", "RECTANGLE", "ELLIPSE").contains(kind))
+            String kind = textOr(target.get("kind"), "CIRCLE").toUpperCase();
+            if (!List.of("CIRCLE", "SPHERE", "BOX", "RECTANGLE").contains(kind))
                 throw new IllegalArgumentException("靶区类型无效");
+            if ("CIRCLE".equals(kind) && target.get("radius_m") == null)
+                target.put("radius_m", target.getOrDefault("tolerance_north", 0.5));
             Map<String, Object> tolerance = new LinkedHashMap<>();
             for (String key : List.of("tolerance_north", "tolerance_east", "tolerance_tvd",
                     "shape_north", "shape_east", "shape_tvd"))

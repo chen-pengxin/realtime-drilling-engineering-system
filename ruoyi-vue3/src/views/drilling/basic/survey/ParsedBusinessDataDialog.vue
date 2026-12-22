@@ -45,7 +45,7 @@ const emit=defineEmits(['changed'])
 const open=ref(false),loading=ref(false),error=ref(''),diagnostics=ref([]),datasets=ref([]),expanded=ref([]),cache=ref({})
 const editOpen=ref(false),editRowForm=ref(null),savingRow=ref(false)
 let wellGroupId,sourceId,serial=0
-const format=(value,key,unit,row)=>unit==='多种单位（按行查看）'?`${value} ${row?._units?.[key]||'未声明'}`:value==null?'—':({GRID_NORTH:'网格北',TRUE_NORTH:'真北',MAGNETIC_NORTH:'磁北',ACTIVE:'启用',DRAFT:'草稿',FORBIDDEN:'禁用',ABSOLUTE:'绝对坐标',RELATIVE:'相对井口位移'}[value]|| (typeof value==='object'?JSON.stringify(value):String(value)))
+const format=(value,key,unit,row)=>unit==='多种单位（按行查看）'?`${value} ${row?._units?.[key]||'未声明'}`:value==null?'—':({GRID_NORTH:'网格北',TRUE_NORTH:'真北',MAGNETIC_NORTH:'磁北',ACTIVE:'启用',DRAFT:'草稿',FORBIDDEN:'禁用',ABSOLUTE:'绝对坐标',RELATIVE:'相对井口位移',RECTANGLE:'矩形靶窗',CIRCLE:'圆形靶窗',SPHERE:'球形靶体',BOX:'盒体靶'}[value]|| (typeof value==='object'?JSON.stringify(value):String(value)))
 async function show(field,source){
   wellGroupId=field;sourceId=source;const request=++serial;open.value=true;loading.value=true;error.value='';diagnostics.value=[];datasets.value=[];expanded.value=[];cache.value={}
   try{const result=await cleanedSourceData(field,source);if(request!==serial)return;diagnostics.value=result.diagnostics||[];datasets.value=result.datasets;expanded.value=result.selected?[result.selected]:[];if(result.selected)cache.value[result.selected]={...result,loading:false}}

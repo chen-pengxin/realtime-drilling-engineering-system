@@ -18,7 +18,7 @@ import zipfile
 
 from .office_conversion import convert_office
 
-PARSER_VERSION = 'source-content-2026.12.08.3'
+PARSER_VERSION = 'source-content-2026.12.16.1'
 TEXT_SUFFIXES = ('', '.txt', '.csv', '.tsv', '.asc', '.dat', '.mwd', '.survey', '.md')
 
 
@@ -45,6 +45,15 @@ def decode_text(data):
 
 def semantic_type(title, rows=(), kind='ACTUAL'):
     text = str(title) + ' ' + ' '.join(str(c) for row in list(rows)[:3] for c in row)
+    compact_title = re.sub(r'\s+', '', str(title))
+    if re.search(r'(?:水平段)?靶点设计表(?:[（(]续[）)])?$', compact_title) and any(
+            any(re.fullmatch(r'靶点(?:名称|编号)?', re.sub(r'\s+', '', str(cell))) for cell in row)
+            and all(re.search(axis, re.sub(r'\s+', '', ''.join(map(str, row))))
+                    for axis in (r'北坐标|纵坐标', r'东坐标|横坐标')) for row in list(rows)[:5]):
+        return 'TARGETS'
+    if re.search(r'轨道设计表$', compact_title) and rows and any(
+            re.sub(r'\s+', '', str(c)) in ('描述', '节点', '节点名称') for c in rows[0]):
+        return 'DESIGN_NODES'
     rules = [('TOOL_PROGRAM', r'Survey (?:Tool )?Program|测斜工具|仪器分段'),
              ('MAGNETICS', r'Magnetics|磁场参数'), ('TARGET_POINTS',r'实钻.*(?:入靶|中靶|靶点).*(?:数据|表)|实钻靶点'), ('TARGETS', r'Design Targets|设计靶点|靶点数据|靶区数据'),
              ('CASING', r'Casing Points|套管'), ('BASE_DATA', r'基础数据|基本数据|基本信息|封[皮面]|扉页'),
@@ -65,6 +74,10 @@ def semantic_type(title, rows=(), kind='ACTUAL'):
 def table_block(locator, title, rows, *, merges=None, kind='ACTUAL', **extra):
     rows = [[cell_value(v) for v in row] for row in rows]
     semantic=semantic_type(title,rows,kind)
+    first = re.sub(r'\s+', '', ''.join(map(str,rows[0]))) if rows else ''
+    if all(term in first for term in ('靶点名称','设计数据','实际数据')):
+        semantic='TARGET_POINTS'
+        extra['paired_target_table']=True
     actual_kind='DESIGN' if semantic in ('DESIGN_NODES','DESIGN_STATIONS') else 'ACTUAL' if semantic=='TARGET_POINTS' or semantic=='SURVEY_STATIONS' and re.search(r'实钻|实际|实测|\bACTUAL\b',str(title),re.I) else kind
     return dict(locator=locator, type='TABLE', title=title, rows=rows, merges=merges or [],
                 header_rows=_header_count(rows), semantic_type=semantic,
@@ -406,7 +419,7 @@ def _pdf(data, name, kind, warnings):
                     c0,c1=xs.index(round(x0,4)),xs.index(round(x1,4))
                     r0,r1=ys.index(round(y0,4)),ys.index(round(y1,4))
                     if r1-r0>1 or c1-c0>1:merges.append(dict(row=r0,column=c0,rowspan=r1-r0,colspan=c1-c0))
-                blocks.append(table_block(f'page:{i}:table:{j}', title, rows, merges=merges, kind=kind, page=i))
+                blocks.append(table_block(f'page:{i}:table:{j}', title, rows, merges=merges, kind=kind, page=i, column_edges=xs))
             if not found and any(line.get('ocr') for line in pages[i-1]['lines']):
                 from .document_ocr import scanned_tables
                 for j, rows in enumerate(scanned_tables(page, pages[i-1]['lines']), 1):
@@ -423,7 +436,7 @@ def _image(data, name, kind, warnings):
         lines = recognize_pillow_image(image)
         text = '\n'.join(line['text'] for line in lines)
         blocks = [dict(locator='image:page:1:text', title='图片原文', type='TEXT', semantic_type='TEXT',
-                       text=text, page=1, ocr=True, asset=dict(image_page=1))]
+                       text=text, page=1, ocr=True, ocr_lines=lines, asset=dict(image_page=1))]
         return blocks, dict(page_count=1, image_size=[image.width,image.height], ocr=True), []
     except Exception as error:
         warnings.append(dict(code='OCR_FAILED', message=str(error)))

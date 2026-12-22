@@ -57,6 +57,7 @@ export function normalizeTrajectoryStyles(value) {
     }
     return target
   }
+  if (/^#[0-9a-f]{6}$/i.test(value.ellipsoidColor ?? '')) result.ellipsoidColor = value.ellipsoidColor
   result.grid = normalizeGridStyle(value.grid)
   result.styles = collect(value.styles)
   for (const [id, overrides] of Object.entries(value.wellbores || {})) {

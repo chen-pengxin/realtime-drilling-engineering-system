@@ -21,6 +21,7 @@ final class ReplanningScenarios {
         standardOptions.putIfAbsent("target_plane_inclination_deg",0.);
         standardOptions.putIfAbsent("target_plane_azimuth_deg",0.);
         standardOptions.putIfAbsent("target_deviation_limits_m",List.of(.5,.5,.001));
+        standardOptions.putIfAbsent("bypass_layout_selection","MANUAL");
         standardOptions.putIfAbsent("collision_scene_method","PREDICTED_INTERVAL_RISK");
         standardOptions.putIfAbsent("obstacle_cylinders",List.of());
         base.put("nativeOptions",standardOptions);
@@ -56,6 +57,8 @@ final class ReplanningScenarios {
             }
             if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxInclinationRateDegPer30m"))p.put("maxInclinationRateDegPer30m",scene.equals("COLLISION")?8.0:6.0);
             if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxAzimuthRateDegPer30m"))p.put("maxAzimuthRateDegPer30m",scene.equals("COLLISION")?8.0:6.0);
+            p.putIfAbsent("minInclinationRateDegPer30m",null);
+            p.putIfAbsent("minAzimuthRateDegPer30m",null);
             result.put(scene,p);
         }
         planning.put("scenarios",result);
@@ -71,18 +74,25 @@ final class ReplanningScenarios {
     /** Use the stored target region only when it matches this task target. */
     static Map<String,Object> targetZone(org.springframework.jdbc.core.JdbcTemplate db,Map<String,Object> payload){
         if(!(payload.get("target") instanceof Map<?,?> point))return Map.of();
-        var rows=db.queryForList("SELECT target_id,target_type,geometry_json,tolerance_json FROM drilling_target WHERE well_group_id=? AND well_id=? AND status='ACTIVE' ORDER BY target_id",payload.get("well_group_id"),payload.get("well_id"));
+        Long selected=SourceRegistryController.id(payload.get("target_id"));
+        String sql="SELECT target_id,target_name,target_type,geometry_json,tolerance_json FROM drilling_target WHERE well_group_id=? AND well_id=? AND status='ACTIVE'";
+        var rows=selected==null?db.queryForList(sql,payload.get("well_group_id"),payload.get("well_id")):
+                db.queryForList(sql+" AND target_id=?",payload.get("well_group_id"),payload.get("well_id"),selected);
+        if(selected!=null&&rows.isEmpty())throw new IllegalArgumentException("靶区已停用或不属于当前井，请重新选择目标");
+        Map<String,Object> matched=Map.of();
         for(var row:rows){
-            var geometry=JSON.parseObject(String.valueOf(row.get("geometry_json")),Map.class);
-            if(geometry==null)continue;
+            var geometry=SourceRegistryController.obj(row.get("geometry_json"));
             try{
                 if(Math.sqrt(Math.pow(number(geometry,"north")-number(point,"north"),2)+Math.pow(number(geometry,"east")-number(point,"east"),2)+Math.pow(number(geometry,"tvd")-number(point,"tvd"),2))>.01)continue;
-                var tolerance=SourceRegistryController.obj(row.get("tolerance_json"));
-                var zone=TargetRegions.zone(row.get("target_type"),geometry,tolerance);
-                if(!zone.isEmpty())return zone;
+                var zone=TargetRegions.zone(row.get("target_type"),geometry,SourceRegistryController.obj(row.get("tolerance_json")));
+                if(zone.isEmpty())continue;
+                if(!matched.isEmpty())return Map.of(); // No implicit choice between colocated regions.
+                if(row.get("target_id")!=null)zone.put("target_id",row.get("target_id"));
+                if(row.get("target_name")!=null)zone.put("target_name",row.get("target_name"));
+                matched=zone;
             }catch(IllegalArgumentException|NullPointerException ignored){ /* No unverified region is invented. */ }
         }
-        return Map.of();
+        return matched;
     }
     static void validateProfiles(Map<?,?> planning){
         if(planning.get("surfaceDefaults") instanceof Map<?,?> surface){
@@ -97,7 +107,7 @@ final class ReplanningScenarios {
         for(String scene:SCENES){
             var p=select(normalized,scene);
             try{
-                for(String key:List.of("maxInclinationRateDegPer30m","maxAzimuthRateDegPer30m"))if(p.get(key)!=null&&number(p,key)<=0)throw new IllegalArgumentException("变化率必须大于0");
+                validateRateBounds(p,"DegPer30m");
                 double lo=number(p,"minSegmentLength"),hi=number(p,"maxSegmentLength");
                 if(lo<=0||hi<lo)throw new IllegalArgumentException("段长上下限不正确");
                 validateDrillingResponse(p);
@@ -106,9 +116,10 @@ final class ReplanningScenarios {
                 for(String key:List.of("minimumSf","targetToleranceM"))if(number(p,key)<=0)throw new IllegalArgumentException(key+"必须大于0");
                 for(String key:List.of("maxIterations","realtimeBudgetSeconds")){double n=number(p,key);if(n<1||n!=Math.rint(n)||key.equals("maxIterations")&&n>5000)throw new IllegalArgumentException("迭代次数或等待时间不正确");}
                 if(!List.of("SELECTED","ALL_ASSOCIATED").contains(p.get("neighborMode")))throw new IllegalArgumentException("邻井范围不正确");
-                if(!List.of("SLSQP","ALL","trust-constr","COBYLA","COBYQA","SLSQP_ECI").contains(p.get("solver")))throw new IllegalArgumentException("求解器不正确");
+                if(!List.of("SLSQP","ALL","trust-constr","COBYLA","COBYQA","SLSQP_ECI","SLSQP_D2ECI").contains(p.get("solver")))throw new IllegalArgumentException("求解器不正确");
                 if(!List.of("GLOBAL","PER_SEGMENT").contains(p.get("constraintMode")))throw new IllegalArgumentException("约束方式不正确");
                 var options=(Map<?,?>)p.get("nativeOptions");
+                if(!List.of("MANUAL","D2").contains(options.get("bypass_layout_selection")))throw new IllegalArgumentException("绕障段型选择方法不正确");
                 if(!List.of("COORDINATE_CLOSURE","TARGET_PLANE_DEVIATIONS").contains(options.get("target_position_method")))throw new IllegalArgumentException("中靶位置约束方法不正确");
                 if(!List.of("PREDICTED_INTERVAL_RISK","SYT_5435_9_3_4").contains(options.get("collision_scene_method")))throw new IllegalArgumentException("绕障判别方法不正确");
                 double normal=number(options,"target_plane_inclination_deg");if(normal<0||normal>180)throw new IllegalArgumentException("靶面法线井斜须为0～180°");
@@ -127,6 +138,17 @@ final class ReplanningScenarios {
                 var attitude=(Map<?,?>)p.get("targetConstraints");
                 if(number(attitude,"inclinationToleranceDeg")<=0||number(attitude,"azimuthToleranceDeg")<=0)throw new IllegalArgumentException("终端姿态容差必须大于0");
             }catch(RuntimeException ex){throw new IllegalArgumentException(scene+"场景配置错误："+ex.getMessage(),ex);}
+        }
+    }
+    static void validateRateBounds(Map<?,?> values,String suffix){
+        for(String angle:List.of("Inclination","Azimuth")){
+            String label=angle.equals("Inclination")?"井斜角变化率":"方位角变化率";
+            String min="min"+angle+"Rate"+suffix,max="max"+angle+"Rate"+suffix;
+            Double lower=values.get(min)==null?null:number(values,min);
+            Double upper=values.get(max)==null?null:number(values,max);
+            if(lower!=null&&lower<0)throw new IllegalArgumentException(label+"下限不能为负数");
+            if(upper!=null&&upper<=0)throw new IllegalArgumentException(label+"上限必须大于0");
+            if(lower!=null&&upper!=null&&lower>upper)throw new IllegalArgumentException(label+"下限不能大于上限");
         }
     }
     static void validateDrillingResponse(Map<?,?> planning){

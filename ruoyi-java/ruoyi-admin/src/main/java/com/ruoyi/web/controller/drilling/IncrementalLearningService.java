@@ -71,7 +71,11 @@ public class IncrementalLearningService {
              ORDER BY training_task_id DESC LIMIT 20
             """, wellGroupId);
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("policy", policy); result.put("state", state); result.put("history", tasks);
+        var config=engineeringConfigs.defaults();
+        var effective=globalTrainingPolicy(policy,config);
+        effective.put("enabled",Boolean.TRUE.equals(policy.get("enabled"))&&automaticTrainingEnabled(config));
+        result.put("policy",effective); result.put("sourcePolicy",policy);
+        result.put("state", state); result.put("history", tasks);
         result.put("activeTaskId", taskId); return result;
     }
 
@@ -121,12 +125,13 @@ public class IncrementalLearningService {
 
     @Scheduled(fixedDelayString="#{@runtimeParameters.integer('training.learningPollMs')}", initialDelay = 15000)
     public void poll() {
+        var config=engineeringConfigs.defaults();
         for (Map<String, Object> row : jdbc.queryForList("""
             SELECT l.well_group_id FROM drilling_incremental_learning l
               JOIN drilling_well_group p ON p.well_group_id=l.well_group_id WHERE p.status='0'
             """)) {
             Long id = ((Number) row.get("well_group_id")).longValue();
-            try { if(acquire(id))tick(id); }
+            try { if(acquire(id))tick(id,config); }
             catch (Exception ex) { log.warn("Incremental model update for wellGroupId {} failed: {}", id, ex.getMessage()); }
         }
     }
@@ -140,15 +145,15 @@ public class IncrementalLearningService {
             jdbc.update("UPDATE drilling_incremental_learning SET state_json=? WHERE well_group_id=?",JSON.toJSONString(state),wellGroupId);return true;
         }));
     }
-    private void tick(Long wellGroupId) {
+    private void tick(Long wellGroupId,Map<String,Object> config) {
         // Network calls and dataset construction run outside a row-lock transaction.
         Map<String, Object> row = jdbc.queryForMap("SELECT * FROM drilling_incremental_learning WHERE well_group_id=?", wellGroupId);
-        Map<String, Object> p = defaults(); p.putAll(object(row.get("policy_json")));
+        var p=globalTrainingPolicy(object(row.get("policy_json")),config);
         Map<String, Object> s = object(row.get("state_json"));
         try {
             if (s.get("activeTaskId") != null) {
                 sync(wellGroupId, p, s);
-            } else if (Boolean.TRUE.equals(p.get("enabled")) && automaticTrainingEnabled() && System.currentTimeMillis() >= number(s, "nextCheckAt", 0)) {
+            } else if (Boolean.TRUE.equals(p.get("enabled")) && automaticTrainingEnabled(config) && System.currentTimeMillis() >= number(s, "nextCheckAt", 0)) {
                 s.put("nextCheckAt", System.currentTimeMillis() + (long) number(p, "intervalSeconds", 300) * 1000);
                 startIfReady(wellGroupId, p, s);
             }
@@ -256,7 +261,7 @@ public class IncrementalLearningService {
                 String rejection=ModelValidationGate.rejection(task.get("metrics"),baseline,p);
                 s.put("validationPassed",rejection==null);
                 if(rejection!=null)s.put("activationBlockedReason",rejection);else s.remove("activationBlockedReason");
-                if (Boolean.TRUE.equals(p.get("enabled"))&&automaticTrainingEnabled()&&Boolean.TRUE.equals(p.get("autoActivate"))&&rejection==null) activateIfUnchanged(wellGroupId,s.get("parentModelVersionId"),modelId);
+                if (Boolean.TRUE.equals(p.get("enabled"))&&automaticTrainingEnabled(engineeringConfigs.defaults())&&Boolean.TRUE.equals(p.get("autoActivate"))&&rejection==null) activateIfUnchanged(wellGroupId,s.get("parentModelVersionId"),modelId);
             }
         }
         if (List.of("SUCCEEDED","FAILED","STOPPED","LOST").contains(status)) {
@@ -267,9 +272,21 @@ public class IncrementalLearningService {
         }
     }
 
-    private boolean automaticTrainingEnabled(){
-        var policy=AutomationPolicy.from(engineeringConfigs.defaults());
-        return AutomationPolicy.enabled(policy,"enabled")&&AutomationPolicy.enabled(policy,"trainingEnabled");
+    static Map<String,Object> globalTrainingPolicy(Map<String,Object> source,Map<String,Object> config){
+        var prediction=object(config.get("prediction"));
+        var result=defaults();result.putAll(source);
+        result.put("minimumNewSamples",prediction.getOrDefault("minimumNewSamples","10000"));
+        result.put("intervalSeconds",prediction.getOrDefault("trainingIntervalSeconds",300));
+        result.put("autoActivate",!Boolean.FALSE.equals(prediction.get("autoActivate")));
+        result.put("trainOnRevision",!Boolean.FALSE.equals(prediction.get("trainOnRevision")));
+        return result;
+    }
+
+    static boolean automaticTrainingEnabled(Map<String,Object> config){
+        var policy=AutomationPolicy.from(config);
+        var prediction=object(config.get("prediction"));
+        return !BuiltinAttitudeService.selected(prediction)&&Boolean.TRUE.equals(prediction.get("autoIncrementalTraining"))
+            &&AutomationPolicy.enabled(policy,"enabled")&&AutomationPolicy.enabled(policy,"trainingEnabled");
     }
 
     private void activateIfUnchanged(Long wellGroupId,Object previous,Long modelId) {

@@ -73,9 +73,9 @@ def station_changes(before, after):
 def preview_revision(payload):
     revision = payload.get("revision_type", "FULL")
     kind = payload.get("kind", "ACTUAL")
-    if revision not in ("FULL", "INCREMENTAL", "RESURVEY"):
+    if revision not in ("FULL", "INCREMENTAL", "RESURVEY", "RESURVEY_APPEND"):
         raise ValueError("导入方式必须为完整、增量或复测修订")
-    if kind not in ("ACTUAL", "DESIGN") or (revision == "RESURVEY" and kind != "ACTUAL"):
+    if kind not in ("ACTUAL", "DESIGN") or (revision in ("RESURVEY", "RESURVEY_APPEND") and kind != "ACTUAL"):
         raise ValueError("复测修订只适用于实钻测斜数据")
     rows = payload.get("rows", [])
     existing = deepcopy(payload.get("existing", []))
@@ -127,13 +127,15 @@ def preview_revision(payload):
         normalized['source_reference'] = source_reference
         normalized.update(north_reference="GRID_NORTH", length_unit="m", angle_unit="deg",
                           origin_north=parent_origin[0], origin_east=parent_origin[1], origin_tvd=parent_origin[2])
-        if revision == "RESURVEY":
+        if revision in ("RESURVEY", "RESURVEY_APPEND"):
             start = float(payload["replace_from_md"]) if payload.get("replace_from_md") is not None else clean[0]["md"]
             end = float(payload["replace_to_md"]) if payload.get("replace_to_md") is not None else clean[-1]["md"]
             if not all(map(math.isfinite, (start, end))) or start > end:
                 raise ValueError("复测替换范围无效")
-            if start < float(existing[0]["md"]) or end > float(existing[-1]["md"]):
+            if start < float(existing[0]["md"]) or (revision == "RESURVEY" and end > float(existing[-1]["md"])):
                 raise ValueError("复测范围必须在父版本井深内；新增钻进测点请使用增量导入")
+            if revision == "RESURVEY_APPEND" and not (start <= float(existing[-1]["md"]) < end):
+                raise ValueError("复测及续测必须同时包含历史井段和新增井段")
             if any(not start <= r["md"] <= end for r in clean):
                 raise ValueError("复测点必须全部位于声明的替换范围内")
             # Resurvey files contain corrected observations, not an instruction
@@ -148,7 +150,7 @@ def preview_revision(payload):
             # coalesce measurements inherited from the immutable parent.
             clean, merge_issues = clean_rows(merged, {"duplicate_tolerance": 1e-7}, check_anomalies=False)
             issues += merge_issues
-            if not clean or clean[0]["md"] != float(existing[0]["md"]) or clean[-1]["md"] != float(existing[-1]["md"]):
+            if not clean or clean[0]["md"] != float(existing[0]["md"]) or (revision == "RESURVEY" and clean[-1]["md"] != float(existing[-1]["md"])):
                 raise ValueError("复测修订必须保留父版本的首测点和末测点井深")
         else:
             # Duplicate identical historical stations are harmless. Conflicting

@@ -40,6 +40,12 @@ public class AutomationOutbox {
   public void engineeringChanged(Long field,Long bore){
     db.update("INSERT INTO drilling_automation_event(well_group_id,wellbore_id,survey_version_id,trajectory_kind,event_key,event_type) SELECT ?,?,h.survey_version_id,h.trajectory_kind,?,'SCOPE_CHANGED' FROM drilling_trajectory_head h WHERE h.wellbore_id=? ORDER BY (h.trajectory_kind='ACTUAL') DESC LIMIT 1",field,bore,UUID.randomUUID().toString(),bore);
   }
+  @Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+  public void engineeringChangedForLinkedGroups(Long bore){
+    db.update("INSERT INTO drilling_automation_event(well_group_id,wellbore_id,survey_version_id,trajectory_kind,event_key,event_type) "
+      +"SELECT x.well_group_id,h.wellbore_id,h.survey_version_id,h.trajectory_kind,CONCAT(?,':',x.well_group_id,':',h.trajectory_kind),'SCOPE_CHANGED' "
+      +"FROM drilling_trajectory_head h JOIN drilling_well_group_wellbore x ON x.wellbore_id=h.wellbore_id JOIN drilling_well_group f ON f.well_group_id=x.well_group_id WHERE h.wellbore_id=? AND f.status='0'",UUID.randomUUID().toString(),bore);
+  }
   private void configurationEvent(Long field,String type){
     db.update("INSERT INTO drilling_automation_event(well_group_id,wellbore_id,survey_version_id,trajectory_kind,event_key,event_type) "
       +"SELECT x.well_group_id,MIN(h.wellbore_id),MIN(h.survey_version_id),'ACTUAL',CONCAT(?,':',x.well_group_id),? "

@@ -65,13 +65,14 @@ export function insertRiskBoundaries(points,segments){
 
 export function evaluationNotice(saved={}){
  const state=saved.evaluation_state||saved.network?.evaluation_state
- return ({RUNNING:'最新防碰任务正在计算',QUEUED:'最新防碰任务已排队',NO_NEIGHBORS:'当前没有符合选择关系、坐标基准和可用性要求的邻井',FAILED:'最新防碰任务未完成，请在防碰评价页面查看原因',REVIEW_REQUIRED:'历史防碰结果不适用于当前输入，等待自动补评',NOT_SCHEDULED:'当前没有防碰任务，请检查自动评价设置和输入条件'})[state]||'当前防碰结果待核验'
+ if(state==='NO_NEIGHBORS')return ''
+ return ({RUNNING:'最新防碰任务正在计算',QUEUED:'最新防碰任务已排队',FAILED:'最新防碰任务未完成，请在防碰评价页面查看原因',REVIEW_REQUIRED:'历史防碰结果不适用于当前输入，等待自动补评',NOT_SCHEDULED:'当前没有防碰任务，请检查自动评价设置和输入条件'})[state]||'当前防碰结果待核验'
 }
 
 export function collisionFailureNotice(saved={}){
  const network=saved.network||{}
  if(network.input_is_current!==false&&network.status==='COMPLETED'&&!network.failed_pairs?.length)return ''
- if(['RUNNING','QUEUED'].includes(saved.evaluation_state))return ''
+ if(['RUNNING','QUEUED','NO_NEIGHBORS'].includes(saved.evaluation_state||network.evaluation_state))return ''
  const failures=network.failed_pairs||[]
  if(failures.length){
   const reasons=[...new Set(failures.map(pair=>pair.reason).filter(Boolean))]

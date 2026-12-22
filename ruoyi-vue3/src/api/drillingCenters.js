@@ -15,5 +15,3 @@ export function saveBlob(blob, name) {
 }
 
 export const connectorRuns = (wellGroupId,id,params={}) => request({url:`${base}/connectors/${id}/runs`,params:{wellGroupId,...params}})
-
-export const simulatorSettings = (wellGroupId,data) => request({url:`${base}/connectors/simulator-settings`,method:'post',params:{wellGroupId},data,headers:{repeatSubmit:false},timeout:10000})

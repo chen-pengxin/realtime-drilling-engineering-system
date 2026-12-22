@@ -283,49 +283,59 @@ def export_planning_document(path, title, payload):
                 for edge in ('top','left','bottom','right'):
                     border=OxmlElement('w:'+edge);border.set(qn('w:val'),'single');border.set(qn('w:sz'),'4');border.set(qn('w:color'),'000000');borders.append(border)
                 cell._tc.get_or_add_tcPr().append(borders)
-    heading('1. 定向井轨道设计')
-    heading('1.1 井剖面设计表',2)
-    caption('表1-1 井剖面设计表',True)
+    selected = payload.get('report_sections')
+    selected = set(selected) if isinstance(selected, (list, tuple)) else {'trajectory', 'constraints', 'collision', 'sources'}
+    show_trajectory = 'trajectory' in selected
+    show_collision = 'collision' in selected
     nodes=payload.get('planning_profile') or payload.get('design_nodes') or []
     points=payload.get('planning_details') or payload.get('trajectory') or []
-    if not nodes and points:
-        depths={float(value) for row in payload.get('segments',[]) for value in (row.get('start_md'),row.get('end_md')) if _finite(value)}
-        depths.update((float(points[0]['md']),float(points[-1]['md'])))
-        nodes=[row for row in points if any(abs(float(row['md'])-md)<1e-4 for md in depths)]
-    table(nodes)
-    heading('1.2 井轨道设计明细表',2)
-    caption('表1-2 井轨道设计明细表',True);table(points[:18],True)
-    for start in range(18,len(points),38):
-        page_break();table(points[start:start+38],True,start)
-    with tempfile.TemporaryDirectory(prefix='drilling-report-') as temp:
-        vertical,horizontal,safety=_figures(payload,Path(temp))
-        page_break();heading('2. 定向井轨道剖面图')
-        document.add_picture(str(vertical),width=Mm(165));caption('图2-1 定向井轨道垂直投影图')
-        page_break();document.add_picture(str(horizontal),width=Mm(165));caption('图2-2 定向井轨道水平投影图')
-        page_break();heading('3. 防碰设计')
-        collision=payload.get('collision_evaluation') or {}
-        constraints=payload.get('constraints') or {}
-        center_limit=float(constraints.get('centerline_min_distance_m',5.0))
-        sf_limit=float(constraints.get('minimum_sf',1.5))
-        rows=_collision_report_rows(collision,center_limit,sf_limit)
-        caption('表3-1 井轨道防碰扫描数据',True);collision_table(rows)
-        def add_safety_figure(path):
-            from PIL import Image
-            with Image.open(path) as source:w,h=source.size
-            scale=min(165/w,215/h)
-            document.add_picture(str(path),width=Mm(w*scale),height=Mm(h*scale))
-        page_break();sf_figure=Path(temp)/'collision_sf.png';sf_figure=_figures({**payload,'trajectory':[]},Path(temp))[-1];add_safety_figure(sf_figure);caption('图3-1 邻井防碰安全系数示意图')
-        page_break();horizontal_figure=_collision_horizontal_figure(payload,Path(temp)/'collision_horizontal.png');add_safety_figure(horizontal_figure);caption('图3-2 邻井防碰水平投影图')
-        if rows:
-            sf=collision.get('minimum_sf');distance=collision.get('min_distance',collision.get('minimum_distance'))
-            document.add_paragraph(f"1、报告仅保留井眼中心距小于等于 {center_limit:.2f} m 或分离系数小于等于 {sf_limit:.2f} 的点；若某一条件没有命中，则保留该指标的最小点。当前筛选后保留 {len(rows)} 个点。")
-            document.add_paragraph(f"2、防碰扫描共评价 {len(_collision_pairs(collision))} 口邻井；全局最小分离系数 {_number(sf)}，最小井眼中心距 {_number(distance)} m。")
-        else:document.add_paragraph('当前方案未形成防碰扫描结果，本节不提供安全结论。')
-        for paragraph in list(document.paragraphs)+list(section.header.paragraphs)+list(section.footer.paragraphs)+[p for t in document.tables for row in t.rows for cell in row.cells for p in cell.paragraphs]:
-            for run in paragraph.runs:
-                run.font.name=font
-                fonts=run._element.get_or_add_rPr().get_or_add_rFonts()
-                for key in ('asciiTheme','hAnsiTheme','eastAsiaTheme','cstheme'):fonts.attrib.pop(qn('w:'+key),None)
-                fonts.set(qn('w:eastAsia'),font)
-        document.save(path)
+    if show_trajectory:
+        heading('1. 定向井轨道设计')
+        heading('1.1 井剖面设计表',2)
+        caption('表1-1 井剖面设计表',True)
+        if not nodes and points:
+            depths={float(value) for row in payload.get('segments',[]) for value in (row.get('start_md'),row.get('end_md')) if _finite(value)}
+            depths.update((float(points[0]['md']),float(points[-1]['md'])))
+            nodes=[row for row in points if any(abs(float(row['md'])-md)<1e-4 for md in depths)]
+        table(nodes)
+        heading('1.2 井轨道设计明细表',2)
+        caption('表1-2 井轨道设计明细表',True);table(points[:18],True)
+        for start in range(18,len(points),38):
+            page_break();table(points[start:start+38],True,start)
+    if show_trajectory or show_collision:
+      with tempfile.TemporaryDirectory(prefix='drilling-report-') as temp:
+        if show_trajectory:
+            vertical,horizontal,_=_figures(payload,Path(temp))
+            page_break();heading('2. 定向井轨道剖面图')
+            document.add_picture(str(vertical),width=Mm(165));caption('图2-1 定向井轨道垂直投影图')
+            page_break();document.add_picture(str(horizontal),width=Mm(165));caption('图2-2 定向井轨道水平投影图')
+        if show_collision:
+            page_break();heading('3. 防碰设计')
+            collision=payload.get('collision_evaluation') or {}
+            constraints=payload.get('constraints') or {}
+            center_limit=float(constraints.get('centerline_min_distance_m',5.0))
+            sf_limit=float(constraints.get('minimum_sf',1.5))
+            rows=_collision_report_rows(collision,center_limit,sf_limit)
+            caption('表3-1 井轨道防碰扫描数据',True);collision_table(rows)
+            def add_safety_figure(path):
+                from PIL import Image
+                with Image.open(path) as source:w,h=source.size
+                scale=min(165/w,215/h)
+                document.add_picture(str(path),width=Mm(w*scale),height=Mm(h*scale))
+            sf_figure=_figures({**payload,'trajectory':[]},Path(temp))[-1]
+            page_break();add_safety_figure(sf_figure);caption('图3-1 邻井防碰安全系数示意图')
+            horizontal_figure=_collision_horizontal_figure(payload,Path(temp)/'collision_horizontal.png')
+            page_break();add_safety_figure(horizontal_figure);caption('图3-2 邻井防碰水平投影图')
+            if rows:
+                sf=collision.get('minimum_sf');distance=collision.get('min_distance',collision.get('minimum_distance'))
+                document.add_paragraph(f"1、报告仅保留井眼中心距小于等于 {center_limit:.2f} m 或分离系数小于等于 {sf_limit:.2f} 的点；若某一条件没有命中，则保留该指标的最小点。当前筛选后保留 {len(rows)} 个点。")
+                document.add_paragraph(f"2、防碰扫描共评价 {len(_collision_pairs(collision))} 口邻井；全局最小分离系数 {_number(sf)}，最小井眼中心距 {_number(distance)} m。")
+            else:document.add_paragraph('当前方案未形成防碰扫描结果，本节不提供安全结论。')
+    for paragraph in list(document.paragraphs)+list(section.header.paragraphs)+list(section.footer.paragraphs)+[p for t in document.tables for row in t.rows for cell in row.cells for p in cell.paragraphs]:
+        for run in paragraph.runs:
+            run.font.name=font
+            fonts=run._element.get_or_add_rPr().get_or_add_rFonts()
+            for key in ('asciiTheme','hAnsiTheme','eastAsiaTheme','cstheme'):fonts.attrib.pop(qn('w:'+key),None)
+            fonts.set(qn('w:eastAsia'),font)
+    document.save(path)
     return path

@@ -76,6 +76,24 @@ def test_inclined_circle_gets_deeper_along_the_declared_dip_direction():
     assert ray_hit(np.array([.2,0,99]),np.array([0.,0,1.]),target,.5)
 
 
+def test_rectangle_target_keeps_plane_orientation_and_only_requires_two_in_plane_limits():
+    target=TargetInput(kind='RECTANGLE',north=1,east=2,tvd=3,
+                       lateral_tolerance_m=4,vertical_tolerance_m=5,
+                       target_plane_inclination_deg=35,target_plane_azimuth_deg=120)
+    assert target.model_dump()['kind']=='RECTANGLE'
+    assert target.target_plane_inclination_deg==35
+    assert target.target_plane_azimuth_deg==120
+    from app.tasks.replanning.trajectory_planning import Target as PlannerTarget
+    planned_target=PlannerTarget(**target.model_dump())
+    assert planned_target.target_plane_inclination_deg==35
+    assert planned_target.target_plane_azimuth_deg==120
+    with pytest.raises(ValueError):
+        TargetInput(kind='RECTANGLE',north=1,east=2,tvd=3,lateral_tolerance_m=4)
+    with pytest.raises(ValueError):
+        TargetInput(kind='RECTANGLE',north=1,east=2,tvd=3,longitudinal_tolerance_m=4,
+                    lateral_tolerance_m=4,vertical_tolerance_m=5)
+
+
 def test_box_longitudinal_and_lateral_axes_rotate_with_its_bearing():
     box=TargetInput(kind='BOX',north=0,east=0,tvd=100,longitudinal_tolerance_m=20,lateral_tolerance_m=2,vertical_tolerance_m=1,axis_azimuth_deg=90)
     assert ray_hit(np.array([0,15,0]),np.array([0.,0,1.]),box,.5)

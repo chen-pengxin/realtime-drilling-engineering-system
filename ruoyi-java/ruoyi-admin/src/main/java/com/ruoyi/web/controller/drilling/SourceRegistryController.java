@@ -53,6 +53,8 @@ public class SourceRegistryController {
   private final EngineeringTableService engineeringTables;
   private final org.springframework.transaction.support.TransactionTemplate uploadTransactions;
 
+  @org.springframework.beans.factory.annotation.Autowired private AutomationOutbox automation;
+
   public SourceRegistryController(
       SourceRegistrySupport support,
       NativeEngineSupport engine,
@@ -431,16 +433,10 @@ public class SourceRegistryController {
     var defaults=DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"));
     var common=NativeEngineSupport.modelPayload(defaults);
     var stored=obj(reference.get("trajectory_uncertainty"));
-    boolean configured=!stored.isEmpty()&&Objects.equals(common.get("model_version"),stored.get("model_version"));
-    var uncertainty=new LinkedHashMap<String,Object>();
-    if(configured)uncertainty.putAll(stored);
-    else {
-      uncertainty.put("model_version",common.get("model_version"));
-      uncertainty.put("settings",common.get("settings"));
-      uncertainty.put("parameter_source","ENGINEERING_DEFAULT");
-      uncertainty.put("confirmed",false);
-    }
-    return Map.of("wellbore_id",wellboreId,"configured",configured,"uncertainty",uncertainty);
+    boolean configured=!stored.isEmpty();
+    var inherited=Map.of("model_version",common.get("model_version"),"settings",common.get("settings"),
+        "parameter_source","ENGINEERING_DEFAULT","confirmed",false);
+    return Map.of("wellbore_id",wellboreId,"configured",configured,"uncertainty",configured?stored:inherited,"engineering_default",inherited);
   }
 
   @PutMapping("/wellbores/{wellboreId}/trajectory-uncertainty")
@@ -454,9 +450,18 @@ public class SourceRegistryController {
     var before=obj(reference.get("trajectory_uncertainty"));
     var profile=obj(body.get("uncertainty"));
     var defaults=DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"));
+    if(Boolean.TRUE.equals(body.get("inherit_engineering_default"))){
+      if(!before.isEmpty()){
+        db.update("UPDATE drilling_wellbore SET reference_json=JSON_REMOVE(reference_json,'$.trajectory_uncertainty'),update_time=NOW() WHERE wellbore_id=?",wellboreId);
+        engine.invalidateConfirmation(wellGroupId);
+        automation.engineeringChangedForLinkedGroups(wellboreId);
+        logOperation(wellGroupId,"RESET_WELLBORE_TRAJECTORY_UNCERTAINTY",Map.of("wellboreId",wellboreId,"before",before,"note",note));
+      }
+      return wellboreTrajectoryUncertainty(wellGroupId,wellboreId);
+    }
     if(!(profile.get("settings") instanceof Map<?,?>)||profile.get("model_version")==null)
       throw new IllegalArgumentException("请核对井眼统一轨道误差参数");
-    SurveyVersionMetadata.requireCommonModel(profile,defaults);
+    SurveyVersionMetadata.requireMatchingModel(profile);
     var model=new LinkedHashMap<String,Object>(NativeEngineSupport.modelPayload(defaults));
     model.put("model_version",profile.get("model_version"));model.put("settings",profile.get("settings"));
     engine.json("/engine/validate",Map.of("error_model",model));
@@ -470,6 +475,7 @@ public class SourceRegistryController {
     profile.put("confirmed_by",ShiroUtils.getLoginName());profile.put("confirmed_at",java.time.Instant.now().toString());
     db.update("UPDATE drilling_wellbore SET reference_json=JSON_SET(COALESCE(reference_json,JSON_OBJECT()),'$.trajectory_uncertainty',CAST(? AS JSON)),update_time=NOW() WHERE wellbore_id=?",JSON.toJSONString(profile),wellboreId);
     engine.invalidateConfirmation(wellGroupId);
+    automation.engineeringChangedForLinkedGroups(wellboreId);
     logOperation(wellGroupId,"SAVE_WELLBORE_TRAJECTORY_UNCERTAINTY",Map.of("wellboreId",wellboreId,"before",numericalBefore,"after",numericalAfter,"note",note));
     return Map.of("wellbore_id",wellboreId,"configured",true,"duplicate",false,"uncertainty",profile);
   }
@@ -478,7 +484,8 @@ public class SourceRegistryController {
   @RequiresPermissions("drilling:well:list")
   public Map<String, Object> version(@PathVariable Long wellGroupId, @PathVariable Long versionId,
       @RequestParam(required=false) Long viewReferenceId,
-      @RequestParam(required=false) Double viewStep) {
+      @RequestParam(required=false) Double viewStep,
+      @RequestParam(defaultValue="false") boolean alignStations) {
     var rows =
         db.queryForList(
             """
@@ -528,6 +535,7 @@ public class SourceRegistryController {
       if(viewReferenceId!=null&&!viewReferenceId.equals(versionId)) {
         var target=trajectoryInputs.version(wellGroupId,viewReferenceId);
         sample.putAll(trajectoryInputs.prepare(trajectoryInputs.version(wellGroupId,versionId),obj(target.get("reference"))));
+        if(alignStations)r.put("aligned_stations",sample.get("stations"));
       } else {
         sample.put("stations",r.get("stations"));sample.put("canonical_coordinates",true);
         var points=(List<Map<String,Object>>)r.get("stations");
@@ -543,7 +551,7 @@ public class SourceRegistryController {
   private static Double numberOrNull(Object value){try{return value==null?null:Double.valueOf(value.toString());}catch(Exception e){return null;}}
 
   // Internal callers need the immutable data, without view resampling.
-  public Map<String,Object> version(Long wellGroupId,Long versionId){return version(wellGroupId,versionId,null,null);}
+  public Map<String,Object> version(Long wellGroupId,Long versionId){return version(wellGroupId,versionId,null,null,false);}
 
   @PostMapping("/versions/{versionId}/geomagnetic-reference")
   @RequiresPermissions("drilling:well:list")
@@ -566,7 +574,11 @@ public class SourceRegistryController {
   public Map<String,Object> uncertaintyView(@PathVariable Long wellGroupId,@PathVariable Long versionId,@RequestBody Map<String,Object> body){
     var selected=version(wellGroupId,versionId);var defaults=DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"));
     var profile=new LinkedHashMap<String,Object>(obj(selected.get("effective_uncertainty")));
-    if(body.get("settings") instanceof Map<?,?>)profile.put("settings",body.get("settings"));
+    if(body.get("settings") instanceof Map<?,?>){
+      profile.put("settings",body.get("settings"));
+      if(body.get("model_version")!=null)profile.put("model_version",body.get("model_version"));
+      SurveyVersionMetadata.requireMatchingModel(profile);
+    }
     @SuppressWarnings("unchecked")
     var stations=(List<Map<String,Object>>)selected.get("stations");
     profile.put("calculation_frame",uncertaintyCalculationFrame(obj(selected.get("reference")),stations));
@@ -713,7 +725,12 @@ public class SourceRegistryController {
       var attached=staging ? Map.<String,Object>of("alreadyLinked",false) : engineeringLibrary.attachFile(id(target.get("node_id")),sourceId,association);
       result.put("document_id",staging?null:attached.get("documentId"));result.put("edition_no",staging?null:attached.get("editionNo"));result.put("file_unchanged",attached.get("alreadyLinked"));
       if (staging) { result.put("trajectory_status", "PENDING_CONFIRMATION"); }
-      if(Boolean.TRUE.equals(target.get("defer_trajectory"))&&!Boolean.TRUE.equals(attached.get("alreadyLinked")))db.update("UPDATE data_file SET file_status='DRAFT' WHERE file_id=? AND file_id=? AND edition_no=?",attached.get("documentId"),sourceId,attached.get("editionNo"));
+      if(staging&&db.queryForObject("SELECT confirmed_at IS NULL FROM data_file WHERE file_id=?",Boolean.class,sourceId)){
+        // Retain the selected existing scope without creating parsed wells or
+        // publishing trajectories before the engineer confirms the import.
+        FileMetadata.assign(db,sourceId,target);
+        db.update("UPDATE data_file SET file_status='DRAFT' WHERE file_id=? AND confirmed_at IS NULL",sourceId);
+      }
       if(!staging&&!Boolean.TRUE.equals(attached.get("alreadyLinked"))){
         String generated=engineeringSystemName(target,role,kind,((Number)attached.get("editionNo")).intValue());
         if(generated!=null)db.update("UPDATE data_file SET system_name=? WHERE file_id=?",generated,source.get("file_id"));
@@ -779,6 +796,13 @@ public class SourceRegistryController {
       var previous=db.queryForList("SELECT DISTINCT t.survey_version_id,t.trajectory_version_no AS version_no,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current FROM "+FileSql.FILE_CONSTRAINTS+" i JOIN "+FileSql.DIRECTORIES+" n ON n.node_id=i.node_id JOIN "+FileSql.DOCUMENT_FILES+" df ON df.document_file_id=i.document_file_id JOIN "+FileSql.SOURCES+" original ON original.source_id=df.source_id JOIN "+FileSql.SOURCES+" reviewed ON reviewed.source_id=original.source_id AND reviewed.status='CONFIRMED' JOIN drilling_trajectory_version s ON s.source_file_id=original.file_id JOIN drilling_trajectory_version t ON t.survey_version_id=s.survey_version_id AND t.wellbore_id=n.wellbore_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind WHERE n.wellbore_id=? AND i.document_role=? AND i.content_sha256=? AND t.trajectory_kind=? AND t.quality_status='READY' AND t.source_locator <=> ? AND JSON_UNQUOTE(JSON_EXTRACT(t.reference_json,'$.business_parser_version'))=? ORDER BY is_current DESC,version_no DESC",target.get("wellbore_id"),role,hash,kind,chosen.get("locator"),SourceImportPolicy.PARSER_VERSION);
       if(!previous.isEmpty()){
         var reused=new LinkedHashMap<String,Object>(previous.get(0));reused.put("duplicate",true);reused.put("unchanged",true);
+        if(Boolean.TRUE.equals(confirmed.get("select_current_survey"))&&Boolean.TRUE.equals(confirmed.get("activate_trajectory"))
+            &&SourceImportPolicy.independentSurvey(obj(chosen.get("reference")))){
+          Long well=id(target.get("well_id"));
+          trajectories.lockWell(well);
+          trajectories.setHead(id(target.get("wellbore_id")),kind,id(reused.get("survey_version_id")),well);
+          reused.put("is_current",1);
+        }
         sourceContents.imported(extractionId,reused.get("survey_version_id"));
         return reused;
       }
@@ -800,18 +824,19 @@ public class SourceRegistryController {
     uncertainty.put("confirmed",true);reference.put("uncertainty",uncertainty);
     var boreRow=bore(wellGroupId,id(target.get("wellbore_id")));trajectories.lockWell(id(boreRow.get("well_id")));
     var body=new LinkedHashMap<String,Object>();body.put("automaticPublication",true);body.put("wellboreId",target.get("wellbore_id"));body.put("kind",kind);Long parent=trajectories.head(id(target.get("wellbore_id")),kind);
-    String mode="FULL";if(parent!=null&&"ACTUAL".equals(kind)){
+    // Independently sampled histories must not inherit missing stations from another method.
+    String mode="FULL";if(parent!=null&&"ACTUAL".equals(kind)&&!SourceImportPolicy.fullSnapshot(reference,confirmed)){
       double max=db.queryForObject("SELECT max_md FROM drilling_trajectory_version WHERE survey_version_id=?",Double.class,parent);
       double min=db.queryForObject("SELECT MIN(md) FROM drilling_trajectory_station WHERE survey_version_id=?",Double.class,parent);
       double scale="ft".equals(reference.get("length_unit"))?.3048:1.;
       var selectedRows=(List<?>)chosen.get("rows");double first=((Number)obj(selectedRows.get(0)).get("md")).doubleValue()*scale;double last=((Number)obj(selectedRows.get(selectedRows.size()-1)).get("md")).doubleValue()*scale;
       // A complete source snapshot is not a sparse resurvey. In particular,
       // LIS float32 MD quantisation must not double every historical station.
-      mode=first<=min+.001&&last>=max-.001?"FULL":first>=max-0.000001?"INCREMENTAL":last<=max+0.000001?"RESURVEY":"FULL";
+      mode=SourceCoordinateSemantics.importMode(first,last,min,max);
     }
     var identity=SourceImportPolicy.identity(obj(review.get("metadata")),confirmed);
     reference.put("source_business_identity",identity);
-    body.put("parentVersionId",parent);body.put("expectedCurrentVersionId",parent);body.put("importMode",mode);body.put("reference",reference);body.put("policy",Map.of("duplicate_tolerance",0.000001,"max_dls_deg_per_30m",30,"remove_anomalies",false));body.put("activate",SourceImportPolicy.activate(identity,confirmed));body.put("label",Objects.toString(identity.get("outcome_name"),""));body.put("businessRevision",Objects.toString(identity.get("business_revision"),""));body.put("note",Objects.toString(confirmed.get("file_revision_reason"),"文件导入自动生成轨迹版本"));body.put("documentRole",Objects.toString(confirmed.get("document_role"),"TRAJECTORY_DATA"));
+    body.put("parentVersionId",parent);body.put("expectedCurrentVersionId",parent);body.put("importMode",mode);body.put("reference",reference);body.put("policy",Map.of("duplicate_tolerance",0.000001,"max_dls_deg_per_30m",30,"remove_anomalies",false));body.put("activate",SourceImportPolicy.activate(identity,confirmed));body.put("label",SourceImportPolicy.surveyLabel(reference,Objects.toString(identity.get("outcome_name"),"")));body.put("businessRevision",Objects.toString(identity.get("business_revision"),""));body.put("note",Objects.toString(confirmed.get("file_revision_reason"),"文件导入自动生成轨迹版本"));body.put("documentRole",Objects.toString(confirmed.get("document_role"),"TRAJECTORY_DATA"));
     var published=commitFromSource(wellGroupId,storageWellGroup,extractionId,body);
     if("DESIGN".equals(kind))for(var entry:entries){var payload=obj(entry.get("payload_json"));if("DESIGN".equals(payload.get("kind"))&&obj(sourceTables.get("locators")).containsValue(payload.get("locator")))sourceContents.imported(entry.get("extraction_id"),published.get("survey_version_id"));}
     return published;
@@ -1280,6 +1305,7 @@ public class SourceRegistryController {
       summary.put("import_status", extraction.get("import_status"));
       summary.put("kind", payload.get("kind"));
       summary.put("label", payload.get("label"));
+      if(payload.get("_survey_version_id")!=null)summary.put("survey_version_id",payload.get("_survey_version_id"));
       summary.put("mapping", payload.get("mapping"));
       summary.put("reference", payload.get("reference"));
       Object rowsValue = payload.get("rows");
@@ -1817,6 +1843,12 @@ public class SourceRegistryController {
     var review = sourceReview(id(entry.get("source_well_group_id")), id(entry.get("source_id")));
     if ("CONFIRMED".equalsIgnoreCase(Objects.toString(review.get("status"), ""))) {
       var confirmed = obj(review.get("confirmed"));
+      if(confirmed.get("associations") instanceof List<?> associations){
+        for(Object value:associations){
+          var item=obj(value);
+          if(extractionId.equals(id(item.get("selected_extraction_id")))){confirmed=item;break;}
+        }
+      }
       var confirmedReference = obj(confirmed.get("reference"));
       var sourceReference = obj(payload.get("reference"));
       sourceReference.putAll(confirmedReference);
@@ -1828,7 +1860,7 @@ public class SourceRegistryController {
     }
     String kind = required(body, "kind", 16), mode = text(body, "importMode", "FULL");
     if (!Set.of("ACTUAL", "DESIGN").contains(kind)
-        || !Set.of("FULL", "INCREMENTAL", "RESURVEY").contains(mode))
+        || !Set.of("FULL", "INCREMENTAL", "RESURVEY", "RESURVEY_APPEND").contains(mode))
       throw new IllegalArgumentException("轨道类型或导入方式无效");
     if("DESIGN".equals(kind)){
       var sources=db.queryForList("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",entry.get("source_id"));
@@ -1861,7 +1893,7 @@ public class SourceRegistryController {
     }
     if (!"FULL".equals(mode) && parent == null)
       throw new IllegalArgumentException("增量/复测导入必须明确父版本");
-    if ("RESURVEY".equals(mode) && !"ACTUAL".equals(kind))
+    if (Set.of("RESURVEY","RESURVEY_APPEND").contains(mode) && !"ACTUAL".equals(kind))
       throw new IllegalArgumentException("复测修订只适用于实钻数据");
     return payload;
   }
@@ -1900,7 +1932,7 @@ public class SourceRegistryController {
     var payload = previewPayload(wellGroupId, sourceWellGroupId, extractionId, body);
     String note = text(body, "note", "").trim();
     if (note.length() > 500) throw new IllegalArgumentException("修订说明最长500字");
-    if ("RESURVEY".equals(mode) && note.isBlank())
+    if (Set.of("RESURVEY","RESURVEY_APPEND").contains(mode) && note.isBlank())
       throw new IllegalArgumentException("复测修订必须填写修订原因");
     // Explicit activation and source prototype state are decided by the
     // review; saving a branch must not implicitly replace the current head.
@@ -2013,6 +2045,7 @@ public class SourceRegistryController {
     var config = engine.config(wellGroupId);
     double max = ((Number) stations.get(stations.size() - 1).get("md")).doubleValue();
     String label = text(body, "label", "").trim();
+    if (label.isEmpty()) label=SourceImportPolicy.surveyLabel(ref,"");
     if (label.length() > 255) throw new IllegalArgumentException("版本名称最长255字");
     int trajectoryNumber=trajectories.nextNumber(bid,kind);
     if (label.isEmpty()) label = ("ACTUAL".equals(kind) ? "实钻" : "设计") + " v" + trajectoryNumber;
@@ -2289,11 +2322,17 @@ public class SourceRegistryController {
     catch(Exception e){throw new IllegalArgumentException(label+"必须为有效数值");}
   }
 
+  private Map<String,Object> lockPlan(Long wellGroupId,Long planId){
+    var rows=db.queryForList("SELECT p.*,t.wellbore_id FROM trajectory_plan p JOIN drilling_trajectory_version t ON t.survey_version_id=p.current_survey_version_id WHERE p.plan_id=? AND p.well_group_id=? FOR UPDATE",planId,wellGroupId);
+    if(rows.isEmpty())throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"再规划方案已不存在或不属于当前井场，请刷新方案历史");
+    return rows.get(0);
+  }
+
   @PutMapping("/plans/{planId}/name")
   @RequiresPermissions("drilling:well:survey:import") @Transactional
   public Map<String,Object> renamePlan(@PathVariable Long wellGroupId,@PathVariable Long planId,@RequestBody Map<String,Object> body){
     write(wellGroupId);String name=required(body,"name",128);
-    var plan=db.queryForMap("SELECT p.*,t.wellbore_id FROM trajectory_plan p JOIN drilling_trajectory_version t ON t.survey_version_id=p.current_survey_version_id WHERE p.plan_id=? AND p.well_group_id=? FOR UPDATE",planId,wellGroupId);
+    var plan=lockPlan(wellGroupId,planId);
     writeBore(wellGroupId,id(plan.get("wellbore_id")));
     db.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,JSON_OBJECT()),'$.design_name',?) WHERE plan_id=?",name,planId);
     db.update("UPDATE drilling_trajectory_version SET label=? WHERE wellbore_id=? AND JSON_EXTRACT(reference_json,'$.source_plan_id')=?",name,plan.get("wellbore_id"),planId);
@@ -2305,7 +2344,7 @@ public class SourceRegistryController {
   @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
   public Map<String,Object> publishPlan(@PathVariable Long wellGroupId,@PathVariable Long planId,@RequestBody Map<String,Object> body){
     write(wellGroupId);
-    var plan=db.queryForMap("SELECT p.*,t.wellbore_id FROM trajectory_plan p JOIN drilling_trajectory_version t ON t.survey_version_id=p.current_survey_version_id WHERE p.plan_id=? AND p.well_group_id=? FOR UPDATE",planId,wellGroupId);
+    var plan=lockPlan(wellGroupId,planId);
     Long bid=id(plan.get("wellbore_id")),well=id(plan.get("well_id"));writeBore(wellGroupId,bid);trajectories.lockWell(well);
     if(!Set.of("UNPLANNED","PLANNED","DRILLING","SUSPENDED").contains(db.queryForObject("SELECT engineering_status FROM drilling_wellbore WHERE wellbore_id=?",String.class,bid)))throw new IllegalArgumentException("当前井眼施工状态不支持发布设计方案");
     var already=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_version WHERE wellbore_id=? AND trajectory_kind='DESIGN' AND JSON_EXTRACT(reference_json,'$.source_plan_id')=?",bid,planId);
@@ -2450,7 +2489,8 @@ public class SourceRegistryController {
   public void saveTaskSettings(@PathVariable Long wellGroupId,@PathVariable String task,@RequestParam Long wellboreId,@RequestParam(defaultValue="DEFAULT") String scene,@RequestBody Map<String,Object> settings){
     write(wellGroupId);String key=taskSettingsKey(wellGroupId,task,wellboreId,scene);
     if(JSON.toJSONBytes(settings).length>65536)throw new IllegalArgumentException("任务配置内容过大");
-    db.update("INSERT INTO drilling_workspace_draft(well_group_id,user_id,task_type,title,payload_json) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE payload_json=VALUES(payload_json),update_time=NOW()",wellGroupId,ShiroUtils.getUserId(),key,task,JSON.toJSONString(settings));
+    if("replanning".equals(task)&&settings.get("form") instanceof Map<?,?> form)ReplanningScenarios.validateRateBounds(form,"");
+    db.update("INSERT INTO drilling_workspace_draft(well_group_id,user_id,task_type,title,payload_json) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE payload_json=VALUES(payload_json),update_time=NOW()",wellGroupId,ShiroUtils.getUserId(),key,task,EngineeringConfigPatch.json(settings));
   }
 
   @PutMapping("/workspace/{task}")

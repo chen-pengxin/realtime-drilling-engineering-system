@@ -169,7 +169,14 @@ class Store:
 
 def read_etp(payload):
     uri=_uri(payload)
-    with Store(payload) as store:return store.get(uri)
+    with Store(payload) as store:raw=store.get(uri)
+    if b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
+        raise ValueError('unsafe XML')
+    import xml.etree.ElementTree as ET
+    object_uuid=ET.fromstring(raw).get('uuid')
+    if not object_uuid or object_uuid not in uri:
+        raise ValueError('ETP对象URI与XML对象UUID不一致')
+    return raw
 
 
 def write_etp(payload,raw):

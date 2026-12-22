@@ -6,8 +6,9 @@ from .runtime_configuration import get as runtime_value
 import time
 from threading import Lock
 from starlette.responses import JSONResponse
+from . import collision_priority
 
-_DEFAULTS = {'connector': 12, 'ingest': 8, 'collision': 2, 'planning': 2,
+_DEFAULTS = {'connector': 12, 'ingest': 8, 'collision': 2, 'liveCollision': 2, 'planning': 2,
              'parsing': 2, 'prediction': 4, 'screening': 4, 'general': 8}
 
 
@@ -18,9 +19,11 @@ def lane_for(path):
         return 'ingest'
     if '/anti-collision/screening/' in path:
         return 'screening'
-    if '/anti-collision/' in path or path.endswith('/trajectory-plan/collision-review'):
+    if path.endswith('/anti-collision/planning/release'):
+        return 'general'
+    if '/anti-collision/' in path:
         return 'collision'
-    if path.endswith(('/trajectory-plan/solve', '/trajectory-plan/assess', '/trajectory-plan/deviation-assess')):
+    if '/trajectory-plan/solve/' in path or path.endswith(('/trajectory-plan/solve', '/trajectory-plan/assess', '/trajectory-plan/deviation-assess', '/trajectory-plan/collision-review', '/trajectory-plan/next-control', '/trajectory-plan/next-control/sample')):
         return 'planning'
     if path.startswith('/internal/sources/') or '/source/' in path or path.endswith(('/survey/import', '/survey/inspect')):
         return 'parsing'
@@ -43,7 +46,7 @@ class Lane:
 
 class WorkAdmission:
     def __init__(self, limits=None, *, parsing_queue_limit=None, parsing_wait_seconds=None):
-        configured = limits or {key: runtime_value('concurrency.' + key) for key in _DEFAULTS}
+        configured = limits or {key: runtime_value('planning.workers' if key == 'planning' else 'concurrency.' + key) for key in _DEFAULTS}
         if set(configured) != set(_DEFAULTS) or any(not 1 <= value <= 64 for value in configured.values()):
             raise ValueError('计算服务各类并发数应为1～64')
         self.lanes = {key: Lane(value) for key, value in configured.items()}
@@ -57,7 +60,7 @@ class WorkAdmission:
     def configure(self, values):
         with self.lock:
             for name, lane in self.lanes.items():
-                lane.limit = values['concurrency.' + name]
+                lane.limit = values['planning.workers' if name == 'planning' else 'concurrency.' + name]
             self.parsing_queue_limit = values['parsing.queueLimit']
             self.parsing_wait_seconds = values['parsing.queueWaitSeconds']
 
@@ -141,6 +144,10 @@ class AlgorithmWorkAdmission:
         if scope['type'] != 'http' or path in {'/health', '/internal/runtime-config'}:
             return await self.app(scope, receive, send)
         name = lane_for(path)
+        # This header is supplied by the authenticated business service only
+        # for a committed measured input. Reserve capacity before body parsing.
+        if path.endswith('/anti-collision/network-scan') and dict(scope.get('headers',[])).get(b'x-collision-priority')==b'live':
+            name='liveCollision'
         reason = (await self.controller.acquire_parsing()) if name == 'parsing' else (
             None if self.controller.acquire(name) else 'CAPACITY_FULL')
         if reason is not None:
@@ -167,7 +174,9 @@ class AlgorithmWorkAdmission:
                 'retryable': True, 'resource': name, 'reason': reason,
             }, headers={'Retry-After': '1'})
             return await response(scope, receive, send)
+        priority_token = collision_priority.enter(name == 'liveCollision')
         try:
             await self.app(scope, receive, send)
         finally:
+            collision_priority.leave(priority_token, name == 'liveCollision')
             self.controller.release(name)

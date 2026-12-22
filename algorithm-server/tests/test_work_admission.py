@@ -69,6 +69,68 @@ def test_disconnection_and_failure_release_capacity_before_next_request():
     assert controller.snapshot()['prediction']['active'] == 0
 
 
+def test_live_measurements_keep_reserved_capacity_during_full_background_scans():
+    controller=WorkAdmission({**_DEFAULTS,'collision':2,'liveCollision':2})
+    app=FastAPI();app.add_middleware(AlgorithmWorkAdmission,controller=controller)
+    entered,release,live_entered,live_release=Event(),Event(),Event(),Event();seen=[];live_seen=[]
+    from fastapi import Request
+    @app.post('/api/algorithm/anti-collision/network-scan')
+    def scan(request:Request):
+        if request.headers.get('X-Collision-Priority')=='live':
+            live_seen.append(1)
+            if len(live_seen)==2:live_entered.set()
+            assert live_release.wait(5)
+            return {'status':'COMPLETED','input':request.headers['x-case']}
+        seen.append(1)
+        if len(seen)==2:entered.set()
+        assert release.wait(5)
+        return {'status':'COMPLETED'}
+    with TestClient(app) as client,ThreadPoolExecutor(max_workers=4) as pool:
+        background=[pool.submit(client.post,'/api/algorithm/anti-collision/network-scan') for _ in range(2)]
+        try:
+            assert entered.wait(3)
+            assert client.post('/api/algorithm/anti-collision/network-scan').status_code==503
+            live=[pool.submit(client.post,'/api/algorithm/anti-collision/network-scan',headers={'X-Collision-Priority':'live','X-Case':case}) for case in ('D','E')]
+            assert live_entered.wait(3)
+            assert client.post('/api/algorithm/anti-collision/network-scan',headers={'X-Collision-Priority':'live'}).status_code==503
+            live_release.set()
+            assert [call.result(3).json() for call in live]==[{'status':'COMPLETED','input':case} for case in ('D','E')]
+            assert all(not call.done() for call in background)
+        finally:live_release.set();release.set()
+        assert all(call.result(3).status_code==200 for call in background)
+    assert controller.snapshot()['liveCollision']['accepted']==2
+    assert all(lane['active']==0 for lane in controller.snapshot().values())
+
+
+def test_background_checkpoint_resumes_after_live_failure_and_keeps_all_work():
+    from app.shared import collision_priority
+    controller=WorkAdmission()
+    app=FastAPI();app.add_middleware(AlgorithmWorkAdmission,controller=controller)
+    entered,release,waiting,finished=Event(),Event(),Event(),Event()
+    from fastapi import Request,HTTPException
+    @app.post('/api/algorithm/anti-collision/network-scan')
+    def scan(request:Request):
+        live=collision_priority.is_live()
+        if live:
+            entered.set();assert release.wait(5)
+            raise HTTPException(422,'invalid input')
+        waiting.set();collision_priority.checkpoint(live)
+        finished.set()
+        return {'blocks':list(range(20))}
+    with TestClient(app) as client,ThreadPoolExecutor(max_workers=2) as pool:
+        live=pool.submit(client.post,'/api/algorithm/anti-collision/network-scan',headers={'X-Collision-Priority':'live'})
+        try:
+            assert entered.wait(2)
+            background=pool.submit(client.post,'/api/algorithm/anti-collision/network-scan')
+            assert waiting.wait(2)
+            assert not finished.wait(.1)
+        finally:release.set()
+        assert live.result(3).status_code==422
+        assert background.result(3).json()=={'blocks':list(range(20))}
+    assert finished.is_set()
+    assert all(lane['active']==0 for lane in controller.snapshot().values())
+
+
 def test_protocol_and_numerical_routes_have_separate_limits():
     assert lane_for('/internal/connectors/read') == 'connector'
     assert lane_for('/api/algorithm/survey/calculate') == 'ingest'

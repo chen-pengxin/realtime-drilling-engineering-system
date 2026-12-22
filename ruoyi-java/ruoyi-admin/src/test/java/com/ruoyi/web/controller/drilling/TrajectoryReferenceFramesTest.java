@@ -25,6 +25,18 @@ class TrajectoryReferenceFramesTest {
     assertNotNull(TrajectoryReferenceFrames.incompatibility(Map.of("depth_datum","RT"),Map.of("depth_datum","MSL")));
     assertNotNull(TrajectoryReferenceFrames.incompatibility(Map.of("crs","EPSG:23031"),Map.of("crs","EPSG:23031")));
     assertTrue(TrajectoryReferenceFrames.sameFrame(Map.of("local_frame_id","A"),Map.of("local_frame_id","A")));
+    assertNotNull(TrajectoryReferenceFrames.incompatibility(Map.of("coordinate_system","LOCAL_ENU"),Map.of("coordinate_system","LOCAL_ENU")));
+    assertFalse(TrajectoryReferenceFrames.sameFrame(Map.of("coordinate_system","LOCAL_ENU"),Map.of("coordinate_system","LOCAL_ENU")));
+  }
+  @Test void projectDefaultBeijing54IsSharedButDoesNotBlurLocalOrVerticalFrames(){
+    var a=new HashMap<String,Object>(Map.of("coordinate_system","BEIJING54","coordinate_frame_assumption","PROJECT_DEFAULT_BEIJING54_SHARED","depth_datum_elevation_m",0));
+    var b=new HashMap<String,Object>(a);
+    assertNull(TrajectoryReferenceFrames.incompatibility(a,b));
+    assertTrue(TrajectoryReferenceFrames.sameFrame(a,b));
+    b.put("depth_datum_elevation_m",12);
+    assertFalse(TrajectoryReferenceFrames.sameFrame(a,b));
+    b.remove("coordinate_frame_assumption");
+    assertNotNull(TrajectoryReferenceFrames.incompatibility(a,b));
   }
   @Test void confirmedStoredStationsAreNotReusedAcrossDifferentDatums(){
     var engine=new RecordingEngine();var service=new TrajectoryInputSupport(new JdbcTemplate(),engine);

@@ -2,10 +2,13 @@
   <ResizableDialog v-model="open" title="文件导入与解析" width="min(1180px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false" :before-close="beforeClose">
     <div class="fixed-scope"><span>当前工程层级</span><strong>{{ fixedScopePath }}</strong></div>
     <div class="file-toolbar">
-      <input ref="fileInput" type="file" multiple hidden @change="selectFiles" />
-      <input ref="folderInput" type="file" webkitdirectory directory multiple hidden @change="selectFolder" />
-      <el-button icon="Plus" :disabled="uploading || reviewSaving || !defaultNodeId" @click="fileInput.click()">选择文件</el-button>
-      <el-button icon="FolderOpened" :disabled="uploading || reviewSaving || !defaultNodeId" @click="folderInput.click()">选择文件夹</el-button>
+      <template v-if="!stagedReview">
+        <input ref="fileInput" aria-label="批量选择文件" type="file" multiple hidden @change="selectImportFiles" />
+        <input ref="folderInput" aria-label="批量选择文件夹" type="file" webkitdirectory directory multiple hidden @change="selectImportFiles" />
+        <el-button icon="Plus" :disabled="uploading || reviewSaving || !defaultNodeId" @click="fileInput.click()">选择文件</el-button>
+        <el-button icon="FolderOpened" :disabled="uploading || reviewSaving || !defaultNodeId" @click="folderInput.click()">选择文件夹</el-button>
+      </template>
+      <span v-if="rows.length">共 {{ rows.length }} 个文件</span>
     </div>
     <el-table :data="rows" border max-height="430" row-key="id">
       <el-table-column label="文件名称" min-width="230" show-overflow-tooltip><template #default="s">{{ rowFileNames(s.row) || s.row.file.name }}</template></el-table-column>
@@ -14,7 +17,7 @@
       <el-table-column label="文件用途" width="115"><template #default="s">{{ (s.row.roles?.length?s.row.roles:[s.row.role]).map(role=>documentRoles[role]||'待识别').join('、') }}</template></el-table-column>
       <el-table-column label="文件版次" width="95"><template #default="s">{{ s.row.editionNo ? `第 ${s.row.editionNo} 版` : '—' }}</template></el-table-column>
       <el-table-column label="文件修订原因" width="110"><template #default="s"><el-button :icon="View" link type="primary" :disabled="!s.row.revisionReason" :aria-label="`查看${s.row.file.name}修订原因`" @click="showReason(s.row)" /></template></el-table-column>
-      <el-table-column label="文件状态" width="95"><template #default="s">{{ stateLabels[s.row.fileState] || '草稿' }}</template></el-table-column>
+      <el-table-column label="文件状态" width="95"><template #default="s">{{ stateLabels[s.row.status==='CONFIRMED'?s.row.fileState:'DRAFT'] || '草稿' }}</template></el-table-column>
       <el-table-column label="文件格式" width="95"><template #default="s">{{ formatForRow(s.row) }}</template></el-table-column>
       <el-table-column label="上传状态" width="100"><template #default="s"><el-tag :type="uploadTagType(s.row.uploadStatus)">{{ uploadStatusLabel(s.row.uploadStatus) }}</el-tag></template></el-table-column>
       <el-table-column label="解析状态" width="100"><template #default="s"><el-tag :type="parseTagType(s.row.parseStatus)">{{ parseStatusLabel(s.row.parseStatus) }}</el-tag></template></el-table-column>
@@ -26,19 +29,55 @@
     <div class="confirmation-checks" v-if="rows.length"><el-checkbox v-model="associationConfirmed" :disabled="uploading || reviewSaving">确认关联层级正确</el-checkbox><el-checkbox v-model="parseConfirmed" :disabled="uploading || reviewSaving">确认数据解析正确</el-checkbox></div>
     <template #footer><el-button :disabled="uploading || reviewSaving" @click="close">取消</el-button><el-button type="primary" :loading="reviewSaving" :disabled="uploading || !reviewRows.length || reviewRows.length+completed.length!==rows.length || rows.some(row=>row.scopeConflict) || !associationConfirmed || !parseConfirmed" @click="confirmAllInlineReviews">确认</el-button></template>
   </ResizableDialog>
+  <ResizableDialog v-model="selectionOpen" title="选择导入文件和文件夹" width="min(760px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false">
+    <div class="file-toolbar">
+      <el-button @click="checkAllSelection">全选</el-button>
+      <el-button @click="clearSelection">清空选择</el-button>
+      <el-button icon="Plus" @click="fileInput.click()">添加文件</el-button>
+      <el-button icon="FolderOpened" @click="folderInput.click()">添加文件夹</el-button>
+      <span aria-live="polite">已选 {{ selectedFileCount }} / {{ selectionFiles.length }} 个文件</span>
+    </div>
+    <p class="scope-description">可批量勾选文件和文件夹；勾选文件夹将包含其全部子文件。</p>
+    <el-tree ref="selectionTree" aria-label="待导入文件和文件夹" :data="selectionNodes" node-key="id" show-checkbox :default-expanded-keys="selectionNodes.map(node=>node.id)" class="import-selection-tree" @check="selectionChanged">
+      <template #default="{ data }"><span>{{ data.label }}<small v-if="data.children">（{{ data.fileCount }} 个文件）</small></span></template>
+    </el-tree>
+    <template #footer><el-button @click="selectionOpen=false">取消</el-button><el-button type="primary" :disabled="!selectedFileCount" @click="confirmSelection">导入所选文件</el-button></template>
+  </ResizableDialog>
   <ResizableDialog v-model="editOpen" title="修改文件信息与工程关联" width="min(860px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false">
     <el-form v-if="editForm" label-position="top" class="file-edit-form">
       <el-form-item label="原始文件名"><el-input :model-value="editForm.file.name" readonly /></el-form-item>
       <el-form-item label="文件用途" required><el-select v-model="editForm.roles" multiple @change="editRoleChanged"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <el-form-item label="文件名称" required><el-input v-model="editForm.displayName" maxlength="255" @input="editForm.metadataEdited=true" /></el-form-item>
         <el-form-item label="文件版次" required><el-input-number v-model="editForm.editionNo" :min="1" :precision="0" :disabled="editForm.fileUnchanged" @change="editForm.metadataEdited=true" /></el-form-item>
-        <el-form-item label="文件状态" required><el-select v-model="editForm.fileState"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
+        <el-form-item label="确认后文件状态" required><el-select v-model="editForm.fileState"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <el-form-item label="文件修订原因" class="wide-field"><el-input v-model="editForm.revisionReason" type="textarea" :rows="3" maxlength="1000" show-word-limit /></el-form-item>
-      <el-form-item v-if="datasetOptions(editForm).length" label="导入轨迹与测量数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select><span class="field-hint">默认全选；取消选择的数据仅保留在解析结果中，不写入工程业务表。</span></el-form-item>
+      <el-form-item v-if="multipleDatasets(editForm)" label="导入轨迹与测量数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select><span class="field-hint">默认全选；取消选择的数据仅保留在解析结果中，不写入工程业务表。</span></el-form-item>
       <el-form-item v-if="importCategoryOptions(editForm).length" label="导入数据类别" class="wide-field"><el-select v-model="editForm.importCategories" multiple filterable><el-option v-for="item in importCategoryOptions(editForm)" :key="item.key" :value="item.key" :label="`${item.label} · ${item.count} 条`" /></el-select><span class="field-hint">默认全选。原始文件始终保留，取消的类别不写入工程业务表。</span></el-form-item>
+      <el-form-item v-if="historySurveys(editForm).length>1" label="当前实钻测斜版本" class="wide-field">
+        <el-select v-model="editForm.currentSurveyId" @change="editForm.surveySelectionEdited=true">
+          <el-option v-for="entry in historySurveys(editForm)" :key="entry.selected_extraction_id" :value="entry.selected_extraction_id" :label="entry.label" />
+        </el-select>
+        <span class="field-hint">同一井眼的其他测斜来源保存为独立历史版本。</span>
+      </el-form-item>
       <section v-for="(entry,index) in (editForm.reviewItems || [editForm.review])" :key="entry.selected_extraction_id || index" class="association-fields wide-field">
         <h4 v-if="entry.label">{{ entry.label }}</h4>
         <div class="file-edit-form">
+          <el-form-item v-if="entry.trajectory_kind==='ACTUAL'&&!entry.reference?.survey_source" label="测斜版本">
+            <el-checkbox v-model="entry.full_snapshot">完整新版本（不合并历史测点）</el-checkbox>
+          </el-form-item>
+          <template v-if="entry.reference?.survey_source">
+            <el-form-item label="来源指北方向" required>
+              <el-select v-model="entry.reference.north_reference" @change="entry.referenceEdited=true">
+                <el-option label="网格北" value="GRID_NORTH"/><el-option label="真北" value="TRUE_NORTH"/><el-option label="磁北" value="MAGNETIC_NORTH"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item v-if="entry.reference.north_reference && entry.reference.north_reference!=='GRID_NORTH'" label="子午线收敛角（°）">
+              <el-input-number v-model="entry.reference.meridian_convergence" :precision="6" :min="-180" :max="180" :controls="false" @change="entry.referenceEdited=true"/>
+            </el-form-item>
+            <el-form-item v-if="entry.reference.north_reference==='MAGNETIC_NORTH'" label="磁偏角（°）" required>
+              <el-input-number v-model="entry.reference.magnetic_declination" :precision="6" :min="-180" :max="180" :controls="false" @change="entry.referenceEdited=true"/>
+            </el-form-item>
+          </template>
           <el-form-item label="区块" required><el-input v-model="entry.block" :disabled="editForm.reviewLocks.block" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井组" required><el-input v-model="entry.well_group" :disabled="editForm.reviewLocks.well_group" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井" required><el-input v-model="entry.well" :disabled="editForm.reviewLocks.well" @change="refreshEditedDefaults" /></el-form-item>
@@ -64,13 +103,18 @@ import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
 import { libraryDocument, proposeLibraryFile, discardStagedDocument } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
-import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
+import {historySurveys,currentSurvey,sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
+import { mergeImportFiles, importSelectionTree, selectedImportFiles } from '@/utils/importFileSelection'
+import { isUnconfirmedSource, stagedSourceRow } from '@/utils/stagedSources'
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, wellGroupId: Number })
 const emit = defineEmits(['uploaded'])
 const open = ref(false), uploading = ref(false), defaultNodeId = ref(null), rows = ref([]), fileInput = ref(), folderInput = ref(), error = ref(''), activeWellGroupId = ref(null), activeBlockId = ref(null), activeScopeType = ref(''), activeNodeId = ref(null), reviewSaving = ref(false), associationConfirmed = ref(false), parseConfirmed = ref(false)
 const versionTarget = ref(null)
+const stagedReview = ref(false)
+const selectionOpen = ref(false), selectionFiles = ref([]), selectionTree = ref(), selectedFileCount = ref(0)
+const selectionNodes = computed(() => importSelectionTree(selectionFiles.value))
 const treeProps = { label:'label', children: 'children', disabled: 'disabled' }
 const nodeMap = computed(() => new Map(props.nodes.map(n => [Number(n.node_id), n])))
 const targetTree = computed(() => {
@@ -124,7 +168,9 @@ const progress = computed(() => Math.round(100 * rows.value.filter(r => ['PARSED
 const sizeText = size => size >= 1048576 ? `${(size / 1048576).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`
 let serial = 0, batchStarted = 0, batchStartedAt = '', parsedReadyAt = 0
 function show(node) {
+  stagedReview.value = false
   versionTarget.value = null
+  selectionOpen.value=false;selectionFiles.value=[];selectedFileCount.value=0
   uploading.value = false
   reviewSaving.value = false
   activeWellGroupId.value = node?.well_group_id || props.wellGroupId
@@ -136,6 +182,33 @@ function show(node) {
   activeNodeId.value = node?.node_id || null
   defaultNodeId.value = catalogFileTargetAllowed(node) ? Number(node.node_id) : null
   batchStarted=0;parsedReadyAt=0;rows.value = []; error.value = ''; associationConfirmed.value = false; parseConfirmed.value = false; open.value = true
+}
+async function showStaged(node, files) {
+  show(node);stagedReview.value=true;uploading.value=true
+  batchStarted=performance.now();batchStartedAt=new Date().toISOString()
+  rows.value=files.filter(isUnconfirmedSource).map(file=>stagedSourceRow(file,++serial,defaultNodeId.value))
+  const queue=[...rows.value]
+  try {
+    await Promise.all(Array.from({length:Math.min(4,queue.length)},async()=>{
+      while(queue.length){
+        const row=queue.shift()
+        try {
+          await loadReview(row)
+          if(row.reviewData.status==='CONFIRMED'){
+            row.status='CONFIRMED';row.parseStatus='CONFIRMED';row.fileState=row.reviewData.confirmed?.file_usage_state||'ACTIVE'
+            continue
+          }
+          const identity=row.reviewData.metadata?.engineering||{}
+          row.kind=row.review?.trajectory_kind||identity.trajectory_kind||row.reviewData.metadata?.trajectory_kind||''
+          row.role=parsedSourceRole(identity.document_role,row.kind,row.file.name,row.role)
+          row.roles=[...new Set([row.role,...(identity.document_roles||row.reviewData.metadata?.document_roles||[])])].filter(role=>props.documentRoles?.[role])
+          await initializeMetadata(row)
+          row.status='PARSED';row.parseStatus='PARSED'
+        }catch(e){row.status='FAILED';row.parseStatus='FAILED';row.error=e.response?.data?.msg||e.message||'解析结果读取失败'}
+      }
+    }))
+    reserveBatchEditions();parsedReadyAt=performance.now()
+  }finally{uploading.value=false}
 }
 async function showVersion(row) {
   try {
@@ -152,7 +225,6 @@ function addFiles(inputFiles) {
   if(!batchStarted){batchStarted=performance.now();batchStartedAt=new Date().toISOString()}
   const files = [...inputFiles].filter(file => file && file.size >= 0 && !file.name.startsWith('.'))
   if(versionTarget.value){if(files.length!==1)return ElMessage.warning('更新文件时请选择一个文件');rows.value=[]}
-  if (files.length + rows.value.length > 200) return ElMessage.warning('每批最多 200 个文件')
   const added=[]
   for (const file of files) {
     const relativePath=file.webkitRelativePath||file.name
@@ -162,8 +234,28 @@ function addFiles(inputFiles) {
   if(added.length){associationConfirmed.value=false;parseConfirmed.value=false}
   if (!versionTarget.value && added.length) autoParseRows(added)
 }
-function selectFiles(event) { const files=[...(event.target.files||[])]; event.target.value=''; addFiles(files) }
-function selectFolder(event) { const files=[...(event.target.files||[])]; event.target.value=''; addFiles(files) }
+async function selectImportFiles(event) {
+  const files=[...(event.target.files||[])]; event.target.value=''
+  if (!files.length) return
+  if (versionTarget.value) return addFiles(files)
+  const previous=selectionOpen.value ? selectionTree.value?.getCheckedKeys(true) || [] : []
+  const priorFiles=selectionOpen.value ? selectionFiles.value : []
+  const merged=mergeImportFiles(priorFiles,files)
+  if (!merged.length) return
+  selectionFiles.value=merged
+  selectionOpen.value=true
+  await nextTick()
+  selectionTree.value.setCheckedKeys([...previous,...selectionFiles.value.slice(priorFiles.length).map((_,i)=>'file:'+(i+priorFiles.length))])
+  selectionChanged()
+}
+function selectionChanged() { selectedFileCount.value=selectedImportFiles(selectionFiles.value,selectionTree.value?.getCheckedKeys(true)||[]).length }
+function checkAllSelection() { selectionTree.value.setCheckedKeys(selectionFiles.value.map((_,i)=>'file:'+i));selectionChanged() }
+function clearSelection() { selectionTree.value.setCheckedKeys([]);selectionChanged() }
+function confirmSelection() {
+  const files=selectedImportFiles(selectionFiles.value,selectionTree.value.getCheckedKeys(true))
+  selectionOpen.value=false;selectionFiles.value=[];selectedFileCount.value=0
+  addFiles(files)
+}
 async function discardRow(row){
   if(!row.source?.staged_new||['SUCCESS','CONFIRMED'].includes(row.status))return
   await discardStagedDocument(Number(row.source.source_well_group_id||row.source.well_group_id||activeWellGroupId.value),row.source.source_id)
@@ -233,10 +325,46 @@ function boreOptions(entry){
   const ids=new Set(wells.map(node=>Number(node.well_id)))
   return [...new Set(props.nodes.filter(node=>node.node_type==='WELLBORE'&&ids.has(Number(node.well_id))).map(node=>node.wellbore_name||node.node_name).filter(Boolean))]
 }
-const categoryNames={basic:'基础信息',targets:'靶区数据',design_nodes:'设计轨道节点',design_details:'设计轨道测点',survey:'实钻轨迹测点',target_points:'实钻入靶记录',formations:'地层数据',bha_runs:'钻具组合',stabilizers:'稳定器',motors:'螺杆数据',bits:'钻头数据',drilling_time:'钻时数据',mud_performance:'钻井液性能',drilling_logs:'钻井日志',drilling_reports:'钻井报表',drilling_activities:'作业记录',business_measurements:'随钻参数',trajectories:'轨迹数据'}
-function importCategoryOptions(row){const metadata=row?.reviewData?.metadata||row?.source?.parsed_metadata||{},tables=metadata.engineering_tables||{},options=[];const summary=row?.reviewData?.import_categories;if(Array.isArray(summary)){for(const item of summary)options.push({key:item.key,label:categoryNames[item.key]||item.key,count:Number(item.count||0)})}else{for(const [key,value] of Object.entries(tables)){if(['locators','unit_metadata','source_metadata'].includes(key))continue;const count=Array.isArray(value)?value.length:value&&typeof value==='object'?1:0;if(count)options.push({key,label:categoryNames[key]||key,count})}if((metadata.business_measurements?.records||[]).length)options.push({key:'business_measurements',label:categoryNames.business_measurements,count:metadata.business_measurements.records.length})}if(datasetOptions(row).some(item=>typeof item.extraction_id==='number'))options.push({key:'trajectories',label:categoryNames.trajectories,count:datasetOptions(row).filter(item=>typeof item.extraction_id==='number').reduce((sum,item)=>sum+Number(item.row_count||0),0)});return options}
+const categoryNames={basic:'基础信息',targets:'靶区数据',design_nodes:'设计轨道节点',design_details:'设计轨道测点',survey:'实钻轨迹测点',target_points:'实钻入靶记录',formations:'地层数据',bha_runs:'钻具组合',stabilizers:'稳定器',motors:'螺杆数据',bits:'钻头数据',drilling_time:'钻时数据',mud_performance:'钻井液性能',drilling_logs:'钻井日志',borehole_diameters:'井径',drilling_reports:'钻井报表',drilling_activities:'作业记录',business_measurements:'钻井参数数据',trajectories:'轨迹数据'}
+function importCategoryOptions(row){
+  const review=row?.reviewData||{},metadata=review.metadata||row?.source?.parsed_metadata||{},tables=metadata.engineering_tables||{}
+  const datasets=datasetOptions(row), options=[], trajectoryRows=datasets.filter(item=>Number.isInteger(item.extraction_id))
+  const sameTrajectory=(key)=>trajectoryRows.some(item=>item.row_count>0&&(key==='survey'&&item.kind==='ACTUAL'||key==='design_details'&&item.kind==='DESIGN'))
+  const add=(key,count)=>{if(count>0&&!sameTrajectory(key))options.push({key,label:categoryNames[key]||key,count})}
+  if(Array.isArray(review.import_categories)){
+    for(const item of review.import_categories)add(item.key,Number(item.count||0))
+  }else{
+    for(const [key,value] of Object.entries(tables)){
+      if(['locators','unit_metadata','source_metadata'].includes(key))continue
+      add(key,Array.isArray(value)?value.length:value&&typeof value==='object'&&Object.keys(value).length?1:0)
+    }
+    add('business_measurements',(metadata.business_measurements?.records||[]).length)
+  }
+  const trajectoryLabel=trajectoryRows.length===1?trajectoryRows[0].label:categoryNames.trajectories
+  if(trajectoryRows.length)options.push({key:'trajectories',label:trajectoryLabel,count:trajectoryRows.reduce((sum,item)=>sum+Number(item.row_count||0),0)})
+  return options
+}
 function multipleDatasets(row){return datasetOptions(row).length>1}
-function selectExtractions(row){row.reviewItems=(row.extractionIds||[]).map(id=>{const table=datasetOptions(row).find(t=>String(t.extraction_id)===String(id));if(!table)return null;const reference=table.reference||{},form={...row.review};if(!row.reviewLocks.well&&reference.well_name)form.well=reference.well_name;if(!row.reviewLocks.wellbore&&reference.wellbore_name)form.wellbore=reference.wellbore_name;return {...form,label:table.label,selected_extraction_id:typeof id==='number'?id:undefined,measurement_locator:table.measurement_locator||reference.source_log_locator,trajectory_kind:table.kind,document_role:table.measurement_locator?'PRODUCTION_DATA':table.kind==='DESIGN'?'ENGINEERING_REPORT':'TRAJECTORY_DATA',import_categories:[...(row.importCategories||[])],reference}}).filter(Boolean)}
+function selectExtractions(row){
+  const previous=new Map((row.reviewItems||[]).filter(entry=>entry.selected_extraction_id).map(entry=>[entry.selected_extraction_id,entry]))
+  row.reviewItems=(row.extractionIds||[]).map(id=>{
+    const table=datasetOptions(row).find(t=>String(t.extraction_id)===String(id))
+    if(!table)return null
+    if(previous.has(id))return previous.get(id)
+    const saved=row.reviewData.confirmed?.associations?.find(a=>a.selected_extraction_id===id)
+    const reference={...table.reference,...saved?.reference},form={...row.review}
+    if(!row.reviewLocks.well&&reference.well_name)form.well=reference.well_name
+    if(!row.reviewLocks.wellbore&&reference.wellbore_name)form.wellbore=reference.wellbore_name
+    return {...form,label:table.label,selected_extraction_id:typeof id==='number'?id:undefined,
+      measurement_locator:table.measurement_locator||reference.source_log_locator,
+      trajectory_kind:table.kind,full_snapshot:!!reference.complete_simulation,
+      document_role:table.measurement_locator?'PRODUCTION_DATA':table.kind==='DESIGN'?'ENGINEERING_REPORT':'TRAJECTORY_DATA',
+      import_categories:[...(row.importCategories||[])],reference}
+  }).filter(Boolean)
+  const versions=historySurveys(row)
+  if(versions.length&&!versions.some(item=>item.selected_extraction_id===row.currentSurveyId))
+    row.currentSurveyId=currentSurvey(row,versions[0])?.selected_extraction_id
+}
 async function loadReview(row) {
   try {
     const well_group=Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value)
@@ -244,19 +372,38 @@ async function loadReview(row) {
     const p=normalizeSourceIdentity((review?.status==='CONFIRMED'?review.confirmed:review?.proposed)||{}),e=normalizeSourceIdentity(p.engineering||p)
     const linked=review?.associations?.length===1?review.associations[0]:{}
     row.reviewData=markRaw(review)
-    row.reviewLocks=reviewLocksFor(activeScopeType.value)
+    const scopeNode=row.existing?nodeFor(review.metadata?.import_scope_node_id)||nodeFor(row.nodeId):null
+    if(scopeNode)row.nodeId=Number(scopeNode.node_id)
+    const scopeType=scopeNode?.node_type||activeScopeType.value
+    row.reviewLocks=reviewLocksFor(scopeType)
     row.review={block:p.block||e.block||e.block_name||linked.block_name||'',well_group:p.well_group||e.well_group||e.well_group_name||linked.well_group_name||'',well:p.well||e.well||linked.well_code||linked.well_name||'',wellbore:p.wellbore||e.wellbore||linked.wellbore_code||linked.wellbore_name||'',neighbor_candidates:[...(p.neighbor_candidates||e.neighbor_candidates||[])],neighbors_edited:false}
     // The selected scope is authoritative, including when the source omits
     // an ancestor or names the well differently. Never lock an empty parser
     // result in place of the actual engineering relationship.
-    const fixedNames = fixedScopePath.value.split(' / ')
+    const fixedNames = (scopeNode?.engineering_path||fixedScopePath.value).split(' / ')
     for (const [index, key] of ['block', 'well_group', 'well', 'wellbore'].entries()) {
       if (row.reviewLocks[key] && fixedNames[index]) row.review[key] = fixedNames[index]
     }
-    row.scopeConflict=multipleDatasets(row)?'':catalogBoreConflict(activeScopeType.value,e.wellbore||p.wellbore,row.review.wellbore)
+    row.scopeConflict=multipleDatasets(row)?'':catalogBoreConflict(scopeType,e.wellbore||p.wellbore,row.review.wellbore)
     const categoryOptions=importCategoryOptions(row),confirmedCategories=review.confirmed?.import_categories
-    row.importCategories=Array.isArray(confirmedCategories)?[...confirmedCategories]:categoryOptions.map(item=>item.key)
-    if(multipleDatasets(row)){const confirmedIds=(review.confirmed?.associations||[]).map(a=>a.selected_extraction_id).filter(value=>value!=null);row.extractionIds=confirmedIds.length?confirmedIds:datasetOptions(row).map(item=>item.extraction_id);selectExtractions(row)}else if(datasetOptions(row).length===1){const item=datasetOptions(row)[0];row.review.selected_extraction_id=typeof item.extraction_id==='number'?item.extraction_id:undefined;row.review.measurement_locator=item.measurement_locator||'';row.review.trajectory_kind=item.kind||'';if(!row.reviewLocks.well&&item.reference?.well_name)row.review.well=item.reference.well_name;if(!row.reviewLocks.wellbore&&item.reference?.wellbore_name)row.review.wellbore=item.reference.wellbore_name;if(item.measurement_locator){row.role='PRODUCTION_DATA';row.kind=''}}
+    row.importCategories=categoryOptions.map(item=>item.key).filter(key=>!Array.isArray(confirmedCategories)||confirmedCategories.includes(key))
+    if(multipleDatasets(row)){
+      const saved=review.confirmed?.associations||[]
+      row.currentSurveyId=saved.find(a=>a.activate_trajectory&&a.reference?.survey_source)?.selected_extraction_id
+      const confirmedIds=saved.map(a=>a.selected_extraction_id).filter(value=>value!=null)
+      row.extractionIds=confirmedIds.length?confirmedIds:datasetOptions(row).map(item=>item.extraction_id)
+      selectExtractions(row)
+    }else if(datasetOptions(row).length===1){
+      const item=datasetOptions(row)[0]
+      row.review.selected_extraction_id=typeof item.extraction_id==='number'?item.extraction_id:undefined
+      row.review.measurement_locator=item.measurement_locator||''
+      row.review.trajectory_kind=item.kind||''
+      row.review.full_snapshot=!!item.reference?.complete_simulation
+      if(item.reference?.survey_source){row.review.reference={...item.reference};row.review.label=item.label}
+      if(!row.reviewLocks.well&&item.reference?.well_name)row.review.well=item.reference.well_name
+      if(!row.reviewLocks.wellbore&&item.reference?.wellbore_name)row.review.wellbore=item.reference.wellbore_name
+      if(item.measurement_locator){row.role='PRODUCTION_DATA';row.kind=''}
+    }
   } catch(e) { row.error=e.response?.data?.msg||e.message||'解析结果读取失败';throw e }
 }
 async function confirmAllInlineReviews() {
@@ -267,6 +414,14 @@ async function confirmAllInlineReviews() {
       if(multipleDatasets(row)&&!row.reviewItems?.length)throw Error(`${row.file.name}：请选择需要导入的轨迹数据表`)
       const associations=(row.reviewItems||[row.review]).map(f=>{
         const kind=f.trajectory_kind||row.kind||'',role=f.document_role||row.role
+        if(f.reference?.survey_source&&row.fileState==='ACTIVE'&&row.importCategories?.includes('trajectories')){
+          const ref=f.reference
+          if(!ref.north_reference)throw Error(`${row.file.name}：请在“修改”中核对${f.label}的来源指北方向`)
+          if(ref.north_reference!=='GRID_NORTH'&&ref.meridian_convergence==null&&!ref.crs)
+            throw Error(`${row.file.name}：请在“修改”中填写${f.label}的子午线收敛角`)
+          if(ref.north_reference==='MAGNETIC_NORTH'&&ref.magnetic_declination==null)
+            throw Error(`${row.file.name}：请在“修改”中填写${f.label}的磁偏角`)
+        }
         if(['TRAJECTORY_DATA','TRAJECTORY_REPORT'].includes(role)&&!['DESIGN','ACTUAL'].includes(kind))throw Error(`${row.file.name}：请选择设计方案或实钻测斜`)
         f.import_categories=[...(row.importCategories||[])]
         return sourceConfirmation(row,f,multipleDatasets(row))
@@ -291,7 +446,7 @@ const formatForRow=row=>String(row.source?.source_format==='text'?'TXT':row.sour
 const rowFileNames=row=>row.displayName
 const rowEngineeringPaths=row=>(row.reviewItems||[row.review]).filter(Boolean).map(entry=>[entry.block,entry.well_group,entry.well,entry.wellbore].filter(Boolean).join(' / ')).join('；')||fixedScopePath.value
 function showReason(row){reasonText.value=row.revisionReason||'';reasonOpen.value=true}
-async function proposal(row,entry,role){return proposeLibraryFile(Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value),activeNodeId.value,{sourceId:row.source.source_id,documentRole:role,documentRoles:row.roles||[role],...entry})}
+async function proposal(row,entry,role){return proposeLibraryFile(Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value),row.nodeId||activeNodeId.value,{sourceId:row.source.source_id,documentRole:role,documentRoles:row.roles||[role],...entry})}
 async function initializeMetadata(row){
   const scopeEntry=multipleDatasets(row)?{}:row.review
   const defaults=await proposal(row,scopeEntry,row.role)
@@ -369,7 +524,7 @@ async function close() {
   return true
 }
 async function beforeClose(done) { if (!uploading.value&&!reviewSaving.value&&await close())done() }
-defineExpose({ show, showVersion })
+defineExpose({ show, showVersion, showStaged })
 </script>
 
 <style scoped>
@@ -380,5 +535,6 @@ defineExpose({ show, showVersion })
 </style>
 
 <style scoped>
+.import-selection-tree{max-height:55vh;overflow:auto}.import-selection-tree small{color:var(--el-text-color-secondary)}.file-toolbar{flex-wrap:wrap}
 .fixed-scope{display:flex;gap:14px;align-items:flex-start;line-height:1.6;margin-bottom:14px}.fixed-scope>span{white-space:nowrap;color:var(--el-text-color-secondary)}.fixed-scope strong{overflow-wrap:anywhere}.confirmation-checks{display:flex;justify-content:flex-end;gap:20px;flex-wrap:wrap;margin-top:20px;padding-top:14px;border-top:1px solid var(--el-border-color-light)}.confirmation-checks .el-checkbox{margin-right:0}.file-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.file-edit-form .el-form-item{min-width:0}.file-edit-form .el-select,.file-edit-form .el-input-number{width:100%}.wide-field{grid-column:1/-1}.association-fields{border-top:1px solid var(--el-border-color-light);padding-top:14px}.association-fields h4{margin-top:0;overflow-wrap:anywhere}.reason-content{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}@media(max-width:650px){.file-edit-form{grid-template-columns:1fr}}
 </style>

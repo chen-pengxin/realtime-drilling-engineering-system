@@ -71,13 +71,16 @@ def test_optimizer_rejects_dangerous_scan_even_when_later_method_is_safe(monkeyp
     engine=SimpleNamespace(offset_step=1,stations_per_arc=1,scalar_radius_mode=True,
         threshold=1.5,neighbors=[{'name':'neighbor'}],centerline_details=lambda e:[],
         centerline_threshold=5,centerline_buffer=0,centerline_scale=5)
-    problem=SimpleNamespace(engine=engine)
+    engine.settings={};engine.screening=True
+    problem=SimpleNamespace(engine=engine,n=1,arc_segment_model='minimum_curvature')
     monkeypatch.setattr(planning_policy,'path_at',lambda problem,e,q:(np.column_stack((q*0,q*0,q)),q*0,q*0))
     monkeypatch.setattr(planning_policy,'calculate_uncertainty',lambda *args:{})
-    monkeypatch.setattr(planning_policy,'scan_policy',lambda *args:[
-        {'md':0.,'sf':.5},{'md':10.,'sf':2.},{'md':0.,'sf':5.},{'md':10.,'sf':9.}])
+    class Session:
+        def __init__(self,*args,**kwargs):pass
+        def evaluate(self,*args,**kwargs):return {'pairs':[[{'md':0.,'sf':.5},{'md':10.,'sf':2.},{'md':0.,'sf':5.},{'md':10.,'sf':9.}]],'centers':[]}
+    monkeypatch.setattr(planning_policy,'CollisionSession',Session)
     planning_policy.install_policy(problem,constraints,SteeringState(0,0,0,0,0,0),[neighbor],None,None)
-    result=engine.evaluate({'physical':np.array([[0.,0.,10.]])})
+    result=engine.evaluate({'physical':np.array([[0.,0.,10.]]),'records':[]})
     assert result['minimum_sf']==.5
     assert result['sf_g'][0]<0
     assert result['profiles'][0]['minimum_sf'].tolist()==[.5,2.]

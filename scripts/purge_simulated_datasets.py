@@ -21,7 +21,11 @@ def connect():
     return db, values, records
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--execute',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--execute',action='store_true')
+    parser.add_argument('--report',type=Path,default=REPORT)
+    args=parser.parse_args()
+    report_path=args.report.resolve()
+    assert report_path.is_relative_to(ROOT), '清理报告必须保存在当前项目内'
     db, env, services = connect()
     with db.cursor() as cursor:cursor.execute('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED')
     def q(sql, values=()):
@@ -99,10 +103,12 @@ def main():
             assert not q('SELECT 1 FROM `'+table+'` c JOIN `'+temp[table]+'` p USING ('+','.join('`'+k+'`' for k in pk[table])+') WHERE c.well_id IN ('+','.join(['%s']*len(protected_ids))+') LIMIT 1',protected_ids),'保留井输入被纳入清理'
     files=q('SELECT f.file_id,f.object_key FROM data_file f JOIN `'+temp['data_file']+'` p USING(file_id)')
     bores=q('SELECT b.wellbore_id FROM drilling_wellbore b JOIN `'+temp['drilling_wellbore']+'` p USING(wellbore_id)')
-    report=dict(scope=[b['block_name'] for b in blocks],inventory=inventory,protected_before=before,executed=False,
+    selected_keys={table:q('SELECT * FROM `'+temp[table]+'`') for table in
+        ('drilling_block','drilling_well_group','drilling_well','drilling_wellbore','drilling_trajectory_version','data_file') if table in inventory}
+    report=dict(scope=[b['block_name'] for b in blocks],inventory=inventory,selected_keys=selected_keys,protected_before=before,executed=False,
         pending_object_keys=[f['object_key'] for f in files],pending_wellbore_ids=[b['wellbore_id'] for b in bores])
-    REPORT.parent.mkdir(parents=True,exist_ok=True);REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
-    print(json.dumps(report,ensure_ascii=False,indent=2),flush=True)
+    report_path.parent.mkdir(parents=True,exist_ok=True);report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in report.items() if k!='selected_keys'},ensure_ascii=False,indent=2),flush=True)
     if not args.execute:return
     assert q("SELECT GET_LOCK('drilling:experiment-cleanup',0) acquired")[0]['acquired']==1
     assert not q("SELECT 1 FROM drilling_automation_job WHERE status='RUNNING' LIMIT 1"),'存在运行中自动任务'
@@ -118,7 +124,7 @@ def main():
         report.update(executed=True,protected_after=after,
             remaining_ae_blocks=q("SELECT COUNT(*) n FROM drilling_block WHERE block_name REGEXP '^模拟区块[A-E]$'")[0]['n'],
             physical_files_cleanup='待执行，可按pending_object_keys继续')
-        REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+        report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     except Exception:
         db.rollback();raise
     finally:run('SET FOREIGN_KEY_CHECKS=1')
@@ -138,6 +144,6 @@ def main():
         except Exception as error:failures.append({'wellbore_id':bore['wellbore_id'],'error':str(error)})
     report.update(executed=True,protected_after=after,deleted_upload_files=deleted,runtime_cleanup_failures=failures,
         remaining_simulated_blocks=q("SELECT COUNT(*) n FROM drilling_block WHERE block_name REGEXP '^模拟区块[A-E]$'")[0]['n'])
-    REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print('物理删除完成',sum(inventory.values()),'条，上传文件',deleted,'个；缓存失败',len(failures),flush=True)
+    report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print('物理删除完成',sum(inventory.values()),'条，上传文件',deleted,'个；缓存失败',len(failures),flush=True)
 
 if __name__=='__main__':main()

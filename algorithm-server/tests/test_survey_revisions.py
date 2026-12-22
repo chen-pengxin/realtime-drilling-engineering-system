@@ -142,6 +142,55 @@ def test_append_extends_from_last_existing_segment(baseline):
     assert result["incremental_from_md"] == 120
 
 
+def test_resurvey_append_replaces_three_points_and_adds_suffix_once(baseline):
+    original = deepcopy(baseline)
+    incoming = [{"md": md, "inclination": inc, "azimuth": azi - 3}
+                for md, inc, azi in [(60, 11, 22), (90, 13, 32), (120, 16, 42), (150, 17, 45)]]
+    result = preview_revision(payload(baseline, revision_type="RESURVEY_APPEND",
+        reference={"north_reference": "MAGNETIC_NORTH", "magnetic_declination": 5, "meridian_convergence": 2},
+        rows=incoming, replace_from_md=60, replace_to_md=150))
+    assert baseline == original
+    assert not result["has_error"]
+    assert result["count"] == 6
+    assert result["stations"][:2] == original[:2]
+    assert result["change_summary"]["resurvey"] == 3
+    assert result["change_summary"]["added"] == 1
+    assert result["change_summary"]["removed"] == 0
+    assert result["incremental_from_md"] == 30
+    expected = compute_minimum_curvature([(0, 1, 0), (30, 5, 10), (60, 11, 22),
+        (90, 13, 32), (120, 16, 42), (150, 17, 45)], (100, 200, 0))
+    assert result["stations"][-1] == expected[-1].to_dict()
+
+
+@pytest.mark.parametrize("values", [
+    {"kind": "DESIGN"}, {"existing": []},
+    {"replace_from_md": -1, "replace_to_md": 150},
+    {"replace_from_md": 60, "replace_to_md": 120},
+    {"replace_from_md": 150, "replace_to_md": 180},
+])
+def test_resurvey_append_retains_parent_and_overlap_guards(baseline, values):
+    with pytest.raises(ValueError):
+        preview_revision(payload(baseline, revision_type="RESURVEY_APPEND", **values))
+
+
+def test_three_interior_resurveys_preserve_later_historical_measurements():
+    parent = [s.to_dict() for s in compute_minimum_curvature(
+        [(md, 10 + md / 100, 43) for md in range(0, 241, 30)], (4000000, 500000, 0))]
+    revised = {60, 90, 120}
+    result = preview_revision(payload(parent, revision_type="RESURVEY_APPEND",
+        rows=[{"md": md, "inclination": 10 + md / 100 + .08, "azimuth": 43.12}
+              for md in sorted(revised)] + [{"md": 270, "inclination": 12.7, "azimuth": 43}],
+        replace_from_md=60, replace_to_md=270))
+    assert not result['has_error']
+    current = {r['md']: r for r in result['stations']}
+    for old in parent:
+        md = old['md']
+        for axis in ('inclination', 'azimuth'):
+            assert (current[md][axis] != old[axis]) == (md in revised)
+    assert result['change_summary']['resurvey'] == 3
+    assert result['change_summary']['removed'] == 0
+
+
 def test_full_import_normalizes_units_and_grid_once():
     result = preview_revision({"rows": [{"md": 0, "inclination": 0, "azimuth": 20},
         {"md": 100, "inclination": 10, "azimuth": 20}],

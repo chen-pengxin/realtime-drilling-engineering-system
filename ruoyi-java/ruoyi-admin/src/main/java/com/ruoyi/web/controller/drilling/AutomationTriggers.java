@@ -41,31 +41,28 @@ final class AutomationTriggers {
     db.update("INSERT INTO drilling_automation_trigger_state(well_group_id,wellbore_id,stage,source_key,survey_version_id,last_md,station_count,last_fired_at,config_version,scope_hash) VALUES(?,?,?,'',?,?,?,CURRENT_TIMESTAMP(3),?,?) ON DUPLICATE KEY UPDATE survey_version_id=VALUES(survey_version_id),last_md=VALUES(last_md),station_count=VALUES(station_count),last_fired_at=VALUES(last_fired_at),config_version=VALUES(config_version),scope_hash=VALUES(scope_hash)",input.get("well_group_id"),input.get("wellbore_id"),stage,input.get("survey_version_id"),input.get("maximum_md"),input.get("station_count"),input.get("engineering_config_version"),input.get("scope_hash"));
   }
   boolean replan(Map<String,Object> input,String source,String level,Map<String,Object> policy){
-    if(!AutomationPolicy.contains(policy,"replanningSources",source))return false;
-    // Missing evidence cannot clear a previously observed hazard or its latch.
-    if(AutomationPolicy.rank(level)<0)return false;
-    if(!Set.of("RED","ORANGE","YELLOW").contains(level)){
-      db.update("UPDATE drilling_automation_trigger_state SET high_count=0,triggered=FALSE,last_level=? WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",level,input.get("well_group_id"),input.get("wellbore_id"),source);return false;
+    if(!AutomationPolicy.enabled(policy,"replanningEnabled")||!AutomationPolicy.contains(policy,"replanningSources",source))return false;
+    var audit=AutomationInputs.obj(input.get("replanning_collision_audit"));
+    // Incomplete or missing scans cannot reset an established risk latch.
+    if(!"COMPLETED".equals(audit.get("status")))return false;
+    String key="NUMERIC_"+Objects.toString(audit.get("position"),"NP");
+    boolean high=Boolean.TRUE.equals(audit.get("requires_replanning"));
+    if(!high){
+      db.update("UPDATE drilling_automation_trigger_state SET high_count=0,triggered=FALSE,last_level='SAFE' WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",input.get("well_group_id"),input.get("wellbore_id"),key);return false;
     }
-    db.update("INSERT IGNORE INTO drilling_automation_trigger_state(well_group_id,wellbore_id,stage,source_key) VALUES(?,?,'RISK',?)",input.get("well_group_id"),input.get("wellbore_id"),source);
-    var row=db.queryForMap("SELECT * FROM drilling_automation_trigger_state WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=? FOR UPDATE",input.get("well_group_id"),input.get("wellbore_id"),source);
-    boolean sameConfig=sameConfig(row,input,"COLLISION".equals(source)||"ACTUAL".equals(source)?"COLLISION":"REPLANNING_ASSESSMENT");
-    int count=sameConfig?((Number)row.get("high_count")).intValue():0;
-    boolean latched=sameConfig&&(Boolean.TRUE.equals(row.get("triggered"))||"1".equals(String.valueOf(row.get("triggered"))));
-    String position=Objects.toString(input.get("alarm_position"),"MEASURED");
-    boolean high=AutomationPolicy.autoReplanEligible(policy,position,level);
-    if(!high){count=0;latched=false;}else if(!Objects.equals(String.valueOf(row.get("survey_version_id")),String.valueOf(input.get("survey_version_id")))||!sameConfig||count==0)count++;
-    boolean allow=high&&count>=((Number)policy.get("replanningConsecutiveResults")).intValue()&&(!"UPGRADE".equals(policy.get("replanningTriggerMode"))||!latched||(AutomationPolicy.rank(row.get("last_level"))>=0&&AutomationPolicy.rank(level)>AutomationPolicy.rank(row.get("last_level"))));
+    db.update("INSERT IGNORE INTO drilling_automation_trigger_state(well_group_id,wellbore_id,stage,source_key) VALUES(?,?,'RISK',?)",input.get("well_group_id"),input.get("wellbore_id"),key);
+    var row=db.queryForMap("SELECT * FROM drilling_automation_trigger_state WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=? FOR UPDATE",input.get("well_group_id"),input.get("wellbore_id"),key);
+    boolean same=sameConfig(row,input,"REPLANNING_TRIGGER");
+    int count=same?((Number)row.get("high_count")).intValue():0;
+    boolean latched=same&&(Boolean.TRUE.equals(row.get("triggered"))||"1".equals(String.valueOf(row.get("triggered"))));
+    if(!Objects.equals(String.valueOf(row.get("survey_version_id")),String.valueOf(input.get("survey_version_id")))||!same||count==0)count++;
+    boolean allow=count>=((Number)policy.get("replanningConsecutiveResults")).intValue()&&("LEVEL".equals(policy.get("replanningTriggerMode"))||!latched);
     if(allow)latched=true;
-    db.update("UPDATE drilling_automation_trigger_state SET high_count=?,last_level=?,triggered=?,survey_version_id=?,config_version=? WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",count,level,latched,input.get("survey_version_id"),input.get("engineering_config_version"),input.get("well_group_id"),input.get("wellbore_id"),source);
+    db.update("UPDATE drilling_automation_trigger_state SET high_count=?,last_level=?,triggered=?,survey_version_id=?,config_version=? WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",count,audit.get("trigger_reason"),latched,input.get("survey_version_id"),input.get("engineering_config_version"),input.get("well_group_id"),input.get("wellbore_id"),key);
     return allow;
   }
   boolean deviation(Map<String,Object> input,boolean exceeded,Map<String,Object> policy){
-    String position=Objects.toString(input.get("alarm_position"),"NP");
-    // A deviation is recorded as a YELLOW engineering notice. It has no
-    // collision severity, so only the YELLOW rule may dispatch its replanning.
-    String level="YELLOW";
-    if(!AutomationPolicy.enabled(policy,"replanningEnabled")||!AutomationPolicy.contains(policy,"replanningSources","PREDICTED")||!AutomationPolicy.autoReplanEligible(policy,position,level))return false;
+    if(!AutomationPolicy.enabled(policy,"replanningEnabled")||!AutomationPolicy.contains(policy,"replanningSources","PREDICTED")||!AutomationPolicy.enabled(policy,"replanningDeviationEnabled"))return false;
     String source="DEVIATION";
     db.update("INSERT IGNORE INTO drilling_automation_trigger_state(well_group_id,wellbore_id,stage,source_key) VALUES(?,?,'RISK',?)",input.get("well_group_id"),input.get("wellbore_id"),source);
     var row=db.queryForMap("SELECT * FROM drilling_automation_trigger_state WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=? FOR UPDATE",input.get("well_group_id"),input.get("wellbore_id"),source);
@@ -73,7 +70,7 @@ final class AutomationTriggers {
     int count=same&&exceeded?((Number)row.get("high_count")).intValue():0;
     boolean latched=same&&exceeded&&(Boolean.TRUE.equals(row.get("triggered"))||"1".equals(String.valueOf(row.get("triggered"))));
     if(exceeded&&(!Objects.equals(String.valueOf(row.get("survey_version_id")),String.valueOf(input.get("survey_version_id")))||!same||count==0))count++;
-    boolean allow=exceeded&&count>=((Number)policy.get("replanningConsecutiveResults")).intValue()&&(!"UPGRADE".equals(policy.get("replanningTriggerMode"))||!latched);
+    boolean allow=exceeded&&count>=((Number)policy.get("replanningConsecutiveResults")).intValue()&&("LEVEL".equals(policy.get("replanningTriggerMode"))||!latched);
     if(allow)latched=true;
     db.update("UPDATE drilling_automation_trigger_state SET high_count=?,last_level=?,triggered=?,survey_version_id=?,config_version=? WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",count,exceeded?"DEVIATED":"NORMAL",latched,input.get("survey_version_id"),input.get("engineering_config_version"),input.get("well_group_id"),input.get("wellbore_id"),source);
     return allow;

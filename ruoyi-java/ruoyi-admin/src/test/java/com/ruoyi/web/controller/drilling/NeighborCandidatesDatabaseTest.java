@@ -20,25 +20,26 @@ class NeighborCandidatesDatabaseTest {
           "测试仅允许使用空的独立数据库");
       for (String ddl : List.of(
           "drilling_trajectory_version(survey_version_id BIGINT PRIMARY KEY,wellbore_id BIGINT,trajectory_kind VARCHAR(16),version_no INT,trajectory_version_no INT,quality_status VARCHAR(32),import_mode VARCHAR(16),source_format VARCHAR(32),quality_summary_json JSON,source_file_id BIGINT)",
-          "drilling_file_source(source_id BIGINT PRIMARY KEY,file_id BIGINT,status VARCHAR(32))",
+          "data_file(file_id BIGINT PRIMARY KEY,owner_user_id BIGINT,file_category TEXT,business_type TEXT,original_name TEXT,system_name TEXT,object_key TEXT,content_type TEXT,file_size BIGINT,sha256 TEXT,edition_no INT,is_template BOOLEAN,status TEXT,create_by TEXT,create_time DATETIME,updated_at DATETIME,file_status TEXT,file_format TEXT,revision_reason TEXT,parse_status TEXT,confirmed_at DATETIME,confirmed_by TEXT,well_group_id BIGINT,block_id BIGINT,well_id BIGINT,wellbore_id BIGINT)",
+          "drilling_file_parse_cache(file_id BIGINT,parse_result_json JSON,expires_at DATETIME)",
+          "drilling_file_purpose(file_id BIGINT,purpose_code VARCHAR(32))",
           "drilling_well_group_wellbore(well_group_id BIGINT,wellbore_id BIGINT)",
-          "drilling_wellbore(wellbore_id BIGINT PRIMARY KEY,well_id BIGINT,wellbore_code VARCHAR(64),wellbore_name VARCHAR(64))",
-          "drilling_well(well_id BIGINT PRIMARY KEY,well_group_id BIGINT,well_code VARCHAR(64),well_name VARCHAR(64),status VARCHAR(32))",
+          "drilling_wellbore(wellbore_id BIGINT PRIMARY KEY,well_id BIGINT,wellbore_code VARCHAR(64),wellbore_name VARCHAR(64),catalog_status VARCHAR(32) DEFAULT 'ACTIVE',catalog_row_version INT,create_time DATETIME,update_time DATETIME)",
+          "drilling_well(well_id BIGINT PRIMARY KEY,well_group_id BIGINT,well_code VARCHAR(64),well_name VARCHAR(64),status VARCHAR(32),engineering_category VARCHAR(32),catalog_row_version INT,create_by TEXT,create_time DATETIME,update_time DATETIME)",
           "drilling_well_group(well_group_id BIGINT PRIMARY KEY,well_group_name VARCHAR(64),block_id BIGINT)",
           "drilling_block(block_id BIGINT PRIMARY KEY,block_name VARCHAR(64))",
-          "drilling_neighbor_selection(well_group_id BIGINT,reference_wellbore_id BIGINT,neighbor_wellbore_id BIGINT,included BOOLEAN,version_policy VARCHAR(32),pinned_version_id BIGINT)",
-          "drilling_trajectory_head(wellbore_id BIGINT,trajectory_kind VARCHAR(16),survey_version_id BIGINT)",
-          "drilling_engineering_node(well_group_id BIGINT,well_id BIGINT,wellbore_id BIGINT,node_type VARCHAR(16),entity_kind VARCHAR(32),status VARCHAR(32))"))
+          "drilling_neighbor_selection(well_group_id BIGINT,reference_wellbore_id BIGINT,neighbor_wellbore_id BIGINT,included BOOLEAN,version_policy VARCHAR(32),pinned_version_id BIGINT,PRIMARY KEY(well_group_id,reference_wellbore_id,neighbor_wellbore_id))",
+          "drilling_trajectory_head(wellbore_id BIGINT,trajectory_kind VARCHAR(16),survey_version_id BIGINT)"))
         db.execute("CREATE TABLE " + ddl);
       db.update("INSERT INTO drilling_block VALUES(1,'回归区块')");
       db.update("INSERT INTO drilling_well_group VALUES(7,'回归井组',1),(8,'其他井组',1)");
-      db.update("INSERT INTO drilling_file_source VALUES(1,10,'PENDING'),(2,10,'CONFIRMED')");
+      db.update("INSERT INTO data_file(file_id,confirmed_at) VALUES(10,NOW())");
       for (int bore = 1; bore <= 11; bore++) {
         int group = bore == 10 ? 8 : 7;
         int well = bore == 11 ? 1 : bore;
-        if (bore != 11) db.update("INSERT INTO drilling_well VALUES(?,?,?,?,?)", well, group,
+        if (bore != 11) db.update("INSERT INTO drilling_well(well_id,well_group_id,well_code,well_name,status) VALUES(?,?,?,?,?)", well, group,
             "W" + well, "回归井" + well, bore == 7 ? "ARCHIVED" : "DRILLING");
-        db.update("INSERT INTO drilling_wellbore VALUES(?,?,?,?)", bore, well, "B" + bore, "井眼" + bore);
+        db.update("INSERT INTO drilling_wellbore(wellbore_id,well_id,wellbore_code,wellbore_name) VALUES(?,?,?,?)", bore, well, "B" + bore, "井眼" + bore);
         db.update("INSERT INTO drilling_well_group_wellbore VALUES(?,?)", group, bore);
       }
       version(db,101,1,"ACTUAL",1,true);
@@ -51,7 +52,9 @@ class NeighborCandidatesDatabaseTest {
       version(db,502,5,"ACTUAL",2,true);
       for (int bore = 6; bore <= 11; bore++) version(db,bore * 100 + 1,bore,"ACTUAL",1,true);
       db.update("UPDATE drilling_trajectory_version SET quality_status='REVIEW_REQUIRED' WHERE wellbore_id=6");
-      db.update("INSERT INTO drilling_engineering_node VALUES(7,8,8,'WELLBORE',NULL,'ARCHIVED'),(7,9,NULL,'WELL','PLANNED_RELIEF','ACTIVE')");
+      db.update("UPDATE drilling_wellbore SET catalog_status='ARCHIVED' WHERE wellbore_id=8");
+      db.update("UPDATE drilling_well SET engineering_category='PLANNED_RELIEF' WHERE well_id=9");
+      db.update("INSERT INTO drilling_neighbor_selection VALUES(7,1,2,FALSE,'CURRENT_ACTUAL',NULL),(7,1,3,TRUE,'CURRENT_DESIGN',NULL)");
       db.update("INSERT INTO drilling_neighbor_selection VALUES(7,1,4,TRUE,'PINNED',401),(7,1,5,TRUE,'PINNED',501)");
 
       // MySQL rejects a CTE containing duplicate labels even if the table has no data.
@@ -72,6 +75,8 @@ class NeighborCandidatesDatabaseTest {
       assertEquals("CURRENT_ACTUAL",byBore.get(2L).get("version_policy"));
       assertEquals(301L,((Number)byBore.get(3L).get("survey_version_id")).longValue());
       assertEquals("CURRENT_DESIGN",byBore.get(3L).get("version_policy"));
+      assertEquals(false,byBore.get(2L).get("selection_included"));
+      assertEquals(true,byBore.get(3L).get("selection_included"));
       assertEquals(401L,((Number)byBore.get(4L).get("survey_version_id")).longValue());
       assertEquals("PINNED",byBore.get(4L).get("version_policy"));
       assertEquals(502L,((Number)byBore.get(5L).get("survey_version_id")).longValue());

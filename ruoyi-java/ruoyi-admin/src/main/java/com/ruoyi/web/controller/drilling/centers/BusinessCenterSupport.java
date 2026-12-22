@@ -87,8 +87,23 @@ public class BusinessCenterSupport {
       Map<String, String> filters,
       Map<String, String> sorts) {
     access(wellGroupId);
-    StringBuilder where = new StringBuilder(" FROM (" + source + ") q WHERE q.well_group_id=?");
-    List<Object> args = new ArrayList<>(List.of(wellGroupId));
+    return pageWhere(source,"q.well_group_id=?",List.of(wellGroupId),p,filters,sorts);
+  }
+
+  public Map<String,Object> visiblePage(String source,Long wellGroupId,Map<String,String> p,
+      Map<String,String> filters,Map<String,String> sorts) {
+    if(wellGroupId!=null)return page(source,wellGroupId,p,filters,sorts);
+    return pageWhere(source,visibleGroupPredicate("q.well_group_id"),List.of(),p,filters,sorts);
+  }
+
+  protected String visibleGroupPredicate(String column) {
+    return DrillingDataScope.current().predicate(column);
+  }
+
+  private Map<String,Object> pageWhere(String source,String scope,List<?> scopeArgs,
+      Map<String,String> p,Map<String,String> filters,Map<String,String> sorts) {
+    StringBuilder where = new StringBuilder(" FROM (" + source + ") q WHERE ("+scope+")");
+    List<Object> args = new ArrayList<>(scopeArgs);
     for (var f : filters.entrySet()) {
       String value = text(p, f.getKey(), 200, false);
       if (value.isEmpty()) continue;

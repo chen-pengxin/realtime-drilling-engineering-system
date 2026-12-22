@@ -284,7 +284,7 @@ def test_case_a_replanning_uses_native_workflow_and_adapts_all_nine_neighbors(ar
     error = config['errorModel']
     error_model = ErrorModelConfig(
         model_version=error['modelVersion'], k=error['k'],
-        distance_method='closest',radius_method='legacy',  # Preserve the published native comparison contract.
+        distance_method='closest',sf_calculation_method='traditional',sf_formula_model='sfs',
         sf_method=error['sfMethod'], settings=error['settings'],
         radii_margin_m=error['radiiMarginM'], sigma_pa_m=error['sigmaPaM'],
         curve_tolerance_m=error['curveToleranceM'],
@@ -319,7 +319,7 @@ def test_case_a_replanning_uses_native_workflow_and_adapts_all_nine_neighbors(ar
     # and every final acceptance constraint are still checked below.
     assert result['total_length'] == pytest.approx(length, abs=1.0)
     assert result['solver_metadata']['configuration']['arc_segment_model'] == arc_model
-    assert result['timing']['collision_review_seconds'] == 0
+    assert result['timing']['collision_review_seconds'] > 0
     assert 'native_final' not in result
     stages = ['preparation_seconds','feasibility_construction_seconds',
               'optimization_wall_seconds','final_verification_seconds',
@@ -333,6 +333,7 @@ def test_case_a_replanning_uses_native_workflow_and_adapts_all_nine_neighbors(ar
     assert len(collision['pairs']) == 9
     assert {pair['neighbor_well_id'] for pair in collision['pairs']} == set(range(2, 11))
     assert all(pair['profile'] for pair in collision['pairs'])
+    assert all(pair['sf_calculation_method']=='traditional' and pair['sf_formula_model']=='sfs' for pair in collision['pairs'])
 
 
 def test_planning_constraint_modes_are_mutually_exclusive():

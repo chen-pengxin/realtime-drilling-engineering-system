@@ -53,7 +53,26 @@
     },
     "radiiMarginM": 0.0,
     "sigmaPaM": 0.0,
-    "curveToleranceM": 0.01
+    "curveToleranceM": 0.01,
+    "sfCalculationMethod": "auto",
+    "sfFormulaModel": "auto"
+  },
+  "nextControl": {
+    "singleLengthM": 9.0,
+    "singlesPerStand": 3,
+    "defaultLengthMode": "STANDS",
+    "defaultStandCount": 1,
+    "defaultForecastLengthM": 27.0,
+    "slideBuildRateDegPer30m": 6.0,
+    "rotaryBuildRateDegPer30m": 0.0,
+    "maxContinuousSlideM": 18.0,
+    "maxDoglegDegPer30m": 6.0,
+    "minBuildRateDegPer30m": -6.0,
+    "maxBuildRateDegPer30m": 6.0,
+    "inclinationToleranceDeg": 0.5,
+    "azimuthToleranceDeg": 0.5,
+    "minimumSf": 1.5,
+    "minimumCenterDistanceM": 5.0
   },
   "planning": {
     "solver": "ALL",
@@ -74,14 +93,12 @@
         "max_seconds_per_run": 30,
         "max_function_evaluations": 3000,
         "retain_feasible_iterates": true,
-        "planned_survey_interval_m": 30.0,
         "planned_survey_max_step_m": 30.0,
         "optimization_offset_scan_step_m": 10.0,
         "optimization_cells_per_segment": 24,
         "optimization_target_radius_m": 0.49,
         "optimization_sf_buffer": 0.03,
-        "centerline_buffer_m": 0.1,
-        "scan_stations_per_arc": 5
+        "centerline_buffer_m": 0.1
       },
       "inclination_bounds_deg": [
         1e-06,
@@ -126,14 +143,12 @@
             "max_seconds_per_run": 30,
             "max_function_evaluations": 3000,
             "retain_feasible_iterates": true,
-            "planned_survey_interval_m": 30.0,
             "planned_survey_max_step_m": 30.0,
             "optimization_offset_scan_step_m": 10.0,
             "optimization_cells_per_segment": 24,
             "optimization_target_radius_m": 0.49,
             "optimization_sf_buffer": 0.03,
-            "centerline_buffer_m": 0.1,
-            "scan_stations_per_arc": 5
+            "centerline_buffer_m": 0.1
           },
           "inclination_bounds_deg": [
             1e-06,
@@ -189,14 +204,12 @@
             "max_seconds_per_run": 30,
             "max_function_evaluations": 3000,
             "retain_feasible_iterates": true,
-            "planned_survey_interval_m": 30.0,
             "planned_survey_max_step_m": 30.0,
             "optimization_offset_scan_step_m": 10.0,
             "optimization_cells_per_segment": 24,
             "optimization_target_radius_m": 0.49,
             "optimization_sf_buffer": 0.03,
-            "centerline_buffer_m": 0.1,
-            "scan_stations_per_arc": 5
+            "centerline_buffer_m": 0.1
           },
           "inclination_bounds_deg": [
             1e-06,
@@ -252,14 +265,12 @@
             "max_seconds_per_run": 30,
             "max_function_evaluations": 3000,
             "retain_feasible_iterates": true,
-            "planned_survey_interval_m": 30.0,
             "planned_survey_max_step_m": 30.0,
             "optimization_offset_scan_step_m": 10.0,
             "optimization_cells_per_segment": 24,
             "optimization_target_radius_m": 0.49,
             "optimization_sf_buffer": 0.03,
-            "centerline_buffer_m": 0.1,
-            "scan_stations_per_arc": 5
+            "centerline_buffer_m": 0.1
           },
           "inclination_bounds_deg": [
             1e-06,
@@ -315,14 +326,12 @@
             "max_seconds_per_run": 30,
             "max_function_evaluations": 3000,
             "retain_feasible_iterates": true,
-            "planned_survey_interval_m": 30.0,
             "planned_survey_max_step_m": 30.0,
             "optimization_offset_scan_step_m": 10.0,
             "optimization_cells_per_segment": 24,
             "optimization_target_radius_m": 0.49,
             "optimization_sf_buffer": 0.03,
-            "centerline_buffer_m": 0.1,
-            "scan_stations_per_arc": 5
+            "centerline_buffer_m": 0.1
           },
           "inclination_bounds_deg": [
             1e-06,
@@ -378,14 +387,12 @@
             "max_seconds_per_run": 30,
             "max_function_evaluations": 3000,
             "retain_feasible_iterates": true,
-            "planned_survey_interval_m": 30.0,
             "planned_survey_max_step_m": 30.0,
             "optimization_offset_scan_step_m": 10.0,
             "optimization_cells_per_segment": 24,
             "optimization_target_radius_m": 0.49,
             "optimization_sf_buffer": 0.03,
-            "centerline_buffer_m": 0.1,
-            "scan_stations_per_arc": 5
+            "centerline_buffer_m": 0.1
           },
           "inclination_bounds_deg": [
             1e-06,
@@ -560,7 +567,7 @@
       "ACTUAL",
       "PREDICTED"
     ],
-    "replanningTriggerMode": "LEVEL",
+    "replanningTriggerMode": "FIRST_CROSSING",
     "replanningConsecutiveResults": 1,
     "alarmSources": [
       "ACTUAL",
@@ -570,7 +577,11 @@
       "INITIAL",
       "UPGRADE"
     ],
-    "trainingEnabled": true
+    "trainingEnabled": true,
+    "replanningCollisionPosition": "NP",
+    "replanningSfThreshold": 1.8,
+    "replanningCenterDistanceM": 5.0,
+    "replanningDeviationEnabled": true
   },
   "neighborScreeningMethod": "aabb2d",
   "neighborScreeningSegmentLengthM": 100.0

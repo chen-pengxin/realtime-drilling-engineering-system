@@ -47,7 +47,12 @@ export const constantRoutes = [
             { path: 'overview', component: () => import('@/views/drilling/tasks/prediction/PredictionWorkspace.vue'), name: 'DrillingPredictionOverview', meta: { title: '预测展示', icon: 'monitor' } },
             { path: 'models', component: () => import('@/views/drilling/tasks/prediction/ModelRepositoryPage.vue'), name: 'DrillingPredictionModels', meta: { title: '模型仓库', icon: 'table' } }
           ] },
-          { path: 'replanning', component: () => import('@/views/drilling/tasks/replanning/index.vue'), name: 'DrillingReplanning', meta: { title: '轨迹再规划', icon: 'edit' } }
+          { path: 'replanning', component: ParentView, alwaysShow: true,
+            redirect: to => ({ name: 'DrillingReplanning', query: to.query, hash: to.hash }), meta: { title: '轨迹再规划', icon: 'edit' }, children: [
+              { path: 'overview', component: () => import('@/views/drilling/tasks/replanning/index.vue'), name: 'DrillingReplanning', meta: { title: '轨迹再规划', icon: 'edit' } },
+              { path: 'next-control', component: () => import('@/views/drilling/tasks/replanning/NextControlWorkspace.vue'), name: 'DrillingNextControl', meta: { title: '下步控制', icon: 'table' } }
+            ]
+          }
         ]
       },
       {

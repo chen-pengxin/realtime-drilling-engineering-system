@@ -2,7 +2,7 @@
 import sys
 from wellpath.optimization import runner
 
-ALGORITHMS=tuple(dict.fromkeys((*runner.ALGORITHMS,'SLSQP_ECI')))
+ALGORITHMS=tuple(dict.fromkeys((*runner.ALGORITHMS,'SLSQP_ECI','SLSQP_D2ECI')))
 
 
 def install():
@@ -11,15 +11,18 @@ def install():
     native=runner.solve_algorithm
 
     def solve_algorithm(problem,starts,method):
-        if method!='SLSQP_ECI':
+        if method not in ('SLSQP_ECI','SLSQP_D2ECI'):
             from .stopping import engineering_solver_options
             from .native_stopping import solve
             problem.cfg['solver']=engineering_solver_options(problem.cfg.get('solver'))
             return solve(problem,starts,method,native)
-        from .slsqp_eci import solve
+        if method=='SLSQP_D2ECI':
+            from .slsqp_d2eci import solve
+        else:
+            from .slsqp_eci import solve
         cfg=problem.cfg.get('solver',{})
-        options=cfg.get('algorithm_options',{}).get('SLSQP_ECI',cfg.get('algorithm_options',{}).get('ECI',{}))
-        seconds=cfg.get('max_seconds_by_algorithm',{}).get('SLSQP_ECI',cfg.get('max_seconds_per_run',30.))
+        options=cfg.get('algorithm_options',{}).get(method,cfg.get('algorithm_options',{}).get('ECI',{}))
+        seconds=cfg.get('max_seconds_by_algorithm',{}).get(method,cfg.get('max_seconds_per_run',30.))
         if not hasattr(problem,'settings'):
             import numpy as np
             tolerance=problem.cfg.get('target',{}).get('position_tolerance_m',.5)
@@ -38,8 +41,8 @@ def install():
             ),None)
         report['selected_candidate_solver_success']=selected_run is not None
         report['selected_candidate_termination']=selected_run.get('message') if selected_run else None
-        report['algorithm']='SLSQP_ECI'
-        report['implementation']='supplied_endpoint_chart_and_generic_eci'
+        report['algorithm']=method
+        report.setdefault('implementation','supplied_endpoint_chart_and_generic_eci')
         return controls,report
 
     solve_algorithm._drilling_dispatch=True

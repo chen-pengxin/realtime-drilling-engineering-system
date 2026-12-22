@@ -1,8 +1,0 @@
-[
-  {
-    "table": "drilling_trajectory_version",
-    "column": "wellbore_id",
-    "constraint": "fk_trajectory_wellbore",
-    "orphan_count": 0
-  }
-]

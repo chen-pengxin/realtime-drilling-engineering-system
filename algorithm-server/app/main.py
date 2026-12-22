@@ -236,7 +236,10 @@ def connector_stop(payload: dict, request: Request):
 def connector_reset(payload: dict, request: Request):
     authorize_connector_worker(request)
     from .adapters.connector_stream import reset_stream
-    return reset_stream(str(payload.get('sessionKey') or ''))
+    key = str(payload.get('sessionKey') or '')
+    result = reset_stream(key)
+    result['realtime'] = realtime_ingest.reset_connector(int(key.split(':')[1]))
+    return result
 
 
 @app.post("/internal/experiments/reset-runtime")
@@ -244,7 +247,7 @@ def experiment_reset_runtime(payload: dict, request: Request):
     authorize_connector_worker(request)
     from .tasks.experiment_cleanup import reset_runtime
     try:
-        return reset_runtime(int(payload['wellbore_id']),payload.get('block_keys',[]))
+        return reset_runtime(int(payload['wellbore_id']),payload.get('block_keys',[]),preview=payload.get('preview') is True,clear_actual_history=payload.get('clear_actual_history') is True)
     except (ValueError,KeyError) as error:
         raise HTTPException(409,detail=str(error)) from error
 
@@ -407,6 +410,13 @@ async def import_survey(file: UploadFile = File(...), coordinate_system: str = F
 
 
 
+
+def _collision_method_selection(model, reference):
+    configured=ErrorModelConfig(**model.model_dump()).for_survey(reference.uncertainty.model_dump() if reference.uncertainty else None)
+    effective=configured.calculation_policy()
+    return {key: getattr(effective, key) for key in ('sf_calculation_method', 'sf_formula_model', 'distance_method')}
+
+
 @app.post("/api/algorithm/anti-collision/scan")
 def anti_collision(payload: CollisionInput):
     result = scan_pair(
@@ -416,7 +426,7 @@ def anti_collision(payload: CollisionInput):
         reference_uncertainty=payload.reference.uncertainty.model_dump() if payload.reference.uncertainty else None,
         neighbor_uncertainty=payload.neighbor.uncertainty.model_dump() if payload.neighbor.uncertainty else None,
     )
-    return result.to_dict()
+    return {**result.to_dict(), **_collision_method_selection(payload.error_model,payload.reference)}
 
 
 # Multiple open workbenches can request the same immutable well network.
@@ -430,7 +440,10 @@ _collision_flights_lock = Lock()
 
 @app.post("/api/algorithm/anti-collision/network-scan")
 def anti_collision_network(payload: CollisionNetworkInput, request: Request = None):
-    key=hashlib.sha256(orjson.dumps(payload.model_dump(),option=orjson.OPT_SORT_KEYS)).hexdigest()
+    from .shared.collision_priority import is_live
+    # Keep sharing within each class. A live caller must not wait for an
+    # identical background flight that is currently yielding to live work.
+    key=('live:' if is_live() else 'background:')+hashlib.sha256(orjson.dumps(payload.model_dump(),option=orjson.OPT_SORT_KEYS)).hexdigest()
     with _collision_flights_lock:
         if key in _collision_flights:
             future=_collision_flights[key];owner=False
@@ -451,12 +464,11 @@ def anti_collision_network(payload: CollisionNetworkInput, request: Request = No
             # transfer the MySQL COMPRESS-compatible bytes. The gateway can
             # commit them without rebuilding millions of JSON map entries.
             if wire.get('profile_block_data'):
-                import base64,struct,zlib
-                compact=[]
-                for block in wire['profile_block_data']:
-                    raw=orjson.dumps(block['payload'])
-                    compact.append({'key':block['key'],'compressed_payload':base64.b64encode(struct.pack('<I',len(raw))+zlib.compress(raw,1)).decode('ascii')})
-                wire['profile_block_data']=compact
+                from .tasks.anticollision.profile_codec import mysql_profile_block
+                wire['profile_block_data'] = [
+                    {'key': block['key'], 'compressed_payload': mysql_profile_block(block['payload'])}
+                    for block in wire['profile_block_data']
+                ]
             encoded=orjson.dumps(wire)
             future.set_result((result,encoded))
             logging.getLogger('uvicorn.error').info('防碰扫描完成 %s %.3fs',key[:12],time.perf_counter()-started)
@@ -476,7 +488,8 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
     cache_key=network_cache.key(payload,neighbors) if payload.profile_mode=='blocks' and evaluation_from_md is None else None
     cached=network_cache.read(cache_key,frozenset(payload.known_profile_blocks)) if cache_key else None
     if cached is not None:
-        cached.update(pairs=cached['results'],profile_block_data=[],elapsed_seconds=time.perf_counter()-started,reused_network=True)
+        cached.update(pairs=cached['results'],profile_block_data=[],elapsed_seconds=time.perf_counter()-started,reused_network=True,
+                      **_collision_method_selection(payload.error_model,payload.reference))
         return cached
     result = scan_network(
         _stations(payload.reference),
@@ -497,14 +510,27 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
         known_profile_blocks=payload.known_profile_blocks,
         profile_from_md=max((s.md for s in payload.reference.stations if not s.predicted),default=0),
     )
+    result.update(_collision_method_selection(payload.error_model,payload.reference))
     if cache_key:network_cache.put(cache_key,result)
     return result
 
 
 from .schemas import PlanningCollisionReviewInput
+from .tasks.anticollision.planning_api import router as collision_planning_router
+app.router.routes.extend(collision_planning_router.routes)
+
+from .tasks.next_control.api import router as next_control_router
+app.router.routes.extend(next_control_router.routes)
 
 @app.post("/api/algorithm/trajectory-plan/collision-review")
 def planning_collision_review(payload: PlanningCollisionReviewInput):
+    from .shared.collision_client import _request as collision_request,CollisionServiceError
+    try:return collision_request('planning/review-network',payload.model_dump())
+    except CollisionServiceError as error:raise HTTPException(error.status_code,error.detail) from error
+
+
+@app.post('/api/algorithm/anti-collision/planning/review-network')
+def collision_planning_network_review(payload: PlanningCollisionReviewInput):
     from .tasks.anticollision.collision_policy import planned_interval
     return planned_interval(_compute_collision_network(payload,payload.start_md),payload.start_md)
 
@@ -515,6 +541,15 @@ def prediction_deviation_assess(payload: dict):
     try:
         return evaluate(payload.get('context') or {},float(payload['start_md']))
     except (ValueError,KeyError,TypeError) as exc:raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
+@app.post("/api/algorithm/target/evaluate")
+def target_evaluate(payload: dict):
+    from app.tasks.target_evaluation import evaluate_target
+    try:
+        return evaluate_target(payload)
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/algorithm/trajectory-plan/assess")
@@ -530,13 +565,17 @@ def trajectory_plan_assess(payload: PlanningInput):
 
 @app.post("/api/algorithm/trajectory-plan/solve")
 def trajectory_plan(payload: PlanningInput):
+    return _solve_trajectory(payload)
+
+
+def _solve_trajectory(payload, *, fixed_solver=None):
     from app.tasks.replanning.execution import execute_planning, PlanningBusy, PlanningDeadline, PlanningWorkerFailed
     try:
         # Scene recognition and the solver now share one deadline in
         # execute_planning. Resolving here as well used to run the expensive
         # trend/collision assessment twice and allowed the request to exceed
         # the configured maximum wait before the worker even started.
-        return execute_planning(payload)
+        return execute_planning(payload, fixed_solver=fixed_solver)
     except PlanningDeadline as exc:
         raise HTTPException(status_code=504, detail=str(exc)) from exc
     except PlanningBusy as exc:
@@ -545,6 +584,10 @@ def trajectory_plan(payload: PlanningInput):
         raise HTTPException(status_code=500, detail=str(exc)) from exc
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+from .algorithm_methods import register_method_routes
+register_method_routes(app, anti_collision_network, _solve_trajectory)
 
 
 @app.get("/api/algorithm/resources")
@@ -807,15 +850,16 @@ async def input_value_error(request: Request, exc: ValueError):
 def engine_catalog():
     from wellpath.anticollision.error_models.registry import MODEL_NAMES,load_model_settings
     from wellpath.optimization.runner import ALGORITHMS
+    from .shared.trajectory.uncertainty_policy import SF_DEFAULTS
     from .tasks.replanning.native_profiles import ensure_native_profiles
-    return {'engine':'wellpath-engine','version':'1.0.0','default_model':'iscwsa_rev0','default_solver':'ALL','models':[{'name':n,'settings':load_model_settings(n)} for n in MODEL_NAMES],'algorithms':list(ALGORITHMS),'trajectory_modes':list(ensure_native_profiles()),'segment_counts':[1,2,3,4,5],
+    return {'engine':'wellpath-engine','version':'1.0.0','default_model':'iscwsa_rev0','default_solver':'ALL','sf_defaults':SF_DEFAULTS,'models':[{'name':n,'settings':load_model_settings(n)} for n in MODEL_NAMES],'algorithms':list(ALGORITHMS),'trajectory_modes':list(ensure_native_profiles()),'segment_counts':[1,2,3,4,5],
       'arc_segment_models':['minimum_curvature','constant_toolface'],'default_arc_segment_model':'minimum_curvature','sf_methods':[
       # ``name`` is an engine contract used by the request payload.  The
       # catalog deliberately exposes only the engineering formula and symbol
       # definitions; internal branch names are not user-facing labels.
-      {'name':'major_axis_sum','formula':'SF = D / [K × (r₁ + r₂)]','definition':'K 为不确定性放大系数；D 为两井中心距；r₁、r₂ 为当前位置不确定半径。'},
-      {'name':'directional_sum','formula':'SF = D / [K × (√(uᵀC₁u) + √(uᵀC₂u))]','definition':'K 为不确定性放大系数；u 为两井中心连线单位向量；C₁、C₂ 为两井位置协方差矩阵。'},
-      {'name':'project_rss','formula':'SF = max(D − b, 0) / [K × √(uᵀ(C₁+C₂)u + σpa²)]','definition':'K 为不确定性放大系数；D 为两井中心距；b 为井径与附加裕量；σpa 为附加位置标准差；u 为中心连线单位向量。'}],
+      {'name':'major_axis_sum','formula':'SF = max(Dc − (d₁+d₂)/2 − Sm, 0) / [K × (r₁ + r₂)]','definition':'Dc 为所选距离关系下的两井中心距；d₁、d₂ 为井眼直径；Sm 为井间安全裕度；r₁、r₂ 为按所选半径规则计算的位置不确定半径。'},
+      {'name':'directional_sum','formula':'SF = max(Dc − (d₁+d₂)/2 − Sm, 0) / [K × (r₁ + r₂)]','definition':'Dc 为所选距离关系下的两井中心距；d₁、d₂ 为井眼直径；Sm 为井间安全裕度；协方差椭球半径沿井间方向投影后线性相加。'},
+      {'name':'project_rss','formula':'SF = max(Dc − (d₁+d₂)/2 − Sm, 0) / [K × √(r₁² + r₂² + σpa²)]','definition':'Dc 为所选距离关系下的两井中心距；d₁、d₂ 为井眼直径；Sm 为井间安全裕度；r₁、r₂ 为按所选半径规则计算的位置不确定半径；σpa 为独立附加位置误差标准差。'}],
       'visualization':{'renderer':'plotly','axes':['N (m)','E (m)','TVD (m)'],'tvd_reversed':True,'aspectmode':'data','marker':'circle','source':'wellpath.reports.planning.plot_run / ellipsoid'}}
 
 @app.get('/api/algorithm/engine/tool-parameters')
@@ -853,10 +897,12 @@ def validate_engine(payload: dict):
       if not isinstance(options.get('n_segments'),int) or isinstance(options.get('n_segments'),bool) or options['n_segments'] not in range(1,6):raise ValueError('原生轨迹段数必须为1至5段')
     from .tasks.anticollision.parameter_validation import validate_settings
     kind=validate_settings(settings)
+    policy=model.calculation_policy(kind)
     if payload.get('geomagnetic_reference') is not None:
         from .adapters.welleng_reference import service_config
         service_config(payload['geomagnetic_reference'])
-    return {'valid':True,'model':kind,'engine':'wellpath-engine-1.0.0'}
+    return {'valid':True,'model':kind,'engine':'wellpath-engine-1.0.0',
+            'sf_calculation_method':policy.sf_calculation_method,'sf_formula_model':policy.sf_formula_model}
 
 @app.post('/api/algorithm/units/convert')
 def convert_engineering_units(payload: dict):

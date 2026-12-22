@@ -81,3 +81,30 @@ test('independent MWD tables use the system parameter category',()=>{
  assert.equal(result[0].label,'钻井参数数据')
  assert.equal(result[0].source_table_name,'随钻测量数据')
 })
+
+test('well history imports both full surveys and activates one source per wellbore',()=>{
+ const reviewData={extractions:[
+  {extraction_id:5,kind:'ACTUAL',locator:'table:1:header:1',row_count:295,reference:{survey_source:'SURVEY_RECORD',survey_source_label:'测斜记录 · 无线随钻',source_tables:['table:1','table:2']}},
+  {extraction_id:6,kind:'ACTUAL',locator:'table:3:log-survey',row_count:35,reference:{survey_source:'DRILLING_LOG',survey_source_label:'钻井日志 · 测斜点'}}
+ ],metadata:{business_measurements:{catalogue:[{locator:'table:2',point_count:38}]}}}
+ const tables=sourceDatasets(reviewData)
+ assert.deepEqual(tables.map(t=>t.label),['测斜记录 · 无线随钻','钻井日志 · 测斜点'])
+ const reviewItems=tables.map(t=>({selected_extraction_id:t.extraction_id,reference:t.reference,block:'F',well_group:'01',well:'测试井',wellbore:'主井眼'}))
+ const row={reviewItems,reviewData,fileState:'ACTIVE',role:'WELL_SUMMARY'}
+ const confirmed=()=>reviewItems.map(entry=>sourceConfirmation(row,entry,true))
+ assert.deepEqual(confirmed().map(x=>x.activate_trajectory),[true,false])
+ row.currentSurveyId=6
+ assert.deepEqual(confirmed().map(x=>x.activate_trajectory),[false,true])
+ assert.deepEqual(confirmed().map(x=>x.outcome_name),tables.map(t=>t.label))
+ reviewItems[0].wellbore='侧钻'
+ assert.deepEqual(confirmed().map(x=>x.activate_trajectory),[true,true])
+ row.fileState='DRAFT'
+ assert.deepEqual(confirmed().map(x=>x.activate_trajectory),[false,false])
+})
+
+test('a complete simulation snapshot is explicit and unrelated imports stay automatic',()=>{
+ const form={block:'F',well_group:'01',well:'测试井',wellbore:'主井眼'}
+ const row={fileState:'ACTIVE',role:'TRAJECTORY_DATA'}
+ assert.equal(sourceConfirmation(row,form).full_snapshot,undefined)
+ assert.equal(sourceConfirmation(row,{...form,full_snapshot:true}).full_snapshot,true)
+})

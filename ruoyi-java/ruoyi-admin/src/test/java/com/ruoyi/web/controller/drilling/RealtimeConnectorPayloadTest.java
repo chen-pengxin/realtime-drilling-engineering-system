@@ -64,6 +64,27 @@ class RealtimeConnectorPayloadTest {
     assertTrue(counts.toString().contains("invalid=1"));assertNull(db.pendingEvent);
   }
 
+  @Test void thirdSourceMustAgreeWithTheDeduplicatedSecondSourceAfterRestart() throws Exception {
+    var db=new Db(){
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+        if(sql.startsWith("SELECT source_name,raw_event_json"))assertTrue(sql.contains("'DUPLICATE'"));
+        return super.queryForList(sql,args);
+      }
+    };
+    db.savedEvents=List.of(
+        Map.of("source_name","A:wellbore:42","raw_event_json","{\"md\":100,\"timestamp\":\"2026-12-10T00:00:00Z\"}"),
+        Map.of("source_name","B:wellbore:42","raw_event_json","{\"md\":100,\"timestamp\":\"2026-12-10T00:00:00.500Z\"}"));
+    var gateway=new AlgorithmGatewayController(db,PredictionDeviationDispatchTest.transactions());
+    AutomationRuntimeTest.inject(gateway,"businessEvents",new com.ruoyi.web.controller.drilling.centers.BusinessEventService(null,PredictionDeviationDispatchTest.transactions()){
+      @Override public void quality(Long group,Long well,Long survey,String type,String origin,Object raw,String reason){}
+    });
+    var method=AlgorithmGatewayController.class.getDeclaredMethod("persistRealtimeInputs",Map.class,Long.class,Long.class,String.class);method.setAccessible(true);
+    var counts=method.invoke(gateway,Map.of("wellbore_id",42L,"events",List.of(Map.of("md",100.,"inc",1.,"azi",2.,"timestamp","2026-12-09T23:59:59.250Z"))),1L,2L,"CONNECTOR:7:wellbore:42");
+    assertTrue(counts.toString().contains("invalid=1"));
+    assertTrue(counts.toString().contains("timestampSkewMs=1250.0"));
+    assertNull(db.pendingEvent);
+  }
+
   @Test void immutableExplicitAndInferredBoreRequestsReachNormalizerWithoutChangingCaller() throws Exception {
     var wire = new AtomicReference<Map<String,Object>>();
     var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -130,6 +151,7 @@ class RealtimeConnectorPayloadTest {
       assertEquals("CONNECTOR:7:wellbore:42",forwarded.get("source"));
       assertEquals("BUFFERED",result.get("persistence_status"));
       assertEquals(0,result.get("gateway_invalid_count"));
+      assertEquals(0,result.get("timestamp_alignment_samples"));
       assertEquals(42L,input.get("wellbore_id"));
     } finally { server.stop(0); }
   }

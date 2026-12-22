@@ -144,10 +144,9 @@ public class DrillingWellController
         if (!List.of("FULL", "INCREMENTAL").contains(importMode))
             throw new IllegalArgumentException("importMode must be FULL or INCREMENTAL");
         Integer configVersion = requiredInteger(body, "configVersion");
-        List<Map<String, Object>> configRows = jdbc.queryForList("SELECT * FROM drilling_engineering_config WHERE config_version=?",
-                configVersion);
-        if (configRows.isEmpty()) throw new IllegalArgumentException("工程参数版本不存在");
-        Map<String, Object> configSnapshot = configRows.get(0);
+        Map<String, Object> configSnapshot = jdbc.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR SHARE");
+        if (((Number)configSnapshot.get("config_version")).longValue()!=configVersion.longValue())
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"工程参数已更新，请刷新后重新计算测斜数据");
         Object rawStations = body.get("stations");
         if (!(rawStations instanceof List<?> rows) || rows.isEmpty())
             throw new IllegalArgumentException("stations must be a non-empty array of calculated stations");

@@ -164,6 +164,16 @@ public class ReportCenterController {
       snapshot.putAll(
           BusinessCenterSupport.object(
               record.getOrDefault("result_json", record.get("result_summary_json"))));
+      if (type.equals("COLLISION")) {
+        var execution=BusinessCenterSupport.object(detail.get("snapshot"));
+        var input=BusinessCenterSupport.object(execution.get("input_json"));
+        var reference=BusinessCenterSupport.object(input.get("reference"));
+        snapshot.put("report_scope","ANTI_COLLISION_NETWORK_REPORT");
+        snapshot.put("neighbors",detail.get("surveys"));
+        snapshot.put("reference",reference);
+        snapshot.put("trajectory",reference.getOrDefault("stations",List.of()));
+        snapshot.put("thresholds",BusinessCenterSupport.object(record.get("threshold_json")));
+      }
     } else throw new IllegalArgumentException("报告类型无效");
     byte[] bytes;
     try {

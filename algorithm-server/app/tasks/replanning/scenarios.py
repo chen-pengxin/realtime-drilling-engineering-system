@@ -22,7 +22,8 @@ def _stations(survey):
 
 
 def _future_collision(p,predicted):
-    from app.tasks.anticollision.evaluation import scan_network,ErrorModelConfig,CollisionThresholds
+    from app.tasks.anticollision.evaluation import ErrorModelConfig,CollisionThresholds
+    from app.shared.collision_client import scan_network
     from app.shared.trajectory.min_curvature import SurveyStation
     history=_stations(p.history) if p.history else []
     history=[s for s in history if s.md<p.start_md-1e-8]
@@ -30,7 +31,7 @@ def _future_collision(p,predicted):
     for row in predicted:
         if float(row['md'])>p.start_md+1e-8:
             history.append(SurveyStation(*(float(row[k]) for k in ('md','inclination','azimuth','north','east','tvd'))))
-    result=scan_network(history,[(o.well_id or j+1,o.survey_version_id,_stations(o)) for j,o in enumerate(p.obstacles)],step=p.scan_step,error_model=ErrorModelConfig(**p.error_model.model_dump()),thresholds=CollisionThresholds(red_distance=p.centerline_min_distance_m,orange_sf=p.minimum_sf,yellow_sf=max(2.5,p.minimum_sf)),incremental_from_md=p.start_md,evaluation_from_md=p.start_md,reference_uncertainty=p.history.uncertainty.model_dump() if p.history and p.history.uncertainty else None,neighbor_uncertainties=[o.uncertainty.model_dump() if o.uncertainty else None for o in p.obstacles],screening=p.screening.model_dump())
+    result=scan_network(history,[(o.well_id or j+1,o.survey_version_id,_stations(o)) for j,o in enumerate(p.obstacles)],step=p.scan_step,error_model=ErrorModelConfig(**p.error_model.model_dump()),thresholds=CollisionThresholds(red_distance=p.centerline_min_distance_m,orange_sf=p.minimum_sf,yellow_sf=max(2.5,p.minimum_sf)),incremental_from_md=p.start_md,evaluation_from_md=p.start_md,reference_uncertainty=p.history.uncertainty.model_dump() if p.history and p.history.uncertainty else None,neighbor_uncertainties=[o.uncertainty.model_dump() if o.uncertainty else None for o in p.obstacles],screening=p.screening.model_dump(),reference_identity=(p.well_id,p.current_survey_version_id))
     if result.get('failed_pairs') or result.get('status') not in ('COMPLETED',None):
         raise ValueError('预测井段防碰评估未完成，不能判定无需调整')
     pairs=result.get('pairs',result.get('results',[]))
@@ -152,8 +153,11 @@ def resolve(payload):
     if profiles and (not options.get('planning_scene') or scene!=options.get('planning_scene')):
         profile=profiles.get(scene)
         if not isinstance(profile,dict):raise ValueError('缺少当前场景的完整配置')
-        for key,field in {'slidingCurvatureDegPer30m':'sliding_curvature_deg_per_30m','compositeCurvatureDegPer30m':'composite_curvature_deg_per_30m','solver':'solver','maxDoglegDegPer30m':'max_dogleg_deg_per_30m','minDoglegDegPer30m':'min_dogleg_deg_per_30m','minSegmentLength':'min_segment_length','maxSegmentLength':'max_segment_length','minimumSf':'minimum_sf','targetToleranceM':'target_tolerance_m','maxIterations':'max_iterations','maxToolfaceChangeDeg':'max_toolface_change_deg','maxInclinationRateDegPer30m':'max_inclination_rate_deg_per_30m','maxAzimuthRateDegPer30m':'max_azimuth_rate_deg_per_30m'}.items():
-            if key in profile or key in ('maxInclinationRateDegPer30m','maxAzimuthRateDegPer30m'):raw[field]=profile.get(key)
+        for key,field in {'slidingCurvatureDegPer30m':'sliding_curvature_deg_per_30m','compositeCurvatureDegPer30m':'composite_curvature_deg_per_30m','solver':'solver','maxDoglegDegPer30m':'max_dogleg_deg_per_30m','minDoglegDegPer30m':'min_dogleg_deg_per_30m','minSegmentLength':'min_segment_length','maxSegmentLength':'max_segment_length','minimumSf':'minimum_sf','targetToleranceM':'target_tolerance_m','maxIterations':'max_iterations','maxToolfaceChangeDeg':'max_toolface_change_deg'}.items():
+            if key in profile:raw[field]=profile[key]
+        for bound in ('min','max'):
+            for angle in ('Inclination','Azimuth'):
+                raw[f'{bound}_{angle.lower()}_rate_deg_per_30m']=profile.get(f'{bound}{angle}RateDegPer30m')
         realtime={k:v for k,v in options.items() if k.startswith('realtime_') or k in ('prediction_assessment','known_collision_risk','design_adjustment','surface_start','initial_vertical_minimum_m','initial_vertical_enabled','target_position_method','target_plane_inclination_deg','target_plane_azimuth_deg','target_deviation_limits_m','collision_scene_method','obstacle_cylinders','target_selection','target_zone')}
         options=deepcopy(profile.get('nativeOptions') or {});options.update(realtime)
         raw['constraint_mode']=profile.get('constraintMode','GLOBAL');raw['segment_bounds']=_segment_bounds(profile)
@@ -178,6 +182,19 @@ def resolve(payload):
             raw['target_'+angle]=((raw.get('target_'+angle) if selected_target else target.get(angle,raw.get('target_'+angle))) if constrain_attitude else None)
             options['target_'+angle+'_tolerance_deg']=attitude.get(angle+'ToleranceDeg',.5) if constrain_attitude else (179.9 if angle=='inclination' else 180.)
     audit={**identified,'selected_scene':scene,'selection':selection}
+    layout_selection=options.get('bypass_layout_selection','MANUAL')
+    if layout_selection not in ('MANUAL','D2'):raise ValueError('未知绕障段型选择方法')
+    if scene=='COLLISION' and layout_selection=='D2':
+        from .bypass_layout import select
+        geometry=PlanningInput.model_validate({**raw,'native_options':options})
+        layout=select(geometry)
+        options.update(trajectory_mode=layout['trajectory_mode'],n_segments=3,arc_segment_model='minimum_curvature')
+        if raw.get('constraint_mode')=='PER_SEGMENT':
+            bounds=deepcopy(raw.get('segment_bounds') or [])
+            if len(bounds)!=3:raise ValueError('按d₂选型的逐段约束须包含三个井段')
+            if layout['layout']=='ALA':bounds[1]['dls_deg_per_30m']=[0.,0.]
+            raw['segment_bounds']=bounds
+        audit['bypass_layout']=layout
     options.update(planning_scene=scene,scene_selection=selection,scene_resolution=audit)
     raw['native_options']=options
     return PlanningInput.model_validate(raw),audit

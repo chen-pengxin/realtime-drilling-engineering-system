@@ -8,6 +8,7 @@ export function notificationKind(row){
 export function notificationTitle(row){
  if(notificationKind(row)==='REPLANNING')return '偏离再规划提示'
  if(notificationKind(row)==='ALARM')return '实钻防碰报警'
+ if(row.alarm_code==='PREDICTED_COLLISION'&&row.avoidance_md!=null&&row.latest_status!=='RESOLVED')return '预测防碰 · 绕障提醒'
  return row.alarm_code==='DESIGN_COLLISION_NOTICE'?'设计防碰提示':'预测防碰提示'
 }
 export function notificationLocation(row){
@@ -23,7 +24,11 @@ export function riskNotificationBatch(items=[]){
   const group=groups.get(key)||{...row,notificationIds:[],changes:[]}
   group.notificationIds.push(row.notification_id)
   group.changes.push(transitions[row.transition_type]||'状态变化')
-  if(Number(row.notification_id)>=Number(group.notification_id))Object.assign(group,row)
+  if(Number(row.notification_id)>=Number(group.notification_id)){
+   // Optional hit locations from an older grade cannot describe a later notice.
+   if(row.avoidance_md==null)delete group.avoidance_md
+   Object.assign(group,row)
+  }
   groups.set(key,group)
  }
  return [...groups.values()].map(row=>({...row,kind:notificationKind(row),levelLabel:labels[row.current_level]||row.current_level,changes:[...new Set(row.changes)]}))

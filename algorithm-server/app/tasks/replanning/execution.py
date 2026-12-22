@@ -38,7 +38,13 @@ class _PersistentWorker:
         return {**os.environ, 'OMP_NUM_THREADS': str(runtime_value('planning.numericThreads')), 'OPENBLAS_NUM_THREADS': str(runtime_value('planning.numericThreads')),
                 'MKL_NUM_THREADS': str(runtime_value('planning.numericThreads')), 'VECLIB_MAXIMUM_THREADS':str(runtime_value('planning.numericThreads')), 'BLIS_NUM_THREADS':str(runtime_value('planning.numericThreads')), 'PYTHONFAULTHANDLER': '1'}
 
-    def _start(self):
+    def _start(self, deadline=None, cancelled=None):
+        def check_budget():
+            if cancelled is not None and cancelled.is_set():
+                raise PlanningWorkerFailed('并行组已有结果，该算法已停止')
+            if deadline is not None and time.monotonic() >= deadline:
+                raise PlanningDeadline('再规划已达到最大等待时间，计算进程初始化已终止')
+        check_budget()
         working_directory = str(Path(__file__).resolve().parents[3])
         command = [sys.executable, '-m', 'app.tasks.replanning.persistent_worker']
         if os.name == 'posix' and sys.platform != 'darwin':
@@ -56,8 +62,23 @@ class _PersistentWorker:
         process=self._process
         threading.Thread(target=lambda:ready.put(process.stdout.readline()),daemon=True).start()
         try:
-            if orjson.loads(ready.get(timeout=runtime_value('planning.startupSeconds')))!={'ready':True}:
+            startup_deadline = time.monotonic() + runtime_value('planning.startupSeconds')
+            while True:
+                check_budget()
+                remaining = startup_deadline - time.monotonic()
+                if remaining <= 0:
+                    raise queue.Empty()
+                try:
+                    line = ready.get(timeout=min(0.05, remaining))
+                    break
+                except queue.Empty:
+                    continue
+            check_budget()
+            if orjson.loads(line)!={'ready':True}:
                 raise ValueError('invalid worker readiness')
+        except (PlanningDeadline, PlanningWorkerFailed):
+            self._stop()
+            raise
         except (queue.Empty,ValueError) as error:
             self._stop()
             raise PlanningWorkerFailed('再规划计算进程初始化失败') from error
@@ -80,15 +101,16 @@ class _PersistentWorker:
         except Exception:
             pass
 
-    def restart(self):
-        self._stop()
-        self._start()
-
     def run(self, payload, seconds, cancelled=None, deadline=None):
         with self._lock:
-            if self._process is None or self._process.poll() is not None:
-                self._start()
             deadline = deadline if deadline is not None else time.monotonic() + seconds
+            if time.monotonic() >= deadline:
+                raise PlanningDeadline('再规划已达到最大等待时间，计算已终止')
+            if cancelled is not None and cancelled.is_set():
+                raise PlanningWorkerFailed('并行组已有结果，该算法已停止')
+            if self._process is None or self._process.poll() is not None:
+                self._stop()
+                self._start(deadline, cancelled)
             # Checkpoints are throttled by the worker. An unbounded queue lets
             # its reader terminate even when the deadline stops consumption.
             response_queue = queue.Queue()
@@ -126,7 +148,7 @@ class _PersistentWorker:
                 self._process.stdin.flush()
                 while True:
                     if cancelled is not None and cancelled.is_set():
-                        self.restart()
+                        self._stop()
                         if checkpoint is not None and time.monotonic() >= deadline:
                             checkpoint['solver']=payload.get('solver')
                             checkpoint['solver_metadata']['actual_solver']=payload.get('solver')
@@ -143,7 +165,9 @@ class _PersistentWorker:
                     except queue.Empty:
                         if time.monotonic()>=deadline:raise
             except queue.Empty as exc:
-                self.restart()
+                # Stop before returning; replacement startup belongs to the
+                # next request's budget, not an already expired deadline.
+                self._stop()
                 if checkpoint is not None:
                     checkpoint['solver']=payload.get('solver')
                     checkpoint['solver_metadata']['actual_solver']=payload.get('solver')
@@ -151,19 +175,19 @@ class _PersistentWorker:
                 raise PlanningDeadline(
                     f'再规划已达到 {seconds:g} 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。') from exc
             except (BrokenPipeError, OSError) as exc:
-                self.restart()
+                self._stop()
                 if checkpoint is not None:
                     return checkpoint_failure('再规划计算进程异常退出：'+str(exc))
                 raise PlanningWorkerFailed('再规划计算进程异常退出，任务已结束。请检查算法服务日志后重试。') from exc
             if not line:
-                self.restart()
+                self._stop()
                 if checkpoint is not None:
                     return checkpoint_failure('再规划计算进程异常退出')
                 raise PlanningWorkerFailed('再规划计算进程异常退出，任务已结束。请检查算法服务日志后重试。')
             try:
                 response = orjson.loads(line)
             except (ValueError, TypeError) as exc:
-                self.restart()
+                self._stop()
                 if checkpoint is not None:
                     return checkpoint_failure('再规划计算进程返回了无效结果')
                 raise PlanningWorkerFailed('再规划计算进程返回了无效结果，任务已结束。') from exc
@@ -459,7 +483,7 @@ def _run_all_algorithms_in_pool(payload, seconds, deadline, numerical_pool):
     return best
 
 
-def execute_planning(payload):
+def execute_planning(payload, *, fixed_solver=None):
     from .scenarios import resolve,no_adjustment_result
     from app.schemas import PlanningInput
     if not isinstance(payload, PlanningInput):
@@ -473,6 +497,8 @@ def execute_planning(payload):
     try:
         try:
             payload,audit=resolve(payload.model_dump() if hasattr(payload,'model_dump') else payload)
+            if fixed_solver is not None:
+                payload = payload.model_copy(update={'solver': fixed_solver})
             if time.monotonic() >= deadline:
                 raise PlanningDeadline(f'再规划已达到 {seconds:g} 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。')
             if audit['selected_scene']=='NO_ADJUSTMENT':
@@ -532,6 +558,7 @@ def execute_planning(payload):
             }
         else:
             elapsed = time.monotonic() - started
+        result['random_seed'] = payload.random_seed
         result['execution'] = {
             'timeout_seconds': seconds,
             'elapsed_seconds': elapsed,

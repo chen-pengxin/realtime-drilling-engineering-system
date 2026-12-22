@@ -31,16 +31,20 @@ class AutomationPolicyTest {
    p.put("enabled",false);for(var stage:List.of("COLLISION","PREDICTION","LEARNING","REPLANNING"))assertFalse(AutomationPolicy.stageEnabled(p,stage));
  }
  @Test void invalidTriggerConfigurationCannotReachWorkers(){
-   for(var bad:List.of(Map.of("triggerEvents",List.of("SQL")),Map.of("alarmTransitions",List.of("UPGRADE","UPGRADE")),Map.of("collisionMinimumNewSamples",0),Map.of("maxRetries","3"),Map.of("predictionMinimumAdvanceM",Double.NaN),Map.of("maximumResultAgeSeconds",61),Map.of("replanningConsecutiveResults",0),Map.of("replanningTriggerMode","ANYTHING")))
+   for(var bad:List.of(Map.of("triggerEvents",List.of("SQL")),Map.of("alarmTransitions",List.of("UPGRADE","UPGRADE")),Map.of("collisionMinimumNewSamples",0),Map.of("maxRetries","3"),Map.of("predictionMinimumAdvanceM",Double.NaN),Map.of("maximumResultAgeSeconds",61),Map.of("replanningConsecutiveResults",0),Map.of("replanningTriggerMode","ANYTHING"),Map.of("replanningSfThreshold",Double.NaN),Map.of("replanningNpSfThreshold",Double.NaN),Map.of("alarmNpSfThreshold",Double.NaN),Map.of("replanningCenterDistanceM",0)))
      assertThrows(IllegalArgumentException.class,()->AutomationPolicy.from(Map.of("automation",bad)));
    assertEquals(List.of(),AutomationPolicy.from(Map.of("automation",Map.of("triggerEvents",List.of()))).get("triggerEvents"));
  }
  @Test void defaultsAreExplicitAndInvalidLimitsFailClosed(){
    var p=AutomationPolicy.defaults();assertTrue(AutomationPolicy.enabled(p,"enabled"));
+   assertEquals(1.8,p.get("replanningSfThreshold"));
+   assertEquals(1.9,p.get("replanningNpSfThreshold"));
+   assertEquals(1.5,p.get("alarmNpSfThreshold"));
    assertEquals(1,AutomationPolicy.rank(p.get("alarmMinimumLevel")));
    assertFalse(p.containsKey("replanningMinimumLevel"));
    var migrated=AutomationPolicy.from(Map.of("automation",Map.of("replanningMinimumLevel","RED")));
    assertFalse(migrated.containsKey("replanningMinimumLevel"));
+   assertFalse(AutomationPolicy.from(Map.of("automation",Map.of("replanningCollisionPosition","NC"))).containsKey("replanningCollisionPosition"));
    assertEquals("RED",migrated.get("alarmMinimumLevel"));
    assertThrows(IllegalArgumentException.class,()->AutomationPolicy.from(Map.of("automation",Map.of("maxRetries",21))));
    assertThrows(IllegalArgumentException.class,()->AutomationPolicy.from(Map.of("automation",Map.of("enabled","true"))));

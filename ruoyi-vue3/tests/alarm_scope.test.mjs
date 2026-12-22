@@ -24,6 +24,10 @@ test('alarm labels use actual shared forecast lengths without adding Nc to Np',(
 })
 test('legacy null alarm selections and tones resolve to valid defaults while preserving configured rules',()=>{
  const policy=normalizeAlarmPolicy({alarmMinimumLevel:null,alarmTransitions:null,alarmRules:[{position:'NP',level:'RED',popup:false,sound:true,autoReplan:false,message:'风险提示'}]})
+ assert.equal(normalizeAlarmPolicy().replanningSfThreshold,1.8)
+ assert.equal(normalizeAlarmPolicy().replanningNpSfThreshold,1.9)
+ assert.equal(normalizeAlarmPolicy().alarmNpSfThreshold,1.5)
+ assert.equal('replanningCollisionPosition' in normalizeAlarmPolicy({replanningCollisionPosition:'NC'}),false)
  assert.equal(policy.alarmMinimumLevel,'YELLOW')
  assert.deepEqual(policy.alarmTransitions,['INITIAL','UPGRADE'])
  assert.equal(policy.alarmRules.length,12)

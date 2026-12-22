@@ -5,9 +5,9 @@ import re
 
 def angle_degrees(value):
     """Read signed decimal/DMS angles; a west marker and minus sign agree."""
-    text=str(value).strip().replace('−','-').replace('＇',"'").replace('′',"'").replace('″','"').replace('º','°')
+    text=str(value).strip().replace('−','-').replace('－','-').replace('＋','+').replace('＇',"'").replace('′',"'").replace('″','"').replace('º','°')
     direction=re.search(r'西|\bW(?:EST)?\b',text,re.I)
-    text=re.sub(r'[（(]?(?:东|西)偏?[）)]?|\b(?:WEST|EAST|W|E)\b','',text,flags=re.I).strip()
+    text=re.sub(r'[（(]?(?:(?:东|西)偏?|\b(?:WEST|EAST|W|E)\b)[）)]?','',text,flags=re.I).strip(' ：:')
     match=re.fullmatch(r'([+-]?\d+(?:\.\d+)?)(?:\s*°\s*(\d+(?:\.\d+)?)?\s*\'?(?:\s*(\d+(?:\.\d+)?)\s*"?)?|\s*(?:deg|度))?',text,re.I)
     if not match:raise ValueError('角度格式无效：'+str(value))
     degrees=float(match[1]);minutes=float(match[2] or 0);seconds=float(match[3] or 0)

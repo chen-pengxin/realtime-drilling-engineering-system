@@ -82,9 +82,10 @@ function check(value, name) { checks.push({ name, passed: Boolean(value) }); if 
   check(await page.getByText('未生成预测结果', { exact: true }).isVisible(), 'no fabricated model predictions')
   await visit('/drilling/tasks/prediction/models')
   await page.getByRole('button', { name: '设置增量更新参数', exact: true }).click()
-  await page.getByRole('dialog', { name: '自动增量更新设置', exact: true }).waitFor()
+  await page.getByRole('heading', { name: '工程参数管理', exact: true }).waitFor()
+  await page.getByRole('heading', { name: '增量训练（全局）', exact: true }).waitFor()
+  check(await page.getByRole('dialog', { name: '自动增量更新设置', exact: true }).count() === 0, 'training configuration is inline')
   await shot('incremental-settings-desktop')
-  await page.getByRole('button', { name: '取消', exact: true }).click()
   // Theme switches affect canvas and forms without a reload.
   await visit('/drilling/tasks/replanning')
   await page.getByRole('tab', { name: '二维视图', exact: true }).click()

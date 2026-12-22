@@ -94,8 +94,7 @@ final class FirstVersionDataModel {
       if(!basic.isEmpty())EngineeringBusinessStore.basic(db,id,basic);
       var existing=EngineeringBusinessStore.equipment(db,id);var preserved=new LinkedHashMap<String,Object>(ref);if(!preserved.containsKey("engineering_equipment"))preserved.put("engineering_equipment",existing);
       var values=EngineeringEquipmentMerge.merge(sources,preserved);for(String group:EngineeringBusinessStore.TABLES.keySet())EngineeringBusinessStore.equipment(db,id,group,values.get(group));
-      for(String key:List.of("engineering_basic","engineering_equipment","engineering_equipment_import_cache","engineering_equipment_confirmed_groups"))ref.remove(key);
-      db.update("UPDATE drilling_wellbore SET reference_json=? WHERE wellbore_id=?",JSON.toJSONString(ref),id);
+      db.update("UPDATE drilling_wellbore SET reference_json=JSON_REMOVE(reference_json,'$.engineering_basic','$.engineering_equipment','$.engineering_equipment_import_cache','$.engineering_equipment_confirmed_groups') WHERE wellbore_id=?",id);
     }
     for(var v:db.queryForList("SELECT survey_version_id FROM drilling_trajectory_version WHERE JSON_CONTAINS_PATH(reference_json,'one','$.design_nodes','$.design_details')")){
       var ref=SourceRegistryController.obj(db.queryForObject("SELECT reference_json FROM drilling_trajectory_version WHERE survey_version_id=?",String.class,v.get("survey_version_id")));EngineeringBusinessStore.designNodes(db,v.get("survey_version_id"),ref.remove("design_nodes"));

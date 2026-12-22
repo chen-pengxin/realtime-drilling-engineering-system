@@ -48,16 +48,15 @@ export function cylinderRadii(row,thresholds={}){
  const sf=thresholds.redSf??thresholds.red_sf
  // Ellipsoid tangent-plane metrics are directional; they must not be re-labelled
  // as a physical radial safety cylinder. Draw only the configured spacing there.
- const radial=!String(row?.reference_radius_method||'').includes('ellipsoid_distance')&&!String(row?.neighbor_radius_method||'').includes('ellipsoid_distance')
+ const radial=!['ellipsoid_scaling','ellipsoid_distance'].includes(row?.sf_calculation_method)&&row?.reference_radius_method!=='ellipsoid_contact_support'&&!String(row?.reference_radius_method||'').includes('ellipsoid_distance')&&!String(row?.neighbor_radius_method||'').includes('ellipsoid_distance')
  const wall=finite(row?.center_distance)&&finite(row?.distance_d)?Math.max(0,Number(row.center_distance)-Number(row.distance_d)):null
- return {spacing:finite(spacing)&&Number(spacing)>0?Number(spacing):null,envelope:envelope>=0?envelope:null,safety:radial&&envelope!==null&&wall!==null&&finite(sf)?Math.max(Number(spacing)||0,wall+envelope*Number(sf)):null}
+ return {spacing:finite(spacing)&&Number(spacing)>0?Number(spacing):null,envelope:radial?envelope:null,safety:radial&&envelope!==null&&wall!==null&&finite(sf)?Math.max(Number(spacing)||0,wall+envelope*Number(sf)):null}
 }
 
 // Travel the local normal frame along the reference well. Keep every scan row
 // and null gaps, so incomplete geometry cannot join unrelated path sections.
-export function cylinderCurve(profile=[],trajectories=[]){
- const reference=evaluationTrack(trajectories,'replanning'),tracks=reference?[reference]:[]
- return profile.map(row=>{const offset=cylinderOffset(row,scanFrame(tracks,row.md));return offset?{row,radius:Math.hypot(offset.right,offset.high),angle:(Math.atan2(offset.right,offset.high)*180/Math.PI+360)%360}:null})
+export function cylinderCurve(profile=[],trajectories=[],frameFor=md=>scanFrame(trajectories,md)){
+ return profile.map(row=>{const offset=cylinderOffset(row,frameFor(row.md));return offset?{row,radius:Math.hypot(offset.right,offset.high),angle:(Math.atan2(offset.right,offset.high)*180/Math.PI+360)%360}:null})
 }
 
 export function cylinderLabelIndices(curve=[],limit=8){

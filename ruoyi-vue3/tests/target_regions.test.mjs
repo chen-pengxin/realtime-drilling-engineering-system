@@ -41,16 +41,32 @@ test('box deviations follow longitudinal and lateral target axes',()=>{
  assert.equal(rayHitsTarget([0,15,0],[0,0,1],box),true)
  assert.equal(rayHitsTarget([15,0,0],[0,0,1],box),false)
 })
+test('rectangle intersects its paper-defined plane and checks lateral plus vertical limits',()=>{
+ const rectangle={kind:'RECTANGLE',north:5,east:0,tvd:5,lateral_tolerance_m:.5,vertical_tolerance_m:1,
+  target_plane_inclination_deg:90,target_plane_azimuth_deg:0}
+ assert.equal(rayHitsTarget([0,.4,5],[1,0,0],rectangle),true)
+ assert.equal(rayHitsTarget([0,.6,5],[1,0,0],rectangle),false)
+ assert.equal(rayHitsTarget([0,0,6.1],[1,0,0],rectangle),false)
+ const tilted={...rectangle,north:1,target_plane_inclination_deg:30,lateral_tolerance_m:2,vertical_tolerance_m:1}
+ assert.equal(rayHitsTarget([0,0,0],[0,0,1],tilted),false)
+ assert.equal(rayHitsTarget([0,0,0],[0,0,1],{...tilted,vertical_tolerance_m:2}),true)
+})
 test('target editor sends a centre plus radius or three named deviations',()=>{
  const base={north:1,east:2,tvd:100,type:'BOX',longitudinalTolerance:20,lateralTolerance:2,verticalTolerance:1,axisAzimuth:90}
  const geometry=targetGeometry(base)
  assert.equal(geometry.longitudinal_tolerance_m,20);assert.equal(Object.hasOwn(geometry,'tolerance_north'),false)
  assert.equal(targetGeometry({...base,type:'CIRCLE',radius:70}).radius,70)
  assert.throws(()=>targetGeometry({...base,lateralTolerance:0}))
+ const rectangle=targetGeometry({...base,type:'RECTANGLE',targetPlaneInclination:35,targetPlaneAzimuth:120})
+ assert.equal(rectangle.shape,'RECTANGLE');assert.equal(rectangle.target_plane_inclination_deg,35)
+ assert.equal(rectangle.target_plane_azimuth_deg,120);assert.equal(Object.hasOwn(rectangle,'longitudinal_tolerance_m'),false)
 })
 test('stored circular regions retain their shape when selected for replanning',()=>{
  const point={north:0,east:0,tvd:100}
  assert.equal(targetRegion(point,[{...point,geometry:{shape:'CIRCLE',radius:70}}]).kind,'CIRCLE')
+})
+test('target editor rejects an unconstrained terminal',()=>{
+ assert.throws(()=>targetGeometry({type:'POINT',north:10,east:20,tvd:1600}),/请选择靶区类型/)
 })
 test('nested shapes preserve their outer target orientation',()=>{
  const point={north:0,east:0,tvd:100}
@@ -60,6 +76,9 @@ test('nested shapes preserve their outer target orientation',()=>{
  const box=targetRegion(point,[{...point,geometry:{shape:{type:'BOX',length:40,width:4,height:2},axis_azimuth_deg:75}}])
  assert.equal(box.axis_azimuth_deg,75)
  assert.equal(box.longitudinal_tolerance_m,20)
+ const rectangle=targetRegion(point,[{...point,geometry:{shape:{type:'RECTANGLE',lateral_tolerance_m:3,vertical_tolerance_m:4,target_plane_inclination_deg:35,target_plane_azimuth_deg:120}}}])
+ assert.equal(rectangle.kind,'RECTANGLE');assert.equal(rectangle.lateral_tolerance_m,3)
+ assert.equal(rectangle.target_plane_inclination_deg,35);assert.equal(rectangle.target_plane_azimuth_deg,120)
 })
 test('target A screenshot uses the design bearing and all three box bounds',()=>{
  const measured=[4191757.33,19391410.95,2819.52]

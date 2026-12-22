@@ -39,7 +39,7 @@ def settings():
         ('TRAINING_QUEUE_CONSUMER','训练队列消费者名称','启动时生成唯一名称'),
         ('MINIO_BUCKET','模型对象存储桶','drilling-models'),
     ]: add(key,label,default)
-    for key,label in [('REDIS_URL','训练队列Redis地址'),('MINIO_ENDPOINT','模型对象存储地址'),('TASK_CALLBACK_URL','训练事件回调地址')]:
+    for key,label in [('DRILLING_COLLISION_URL','再规划调用的防碰服务地址'),('REDIS_URL','训练队列Redis地址'),('MINIO_ENDPOINT','模型对象存储地址'),('TASK_CALLBACK_URL','训练事件回调地址')]:
         add(key,label,address=True)
     for key,label in [('DRILLING_SERVICE_TOKEN','计算服务访问令牌'),('DRILLING_CONNECTOR_TOKEN','连接器访问令牌'),('DRILLING_CONNECTOR_CREDENTIAL_KEY','连接器凭据加密密钥'),('TASK_CALLBACK_TOKEN','训练回调令牌'),('MINIO_ACCESS_KEY','对象存储访问密钥'),('MINIO_SECRET_KEY','对象存储私有密钥')]:
         add(key,label,secret=True)

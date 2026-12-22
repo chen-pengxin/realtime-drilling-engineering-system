@@ -1,3 +1,0 @@
-Java: 10 test suites, 45 passed, 0 failed, 0 errors, 0 skipped.
-Python: 2 test files, 8 passed, 0 failed, 0 skipped.
-Scope: unit tests only; no 50-neighbor repeated refresh run or browser popup latency run.

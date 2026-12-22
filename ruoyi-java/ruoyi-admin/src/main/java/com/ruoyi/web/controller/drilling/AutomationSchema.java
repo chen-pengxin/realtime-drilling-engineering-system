@@ -6,6 +6,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 final class AutomationSchema {
   private AutomationSchema() {}
   static void upgrade(JdbcTemplate db) {
+    if(db.queryForObject("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='drilling_realtime_ingest_event' AND INDEX_NAME='ix_realtime_source_event'",Integer.class)==0)
+      db.execute("CREATE INDEX ix_realtime_source_event ON drilling_realtime_ingest_event(well_group_id,well_id,source_name,event_key)");
     // The engineering-confirmation gate has been removed. Recheck waiting
     // inputs through the normal version, quality and configuration guards.
     db.update("UPDATE drilling_automation_job SET status='QUEUED',owner=NULL,lease_until=NULL,available_at=CURRENT_TIMESTAMP(3),attempts=0,error_message=NULL,finished_at=NULL WHERE status='WAITING_CONFIGURATION'");

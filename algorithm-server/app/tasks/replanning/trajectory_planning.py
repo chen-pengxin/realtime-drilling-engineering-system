@@ -6,7 +6,6 @@ import sys
 import time,math
 import numpy as np
 from .diagnostics import retain_candidates, constraint_details, detail_messages, finish_diagnostics
-from scipy.spatial import cKDTree
 from app.tasks.replanning.native_profiles import ensure_native_profiles
 
 # Register the application profile before importing the engine classes.  The
@@ -17,13 +16,14 @@ from wellpath.optimization.initialization import feasible_starts
 from wellpath.planning.problem import PlanningProblem
 from wellpath.planning.geometry_problem import samples
 from wellpath.planning.replanning_problem import ReplanningProblem
-from wellpath.workflows.scenario_replanning import make_initial as native_make_initial
+from .initialization import make_initial as direction_closure_initial, native_physical_initial as native_make_initial
 from app.tasks.replanning.algorithms import dispatch as native_solve_algorithm
 from wellpath.anticollision.error_models.propagation import rev0_covariance
 from wellpath.anticollision.uncertainty import interpolate_cov
 from app.tasks.anticollision.evaluation import (
-    CollisionThresholds, ErrorModelConfig, clean_json, risk_level, scan_network,
+    ErrorModelConfig, clean_json,
 )
+from app.shared.collision_client import review as collision_service_review, native_summary as collision_native_summary
 from app.tasks.anticollision.uncertainty_frames import grid_rev0_parameters
 from app.shared.trajectory.min_curvature import (
     SurveyStation, interpolate_minimum_curvature, interpolate_segment,
@@ -79,7 +79,7 @@ class SteeringState:
     azimuth:float
 @dataclass(frozen=True)
 class Target:
-    kind:str='POINT'
+    kind:str='CIRCLE'
     north:float=0.
     east:float=0.
     tvd:float=0.
@@ -93,6 +93,8 @@ class Target:
     longitudinal_tolerance_m:float|None=None
     lateral_tolerance_m:float|None=None
     vertical_tolerance_m:float|None=None
+    target_plane_inclination_deg:float=90.
+    target_plane_azimuth_deg:float=0.
     axis_azimuth_deg:float=0.
     dip_angle:float=0.
     dip_direction:float=0.
@@ -116,6 +118,8 @@ class PlanningConstraints:
     target_tolerance_m:float=.5
     sliding_curvature_deg_per_30m:float=10.
     composite_curvature_deg_per_30m:float=1.
+    min_inclination_rate_deg_per_30m:float|None=None
+    min_azimuth_rate_deg_per_30m:float|None=None
 class PlanningResult:
     def __init__(self,payload):self.payload=payload
     def to_dict(self):return clean_json(self.payload)
@@ -212,19 +216,25 @@ def _uniform_station_grid(stations, step):
     return sampled
 
 
-def _native_radius(stations, step, model, propagation_interval, *, position_origin=None):
-    """Propagate Rev.0 on survey stations, then interpolate to the scan grid."""
-    stations = list(stations)
+def _native_covariance(stations, model, propagation_interval):
+    """One unchanged propagation shared by optimization and dense scan grids."""
     propagation = _planning_history(stations, propagation_interval)
     if len(propagation) < 2:
         propagation = stations
     origin_md = float(propagation[0].md)
-    propagation_array = _native_array(
-        propagation, origin_md,
-        (propagation[0].north, propagation[0].east, propagation[0].tvd))
+    origin = (propagation[0].north, propagation[0].east, propagation[0].tvd)
+    propagation_array = _native_array(propagation, origin_md, origin)
     params = grid_rev0_parameters(model.resolved())
     cov = rev0_covariance(propagation_array['md'], propagation_array['inc'],
                           propagation_array['azi'], propagation_array['positions'], params)['cov']
+    return propagation_array, origin_md, origin, cov
+
+
+def _native_radius(stations, step, model, propagation_interval, *, position_origin=None, propagated=None):
+    """Propagate Rev.0 on survey stations, then interpolate to the scan grid."""
+    stations = list(stations)
+    propagation_array, origin_md, origin, cov = (propagated if propagated is not None
+        else _native_covariance(stations, model, propagation_interval))
     sampled = _uniform_station_grid(stations, step)
     # All trajectories passed to the native planner must share one engineering
     # coordinate frame.  The planned well is translated by ``base_pos`` at the
@@ -234,7 +244,7 @@ def _native_radius(stations, step, model, propagation_interval, *, position_orig
     frame_origin = (
         position_origin
         if position_origin is not None
-        else (propagation[0].north, propagation[0].east, propagation[0].tvd)
+        else origin
     )
     dense = _native_array(sampled, origin_md, frame_origin)
     dense_cov = interpolate_cov(propagation_array['md'], cov, dense['md'])
@@ -243,151 +253,22 @@ def _native_radius(stations, step, model, propagation_interval, *, position_orig
             'cov': dense_cov, 'radius': radius}
 
 
-def _native_collision_summary(final, neighbors, obstacle_identities, thresholds=None):
-    """Adapt the native 1 m final verification to the application result shape.
-
-    The native verifier already evaluates every new planned point against every
-    1 m neighbor point and performs the continuous centerline check. Re-running
-    the application scanner here would duplicate the same O(n*m) work and make
-    an otherwise fast plan appear to hang.
-    """
-    thresholds = thresholds or CollisionThresholds()
-    check = final.get('check', {})
-    reference_md = np.asarray(final.get('md', []), dtype=float)
-    reference_points = np.asarray(final.get('positions', []), dtype=float)
-    profiles = final.get('profiles') or []
-    details = check.get('separation_details') or []
-    centers = {str(row.get('neighbor')): row for row in check.get('centerline_details') or []}
-    pairs = []
-    all_risks = []
-    for index, detail in enumerate(details):
-        neighbor_index = next(
-            (i for i, row in enumerate(profiles)
-             if str(row.get('neighbor')) == str(detail.get('neighbor'))), index
-        )
-        profile = profiles[neighbor_index] if neighbor_index < len(profiles) else {}
-        neighbor = neighbors[neighbor_index] if neighbor_index < len(neighbors) else {}
-        neighbor_md = np.asarray(neighbor.get('scan', {}).get('md', []), dtype=float)
-        neighbor_points = np.asarray(neighbor.get('scan', {}).get('positions', []), dtype=float)
-        nearest_distance = np.full(len(reference_points), np.nan)
-        nearest_index = np.full(len(reference_points), -1, dtype=int)
-        if len(reference_points) and len(neighbor_points):
-            nearest_distance, nearest_index = cKDTree(neighbor_points).query(reference_points)
-        sf_values = np.asarray(profile.get('minimum_sf', []), dtype=float)
-        matching = np.asarray(profile.get('matching_index', []), dtype=int)
-        rows = []
-        for row_index, md in enumerate(reference_md):
-            sf = float(sf_values[row_index]) if row_index < len(sf_values) else None
-            distance = float(nearest_distance[row_index]) if np.isfinite(nearest_distance[row_index]) else None
-            level = risk_level(distance if distance is not None else math.inf,
-                               sf if sf is not None else math.inf, thresholds)
-            offset_index = int(matching[row_index]) if row_index < len(matching) else int(nearest_index[row_index])
-            offset_md = float(neighbor_md[offset_index]) if 0 <= offset_index < len(neighbor_md) else None
-            item = {
-                'md': float(md), 'neighbor_md': offset_md,
-                'reference_point': reference_points[row_index].tolist(),
-                'neighbor_point': neighbor_points[offset_index].tolist()
-                if 0 <= offset_index < len(neighbor_points) else None,
-                'sf': sf, 'operating_sf': sf,
-                'center_distance': distance,
-                'horizontal_distance': None,
-                'normal_distance': None,
-                'risk_level': level, 'operating_risk_level': level,
-                'spacing_risk_level': 'RED' if distance is not None and distance <= thresholds.red_distance else 'BLUE',
-                'separation_factor_risk_level': risk_level(math.inf, sf if sf is not None else math.inf, thresholds),
-            }
-            rows.append(item)
-            if level != 'BLUE':
-                if (all_risks and all_risks[-1]['neighbor_well_id'] ==
-                        (obstacle_identities[neighbor_index][0] if neighbor_index < len(obstacle_identities) else neighbor_index + 1)
-                        and all_risks[-1]['risk_level'] == level
-                        and md - all_risks[-1]['end_md'] <= 2.0):
-                    all_risks[-1]['end_md'] = float(md)
-                    sf_values_in_segment = [
-                        value for value in (all_risks[-1]['min_sf'], sf)
-                        if value is not None
-                    ]
-                    all_risks[-1]['min_sf'] = min(sf_values_in_segment) if sf_values_in_segment else None
-                    distances_in_segment = [
-                        value for value in (all_risks[-1]['min_center_distance'], distance)
-                        if value is not None
-                    ]
-                    all_risks[-1]['min_center_distance'] = min(distances_in_segment) if distances_in_segment else None
-                else:
-                    all_risks.append({
-                        'neighbor_well_id': obstacle_identities[neighbor_index][0]
-                        if neighbor_index < len(obstacle_identities) else neighbor_index + 1,
-                        'start_md': float(md), 'end_md': float(md),
-                        'risk_level': level, 'min_sf': sf,
-                        'min_center_distance': distance,
-                    })
-        center = centers.get(str(detail.get('neighbor')), {})
-        center_distance = center.get('distance_lower_bound_m', detail.get('center_distance_at_sf_min_m'))
-        identity = obstacle_identities[neighbor_index] if neighbor_index < len(obstacle_identities) else (neighbor_index + 1, None)
-        detail_md = detail.get('reference_md_m')
-        detail_row = int(np.argmin(np.abs(reference_md - float(detail_md)))) if len(reference_md) and detail_md is not None else -1
-        detail_offset = int(matching[detail_row]) if 0 <= detail_row < len(matching) else -1
-        pair_level = risk_level(
-            float(center_distance) if center_distance is not None else math.inf,
-            float(detail.get('minimum_sf')) if detail.get('minimum_sf') is not None else math.inf,
-            thresholds,
-        )
-        pairs.append({
-            'neighbor_well_id': identity[0],
-            'neighbor_survey_version_id': identity[1],
-            'sf': detail.get('minimum_sf'), 'operating_sf': detail.get('minimum_sf'),
-            'min_distance': center_distance,
-            'risk_level': pair_level, 'operating_risk_level': pair_level,
-            'spacing_risk_level': 'RED' if center_distance is not None and center_distance <= thresholds.red_distance else 'BLUE',
-            'separation_factor_risk_level': risk_level(math.inf, detail.get('minimum_sf') or math.inf, thresholds),
-            'sf_reference_md': detail.get('reference_md_m'), 'sf_neighbor_md': detail.get('offset_md_m'),
-            'reference_md': detail.get('reference_md_m'), 'neighbor_md': detail.get('offset_md_m'),
-            'reference_point': reference_points[detail_row].tolist() if detail_row >= 0 else None,
-            'neighbor_point': neighbor_points[detail_offset].tolist()
-            if 0 <= detail_offset < len(neighbor_points) else None,
-            'center_distance_at_sf_min_m': detail.get('center_distance_at_sf_min_m'),
-            'error_envelope_radius': detail.get('combined_boundary_m'),
-            'profile': rows,
-            'risk_segments': [r for r in all_risks if r['neighbor_well_id'] == identity[0]],
-            'native_verification': center,
-        })
-    rank = {'RED': 0, 'ORANGE': 1, 'YELLOW': 2, 'BLUE': 3, 'UNKNOWN': 4}
-    nearest = min(pairs, key=lambda row: row['min_distance'] if row['min_distance'] is not None else math.inf, default=None)
-    level = min((row['risk_level'] for row in pairs), key=rank.get, default='UNKNOWN')
-    return {
-        'status': 'COMPLETED', 'mode': 'BOTH', 'risk_level': level,
-        'operating_risk_level': level, 'operational_risk_level': level,
-        'pairs': pairs, 'results': pairs, 'candidate_count': len(pairs),
-        'prefiltered_count': 0, 'neighbor_count': len(neighbors),
-        'scanned_pair_count': len(pairs), 'screened_pair_count': 0,
-        'failed_pairs': [], 'nearest_pair': nearest,
-        'minimum_sf': min((p['sf'] for p in pairs if p['sf'] is not None), default=None),
-        'min_distance': nearest.get('min_distance') if nearest else None,
-        'risk_segments': all_risks,
-        'incremental': {'reused_blocks': 0, 'recomputed_blocks': len(pairs),
-                        'dependency': 'native 1m final verification'},
-        'screening': {'method': 'native-final-1m-verification',
-                      'note': '原生规划器已对新增规划段执行全部邻井 1 m SF 与连续中心线复核'},
-        'engine': 'well_control_iscwsa ReplanningProblem',
-    }
-
 
 def _configured_collision_review(trajectory, history, start, obstacles, identities, constraints, reference_uncertainty, obstacle_uncertainties):
-    from app.tasks.anticollision.collision_policy import planned_interval
     planned=[SurveyStation.from_record(row) for row in trajectory]
     full=[station for station in (history or []) if station.md<start.md-1e-7]+planned
-    network=scan_network(full,[(identities[i][0] or i+1,identities[i][1],stations) for i,stations in enumerate(obstacles)],constraints.scan_step,constraints.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md,screening=constraints.screening)
-    return planned_interval(network,start.md)
+    return collision_service_review(full,[(identities[i][0] or i+1,identities[i][1],stations) for i,stations in enumerate(obstacles)],constraints.scan_step,constraints.error_model,start.md,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,screening=constraints.screening)
 
 
 def _enforce_configured_review(result, collision, constraints):
     # Optimizer feasibility alone cannot certify a result under a different
     # distance/radius policy. Always expose and enforce the configured audit.
     if collision and (collision.get('status')!='COMPLETED' or not collision.get('results') or
-        collision.get('minimum_sf') is None or collision['minimum_sf']<constraints.minimum_sf or
+        collision.get('sf_status') in ('ELLIPSOIDS_OVERLAP','ELLIPSOIDS_TOUCH') or
+        (collision.get('sf_status')!='UNBOUNDED' and (collision.get('minimum_sf') is None or collision['minimum_sf']<constraints.minimum_sf)) or
         collision.get('min_distance') is None or collision['min_distance']<constraints.centerline_min_distance_m):
         result.update(status='INFEASIBLE',feasible_solution=False,solver_converged=False,
-                      failure_reason='未通过所配置距离关系和不确定半径方法的最终防碰复核')
+                      failure_reason='未通过所配置分离系数方法和中心距的最终防碰复核')
         result.setdefault('constraint_violations',[]).append('所配置防碰口径复核未通过')
     return result
 
@@ -499,14 +380,18 @@ def _solver_outcome(report, feasible, solver_config=None):
     maxseconds = config.get('max_seconds_per_run')
     maxseconds = float(maxseconds) if isinstance(maxseconds, (int, float)) and maxseconds > 0 else None
 
-    message = str((selected_run or {}).get('message', '')).lower()
-    calls = int((selected_run or {}).get('objective_calls') or 0)
-    iterations = int((selected_run or {}).get('iterations') or 0)
-    elapsed = float((selected_run or {}).get('elapsed_seconds') or 0.0)
-    interrupted = bool((selected_run or {}).get('interrupted'))
+    # An archived feasible point can be retained instead of a numbered run.
+    # Its provenance determines convergence; the last attempted run still
+    # determines why optimization stopped.
+    stopping_run = selected_run or (runs[-1] if runs else {})
+    message = str(stopping_run.get('message', '')).lower()
+    calls = int(stopping_run.get('objective_calls') or 0)
+    iterations = int(stopping_run.get('iterations') or 0)
+    elapsed = float(stopping_run.get('elapsed_seconds') or 0.0)
+    interrupted = bool(stopping_run.get('interrupted'))
     iteration_limit = bool(
         'iteration' in message and ('limit' in message or 'maximum' in message)
-    ) or bool(maxiter and iterations >= maxiter and not solver_converged)
+    ) or message == 'max_iterations' or bool(maxiter and iterations >= maxiter and not solver_converged)
     function_limit = bool(maxeval and calls >= maxeval and not solver_converged)
     time_limit = bool(interrupted) or bool(
         maxseconds and elapsed >= maxseconds * 0.995 and not solver_converged
@@ -643,9 +528,10 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     for index, stations in enumerate(obstacles):
         profile = (obstacle_uncertainties or [None] * len(obstacles))[index]
         neighbor_model = model.for_survey(profile)
+        propagated = _native_covariance(stations, neighbor_model, planned_interval)
         scan = _native_radius(
             stations, c.scan_step, neighbor_model, planned_interval,
-            position_origin=(0.0, 0.0, 0.0),
+            position_origin=(0.0, 0.0, 0.0), propagated=propagated,
         )
         opt = _native_radius(
             stations,
@@ -655,7 +541,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
             max(float(options.get('optimization_offset_scan_step_m', 10.0)), c.scan_step),
             neighbor_model,
             planned_interval,
-            position_origin=(0.0, 0.0, 0.0),
+            position_origin=(0.0, 0.0, 0.0), propagated=propagated,
         )
         name = f'neighbor-{index + 1}'
         scan['name'] = name; opt['name'] = name
@@ -678,7 +564,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     preparation_seconds = time.perf_counter() - begin
     feasibility_started = time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem) as retained:
-        starts, initialization = native_make_initial(problem)
+        starts, initialization = direction_closure_initial(problem, native_make_initial)
     feasibility_seconds = time.perf_counter() - feasibility_started
     optimization_started = time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem, retained):
@@ -778,9 +664,24 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
                                 'collision_constraint': c.collision_constraint},
             'best_effort': None, 'failure_reason': None if check.get('feasible') else report.get('status')}
 
-def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),max_iterations=500,random_seed=17,*,history=None,segment_bounds=None,native_options=None,target_inclination=None,target_azimuth=None,obstacle_identities=None,reference_uncertainty=None,obstacle_uncertainties=None):
+def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),max_iterations=500,random_seed=None,*,history=None,segment_bounds=None,native_options=None,target_inclination=None,target_azimuth=None,obstacle_identities=None,reference_uncertainty=None,obstacle_uncertainties=None):
+    from app.shared.collision_client import session_scope
+    with session_scope():
+        return _plan_trajectory(start,target,constraints,solver,obstacles,max_iterations,random_seed,
+            history=history,segment_bounds=segment_bounds,native_options=native_options,
+            target_inclination=target_inclination,target_azimuth=target_azimuth,
+            obstacle_identities=obstacle_identities,reference_uncertainty=reference_uncertainty,obstacle_uncertainties=obstacle_uncertainties)
+
+
+def _plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),max_iterations=500,random_seed=None,*,history=None,segment_bounds=None,native_options=None,target_inclination=None,target_azimuth=None,obstacle_identities=None,reference_uncertainty=None,obstacle_uncertainties=None):
     plan_started = time.perf_counter()
-    c=constraints or PlanningConstraints();settings=c.error_model.for_survey(reference_uncertainty).resolved()
+    if random_seed is None:
+        from secrets import randbits
+        random_seed = randbits(32)
+    c=constraints or PlanningConstraints()
+    from wellpath.anticollision.error_models.schema import _model_type
+    c=replace(c,error_model=c.error_model.calculation_policy(_model_type(reference_uncertainty['settings']) if reference_uncertainty else None))
+    settings=c.error_model.for_survey(reference_uncertainty).resolved()
     from .algorithms import ALGORITHMS
     if solver not in ALGORITHMS:raise ValueError('不支持的求解算法：'+str(solver))
     if c.collision_constraint!='SEPARATION_FACTOR_AND_CENTER_DISTANCE':
@@ -808,6 +709,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     options=_realtime_native_options(dict(native_options or {}))
     from .algorithms.stopping import engineering_solver_options
     options['solver']=engineering_solver_options(options.get('solver'))
+    options['solver']['random_seed']=int(random_seed)
     zone=options.get('target_zone') or {}
     if zone and all(k in zone and abs(float(zone[k])-getattr(target,k))<=.01 for k in ('north','east','tvd')):
         updates={k:v for k,v in zone.items() if k in Target.__dataclass_fields__ and v is not None}
@@ -832,13 +734,16 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     maximum_length=sum(float(row.get('length_m',[c.min_segment_length,c.max_segment_length])[1]) for row in segment_bounds) if segment_bounds else n_segments*c.max_segment_length
     distance=math.dist((start.north,start.east,start.tvd),(target.north,target.east,target.tvd))
     from .target_regions import bounding_radius,kind
-    tolerance=bounding_radius(target,c.target_tolerance_m)
-    # A circular target constrains the forward tangent's plane intersection;
-    # its centre need not lie within the finite control segments' length.
-    if kind(target)!='CIRCLE' and distance-tolerance>maximum_length+1e-6:
+    tolerance=c.target_tolerance_m if kind(target)=='CIRCLE' else bounding_radius(target,c.target_tolerance_m)
+    # Circular targets also require the finite endpoint inside the page tolerance.
+    if distance-tolerance>maximum_length+1e-6:
         raise ValueError(f'目标直线距离 {distance:.2f} m，超过 {n_segments} 段允许的总长上限 {maximum_length:.2f} m（目标容差 {tolerance:.2f} m）。请调整目标点或段长上限。')
     neighbor_models=[c.error_model.for_survey(profile) for profile in (obstacle_uncertainties or [None]*len(obstacles))]
     if len(neighbor_models)!=len(obstacles):raise ValueError('邻井误差参数与所选版本数不一致')
+    from app.shared.trajectory.uncertainty_policy import SF_DEFAULTS
+    if c.error_model.sf_calculation_method in SF_DEFAULTS['requires_covariance'] and any(
+        _model_type(model.resolved()) in SF_DEFAULTS['scalar_models'] for model in neighbor_models
+    ):raise ValueError('定向分离系数法要求正钻井和邻井均具有位置协方差')
     native_result = _native_local_plan(
         start, target, c, solver, obstacles, history=history,
         segment_bounds=segment_bounds, native_options=options,
@@ -851,9 +756,11 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         if native_result.get('trajectory') and obstacles and native_result.get('native_final') is not None:
             collision_started = time.perf_counter()
             policy=c.error_model
-            configured_policy=(policy.radius_method!='legacy' or policy.distance_method!='closest'
-                or policy.reference_diameter_m or policy.neighbor_diameter_m)
-            collision = {} if configured_policy else _native_collision_summary(
+            from app.shared.trajectory.uncertainty_policy import supports_legacy_sf_shortcut
+            profiles=[reference_uncertainty,*(obstacle_uncertainties or [])]
+            configured_policy=(not supports_legacy_sf_shortcut(policy)
+                               or any((profile or {}).get('diameter_profile') for profile in profiles))
+            collision = {} if configured_policy else collision_native_summary(
                 native_result['native_final'],
                 native_result.get('_native_neighbors', []),
                 obstacle_identities or [(i + 1, None) for i in range(len(obstacles))],
@@ -862,7 +769,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
             adaptation_seconds=time.perf_counter()-collision_started
             policy=c.error_model
             review_seconds=0.0
-            if policy.radius_method!='legacy' or policy.distance_method!='closest' or policy.reference_diameter_m or policy.neighbor_diameter_m or not collision.get('results'):
+            if configured_policy or not collision.get('results'):
                 review_started=time.perf_counter()
                 collision=_configured_collision_review(native_result['trajectory'],history,start,obstacles,obstacle_identities or [(i+1,None) for i in range(len(obstacles))],c,reference_uncertainty,obstacle_uncertainties)
                 _enforce_configured_review(native_result,collision,c)
@@ -939,8 +846,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem) as retained:
         from .surface_start import vertical_start
         vertical=vertical_start(problem,bool(options.get('surface_start')))
-        if vertical is None:starts,initialization=feasible_starts(problem)
-        else:starts,initialization=[vertical],{'status':'feasible','basis':'VERTICAL_LINE','attempts':[]}
+        if vertical is None:starts,initialization=direction_closure_initial(problem, feasible_starts)
+        else:starts,initialization=[vertical],{'status':'feasible','basis':'VERTICAL_LINE','strategy':'direction_closure','effective_strategy':'exact_vertical_solution','closure_search_performed':False,'fallback_initializer_used':False,'closure_fallback_reason':'exact_vertical_solution','random_seed':int(random_seed),'attempts':[]}
     initialization_seconds=time.perf_counter()-phase
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem,retained):
@@ -981,9 +888,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         planned_rows=[SurveyStation.from_record(r) for r in trajectory]
         combined=[s for s in (history or []) if s.md<start.md-1e-7]+planned_rows
         identities=obstacle_identities or [(i+1,None) for i in range(len(obstacles))]
-        collision=scan_network(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md,screening=c.screening)
-        from app.tasks.anticollision.collision_policy import planned_interval
-        collision=planned_interval(collision,start.md)
+        collision=collision_service_review(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,start.md,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,screening=c.screening)
         collision_review_seconds=time.perf_counter()-collision_started
     else:
         collision_review_seconds=0.0

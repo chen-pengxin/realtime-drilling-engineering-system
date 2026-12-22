@@ -11,6 +11,27 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Exercise the parsed-data API without a connection to any business database. */
 class SourceParsedDataControllerTest {
+  @Test void imageReferenceFieldsReachParsedBasicColumnsWithoutWrites() throws Exception {
+    withScope(() -> {
+      String metadata=JSON.toJSONString(Map.of("survey_date","2025-05-14","survey_tool",Map.of("serial_number","012"),"engineering_tables",Map.of("basic",Map.of("magnetic_declination",-4.1))));
+      var jdbc=new JdbcTemplate(){
+        @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+          if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json",metadata,"diagnostics_json","[]","parse_status","REVIEW_REQUIRED"));
+          if(sql.contains("drilling_import_candidate")||sql.contains("SELECT s.section_order"))return List.of();
+          throw new AssertionError(sql);
+        }
+        @Override public int update(String sql,Object... args){throw new AssertionError("查看不能写入数据");}
+      };
+      var controller=new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}});
+      var result=controller.view(1L,2L,"basic",1,20);
+      assertEquals("仪器编号",label(result,"serial_number"));
+      assertEquals("测斜日期",label(result,"survey_date"));
+      assertEquals("012",rows(result).get(0).get("serial_number"));
+      assertEquals("2025-05-14",rows(result).get(0).get("survey_date"));
+      assertEquals(-4.1,((Number)rows(result).get(0).get("magnetic_declination")).doubleValue());
+    });
+  }
+
   @Test void elevationsAndTargetLimitsReachTheirOwnColumns() throws Exception {
     withScope(() -> {
       var controller = controller();
@@ -248,6 +269,32 @@ class SourceParsedDataControllerTest {
     }
     java.nio.file.Files.writeString(output.resolve("counts.json"),JSON.toJSONString(counts));
     assertTrue(counts.size()>20);
+  }
+
+  @Test void pagedHistoryExposesOneDatasetPerSourceAndKeepsEditIndices() throws Exception {
+    withScope(()->{
+      var jdbc=new JdbcTemplate(){
+        @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+          if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json","{}"));
+          if(sql.contains("SELECT s.section_order"))return List.of();
+          if(!sql.contains("SELECT extraction_id"))throw new AssertionError(sql);
+          var paths=new ArrayList<Map<String,Object>>();
+          for(int i=1;i<=2;i++){
+            var rows=new ArrayList<Map<String,Object>>();
+            for(int n=0;n<(i==1?295:35);n++)rows.add(Map.of("md",n*10,"inclination",1,"azimuth",3));
+            var ref=Map.of("survey_source",i==1?"SURVEY_RECORD":"DRILLING_LOG","survey_source_label",i==1?"测斜记录 · 无线随钻":"钻井日志 · 测斜点");
+            paths.add(Map.of("extraction_id",200000L+i,"payload_json",JSON.toJSONString(Map.of("reference",ref,"rows",rows,"kind","ACTUAL"))));
+          }
+          return paths;
+        }
+      };
+      var controller=new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}});
+      var result=controller.view(1L,2L,"trajectory:200001",3,100);
+      assertEquals(295,result.get("total"));assertEquals(95,rows(result).size());
+      assertEquals(200,rows(result).get(0).get("_source_index"));
+      var daily=controller.view(1L,2L,"trajectory:200002",1,100);
+      assertEquals(35,daily.get("total"));assertTrue(daily.get("datasets").toString().contains("钻井日志 · 测斜点"));
+    });
   }
 
   private static SourceParsedDataController controller(Map<String,Object> metadata){

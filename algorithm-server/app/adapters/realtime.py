@@ -196,6 +196,31 @@ class RealtimeIngestService:
         self._sequence_gaps: OrderedDict[tuple[str, str], list[tuple[int, int]]] = OrderedDict()
         self._lock = threading.RLock()
 
+    def reset_connector(self, connector_id: int) -> dict[str, int]:
+        """Remove one stopped connector's ordering and alignment state."""
+        if isinstance(connector_id, bool) or not isinstance(connector_id, int) or connector_id <= 0:
+            raise ValueError("连接器编号无效")
+        prefix = f"CONNECTOR:{connector_id}:wellbore:"
+        counts = {"streams_removed": 0, "timestamp_sources_removed": 0, "sequence_keys_removed": 0}
+        with self._lock:
+            for source in list(self._streams):
+                if source.startswith(prefix):
+                    self._streams.pop(source)
+                    counts["streams_removed"] += 1
+            for station, sources in list(self._station_timestamps.items()):
+                for source in list(sources):
+                    if source.startswith(prefix):
+                        sources.pop(source)
+                        counts["timestamp_sources_removed"] += 1
+                if not sources:
+                    self._station_timestamps.pop(station)
+            for key in set(self._last_sequences) | set(self._sequence_gaps):
+                if key[0].startswith(prefix):
+                    self._last_sequences.pop(key, None)
+                    self._sequence_gaps.pop(key, None)
+                    counts["sequence_keys_removed"] += 1
+        return counts
+
     def _stream(self, source: str, reorder_window: float | None) -> ReorderDeduplicator:
         window = self.default_reorder_window if reorder_window is None else float(reorder_window)
         if window < 0:

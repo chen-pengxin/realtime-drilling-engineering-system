@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from secrets import randbits
 
 from .tasks.replanning.native_profiles import ensure_native_profiles
 ensure_native_profiles()
@@ -22,6 +23,12 @@ class StationInput(BaseModel):
     predicted: bool = False
 
 
+class BoreholeDiameterStation(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    md: float = Field(ge=0)
+    hole_diameter_m: float = Field(gt=0)
+
+
 class SurveyUncertaintyInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     model_version: str
@@ -29,6 +36,7 @@ class SurveyUncertaintyInput(BaseModel):
     parameter_source: str = 'VERSION_CONFIRMED'
     tool: dict = Field(default_factory=dict)
     calculation_frame: dict = Field(default_factory=dict)
+    diameter_profile: list[BoreholeDiameterStation] = Field(default_factory=list, max_length=100000)
 
 
 class BranchTopologyInput(BaseModel):
@@ -101,6 +109,8 @@ class ErrorModelInput(BaseModel):
     model_version: str = "iscwsa_rev0"
     k: float = Field(default=1.0, gt=0)
     sf_method: str = Field(default="major_axis_sum", pattern="^(major_axis_sum|directional_sum|project_rss)$")
+    sf_calculation_method: str = Field(default="auto", pattern="^(auto|traditional|center_vector|pedal_curve|oriented|ellipsoid_scaling|ellipsoid_distance)$")
+    sf_formula_model: str = Field(default="auto", pattern="^(auto|sfs|sfe|sfwpts)$")
     settings: dict = Field(default_factory=dict)
     radii_margin_m: float = Field(default=0, ge=0)
     sigma_pa_m: float = Field(default=0, ge=0)
@@ -111,10 +121,23 @@ class ErrorModelInput(BaseModel):
     neighbor_diameter_m: float = Field(default=0, ge=0)
 
     @model_validator(mode="after")
-    def model_controlled_separation_formula(self):
+    def preserve_selected_separation_formula(self):
         from app.shared.trajectory.uncertainty_policy import effective_sf_method
         self.sf_method = effective_sf_method(self.sf_method,self.radius_method,self.model_version,self.settings)
         return self
+
+
+class SeparationFormulaInput(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    well_group_id: int | None = Field(default=None, gt=0)
+    distance_m: float = Field(ge=0)
+    sigma_reference_m: float = Field(ge=0)
+    sigma_neighbor_m: float = Field(ge=0)
+    k: float = Field(gt=0)
+    reference_diameter_m: float = Field(default=0., ge=0)
+    neighbor_diameter_m: float = Field(default=0., ge=0)
+    safety_margin_m: float = Field(default=0., ge=0)
+    sigma_pa_m: float = Field(default=0., ge=0)
 
 
 class ThresholdInput(BaseModel):
@@ -242,7 +265,7 @@ class ObstacleSurveyInput(SurveyInput):
 
 class TargetInput(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
-    kind: str = "POINT"
+    kind: str = "CIRCLE"
     north: float
     east: float
     tvd: float
@@ -256,6 +279,8 @@ class TargetInput(BaseModel):
     longitudinal_tolerance_m: float | None = Field(default=None, gt=0)
     lateral_tolerance_m: float | None = Field(default=None, gt=0)
     vertical_tolerance_m: float | None = Field(default=None, gt=0)
+    target_plane_inclination_deg: float = Field(default=90, ge=0, le=180)
+    target_plane_azimuth_deg: float = 0
     axis_azimuth_deg: float = 0
     dip_angle: float = Field(default=0, ge=0, le=90)
     dip_direction: float = 0
@@ -263,10 +288,19 @@ class TargetInput(BaseModel):
 
     @model_validator(mode='after')
     def complete_target_region(self):
+        kind=self.kind.strip().upper()
         tolerances=(self.longitudinal_tolerance_m,self.lateral_tolerance_m,self.vertical_tolerance_m)
-        if any(v is not None for v in tolerances) and not all(v is not None for v in tolerances):
+        if kind not in {'CIRCLE','SPHERE','RECTANGLE','BOX'}:
+            raise ValueError('靶区类型仅支持圆形靶窗、球形靶体、矩形靶窗或盒体靶')
+        if kind=='RECTANGLE':
+            if self.longitudinal_tolerance_m is not None:
+                raise ValueError('矩形靶只接受靶面内横向和上下允许偏差')
+            if self.lateral_tolerance_m is None or self.vertical_tolerance_m is None:
+                raise ValueError('矩形靶须填写横向和上下允许偏差')
+        elif kind=='BOX' and not all(v is not None for v in tolerances):
             raise ValueError('盒体的纵向、横向和上下允许偏差须全部填写')
-        if self.kind.upper()=='CIRCLE' and self.radius_m is None:raise ValueError('圆形靶区须填写半径')
+        elif kind in {'CIRCLE','SPHERE'} and self.radius_m is None:
+            raise ValueError('圆形靶窗或球形靶体须填写半径')
         return self
 
 
@@ -300,7 +334,9 @@ class PlanningInput(BaseModel):
     min_segment_length: float = Field(default=3.0, gt=0)
     max_segment_length: float = Field(default=30.0, gt=0)
     constraint_mode: str = Field(default="GLOBAL", pattern="^(GLOBAL|PER_SEGMENT)$")
+    min_inclination_rate_deg_per_30m: float | None = Field(default=None, ge=0)
     max_inclination_rate_deg_per_30m: float | None = Field(default=None, gt=0)
+    min_azimuth_rate_deg_per_30m: float | None = Field(default=None, ge=0)
     max_azimuth_rate_deg_per_30m: float | None = Field(default=None, gt=0)
     max_toolface_change_deg: float = Field(default=180.0, ge=0, le=360)
     scan_step: float = Field(default=1.0, gt=0)
@@ -330,7 +366,7 @@ class PlanningInput(BaseModel):
     error_model: ErrorModelInput = ErrorModelInput()
     screening: NeighborScreeningInput = NeighborScreeningInput()
     obstacles: list[ObstacleSurveyInput] = Field(default_factory=list, max_length=100)
-    random_seed: int = 17
+    random_seed: int = Field(default_factory=lambda: randbits(32), ge=0, lt=2**64)
     max_iterations: int = Field(default=500, ge=1, le=5000)
     # Online replanning waits for convergence, iteration/function-evaluation
     # limits, or the configured patience window. Thirty seconds is only the
@@ -339,12 +375,27 @@ class PlanningInput(BaseModel):
     execution_timeout_seconds: int = Field(default=30, ge=1)
     input_versions: list[dict[str, object]] = Field(default_factory=list, max_length=101)
 
+    @model_validator(mode='before')
+    @classmethod
+    def configured_random_seed(cls, value):
+        if isinstance(value, dict) and 'random_seed' not in value:
+            seed = value.get('native_options', {}).get('solver', {}).get('random_seed')
+            if seed is not None:
+                value = {**value, 'random_seed': seed}
+        return value
+
     @model_validator(mode='after')
     def ordered_bounds(self):
         if self.min_segment_length > self.max_segment_length:
             raise ValueError('最小段长不能大于最大段长')
         if self.min_dogleg_deg_per_30m > self.max_dogleg_deg_per_30m:
             raise ValueError('最小狗腿度不能大于最大狗腿度')
+        for name, lower, upper in (
+            ('井斜角', self.min_inclination_rate_deg_per_30m, self.max_inclination_rate_deg_per_30m),
+            ('方位角', self.min_azimuth_rate_deg_per_30m, self.max_azimuth_rate_deg_per_30m),
+        ):
+            if lower is not None and upper is not None and lower > upper:
+                raise ValueError(f'{name}变化率下限不能大于上限')
         if self.constraint_mode == 'GLOBAL' and self.segment_bounds:
             raise ValueError('全局约束模式不能同时提交分段约束')
         mode = self.native_options.get('trajectory_mode')

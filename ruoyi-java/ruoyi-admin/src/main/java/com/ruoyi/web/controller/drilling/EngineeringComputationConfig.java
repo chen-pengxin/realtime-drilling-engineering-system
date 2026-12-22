@@ -19,15 +19,22 @@ final class EngineeringComputationConfig {
         var planning=AutomationInputs.obj(defaults.get("planning"));
         if(planning.containsKey("deviation"))result.put("deviation",planning.get("deviation"));
       }
+      case "REPLANNING_TRIGGER" -> {
+        result.putAll(project(defaults,"REPLANNING_ASSESSMENT"));
+        var gate=new TreeMap<String,Object>();var policy=AutomationPolicy.from(defaults);
+        copy(gate,policy,Set.of("replanningSfThreshold","replanningNpSfThreshold","replanningCenterDistanceM","replanningTriggerMode","replanningConsecutiveResults","replanningSources"));
+        result.put("replanning_gate",gate);
+      }
       case "REPLANNING" -> {copy(result,defaults,collision);copy(result,defaults,Set.of("planning","prediction"));}
       case "SURVEY" -> copy(result,defaults,Set.of("reference","geomagneticReference","quantityUnits"));
       default -> {result.putAll(defaults);result.remove("visualization");}
     }
+    if(result.containsKey("errorModel"))result.put("sf_geometry_policy","sf-geometry-v1");
     removeFields(result,"errorModel",Set.of("ellipsoidColor"));
     // Custom unit definitions also serve file parsing and remain significant.
     removeFields(result,"quantityUnits",Set.of("displayUnits","fieldUnits","doglegIntervalM"));
     if(stage!=null)removeFields(result,"prediction",Set.of("popupAlarmEnabled","soundAlarmEnabled","alarmTone","alertMinimumLevel"));
-    if(stage!=null&&!"LEARNING".equals(stage))removeFields(result,"prediction",Set.of("autoIncrementalTraining","minimumNewSamples","sampleThresholdPolicyVersion","trainingIntervalSeconds","autoActivate"));
+    if(stage!=null&&!"LEARNING".equals(stage))removeFields(result,"prediction",Set.of("autoIncrementalTraining","minimumNewSamples","sampleThresholdPolicyVersion","trainingIntervalSeconds","autoActivate","trainOnRevision"));
     var prediction=AutomationInputs.obj(result.get("prediction"));
     if(prediction.containsKey("trajectoryAssessment")){
       removeFields(prediction,"trajectoryAssessment",Set.of("displayWindows"));

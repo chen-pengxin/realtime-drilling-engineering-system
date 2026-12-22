@@ -10,7 +10,7 @@ final class EngineeringConfigPatch {
   static final Map<String,Set<String>> SECTIONS=Map.of(
       "1",Set.of("errorModel","thresholds","scanStep","neighborSearchMarginM","neighborManualSearchRadiusM","neighborScreeningMethod","neighborScreeningSegmentLengthM"),
       "units",Set.of("quantityUnits"),"geomagnetic",Set.of("geomagneticReference"),
-      "planning",Set.of("planning"),"4",Set.of("automation","prediction"),
+      "planning",Set.of("planning"),"nextControl",Set.of("nextControl"),"4",Set.of("automation","prediction"),
       "visualization",Set.of("visualization"),"prediction",Set.of("prediction"));
   static Map<String,Object> apply(Object original,String section,Map<String,Object> patch){
     var allowed=SECTIONS.get(section);

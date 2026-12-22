@@ -48,6 +48,7 @@ public class BusinessEventService {
       Long wellGroupId, Long well, Long survey, String type, String origin, Object raw, String note) {
     tx.executeWithoutResult(
         status -> {
+          lockWellBeforeGroup(well);
           s.jdbc.queryForList(
               "SELECT well_group_id FROM drilling_well_group WHERE well_group_id=? FOR UPDATE", wellGroupId);
           String key = hash(wellGroupId + ":" + origin);
@@ -118,6 +119,7 @@ public class BusinessEventService {
     if (!Set.of("PREDICTED_COLLISION","ANTI_COLLISION_RISK","DEVIATION_REPLANNING").contains(code)) return;
     tx.executeWithoutResult(
         status -> {
+          lockWellBeforeGroup(well);
           s.jdbc.queryForList(
               "SELECT well_group_id FROM drilling_well_group WHERE well_group_id=? FOR UPDATE", wellGroupId);
           String key = hash(wellGroupId + ":" + origin);
@@ -144,6 +146,12 @@ public class BusinessEventService {
               wellGroupId,
               id);
         });
+  }
+
+  private void lockWellBeforeGroup(Long well) {
+    // Realtime admission/publication already owns this parent row. Acquiring
+    // it before the group lock also keeps FK checks in the same lock order.
+    if(well!=null)s.jdbc.queryForList("SELECT well_id FROM drilling_well WHERE well_id=? FOR UPDATE",well);
   }
 
   public void versionChange(

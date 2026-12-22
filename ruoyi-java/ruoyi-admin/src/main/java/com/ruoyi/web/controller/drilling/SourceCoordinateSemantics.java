@@ -15,6 +15,13 @@ final class SourceCoordinateSemantics {
   return headers.matches("(?s).*(北坐标|东坐标|北位移|东位移|南北|东西|offset_north|offset_east|（N）值|（E）值).*");
  }
  static void firstPointOrigin(Map<String,Object> reference,Map<String,Object> first,boolean offsets){
+  // An attitude-only survey at MD=0 starts at the declared wellhead. Parser
+  // defaults of zero are not source coordinates and must not erase that anchor.
+  if(first.get("md") instanceof Number md&&Math.abs(md.doubleValue())<1e-7)
+   for(String axis:List.of("north","east"))
+    if(first.get(axis)==null&&first.get("offset_"+axis)==null&&reference.get("wellhead_"+axis) instanceof Number anchor
+      &&(reference.get("origin_"+axis)==null||reference.get("origin_"+axis) instanceof Number value&&value.doubleValue()==0d))
+     reference.put("origin_"+axis,anchor.doubleValue()/("ft".equals(reference.get("length_unit"))?.3048:1.));
   for(String axis:List.of("north","east","tvd","md")){
    Object value=first.get(axis);
    if(value==null&&offsets&&Set.of("north","east").contains(axis))value=first.get("offset_"+axis);
@@ -23,5 +30,10 @@ final class SourceCoordinateSemantics {
     reference.put("origin_"+axis,((Number)value).doubleValue()+anchor.doubleValue());
    else reference.putIfAbsent("origin_"+axis,value);
   }
+ }
+ static String importMode(double first,double last,double parentFirst,double parentLast){
+  if(first<=parentFirst+.001&&last>=parentLast-.001)return "FULL";
+  if(first>=parentLast-1e-6)return "INCREMENTAL";
+  return last<=parentLast+1e-6?"RESURVEY":"RESURVEY_APPEND";
  }
 }

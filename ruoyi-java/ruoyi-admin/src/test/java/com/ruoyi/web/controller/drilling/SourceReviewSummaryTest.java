@@ -18,4 +18,14 @@ class SourceReviewSummaryTest {
     assertFalse(summary.containsKey("metadata_json"));
     assertEquals(4000,stations.size());
   }
+  @Test void skipsOnlyTheMirroredTrajectoryAndKeepsSeparateBusinessSections(){
+    var metadata=Map.of("engineering_tables",Map.of("basic",Map.of(),"survey",List.of(Map.of("md",10)),
+        "design_details",List.of(Map.of("md",20)),"target_points",List.of(Map.of("target_no","A"))));
+    var actual=Map.of("kind","ACTUAL","row_count",1);
+    var design=Map.of("kind","DESIGN","row_count",1);
+    assertEquals(List.of(Map.of("key","design_details","count",1),Map.of("key","target_points","count",1)),
+        SourceReviewSummary.compact(Map.of("metadata",metadata,"extractions",List.of(actual))).get("import_categories"));
+    assertEquals(List.of(Map.of("key","target_points","count",1)),
+        SourceReviewSummary.compact(Map.of("metadata",metadata,"extractions",List.of(actual,design))).get("import_categories"));
+  }
 }

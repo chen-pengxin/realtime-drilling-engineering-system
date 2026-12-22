@@ -14,6 +14,7 @@ from app.shared.concurrency import WorkAdmission, AlgorithmWorkAdmission
 
 @pytest.fixture
 def isolated_runtime(monkeypatch, tmp_path):
+    monkeypatch.setenv('DRILLING_SCAN_CACHE', str(tmp_path / 'scan.sqlite3'))
     monkeypatch.setattr(runtime, '_mirror', tmp_path / 'runtime.json')
     monkeypatch.setattr(runtime, '_values', dict(runtime._values))
     monkeypatch.setattr(runtime, '_desired', dict(runtime._desired))
@@ -50,6 +51,20 @@ def test_lowering_limits_preserves_active_requests_and_new_requests_recover(isol
         assert all(r.result(3).json() == {'result': 'complete'} for r in requests)
         assert controller.snapshot()['collision']['active'] == 0
         assert client.post('/api/algorithm/anti-collision/network-scan').status_code == 200
+
+
+def test_planning_admission_uses_the_same_capacity_as_numerical_workers(isolated_runtime, monkeypatch):
+    controller = isolated_runtime
+    planning = importlib.import_module('app.tasks.replanning.execution')
+    configured = []
+    monkeypatch.setattr(planning, 'configure_planning_workers', lambda jobs, solvers: configured.append(jobs))
+    assert 'concurrency.planning' not in runtime.SPECS
+    runtime.apply(1, {**runtime._values, 'planning.workers': 3})
+    assert configured == [3]
+    assert controller.snapshot()['planning']['limit'] == 3
+    assert all(controller.acquire('planning') for _ in range(3))
+    assert not controller.acquire('planning')
+    for _ in range(3):controller.release('planning')
 
 
 def test_pool_changes_wait_without_overwriting_saved_mirror_or_active_slots(isolated_runtime, monkeypatch):

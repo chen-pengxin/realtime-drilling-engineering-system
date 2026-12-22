@@ -7,9 +7,15 @@
     "bits": "钻头数据",
     "drilling_time": "钻时数据",
     "mud_performance": "日钻井液性能",
-    "drilling_logs": "钻井日志"
+    "drilling_logs": "钻井日志",
+    "borehole_diameters": "井径"
   },
   "columns": {
+    "borehole_diameters": [
+      {"key": "md", "label": "测深（m）", "width": 130},
+      {"key": "bit_diameter_m", "label": "钻头直径（m）", "width": 150},
+      {"key": "hole_diameter_m", "label": "实测井径（m）", "width": 150}
+    ],
     "formations": [
       {
         "key": "erathem",

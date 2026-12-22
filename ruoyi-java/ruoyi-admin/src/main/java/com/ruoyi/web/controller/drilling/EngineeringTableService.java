@@ -67,7 +67,8 @@ public class EngineeringTableService {
     if(SurveyVersionMetadata.canonical(rows).equals(SurveyVersionMetadata.canonical(equipment.get(group))))return data(wellGroup,boreId,null);
     EngineeringBusinessStore.equipment(db,boreId,group,rows);
     db.update("INSERT INTO drilling_operation_log(well_group_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'UPDATE_ENGINEERING_DATA','WELLBORE',?,?,?)",wellGroup,boreId,JSON.toJSONString(Map.of("group",group,"rows",rows,"previous",current)),ShiroUtils.getUserId());
-    if("bha_runs".equals(group))automation.engineeringChanged(wellGroup,boreId);
+    if("borehole_diameters".equals(group))automation.engineeringChangedForLinkedGroups(boreId);
+    else if("bha_runs".equals(group))automation.engineeringChanged(wellGroup,boreId);
     return data(wellGroup,boreId,null);
   }
   @Transactional public void saveBasic(Long wellGroup,Long boreId,Map<String,Object> body){
@@ -106,7 +107,7 @@ public class EngineeringTableService {
         for(String[] coordinate:new String[][]{{"north","wellhead_n"},{"east","wellhead_e"},{"magnetic_declination","magnetic_declination"},{"meridian_convergence","meridian_convergence"}}){
           Object value=incoming.get(coordinate[0]);if(value instanceof Number number&&Double.isFinite(number.doubleValue()))db.update("UPDATE drilling_well SET "+coordinate[1]+"=? WHERE well_id=?",value,target);
         }
-        String kind=Objects.toString(incoming.get("well_type"),"");kind=Map.of("直井","VERTICAL","定向井","DIRECTIONAL").getOrDefault(kind,kind.toUpperCase(Locale.ROOT));if(Set.of("VERTICAL","DIRECTIONAL").contains(kind))db.update("UPDATE drilling_well SET well_type=? WHERE well_id=?",kind,target);
+        String kind=Objects.toString(incoming.get("well_type"),"");kind=Map.of("直井","VERTICAL","定向井","DIRECTIONAL","水平井","HORIZONTAL").getOrDefault(kind,kind.toUpperCase(Locale.ROOT));if(Set.of("VERTICAL","DIRECTIONAL","HORIZONTAL").contains(kind))db.update("UPDATE drilling_well SET well_type=? WHERE well_id=?",kind,target);
       }
       FileDataSources.link(db,fileId,table,target,"entity_basic.values."+scope);
     }
@@ -115,12 +116,23 @@ public class EngineeringTableService {
   public void importMeasurements(Long wellGroup,Long bore,Long source,Long version,Map<String,Object> metadata){
     var imported=obj(metadata.get("engineering_tables"));var incoming=new LinkedHashMap<String,Object>();
     for(String group:EngineeringEquipmentData.GROUPS)if(imported.get(group) instanceof List<?> rows&&!rows.isEmpty())incoming.put(group,rows);
+    if(incoming.get("borehole_diameters") instanceof List<?> rows){
+      for(Object row:rows)EngineeringEquipmentData.validate("borehole_diameters",List.of(row));
+    }
     var basic=EngineeringBusinessStore.basic(db,bore);basic.putAll(obj(imported.get("basic")));if(!basic.isEmpty()){EngineeringBusinessStore.basic(db,bore,basic);if(!obj(imported.get("basic")).isEmpty())FileDataSources.link(db,source,"drilling_wellbore_basic",bore,"basic");}
     if(!incoming.isEmpty()){
       db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE",bore);
       var previous=EngineeringBusinessStore.equipment(db,bore);
       var merged=EngineeringEquipmentMerge.merge(List.of(Map.of("source_id","stored","engineering_tables",previous),Map.of("source_id",source,"engineering_tables",incoming)),Map.of());
+      if(incoming.containsKey("borehole_diameters")){
+        var group="borehole_diameters";
+        var diameters=EngineeringEquipmentMerge.merge(List.of(
+            Map.of("source_id","stored","engineering_tables",Map.of(group,previous.get(group))),
+            Map.of("source_id",source,"engineering_tables",Map.of(group,incoming.get(group)))),Map.of());
+        merged.put(group,diameters.get(group));
+      }
       for(String group:incoming.keySet())EngineeringBusinessStore.equipment(db,bore,group,merged.get(group));
+      if(!SurveyVersionMetadata.canonical(previous.get("borehole_diameters")).equals(SurveyVersionMetadata.canonical(merged.get("borehole_diameters"))))automation.engineeringChangedForLinkedGroups(bore);
       if(!SurveyVersionMetadata.canonical(previous.get("bha_runs")).equals(SurveyVersionMetadata.canonical(merged.get("bha_runs"))))automation.engineeringChanged(wellGroup,bore);
     }
     var measurements=obj(metadata.get("business_measurements"));
@@ -151,7 +163,9 @@ public class EngineeringTableService {
         if(SurveyVersionMetadata.canonical(stored).equals(SurveyVersionMetadata.canonical(comparable)))FileDataSources.link(db,source,"drilling_target",existing.get(0).get("target_id"),Objects.toString(row.get("source_locator"),"targets"),row.get("source_row"));
         continue;
       }
-      db.update("INSERT INTO drilling_target(well_group_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(?,?,?,'POINT',?,'{}','ACTIVE',?)",wellGroup,b.get("well_id"),name,JSON.toJSONString(row),ShiroUtils.getLoginName());
+      String rawType=Objects.toString(row.getOrDefault("target_type",row.getOrDefault("shape","CIRCLE")),"CIRCLE").toUpperCase(Locale.ROOT);
+      String targetType=rawType.contains("BOX")||rawType.contains("盒")||rawType.contains("长方体")?"BOX":rawType.contains("RECT")||rawType.contains("矩形")?"RECTANGLE":rawType.contains("SPHERE")||rawType.contains("球")?"SPHERE":"CIRCLE";
+      db.update("INSERT INTO drilling_target(well_group_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(?,?,?,?,?,'{}','ACTIVE',?)",wellGroup,b.get("well_id"),name,targetType,JSON.toJSONString(row),ShiroUtils.getLoginName());
       FileDataSources.link(db,source,"drilling_target",db.queryForObject("SELECT LAST_INSERT_ID()",Long.class),Objects.toString(row.get("source_locator"),"targets"),row.get("source_row"));
     }
   }

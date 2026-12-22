@@ -10,6 +10,24 @@ spec=importlib.util.spec_from_file_location('acceptance_cleanup',ROOT/'scripts/v
 cleanup=importlib.util.module_from_spec(spec);spec.loader.exec_module(cleanup)
 RUN='ACCEPT-20261211T010101-abcd1234'
 
+def test_external_uploads_require_configured_profile_and_exact_group(tmp_path):
+    profile,external=cleanup.upload_profile({'RUOYI_PROFILE':str(tmp_path)})
+    assert external
+    assert cleanup.upload_target(profile,'drilling-files/111/source.csv',111,external)==tmp_path/'drilling-files/111/source.csv'
+    for key in ('drilling-files/112/source.csv','drilling-files/111/../112/source.csv','other.csv','/tmp/outside.csv'):
+        with pytest.raises(ValueError,match='越界'):
+            cleanup.upload_target(profile,key,111,external)
+    with pytest.raises(ValueError,match='拒绝清理'):
+        cleanup.upload_profile({'RUOYI_PROFILE':str(tmp_path)},override=tmp_path)
+    with pytest.raises(ValueError,match='拒绝清理'):
+        cleanup.upload_profile({'RUOYI_PROFILE':'/'})
+
+def test_external_upload_symlink_escape_is_rejected(tmp_path):
+    profile=tmp_path/'uploads';group=profile/'drilling-files/111';group.mkdir(parents=True)
+    (group/'escape').symlink_to(tmp_path,target_is_directory=True)
+    with pytest.raises(ValueError,match='越界'):
+        cleanup.upload_target(profile,'drilling-files/111/escape/outside.csv',111,True)
+
 @pytest.fixture
 def isolated(monkeypatch):
     if os.getenv('ACCEPTANCE_MYSQL_TEST')!='1':pytest.skip('explicit isolated MySQL test required')
@@ -41,6 +59,9 @@ def isolated(monkeypatch):
                 'CREATE TABLE drilling_realtime_connector(connector_id BIGINT PRIMARY KEY,well_group_id BIGINT,well_id BIGINT,status VARCHAR(24))',
                 'CREATE TABLE drilling_connector_run(run_id BIGINT PRIMARY KEY,connector_id BIGINT,well_group_id BIGINT,FOREIGN KEY(connector_id) REFERENCES drilling_realtime_connector(connector_id))',
                 'CREATE TABLE drilling_automation_job(job_id BIGINT PRIMARY KEY,well_group_id BIGINT,status VARCHAR(24))',
+                'CREATE TABLE drilling_alarm(alarm_id BIGINT PRIMARY KEY,well_group_id BIGINT)',
+                'CREATE TABLE drilling_alarm_notification(notification_id BIGINT PRIMARY KEY,alarm_id BIGINT)',
+                'CREATE TABLE drilling_alarm_notification_read(notification_id BIGINT,user_id BIGINT,PRIMARY KEY(notification_id,user_id))',
                 'CREATE TABLE drilling_role_node(role_id BIGINT,node_type VARCHAR(24),node_id BIGINT,PRIMARY KEY(role_id,node_type,node_id))',
                 'CREATE TABLE anti_collision_task(task_id BIGINT PRIMARY KEY,well_group_id BIGINT,reference_well_id BIGINT,neighbor_well_id BIGINT)',
             ]:execute(sql)
@@ -55,6 +76,9 @@ def isolated(monkeypatch):
                 execute("INSERT INTO drilling_realtime_connector VALUES(%s,%s,%s,'DISABLED')",(n,n,n))
                 execute('INSERT INTO drilling_connector_run VALUES(%s,%s,%s)',(n,n,n))
                 execute("INSERT INTO drilling_automation_job VALUES(%s,%s,'COMPLETED')",(n,n))
+                execute('INSERT INTO drilling_alarm VALUES(%s,%s)',(n,n))
+                execute('INSERT INTO drilling_alarm_notification VALUES(%s,%s)',(n,n))
+                execute('INSERT INTO drilling_alarm_notification_read VALUES(%s,1)',(n,))
                 execute("INSERT INTO drilling_role_node VALUES(1,'WELL_GROUP',%s)",(n,))
             db.commit()
             yield db,uploads,execute
@@ -72,6 +96,20 @@ def test_preview_then_physical_delete_keeps_other_group_and_files(isolated):
     with db.cursor() as c:
         c.execute('SELECT well_group_id FROM drilling_well_group');assert [r['well_group_id'] for r in c.fetchall()]==[2]
         c.execute('SELECT block_id FROM drilling_block');assert [r['block_id'] for r in c.fetchall()]==[2]
+        c.execute('SELECT notification_id FROM drilling_alarm_notification_read');assert [r['notification_id'] for r in c.fetchall()]==[2]
+
+def test_disposable_queued_automation_requires_explicit_discard_and_running_is_rejected(isolated):
+    db,uploads,execute=isolated
+    execute("UPDATE drilling_automation_job SET status='QUEUED' WHERE well_group_id=1");db.commit()
+    with pytest.raises(ValueError,match='自动任务'):cleanup.cleanup(db,RUN,upload_root=uploads)
+    preview=cleanup.cleanup(db,RUN,upload_root=uploads,discard_pending_automation=True)
+    assert preview['discarded_pending_automation_ids']==[1]
+    execute("UPDATE drilling_automation_job SET status='RUNNING' WHERE well_group_id=1");db.commit()
+    with pytest.raises(ValueError,match='自动任务'):
+        cleanup.cleanup(db,RUN,True,preview['fingerprint'],upload_root=uploads,discard_pending_automation=True)
+    execute("UPDATE drilling_automation_job SET status='QUEUED' WHERE well_group_id=1");db.commit()
+    result=cleanup.cleanup(db,RUN,True,preview['fingerprint'],upload_root=uploads,discard_pending_automation=True)
+    assert result['status']=='DELETED' and result['after_counts']['drilling_automation_job']==0
 
 def test_active_connector_and_stale_scope_are_rejected(isolated):
     db,uploads,execute=isolated

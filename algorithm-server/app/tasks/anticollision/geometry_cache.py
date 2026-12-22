@@ -13,6 +13,25 @@ _entries=OrderedDict()
 _lock=RLock()
 _points=0
 
+
+class _StationTuple(tuple):
+    """Immutable validated stations with one bounded numerical source matrix.
+
+    The matrix has six float64 columns (48 bytes per cached station); it shares
+    this tuple's existing geometryPoints/geometryEntries limits and lifetime.
+    Model-dependent covariance is retained only in the prepared-data LRU.
+    """
+    def __new__(cls,rows):
+        value=super().__new__(cls,rows)
+        value._source=None;value._source_lock=RLock()
+        return value
+
+    def preparation_source(self,build):
+        with self._source_lock:
+            if self._source is None:self._source=build(self)
+            return self._source
+
+
 def _digest(rows):
     return hashlib.sha256(orjson.dumps([[float(getattr(s,k)) for k in ('md','inclination','azimuth','north','east','tvd')] for s in rows])).hexdigest()
 
@@ -26,7 +45,7 @@ def resolve(item,read):
     global _points
     key=item.geometry_key
     packed=item.geometry_f64le_zlib
-    supplied=tuple(decode(packed)) if packed is not None else tuple(read(item)) if item.stations else None
+    supplied=_StationTuple(decode(packed)) if packed is not None else _StationTuple(read(item)) if item.stations else None
     if not key:return supplied if supplied is not None else read(item)
     with _lock:
         entry=_entries.get(key)

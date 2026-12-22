@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>系统运行配置隔离回归</title>
+<style>body{margin:20px;font:14px system-ui}header{margin-bottom:16px}button{padding:8px;margin:4px}pre{white-space:pre-wrap}</style>
+<div id="app"></div><script type="module">
+import {createApp,h,ref} from 'vue'
+import {createPinia,setActivePinia} from 'pinia'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import RuntimeConfiguration from '/src/views/drilling/basic/RuntimeConfiguration.vue'
+import request from '/src/utils/request.js'
+import useUserStore from '/src/store/modules/user.js'
+// The real component operates only on this adapter's private memory fixture.
+// All unexpected requests fail; no request reaches the business database.
+const pinia=createPinia();setActivePinia(pinia);useUserStore().permissions=['*:*:*']
+const oldKey='concurrency.planning',newKey='planning.workers'
+const makeSpec=key=>({key,label:key===oldKey?'旧再规划请求并发':'并行再规划任务数',group:'再规划计算进程',type:'integer',min:1,max:8,default:2,effect:'idle',target:'algorithm',unit:'任务'})
+let removed=false,revision=1,current=2
+const saved=ref('尚未保存'),state=()=>({schema:[makeSpec(newKey),...removed?[]:[makeSpec(oldKey)]],revision,
+ values:{[newKey]:current,...removed?{}:{[oldKey]:2}},backendValues:{},
+ services:[{roles:['planning'],address:'隔离内存服务',status:'CONNECTED',revision,values:{[newKey]:current,...removed?{}:{[oldKey]:2}}}]})
+request.defaults.adapter=async config=>{
+ if(config.url!=='/api/drilling/runtime-config')throw Error('隔离回归禁止业务请求')
+ if(config.method==='put'){
+  const body=typeof config.data==='string'?JSON.parse(config.data):config.data
+  const expected=removed?[newKey]:[newKey,oldKey]
+  if(JSON.stringify(Object.keys(body.values).sort())!==JSON.stringify(expected.sort()))throw Error('包含未登记配置键')
+  revision++;current=body.values[newKey];saved.value=JSON.stringify(body)
+ }
+ return {status:200,statusText:'OK',headers:{},config,request:{},data:state()}
+}
+createApp({setup(){return()=>[h('header',[h('strong','realtime-drilling-engineering-system · 隔离内存回归'),h('button',{onClick:()=>{removed=true}},'模拟移除重复配置')]),h(RuntimeConfiguration),h('pre',{'data-testid':'saved'},saved.value)]}}).use(pinia).use(ElementPlus).mount('#app')
+</script></html>

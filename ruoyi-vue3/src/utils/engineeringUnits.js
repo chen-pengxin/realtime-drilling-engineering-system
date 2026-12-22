@@ -36,6 +36,19 @@ export function displayUnit(key,policy={}){
 export const unitLabel=s=>String(s).replaceAll('deg','°').replaceAll('ohm.m','Ω·m').replaceAll('m3','m³').replaceAll('m2','m²')
 export const doglegUnit=(units={})=>unitLabel(displayUnit('dogleg',units))
 export function displayQuantity(value,key,policy={}){const dimension=fieldDimension(key)||(canonicalUnits[key]?key:null);return dimension?convertUnits(value,dimension,canonicalUnits[dimension],displayUnit(key,policy),policy):value}
+// Resolve the unit definitions once for a series of scan or trajectory values.
+export function displayQuantityConverter(key,policy={}){
+ const dimension=fieldDimension(key)||(canonicalUnits[key]?key:null)
+ if(!dimension)return value=>value
+ const a=unitDefinition(dimension,canonicalUnits[dimension],policy),b=unitDefinition(dimension,displayUnit(key,policy),policy)
+ return value=>{
+  if(value==null||value==='')return value
+  const n=Number(value);if(!Number.isFinite(n))throw Error('数值必须有限')
+  const v=(n*Number(a.scale)+Number(a.offset)-Number(b.offset))/Number(b.scale)
+  if(!Number.isFinite(v))throw Error('换算结果超出有限范围')
+  return v
+ }
+}
 export function canonicalQuantity(value,key,policy={}){const dimension=fieldDimension(key)||(canonicalUnits[key]?key:null);return dimension?convertUnits(value,dimension,displayUnit(key,policy),canonicalUnits[dimension],policy):value}
 export const displayRate=(value,units={})=>displayQuantity(value,'dogleg',units)
 export const canonicalRate=(value,units={})=>canonicalQuantity(value,'dogleg',units)

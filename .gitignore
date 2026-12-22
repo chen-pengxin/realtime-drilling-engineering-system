@@ -1,5 +1,4 @@
 # Generated files and local runtime data
-.DS_Store
 **/node_modules/
 **/node_modules
 **/target/
@@ -53,3 +52,16 @@
 
 /.local-runtime/
 /.local-backups/
+
+# Local documentation, reports, assistant work files and acceptance run results
+/docs/
+/outputs/
+/.codex-work/
+/.codex/
+/.codex-stage-report-*/
+/.codex-template-slide-*.json
+/.codex-template-slide-*.png
+/test_root/test_data/results/runs/
+
+# Finder metadata, including inside tracked data directories
+.DS_Store

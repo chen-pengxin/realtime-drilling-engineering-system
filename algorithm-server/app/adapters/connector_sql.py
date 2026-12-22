@@ -34,11 +34,14 @@ def sqlite_path(endpoint: str, *, create: bool = False) -> Path:
     if uri.scheme != "sqlite" or uri.netloc or uri.query or uri.fragment or not uri.path.startswith("/"):
         raise ValueError("SQLite 地址必须是 sqlite:///绝对路径")
     root_setting = os.getenv("DRILLING_SQLITE_ROOT") or os.getenv("TRAIN_DATA_ROOT")
-    if not root_setting:
+    root_settings = ([root_setting] if root_setting else []) + [
+        value for value in os.getenv("DRILLING_SQLITE_EXTRA_ROOTS", "").split(os.pathsep) if value
+    ]
+    if not root_settings:
         raise ValueError("请在服务端配置 DRILLING_SQLITE_ROOT")
-    root = Path(root_setting).expanduser().resolve()
+    roots = [Path(value).expanduser().resolve() for value in root_settings]
     path = Path(unquote(uri.path)).resolve()
-    if not path.is_relative_to(root) or path.suffix.lower() not in {".sqlite", ".sqlite3", ".db"}:
+    if not any(path.is_relative_to(root) for root in roots) or path.suffix.lower() not in {".sqlite", ".sqlite3", ".db"}:
         raise ValueError("SQLite 文件必须位于服务端授权目录")
     if not path.parent.is_dir() or (not path.is_file() and not create):
         raise ValueError("SQLite 数据库文件不存在")

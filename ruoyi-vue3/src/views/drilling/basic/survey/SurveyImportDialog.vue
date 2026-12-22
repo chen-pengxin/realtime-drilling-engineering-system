@@ -1,20 +1,20 @@
 <template>
-  <ResizableDialog v-model="open" :title="form.importMode==='RESURVEY'?'实钻测斜复测修订':'导入轨迹版本'" width="1060px" append-to-body class="drilling-dialog" :close-on-click-modal="false" :before-close="beforeClose">
+  <ResizableDialog v-model="open" :title="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)?'实钻测斜复测修订':'导入轨迹版本'" width="1060px" append-to-body class="drilling-dialog" :close-on-click-modal="false" :before-close="beforeClose">
     <el-form label-width="110px" :disabled="busy" @submit.prevent>
       <el-form-item label="关联层级"><strong>{{ engineeringPath }}</strong></el-form-item>
       <el-row :gutter="20">
         <el-col :sm="12" :xs="24"><el-form-item label="井 / 井眼">{{ bore?.well_name || bore?.well_code }} / {{ wellboreName(bore) }}</el-form-item></el-col>
         <el-col :sm="12" :xs="24"><el-form-item label="轨迹类型">{{ kind==='ACTUAL'?'实钻测斜':'设计方案' }}</el-form-item></el-col>
-        <el-col :sm="12" :xs="24"><el-form-item label="导入方式"><el-select v-model="form.importMode" @change="autoMode=false"><el-option label="完整新版本" value="FULL" /><el-option label="新增井段（增量）" value="INCREMENTAL" :disabled="!versions.length" /><el-option v-if="kind==='ACTUAL'" label="复测修订（历史测点）" value="RESURVEY" :disabled="!versions.length" /></el-select></el-form-item></el-col>
+        <el-col :sm="12" :xs="24"><el-form-item label="导入方式"><el-select v-model="form.importMode" @change="autoMode=false"><el-option label="完整新版本" value="FULL" /><el-option label="新增井段（增量）" value="INCREMENTAL" :disabled="!versions.length" /><el-option v-if="kind==='ACTUAL'" label="复测修订（历史测点）" value="RESURVEY" :disabled="!versions.length" /><el-option v-if="kind==='ACTUAL'" label="复测及续测（修订并追加）" value="RESURVEY_APPEND" :disabled="!versions.length" /></el-select></el-form-item></el-col>
         <el-col :sm="12" :xs="24"><el-form-item :required="form.importMode!=='FULL'" label="父版本"><el-select v-model="form.parentVersionId" :clearable="form.importMode==='FULL'" filterable><el-option v-for="v in versions" :key="v.survey_version_id" :value="v.survey_version_id" :label="`v${v.version_no} · ${v.label||''}${Number(v.is_active ?? v.is_current)?'（当前）':''}`" /></el-select></el-form-item></el-col>
       </el-row>
       <el-form-item label="测斜文件" required>
         <el-button icon="Upload" @click="fileInput.click()">选择文件</el-button><span class="source-name">{{ sourceName || '支持 Excel、CSV、TXT、WITSML 和含测斜表的工程文档' }}</span>
         <input ref="fileInput" type="file" hidden accept=".las,.wits,.lis,.wbp,.sqlite,.sqlite3,.db,.xls,.xlsx,.csv,.tsv,.txt,.xml,.witsml,.dat,.asc,.mwd,.doc,.docx,.pdf" @change="selectFile" />
       </el-form-item>
-      <el-form-item v-if="tables.length" label="源表 / 工作表" required><el-select v-model="extractionId" filterable><el-option v-for="t in tables" :key="t.extraction_id" :value="t.extraction_id" :label="`${t.locator} · ${t.payload.rows?.length||0} 个原始测点`" /></el-select></el-form-item>
-      <el-alert v-if="form.importMode==='RESURVEY'" class="mb16" title="按测深替换本次复测点，保留其他测点。" type="info" :closable="false" />
-      <el-row v-if="form.importMode==='RESURVEY'" :gutter="20">
+      <el-form-item v-if="tables.length" label="源表 / 工作表" required><el-select v-model="extractionId" filterable><el-option v-for="t in tables" :key="t.extraction_id" :value="t.extraction_id" :label="`${t.payload.reference?.survey_source_label || t.locator} · ${t.payload.rows?.length||0} 个原始测点`" /></el-select></el-form-item>
+      <el-alert v-if="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)" class="mb16" title="按测深替换本次复测点，保留其他测点；复测及续测同时追加新增井段。" type="info" :closable="false" />
+      <el-row v-if="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)" :gutter="20">
         <el-col :sm="12" :xs="24"><el-form-item label="复测起点测深" required><el-input-number v-model="form.replaceFromMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
         <el-col :sm="12" :xs="24"><el-form-item label="复测终点测深" required><el-input-number v-model="form.replaceToMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
       </el-row>
@@ -25,12 +25,13 @@
           <el-col :sm="12" :xs="24"><el-form-item label="来源角度单位"><el-select v-model="reference.angle_unit"><el-option label="度（°）" value="deg" /><el-option label="弧度（rad）" value="rad" /></el-select></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="磁偏角"><QuantityInput quantity="magnetic_declination" canonical-unit="deg" v-model="reference.magnetic_declination" :precision="6" :controls="false" /></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="收敛角"><QuantityInput quantity="meridian_convergence" canonical-unit="deg" v-model="reference.meridian_convergence" :precision="6" :controls="false" /></el-form-item></el-col>
-          <el-col :sm="12" :xs="24"><el-form-item label="坐标系 CRS"><el-input v-model="reference.crs" placeholder="未明确时留空，不能用于跨井安全评价" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
+          <el-col :sm="12" :xs="24"><el-form-item label="大地坐标基准"><el-input v-model="reference.coordinate_system" placeholder="未注明时按项目默认北京54共享投影框架" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
+          <el-col :sm="12" :xs="24"><el-form-item label="投影 CRS"><el-input v-model="reference.crs" placeholder="填写完整投影 CRS / EPSG 代码" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="深度基准"><el-input v-model="reference.depth_datum" placeholder="例如 KB / MSL" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="基准高程"><QuantityInput quantity="depth_datum_elevation_m" canonical-unit="m" v-model="reference.depth_datum_elevation_m" :precision="4" :controls="false" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
           <template v-if="form.importMode==='FULL'"><el-col v-for="[key,label] in originFields" :key="key" :sm="8" :xs="24"><el-form-item :label="label"><el-input-number v-model="reference[key]" :precision="6" :controls="false" /></el-form-item></el-col></template>
         </el-row>
-        <div class="form-tip">完整导入的首测点坐标使用来源长度单位；增量和复测始终沿用父版本的坐标基准及首测点坐标。</div>
+        <div class="form-tip">测斜数据按井深、井斜角和方位角归算。未注明基准及投影的新版本按项目默认北京54共享投影框架处理；已明确标注的其他坐标基准、投影 CRS 或局部框架保持原样。跨基准转换须提供源、目标投影 CRS 和可用转换参数。增量和复测沿用父版本坐标基准。</div>
       </el-collapse-item><el-collapse-item title="测斜工具与本版本误差参数" name="instrument">
         <el-row :gutter="20">
           <el-col :sm="12" :xs="24"><el-form-item label="测斜工具" required><el-input v-model="reference.survey_tool.name" placeholder="填写实际测斜工具或设计采用的工具" maxlength="120" /></el-form-item></el-col>
@@ -44,7 +45,7 @@
         <el-table v-if="reference.survey_metadata_evidence?.length" :data="reference.survey_metadata_evidence" border max-height="180"><el-table-column prop="text" label="原件参数记录" min-width="260"/><el-table-column prop="line" label="解析文本行" width="110" /></el-table>
       </el-collapse-item></el-collapse>
       <el-form-item label="版本名称"><el-input v-model="form.label" maxlength="255" placeholder="可选，留空时自动编号" /></el-form-item>
-      <el-form-item label="修订说明" :required="form.importMode==='RESURVEY'"><el-input v-model="form.note" type="textarea" :rows="2" maxlength="500" show-word-limit placeholder="填写复测原因、测量时间或仪器信息" /></el-form-item>
+      <el-form-item label="修订说明" :required="['RESURVEY','RESURVEY_APPEND'].includes(form.importMode)"><el-input v-model="form.note" type="textarea" :rows="2" maxlength="500" show-word-limit placeholder="填写复测原因、测量时间或仪器信息" /></el-form-item>
     </el-form>
     <el-alert v-if="error" class="mb16" :title="error" type="error" :closable="false" />
     <template v-if="preview">
@@ -67,6 +68,7 @@
 </template>
 <script setup>
 import {withGeomagneticReference} from '@/utils/geomagneticReference'
+import {surveyImportReference,confirmedSurveyReference} from '@/utils/surveyImportReference'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {
   computed,
@@ -178,18 +180,8 @@ function resetReference() {
   const source = table?.payload.reference || {};
   const base = parentData.value?.reference || {};
   for (const k of Object.keys(reference)) delete reference[k];
-  Object.assign(reference, {
-    north_reference: 'GRID_NORTH',
-    length_unit: 'm',
-    angle_unit: 'deg',
-    magnetic_declination: 0,
-    meridian_convergence: 0,
-    origin_north: 0,
-    origin_east: 0,
-    origin_tvd: 0
-  }, props.defaultReference || {}, confirmedSourceReference.value, source);
-  if(source.origin_north==null&&source.wellhead_north!=null&&Number(table?.payload.rows?.[0]?.md)===0)reference.origin_north=Number(source.wellhead_north)
-  if(source.origin_east==null&&source.wellhead_east!=null&&Number(table?.payload.rows?.[0]?.md)===0)reference.origin_east=Number(source.wellhead_east)
+  Object.assign(reference, surveyImportReference(props.defaultReference, source,
+    confirmedSurveyReference(confirmedSourceReference.value,extractionId.value), table?.payload.rows?.[0]));
   const inherited=form.importMode!=='FULL'?base:null
   const defaults=configForm.algorithmDefaults.errorModel
   reference.survey_tool=JSON.parse(JSON.stringify(source.survey_tool||inherited?.survey_tool||{}))
@@ -203,7 +195,7 @@ function resetReference() {
   // merely from the generic words MWD or gyro.
   if(reference.uncertainty.settings.uncertainty_model?.type==='iscwsa'&&source.survey_tool?.code)reference.uncertainty.settings.error_model=source.survey_tool.code
   if (form.importMode !== 'FULL')
-    for (const k of ['crs', 'depth_datum', 'depth_datum_elevation_m']) {
+    for (const k of ['coordinate_system', 'crs', 'depth_datum', 'depth_datum_elevation_m']) {
       if (base[k] != null) reference[k] = base[k];
       else delete reference[k]
     }
@@ -216,14 +208,18 @@ function resetReference() {
 }
 function detectImportMode() {
   if (!autoMode.value || !parentData.value || !tables.value.length) return
-  const rows = tables.value.find(t => Number(t.extraction_id) === Number(extractionId.value))?.payload?.rows || []
+  const payload = tables.value.find(t => Number(t.extraction_id) === Number(extractionId.value))?.payload
+  if(payload?.reference?.survey_source||payload?.reference?.complete_simulation){form.importMode='FULL';return}
+  const rows = payload?.rows || []
   const scale = reference.length_unit === 'ft' ? 0.3048 : 1
   const depths = rows.map(r => Number(r.md) * scale).filter(Number.isFinite)
   if (!depths.length) return
   const from = Math.min(...depths), parentMax = Number(parentData.value.max_md ?? parentData.value.stations?.at(-1)?.md)
   if (!Number.isFinite(parentMax)) return
-  if (from >= parentMax - 1e-6) form.importMode = 'INCREMENTAL'
-  else if (props.kind === 'ACTUAL') form.importMode = 'RESURVEY'
+  const to = Math.max(...depths), parentMin = Number(parentData.value.stations?.[0]?.md ?? 0)
+  if (from <= parentMin + .001 && to >= parentMax - .001) form.importMode = 'FULL'
+  else if (from >= parentMax - 1e-6) form.importMode = 'INCREMENTAL'
+  else if (props.kind === 'ACTUAL') form.importMode = to > parentMax + 1e-6 ? 'RESURVEY_APPEND' : 'RESURVEY'
   else form.importMode = 'FULL'
 }
 async function loadParent() {
@@ -263,7 +259,7 @@ watch(() => [form.replaceFromMd, form.replaceToMd, JSON.stringify(reference)], (
 watch(policy,invalidate,{deep:true})
 async function loadSource(source){
   invalidate();tables.value=[];extractionId.value=null;sourceName.value=fileDisplayName(source);busy.value=true
-  try{const review=await sourceReview(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);confirmedSourceReference.value=review.confirmed?.reference||{};if(review.status!=='CONFIRMED'){pendingSource.value=source;sourceReviewDialog.value?.show(source);error.value='该资料需要先完成工程确认';return}const entries=await sourceExtractions(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);tables.value=entries.map(t=>({...t,payload:typeof t.payload_json==='string'?JSON.parse(t.payload_json):t.payload_json}));if(!tables.value.length)throw Error('资料中未识别到测斜表，请在资料库中使用字段映射核对原件行列');extractionId.value=source.extractionId||(props.tableRole==='designDetails'?[...tables.value].sort((a,b)=>(b.payload.rows?.length||0)-(a.payload.rows?.length||0))[0]:tables.value[0]).extraction_id;resetReference();detectImportMode()}
+  try{const review=await sourceReview(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);confirmedSourceReference.value=review.confirmed||{};if(review.status!=='CONFIRMED'){pendingSource.value=source;sourceReviewDialog.value?.show(source);error.value='该资料需要先完成工程确认';return}const entries=await sourceExtractions(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);tables.value=entries.map(t=>({...t,payload:typeof t.payload_json==='string'?JSON.parse(t.payload_json):t.payload_json}));if(!tables.value.length)throw Error('资料中未识别到测斜表，请在资料库中使用字段映射核对原件行列');extractionId.value=source.extractionId||(props.tableRole==='designDetails'?[...tables.value].sort((a,b)=>(b.payload.rows?.length||0)-(a.payload.rows?.length||0))[0]:tables.value[0]).extraction_id;resetReference();detectImportMode()}
   catch(e){error.value=e.response?.data?.msg||e.message}finally{busy.value=false}
 }
 async function onSourceConfirmed(){const source=pendingSource.value;pendingSource.value=null;if(source)await loadSource(source)}
@@ -286,11 +282,19 @@ async function selectFile(event) {
   }
 }
 async function calculatePreview() {
+  if(reference.survey_source && !reference.north_reference){
+    error.value='请核对所选测斜来源的指北方向'
+    return
+  }
+  if(reference.survey_source && reference.north_reference==='MAGNETIC_NORTH' && reference.magnetic_declination==null){
+    error.value='请填写磁偏角'
+    return
+  }
   if (form.importMode !== 'FULL' && !form.parentVersionId) {
     error.value = '请选择父版本';
     return
   }
-  if (form.importMode === 'RESURVEY' && (form.replaceFromMd == null || form.replaceToMd == null)) {
+  if (['RESURVEY','RESURVEY_APPEND'].includes(form.importMode) && (form.replaceFromMd == null || form.replaceToMd == null)) {
     error.value = '请填写替换测深范围';
     return
   }
@@ -312,7 +316,7 @@ async function calculatePreview() {
 async function save() {
   if (!preview.value || preview.value.has_error || previewKey !== key()) return;
   if(!reference.survey_tool?.name?.trim()){error.value='请填写测斜工具并核对本版本误差参数';referencePanels.value=['reference','instrument'];return}
-  if (form.importMode === 'RESURVEY' && !form.note.trim()) {
+  if (['RESURVEY','RESURVEY_APPEND'].includes(form.importMode) && !form.note.trim()) {
     error.value = '请填写复测修订原因';
     return
   }

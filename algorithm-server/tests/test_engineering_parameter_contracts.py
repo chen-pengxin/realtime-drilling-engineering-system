@@ -16,6 +16,7 @@ def _frontend_payloads():
     functions = '\n'.join(re.search(r'function '+name+r'\([^\n]*\) \{.*?\n\}', source, re.S).group()
                           for name in ('errorModelPayload', 'thresholdsPayload'))
     model = dict(mode='ISCWSA', modelVersion='iscwsa_rev0', k=1.2, sfMethod='major_axis_sum',
+                 sfCalculationMethod='center_vector', sfFormulaModel='sfe',
                  distanceMethod='normal_plane', radiusMethod='major_axis', referenceDiameterM=.2,
                  neighborDiameterM=.3, settings={'type': 'iscwsa_rev0'}, radiiMarginM=.4,
                  sigmaPaM=.5, curveToleranceM=.02)

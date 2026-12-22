@@ -3,7 +3,7 @@ package com.ruoyi.web.controller.drilling;
 import java.util.*;
 
 final class EngineeringEquipmentData {
-  static final Set<String> GROUPS=Set.of("formations","bha_runs","stabilizers","motors","bits","drilling_time","mud_performance","drilling_logs");
+  static final Set<String> GROUPS=Set.of("formations","bha_runs","stabilizers","motors","bits","drilling_time","mud_performance","drilling_logs","borehole_diameters");
   static List<Map<String,Object>> validate(String group,Object value){
     if(!GROUPS.contains(group))throw new IllegalArgumentException("未知工程数据类别");
     if(!(value instanceof List<?> list)||list.size()>100000)throw new IllegalArgumentException("工程数据必须为表格，最多100000行");
@@ -28,6 +28,17 @@ final class EngineeringEquipmentData {
       }
       if("motors".equals(group)&&row.get("bend_angle_deg")!=null){double bend=number(row.get("bend_angle_deg"),"弯角");if(bend<0||bend>5)throw new IllegalArgumentException("弯角应在0～5°范围内");}
       result.add(row);
+    }
+    if("borehole_diameters".equals(group)){
+      var depths=new HashSet<Double>();
+      for(var row:result){
+        double md=number(row.get("md"),"测深"),diameter=number(row.get("hole_diameter_m"),"实测井径");
+        if(md<0||diameter<=0||!depths.add(md==0?0.:md))throw new IllegalArgumentException("测深须非负且不重复，实测井径须大于0");
+        row.put("md",md);row.put("hole_diameter_m",diameter);
+        var bit=optional(row.get("bit_diameter_m"),"钻头直径");
+        if(bit!=null){if(bit<=0)throw new IllegalArgumentException("钻头直径须大于0");row.put("bit_diameter_m",bit);}
+      }
+      result.sort(Comparator.comparingDouble(row->(double)row.get("md")));
     }
     if("bha_runs".equals(group)){
       var ordered=new ArrayList<>(result.stream().filter(r->r.get("from_md")!=null&&r.get("to_md")!=null&&!"DESIGN".equals(r.get("data_role"))).toList());ordered.sort(Comparator.comparingDouble(r->number(r.get("from_md"),"起点")));

@@ -29,7 +29,12 @@ def run(args):
             if args.well and w['name'] not in args.well:continue
             name=w['name'];target=w['plan']['targets'][0];shape=target['shape'];a=data[name];last=rows(a[-1:])[0]
             region={k:float(target[k]) for k in ('north','east','tvd')}
-            if shape['type']=='盒体':region.update(kind='BOX',**{'tolerance_'+k:float(v) for k,v in shape['tolerances_m'].items()})
+            if shape['type'] in ('矩形靶','盒体','长方体'):
+                axes=('longitudinal_tolerance_m','lateral_tolerance_m','vertical_tolerance_m')
+                legacy=shape.get('tolerances_m',{})
+                half={key:(shape[key] if key in shape else legacy[axis] if axis in legacy else float(shape[full])/2)
+                      for key,axis,full in zip(axes,('north','east','tvd'),('length_m','width_m','height_m'))}
+                region.update(kind='RECTANGLE',**half,target_plane_inclination_deg=target['inclination'],target_plane_azimuth_deg=target['azimuth'])
             else:
                 normal=np.array(shape['plane_normal']);normal=normal if normal[2]>=0 else -normal
                 dip=float(np.degrees(np.arccos(np.clip(normal[2],-1,1))))
@@ -42,7 +47,7 @@ def run(args):
                 'max_dogleg_deg_per_30m':6.,'max_inclination_rate_deg_per_30m':6.,'max_azimuth_rate_deg_per_30m':None,
                 'min_segment_length':3.,'max_segment_length':3000.,'minimum_sf':1.5,'centerline_min_distance_m':5.2159,
                 'error_model':{'model_version':'iscwsa_rev0','radius_method':'major_axis','sf_method':'major_axis_sum','reference_diameter_m':.2159,'neighbor_diameter_m':.2159,'k':1.},
-                'target_tolerance_m':float(shape.get('radius_m',min(shape.get('tolerances_m',{'n':.5}).values()))),
+                'target_tolerance_m':float(region['radius_m'] if region['kind']=='CIRCLE' else min(region['lateral_tolerance_m'],region['vertical_tolerance_m'])),
                 'max_iterations':500,'execution_timeout_seconds':args.timeout,'scan_step':1.,'random_seed':17,
                 'native_options':{'trajectory_mode':'arc-straight','n_segments':args.segments,'arc_segment_model':'minimum_curvature',
                     'realtime_mode':True,'realtime_max_wait_seconds':args.timeout,'planned_survey_max_step_m':30.,

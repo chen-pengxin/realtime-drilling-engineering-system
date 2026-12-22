@@ -1,0 +1,22 @@
+{
+  "reference_project": "项目算法优化",
+  "source_hashes": {
+    "optimization/closure.py": "1bad03a397291c03f4f5165753836567376721f548b641071e81ae2b6cff846f",
+    "research/diffusion_five_rounds.py": "f5afd483ffb2f3f3c17d67aca8b7e4a52ea4c861fe2446c5be1c0499117e7065"
+  },
+  "method": "D2ECI round 5",
+  "application_adaptations": [
+    "generic segment coordinate space",
+    "configured constraint oracle",
+    "iteration and time budgets",
+    "dense result validation",
+    "full configured constraints in Phase I and dense initial validation",
+    "physical initializer fallback with explicit reason",
+    "output-grid inclination and azimuth rate constraints"
+  ],
+  "initialization_sources": [
+    "optimization/closure.py",
+    "optimization/closure_initialization.py",
+    "workflows/scenario_replanning.py"
+  ]
+}

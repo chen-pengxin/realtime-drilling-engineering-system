@@ -73,6 +73,50 @@ def test_unknown_version_cannot_be_activated(runtime):
  with pytest.raises(ValueError):runtime.activate('../../foreign')
  assert runtime.manifest()['active']==BASE_ID
 
+@pytest.mark.parametrize('revision',['correction','shorter','replay_after_restart'])
+def test_historical_changes_cannot_bypass_ten_thousand_sample_gate(runtime,payload,revision):
+ calls=[]
+ runtime.pool.shutdown(wait=True)
+ runtime.pool=type('Pool',(),{'submit':lambda self,*args:calls.append(args),'shutdown':lambda *a,**kw:None})()
+ policy={**payload,'training_policy':{'minimumNewSamples':10000,'intervalSeconds':0}}
+ rows=payload['stations']
+ runtime.schedule(rows,policy,BASE_ID)
+ original=runtime.manifest()['training_cursors']['101']
+ revised=deepcopy(rows)
+ if revision=='shorter':revised=revised[:-3]
+ else:revised[2]['inclination']+=.1
+ if revision=='replay_after_restart':runtime.jobs.clear()
+ runtime.schedule(revised,policy,BASE_ID)
+ assert calls==[]
+ cursor=runtime.manifest()['training_cursors']['101']
+ assert cursor['through_md']==original['through_md']
+ assert cursor['content_hash']==original['content_hash']
+ assert cursor['pending_new_samples']==0
+ assert cursor['training_status']=='WAITING_FOR_DATA'
+ assert cursor['historical_content_changed'] is True
+ runtime.schedule(rows,policy,BASE_ID)
+ assert calls==[] and runtime.status()['training']['101']['new_samples']==0
+
+def test_exact_threshold_respects_interval_and_records_trigger_without_duplicate(runtime,payload):
+ calls=[]
+ runtime.pool.shutdown(wait=True)
+ runtime.pool=type('Pool',(),{'submit':lambda self,*args:calls.append(args),'shutdown':lambda *a,**kw:None})()
+ policy={**payload,'training_policy':{'minimumNewSamples':10000,'intervalSeconds':300}}
+ rows=payload['stations']
+ runtime.schedule(rows,policy,BASE_ID)
+ more=rows+[dict(rows[-1],md=rows[-1]['md']+i+1) for i in range(10000)]
+ runtime.schedule(more[:-1],policy,BASE_ID)
+ assert not calls and runtime.status()['training']['101']['new_samples']==9999
+ runtime.schedule(more,policy,BASE_ID)
+ assert not calls and runtime.status()['training']['101']['new_samples']==10000
+ manifest=runtime.manifest();manifest['training_cursors']['101']['checked_at']=0;runtime.save(manifest)
+ runtime.schedule(more,policy,BASE_ID)
+ assert len(calls)==1
+ origin=calls[0][-1]
+ assert origin=={'wellbore_id':'101','reason':'NEW_SAMPLE_THRESHOLD','new_samples':10000,'minimum_new_samples':10000,'interval_seconds':300.,'baseline_through_md':720.,'observed_through_md':10720.}
+ runtime.schedule(more,policy,BASE_ID)
+ assert len(calls)==1
+
 def test_real_weights_cover_each_rod_and_the_configured_control_and_trend_endpoints(runtime,payload):
  payload['prediction_windows']={'zero_length_m':10,'rod_length_m':9,'control_rods':2,'trend_rods':5}
  out=runtime.infer(payload)

@@ -106,6 +106,12 @@ build_rate	angularRate
 turn_rate	angularRate
 maxDoglegDegPer30m	angularRate
 minDoglegDegPer30m	angularRate
+minInclinationRateDegPer30m	angularRate
+minAzimuthRateDegPer30m	angularRate
+minInclinationRate	angularRate
+minAzimuthRate	angularRate
+min_inclination_rate_deg_per_30m	angularRate
+min_azimuth_rate_deg_per_30m	angularRate
 maxInclinationRateDegPer30m	angularRate
 maxAzimuthRateDegPer30m	angularRate
 maxDogleg	angularRate

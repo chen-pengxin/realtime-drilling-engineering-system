@@ -61,4 +61,17 @@ class IncrementalLearningPolicyTest {
         prediction.put("alarmTone", "SILENT");
         assertThrows(IllegalArgumentException.class, () -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
     }
+    @Test void customSourcesShareTriggerSettingsWithoutReplacingSourceBindings(){
+        var first=Map.<String,Object>of("wellboreId",10L,"minimumNewSamples","2000","autoActivate",true);
+        var second=Map.<String,Object>of("wellboreId",20L,"minimumNewSamples","4000");
+        var global=Map.<String,Object>of("prediction",Map.of("modelSource","CUSTOM","autoIncrementalTraining",true,
+            "minimumNewSamples","7541","trainingIntervalSeconds",600,"autoActivate",false,"trainOnRevision",false));
+        var policy1=IncrementalLearningService.globalTrainingPolicy(first,global);
+        var policy2=IncrementalLearningService.globalTrainingPolicy(second,global);
+        assertEquals(10L,policy1.get("wellboreId"));assertEquals(20L,policy2.get("wellboreId"));
+        assertEquals("7541",policy1.get("minimumNewSamples"));assertEquals("7541",policy2.get("minimumNewSamples"));
+        assertEquals(600,policy1.get("intervalSeconds"));assertEquals(false,policy1.get("autoActivate"));
+        assertEquals(false,policy1.get("trainOnRevision"));
+        assertFalse(IncrementalLearningService.automaticTrainingEnabled(Map.of("prediction",Map.of("modelSource","ATTITUDE_V1","autoIncrementalTraining",true))));
+    }
 }

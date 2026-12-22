@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS drilling_trajectory_revision (
  changed_from_md DECIMAL(16,6) NULL,changed_to_md DECIMAL(16,6) NULL,summary_json JSON NULL,
  FOREIGN KEY(survey_version_id) REFERENCES drilling_trajectory_version(survey_version_id),
  FOREIGN KEY(parent_version_id) REFERENCES drilling_trajectory_version(survey_version_id),
- CHECK(revision_type IN ('FULL','INCREMENTAL','RESURVEY'))
+ CHECK(revision_type IN ('FULL','INCREMENTAL','RESURVEY','RESURVEY_APPEND'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS drilling_workspace_draft (
  well_group_id BIGINT NOT NULL,user_id BIGINT NOT NULL,task_type VARCHAR(32) NOT NULL,title VARCHAR(128) NOT NULL,

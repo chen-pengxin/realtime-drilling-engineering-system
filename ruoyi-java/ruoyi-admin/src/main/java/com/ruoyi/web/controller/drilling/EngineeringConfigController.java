@@ -101,10 +101,16 @@ public class EngineeringConfigController
     @DeleteMapping("/{version}")
     @RequiresPermissions("drilling:wellGroup:config")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void archive(@PathVariable Integer version)
+    public void deleteVersion(@PathVariable Long version)
     {
 
-        throw new IllegalArgumentException("工程参数历史版本不可删除");
+        engineeringConfigs.pruneHistory(version);
+    }
+
+    @DeleteMapping("/history")
+    @RequiresPermissions("drilling:wellGroup:config")
+    public Map<String,Object> deleteHistory() {
+        return Map.of("removed_versions",engineeringConfigs.pruneHistory(null));
     }
 
     private String currentUserName() { return ShiroUtils.getLoginName(); }
@@ -202,8 +208,12 @@ public class EngineeringConfigController
                 throw new IllegalArgumentException("未知不确定性半径方法");
             if(error.get("ellipsoidColor")!=null&&!error.get("ellipsoidColor").toString().matches("#[0-9a-fA-F]{6}"))
                 throw new IllegalArgumentException("椭球颜色必须是六位十六进制颜色");
+            String formula=String.valueOf(defaultIfNull(error.get("sfFormulaModel"),"auto"));
+            if(!List.of("auto","sfs","sfe","sfwpts").contains(formula)) throw new IllegalArgumentException("未知分离系数公式模型");
             String method=String.valueOf(defaultIfNull(error.get("sfMethod"),"major_axis_sum"));
             if(!List.of("major_axis_sum","directional_sum","project_rss").contains(method)) throw new IllegalArgumentException("未知SF计算方法");
+            String calculationMethod=String.valueOf(defaultIfNull(error.get("sfCalculationMethod"),"auto"));
+            if(!List.of("auto","traditional","center_vector","pedal_curve","oriented","ellipsoid_scaling","ellipsoid_distance").contains(calculationMethod)) throw new IllegalArgumentException("未知分离系数计算方法");
             if(!(error.get("settings") instanceof Map<?,?> settings) || !(settings.get("uncertainty_model") instanceof Map<?,?>)) throw new IllegalArgumentException("必须配置新引擎误差模型参数");
         }
 
@@ -242,7 +252,7 @@ public class EngineeringConfigController
                     throw new IllegalArgumentException("planning.nativeOptions.centerline_min_distance_m must be greater than zero");
             }
             String solver = String.valueOf(defaultIfNull(planning.get("solver"), "SLSQP"));
-            if (!List.of("SLSQP", "trust-constr", "COBYLA", "COBYQA", "ALL").contains(solver)) throw new IllegalArgumentException("求解器必须来自wellpath-engine支持列表，或选择全部并行");
+            if (!List.of("SLSQP", "trust-constr", "COBYLA", "COBYQA", "SLSQP_ECI", "SLSQP_D2ECI", "ALL").contains(solver)) throw new IllegalArgumentException("求解器必须来自wellpath-engine支持列表，或选择全部并行");
             double taskTimeout=number(planning,"taskTimeoutSeconds",30);
             if (!Double.isFinite(taskTimeout)||taskTimeout<1||taskTimeout!=Math.rint(taskTimeout)) throw new IllegalArgumentException("再规划最大等待时间必须为大于等于1秒的整数");
             // Thirty seconds is only the initial default.  The value is an
@@ -261,6 +271,24 @@ public class EngineeringConfigController
                 throw new IllegalArgumentException("planning.maxIterations must be an integer between 1 and 5000");
         }
         if(planning!=null){ReplanningScenarios.validateProfiles(planning);ReplanningDeviationPolicy.planes(SourceRegistryController.obj(planning));}
+        Map<?, ?> nextControl = nestedMap(defaults.get("nextControl"), "nextControl");
+        if (nextControl != null) {
+            double single = number(nextControl, "singleLengthM", 9);
+            double singles = number(nextControl, "singlesPerStand", 3);
+            double stands = number(nextControl, "defaultStandCount", 1);
+            double forecast = number(nextControl, "defaultForecastLengthM", 27);
+            if (!Double.isFinite(single) || single < 3 || single > 20) throw new IllegalArgumentException("下步规划单根长度须在3～20 m之间");
+            if (!Double.isFinite(singles) || singles < 1 || singles > 4 || singles != Math.rint(singles)) throw new IllegalArgumentException("每立根单根数须为1～4的整数");
+            if (!Double.isFinite(stands) || stands < 1 || stands > 6 || stands != Math.rint(stands)) throw new IllegalArgumentException("默认规划立根数须为1～6的整数");
+            if (!Double.isFinite(forecast) || forecast < 0.01 || forecast > 180) throw new IllegalArgumentException("默认规划进尺须在0.01～180 m之间");
+            for (String key : List.of("slideBuildRateDegPer30m", "maxDoglegDegPer30m")) { double parameterValue = number(nextControl,key,6); if (!Double.isFinite(parameterValue) || parameterValue <= 0 || parameterValue > 30) throw new IllegalArgumentException("下步规划造斜率/狗腿度上限超出范围"); }
+            for (String key : List.of("rotaryBuildRateDegPer30m", "minBuildRateDegPer30m", "maxBuildRateDegPer30m")) { double parameterValue = number(nextControl,key,0); if (!Double.isFinite(parameterValue) || parameterValue < -30 || parameterValue > 30) throw new IllegalArgumentException("下步规划造斜率约束超出范围"); }
+            if (number(nextControl,"minBuildRateDegPer30m",-6) > number(nextControl,"maxBuildRateDegPer30m",6)) throw new IllegalArgumentException("下步规划造斜率下限不得高于上限");
+            double slideCap = number(nextControl,"maxContinuousSlideM",18); if (!Double.isFinite(slideCap) || slideCap < 0 || slideCap > 500) throw new IllegalArgumentException("连续滑动进尺上限须在0～500 m之间");
+            positive(nextControl,"minimumSf",1.5); positive(nextControl,"minimumCenterDistanceM",5);
+            for(String key:List.of("inclinationToleranceDeg","azimuthToleranceDeg")){double parameterValue=number(nextControl,key,.5);if(!Double.isFinite(parameterValue)||parameterValue<0||parameterValue>180)throw new IllegalArgumentException("下步规划终点角度容差须在0～180°之间");}
+            if(!List.of("STANDS","METERS").contains(String.valueOf(defaultIfNull(nextControl.get("defaultLengthMode"),"STANDS"))))throw new IllegalArgumentException("下步规划进尺单位无效");
+        }
         QuantityUnitPolicy.validate(SourceRegistryController.obj(defaults.get("quantityUnits")));
         Map<?, ?> prediction = nestedMap(defaults.get("prediction"), "prediction");
         if (prediction != null)
@@ -283,6 +311,9 @@ public class EngineeringConfigController
             double trainingInterval=number(prediction,"trainingIntervalSeconds",300);
             if(!Double.isFinite(trainingInterval)||trainingInterval<10||trainingInterval>86400||trainingInterval!=Math.rint(trainingInterval))
                 throw new IllegalArgumentException("prediction.trainingIntervalSeconds must be an integer between 10 and 86400");
+            for(String key:List.of("autoIncrementalTraining","autoActivate","trainOnRevision"))
+                if(prediction.containsKey(key)&&!(prediction.get(key) instanceof Boolean))
+                    throw new IllegalArgumentException("prediction."+key+" must be a boolean");
             Object modelVersionId = prediction.get("modelVersionId");
             if (modelVersionId != null && (!String.valueOf(modelVersionId).matches("[0-9]+") || Long.parseLong(String.valueOf(modelVersionId)) <= 0))
                 throw new IllegalArgumentException("prediction.modelVersionId must be a positive integer or null");
