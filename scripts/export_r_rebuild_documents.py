@@ -10,6 +10,8 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
+from export_rq_documents import TARGET_HEADERS, targets
+
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'outputs/r-rebuild-20261213'
 PACKAGE=OUT/'模拟数据集'
@@ -57,8 +59,8 @@ def project(w, final, solve):
     for i in range(1,len(info),2): paired.append(info[i]+(info[i+1] if i+1<len(info) else ['','']))
     table(d,paired,[1.45,3.9,1.45,3.9],9)
     d.add_paragraph('设计靶点表')
-    targetrows=[['T1',first[3],first[4],first[5],first[1],first[2],'圆','半径12'],['T2',end[3],end[4],end[5],end[1],end[2],'无约束终止点','无约束']]
-    table(d,[['靶点','北坐标N（m）','东坐标E（m）','TVD（m）','井斜（°）','网格方位（°）','靶区形状','尺寸（m）']]+targetrows,[.5,1.45,1.45,1.15,.85,1.05,1.35,1.4],8)
+    targetrows=targets(final, design)
+    table(d,[TARGET_HEADERS]+targetrows,[.5,1.45,1.45,1.15,.85,1.05,1.35,3.0],8)
     d.add_paragraph('2 定向井轨道设计','Heading 1')
     layout=solve['scene_audit']['bypass_layout'];d.add_paragraph(f"绕障类型{final['case_type'].upper()}；d₁={layout['d1_m']:.3f}m，d₂={layout['d2_m']:.3f}m，按d₂自动选择{layout['layout']}。设计求解约束：SF>1.5、中心距>5m、段长10–1800m、井斜/方位变化率<8°/30m、狗腿度<10°/30m。")
     d.add_paragraph('井剖面设计表')

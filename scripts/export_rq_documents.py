@@ -69,13 +69,14 @@ def targets(w, design):
     md = w.get('first_target_md', float(design[-1, 0]))
     row = design[np.argmin(abs(design[:, 0] - md))]
     tol = w.get('constrained_target_tolerance_m', 12.)
-    box = row[1] >= 88
-    result = [['T1', float(row[3]), float(row[4]), float(row[5]), float(row[1]), float(row[2]),
-               '盒体' if box else '圆',
-               f'北偏±{tol}；东偏±{tol}；纵偏±{tol}' if box else f'半径{tol}']]
+    rectangular = 88 <= design[-1, 1] <= 92
+    shape = '矩形靶' if rectangular else '圆形靶'
+    dimensions = f'纵向±{tol:g}；横向±{tol:g}；上下±{tol:g}' if rectangular else f'半径{tol:g}'
+    def target_row(name, station):
+        return [name, *map(float, station[[3, 4, 5, 1, 2]]), shape, dimensions]
+    result = [target_row('T1', row)]
     if md < design[-1, 0] - 1e-6:
-        row = design[-1]
-        result.append(['T2', float(row[3]), float(row[4]), float(row[5]), float(row[1]), float(row[2]), '无约束终止点', '无约束'])
+        result.append(target_row('T2', design[-1]))
     return result
 
 

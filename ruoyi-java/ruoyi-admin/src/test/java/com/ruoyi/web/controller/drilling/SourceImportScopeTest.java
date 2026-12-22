@@ -2,11 +2,16 @@ package com.ruoyi.web.controller.drilling;
 
 import static org.junit.jupiter.api.Assertions.*;
 import com.alibaba.fastjson.JSON;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.framework.security.DrillingDataScope;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import org.apache.shiro.authz.UnauthorizedException;
+import org.apache.shiro.mgt.DefaultSecurityManager;
+import org.apache.shiro.subject.SimplePrincipalCollection;
+import org.apache.shiro.subject.Subject;
+import org.apache.shiro.util.ThreadContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -72,6 +77,47 @@ class SourceImportScopeTest {
       @Override public void requireRole(Long group,String... roles){fixture.writes.add(group);assertEquals(81L,group);if(fixture.denyDestination)throw new UnauthorizedException("destination denied");}
     });new SpringUtils().postProcessBeanFactory(factory);
     try{check.run();}finally{field.set(null,previous);}
+  }
+  @Test void importedTargetWithoutShapeUsesItsDeclaredRadiusAsACircularWindow()throws Throwable{
+    var written=new ArrayList<Object[]>();
+    var f=new Fixture(){
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+        if(sql.startsWith("SELECT target_id,geometry_json FROM drilling_target"))return List.of();
+        return super.queryForList(sql,args);
+      }
+      @Override public <T>T queryForObject(String sql,Class<T> type){
+        assertEquals("SELECT LAST_INSERT_ID()",sql);
+        return type.cast(123L);
+      }
+      @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){
+        if(sql.equals("SELECT COUNT(*) FROM drilling_target WHERE target_id=?")){
+          assertArrayEquals(new Object[]{123L},args);return type.cast(1);
+        }
+        return super.queryForObject(sql,type,args);
+      }
+      @Override public int update(String sql,Object... args){
+        if(sql.startsWith("INSERT INTO drilling_target"))written.add(args);
+        else assertTrue(sql.startsWith("INSERT IGNORE INTO drilling_file_data_source"));
+        return 1;
+      }
+    };
+    var user=new SysUser();user.setUserId(42L);user.setLoginName("import-fixture");
+    var security=new DefaultSecurityManager();
+    var subject=new Subject.Builder(security).principals(new SimplePrincipalCollection(user,"test")).authenticated(true).buildSubject();
+    ThreadContext.bind(subject);
+    try{
+      withScope(f,()->new EngineeringTableService(new SourceRegistrySupport(f)).importTargets(81L,BORE,SOURCE,
+          Map.of("engineering_tables",Map.of("targets",List.of(
+              Map.of("name","靶心","north",100,"east",200,"tvd",300,"radius",50,"radius_operator","≤"),
+              Map.of("name","T2","shape","盒体靶","width",4,"height",6,"length",8))))));
+      assertEquals(2,written.size());
+      var circle=written.get(0);
+      assertEquals("CIRCLE",circle[3]);
+      var geometry=SourceRegistryController.obj(circle[4]);
+      assertEquals(50.,TargetRegions.zone(circle[3],geometry,Map.of()).get("radius_m"));
+      assertEquals("≤",geometry.get("radius_operator"));
+      assertEquals("BOX",written.get(1)[3]);
+    }finally{ThreadContext.unbindSubject();security.destroy();}
   }
   @Test void automaticPublicationReadsStagedSourceAndChecksDestinationSeparately()throws Throwable{
     var f=new Fixture();withScope(f,()->{

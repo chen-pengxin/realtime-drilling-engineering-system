@@ -142,9 +142,15 @@ def import_cases(db, profile):
             north_reference='GRID_NORTH', algorithm_defaults_json=js(defaults), create_by='system-test'), 'well_group_id')
         ensure('drilling_well_group_member', {'well_group_id': field, 'user_id': 1}, {'role_code': 'OWNER'}, 'well_group_id')
         target = problem['target']
-        ensure('drilling_target', {'well_group_id': field, 'target_name': '井1目标点'}, dict(target_type='POINT',
-            geometry_json=js(dict(zip(('north', 'east', 'tvd'), target['position_m']))),
-            tolerance_json=js({'position_m': target['position_tolerance_m']}), create_by='system-test'), 'target_id')
+        # The A/B/C demonstration paths all land in a horizontal section.
+        tolerance = target['position_tolerance_m']
+        shape = dict(lateral_tolerance_m=tolerance, vertical_tolerance_m=tolerance)
+        geometry = dict(zip(('north', 'east', 'tvd'), target['position_m']))
+        geometry.update(shape='RECTANGLE', target_plane_inclination_deg=target['inclination_deg'],
+                        target_plane_azimuth_deg=target['azimuth_deg'], **shape)
+        ensure('drilling_target', {'well_group_id': field, 'target_name': '井1目标点'}, dict(target_type='RECTANGLE',
+            geometry_json=js(geometry),
+            tolerance_json=js(dict(position_m=tolerance, **shape)), create_by='system-test'), 'target_id')
         bores = []
         for number in range(1, 11):
             status = 'DRILLING' if number == 1 else 'COMPLETED'

@@ -18,6 +18,17 @@ from app.adapters.source_documents import inspect_document
 def obj(value):
     return json.loads(value) if isinstance(value,str) else value or {}
 
+def target_type(row):
+    label = str(row.get('target_type') or row.get('shape') or '').upper()
+    if any(word in label for word in ('BOX', '盒', '长方体')):
+        return 'BOX'
+    if any(word in label for word in ('RECT', '矩形')):
+        return 'RECTANGLE'
+    if any(word in label for word in ('SPHERE', '球')):
+        return 'SPHERE'
+    return 'CIRCLE'
+
+
 def rebuild(db,profile,apply=False):
     report=[]
     with db.cursor() as q:
@@ -57,7 +68,10 @@ def rebuild(db,profile,apply=False):
                 for link in links:
                     for t in tables['targets']:
                         q.execute("SELECT COUNT(*) n FROM drilling_target WHERE well_group_id=%s AND well_id=%s AND target_name=%s",(link['well_group_id'],link['well_id'],t['name']))
-                        if not q.fetchone()['n']:q.execute("INSERT INTO drilling_target(well_group_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(%s,%s,%s,'POINT',%s,'{}','ACTIVE','source-parser')",(link['well_group_id'],link['well_id'],t['name'],json.dumps(t,ensure_ascii=False)))
+                        if not q.fetchone()['n']:
+                            kind = target_type(t)
+                            geometry = {**t, 'shape': t.get('shape') or kind}
+                            q.execute("INSERT INTO drilling_target(well_group_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(%s,%s,%s,%s,%s,'{}','ACTIVE','source-parser')", (link['well_group_id'],link['well_id'],t['name'],kind,json.dumps(geometry,ensure_ascii=False)))
                     # Completion cards carry measured hit results in the A.6
                     # target block.  Attach those observations to the
                     # current actual version of the same wellbore; design

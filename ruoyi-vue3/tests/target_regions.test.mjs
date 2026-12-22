@@ -65,12 +65,8 @@ test('stored circular regions retain their shape when selected for replanning',(
  const point={north:0,east:0,tvd:100}
  assert.equal(targetRegion(point,[{...point,geometry:{shape:'CIRCLE',radius:70}}]).kind,'CIRCLE')
 })
-test('an unconstrained terminal can move without gaining a target radius',()=>{
- const terminal=targetGeometry({type:'POINT',north:10,east:20,tvd:1600})
- assert.equal(terminal.shape,'无约束终止点')
- assert.equal(Object.hasOwn(terminal,'radius'),false)
- assert.equal(Object.hasOwn(terminal,'vertical_tolerance_m'),false)
- assert.throws(()=>targetGeometry({type:'POINT',north:10,east:20,tvd:null}))
+test('target editor rejects an unconstrained terminal',()=>{
+ assert.throws(()=>targetGeometry({type:'POINT',north:10,east:20,tvd:1600}),/请选择靶区类型/)
 })
 test('nested shapes preserve their outer target orientation',()=>{
  const point={north:0,east:0,tvd:100}

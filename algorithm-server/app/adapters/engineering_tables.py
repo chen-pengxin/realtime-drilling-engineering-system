@@ -374,6 +374,8 @@ def engineering_tables(document, text, metadata, *, extractions=None):
                            'east': index('横坐标|东坐标|East'), 'elevation': index('海拔|Elevation'),
                            'tvd': index('垂深|TVD'), 'radius': index('半径|Radius'), 'height': index('高度|Height'),
                            'width': index('宽度|Width'), 'shape': index('形状|Shape'), 'remark': index('备注|Comment')}
+                plane_angles = {'target_plane_inclination_deg': index('^井斜|^Inclination'),
+                                'target_plane_azimuth_deg': index('^网格方位|^方位|^Azimuth')}
                 for row in rows[rows.index(header)+1:]:
                     ni=mapping['name']
                     if ni is None or ni>=len(row) or not str(row[ni]).strip(): continue
@@ -394,7 +396,20 @@ def engineering_tables(document, text, metadata, *, extractions=None):
                         if dim is not None and dim<len(row):
                             text_dim=str(row[dim]);values=re.findall(r'\d+(?:\.\d+)?',text_dim)
                             if '半径' in text_dim and values:record['radius']=float(values[0])
+                            elif '矩形' in record.get('shape', '') or record.get('shape', '').upper() == 'RECTANGLE':
+                                for label, key in (('纵向', 'longitudinal_tolerance_m'), ('横向', 'lateral_tolerance_m'), ('上下', 'vertical_tolerance_m')):
+                                    tolerance = re.search(rf'{label}\s*(?:允许偏差)?\s*±\s*(\d+(?:\.\d+)?)', text_dim)
+                                    if tolerance:
+                                        record[key] = float(tolerance.group(1))
+                                if not any(k.endswith('_tolerance_m') for k in record) and len(values)==3:
+                                    record['geometry']={'length':float(values[0]),'width':float(values[1]),'height':float(values[2])}
                             elif len(values)==3:record['geometry']={'length':float(values[0]),'width':float(values[1]),'height':float(values[2])}
+                        label = record.get('shape', '')
+                        if '矩形' in label or label.upper() == 'RECTANGLE':
+                            for key, i in plane_angles.items():
+                                if i is not None and i < len(row) and row[i] not in (None, ''):
+                                    try: record[key] = number(row[i])
+                                    except (ValueError, TypeError): pass
                         record['coordinate_type']='ABSOLUTE'
                         result['targets'].append(record)
         if semantic=='TARGET_POINTS':
