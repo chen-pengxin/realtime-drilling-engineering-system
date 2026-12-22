@@ -11,10 +11,10 @@
           <el-button text icon="Download" :disabled="!result">导出<el-icon><ArrowDown /></el-icon></el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="bundle" :disabled="!result">工程设计报告 ZIP</el-dropdown-item>
-              <el-dropdown-item command="docx" :disabled="!result">工程设计报告 Word</el-dropdown-item>
-              <el-dropdown-item command="pdf" :disabled="!result">工程设计报告 PDF</el-dropdown-item>
-              <el-dropdown-item command="xlsx" :disabled="!result">工程设计报告 Excel</el-dropdown-item>
+              <el-dropdown-item command="bundle" :disabled="!result">下步规划报告 ZIP</el-dropdown-item>
+              <el-dropdown-item command="docx" :disabled="!result">下步规划报告 Word</el-dropdown-item>
+              <el-dropdown-item command="pdf" :disabled="!result">下步规划报告 PDF</el-dropdown-item>
+              <el-dropdown-item command="xlsx" :disabled="!result">下步规划报告 Excel</el-dropdown-item>
               <el-dropdown-item divided command="csv" :disabled="!result">轨道表 CSV</el-dropdown-item>
               <el-dropdown-item command="witsml" :disabled="!result">轨道 WITSML</el-dropdown-item>
             </el-dropdown-menu>

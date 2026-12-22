@@ -231,8 +231,10 @@ def export_planning_document(path, title, payload):
     def table(rows, detailed=False, start=0):
         headers=['站点','测深\nm','井斜\n°','网格方位\n°','垂深\nm','北坐标\nm','东坐标\nm','视平移\nm','狗腿度\n°/30m']
         keys=['remark','md','inclination','azimuth','tvd','north','east','apparent_horizontal_length','dogleg']
-        table=document.add_table(rows=1,cols=9);table.alignment=WD_TABLE_ALIGNMENT.CENTER;table.autofit=False
-        widths=[21,20,16,18,20,19,19,19,18]
+        headers += ["工具面角（°）", "滑动比例", "复合比例"]
+        keys += ["toolface", "sliding_ratio", "composite_ratio"]
+        table=document.add_table(rows=1,cols=len(keys));table.alignment=WD_TABLE_ALIGNMENT.CENTER;table.autofit=False
+        widths=[17,15,12,15,15,15,15,15,15,15,15,15]
         for column,width in zip(table.columns,widths):column.width=Mm(width)
         repeat=OxmlElement('w:tblHeader');table.rows[0]._tr.get_or_add_trPr().append(repeat)
         for cell,text in zip(table.rows[0].cells,headers):cell.text=text
@@ -240,7 +242,7 @@ def export_planning_document(path, title, payload):
             cells=table.add_row().cells
             for i,key in enumerate(keys):
                 value=(row.get('remark') or row.get('source_label')) if key=='remark' else row.get(key,row.get('dogleg_deg_per_30m') if key=='dogleg' else None)
-                cells[i].text=(str(value) if value else (f'{index:03d}' if detailed else '')) if key=='remark' else _number(value)
+                cells[i].text=(str(value) if value else (f'{index:03d}' if detailed else '')) if key=='remark' else (f"{float(value):.1%}" if _finite(value) else "—") if key in ("sliding_ratio", "composite_ratio") else _number(value)
         for row in table.rows:
             no_split=OxmlElement('w:cantSplit');row._tr.get_or_add_trPr().append(no_split)
             for index,cell in enumerate(row.cells):

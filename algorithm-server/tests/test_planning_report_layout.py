@@ -3,7 +3,7 @@ from app.domain.reports import export_report
 from app.domain.planning_report import _collision_report_rows
 
 def test_directional_word_report_has_reference_order_tables_and_three_figures():
-    points=[{'md':i*30,'inclination':i,'azimuth':45,'north':i*2,'east':i*2,'tvd':i*29,'remark':'井口' if i==0 else '井底' if i==6 else '', 'dogleg':1} for i in range(7)]
+    points=[{'md':i*30,'inclination':i,'azimuth':45,'north':i*2,'east':i*2,'tvd':i*29,'remark':'井口' if i==0 else '井底' if i==6 else '', 'dogleg':1,'toolface':0,'sliding_ratio':0.25,'composite_ratio':0.75} for i in range(7)]
     payload={'segments':[],'trajectory':points,'planning_profile':[points[0],points[-1]],'planning_details':points,
              'collision_evaluation':{'minimum_sf':2,'min_distance':20,'results':[{'neighbor_well_id':9,'profile':[{'md':0,'sf':2},{'md':180,'sf':3}]}]}}
     path=export_report('定向井轨道设计',payload,'docx')
@@ -13,7 +13,8 @@ def test_directional_word_report_has_reference_order_tables_and_three_figures():
         assert len(document.tables)==3
         assert len(document.tables[0].rows)==3
         assert len(document.tables[1].rows)==8
-        assert [c.text for c in document.tables[0].rows[0].cells]==['站点','测深\nm','井斜\n°','网格方位\n°','垂深\nm','北坐标\nm','东坐标\nm','视平移\nm','狗腿度\n°/30m']
+        assert [c.text for c in document.tables[0].rows[0].cells]==['站点','测深\nm','井斜\n°','网格方位\n°','垂深\nm','北坐标\nm','东坐标\nm','视平移\nm','狗腿度\n°/30m','工具面角（°）','滑动比例','复合比例']
+        assert [c.text for c in document.tables[1].rows[1].cells[-3:]]==['0.00','25.0%','75.0%']
         assert len(document.inline_shapes)==4
         assert document.tables[2].rows[0].cells[3].text=='井眼中心距\nm'
         assert round(document.sections[0].page_width.mm)==210
