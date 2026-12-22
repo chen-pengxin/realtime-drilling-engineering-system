@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialSourceState,sourceConfirmation,sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '../src/utils/sourceImport.js'
+import {initialSourceState,sourceConfirmation,sourceDatasets,sourceImportCategories,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '../src/utils/sourceImport.js'
 
 test('legacy identities normalize at the input boundary without changing raw evidence',()=>{
  const input={well_group:' ',site:'井组A',administrative_location:'盐池',northing:100,offset_north:3,rows:[['site','A']]}
@@ -107,4 +107,16 @@ test('a complete simulation snapshot is explicit and unrelated imports stay auto
  const row={fileState:'ACTIVE',role:'TRAJECTORY_DATA'}
  assert.equal(sourceConfirmation(row,form).full_snapshot,undefined)
  assert.equal(sourceConfirmation(row,{...form,full_snapshot:true}).full_snapshot,true)
+})
+
+
+test('confirmation lists each parsed trajectory table once and keeps separate business records',()=>{
+ const metadata={engineering_tables:{locators:{design_nodes:'nodes'}}}
+ const review={metadata,import_categories:[{key:'design_nodes',count:11},{key:'targets',count:6},{key:'borehole_diameters',count:92}],
+   extractions:[{extraction_id:1,locator:'nodes',kind:'DESIGN',row_count:11},{extraction_id:2,locator:'detail',kind:'DESIGN',row_count:119}]}
+ assert.deepEqual(sourceImportCategories(review),[
+   {key:'targets',label:'靶区数据',count:6},{key:'borehole_diameters',label:'井径',count:92},
+   {key:'trajectories',label:'轨迹版本',count:null}
+ ])
+ assert.deepEqual(sourceDatasets(review).map(({label,row_count})=>[label,row_count]),[['设计轨道节点数据',11],['设计轨道详细数据',119]])
 })

@@ -39,6 +39,27 @@ export function sourceDatasets(review={}) {
   return [...trajectories,...measurements]
 }
 
+const categoryNames={basic:'基础数据',targets:'靶区数据',design_nodes:'设计轨道节点数据',design_details:'设计轨道详细数据',survey:'实际轨迹测斜数据',target_points:'实钻轨迹入靶数据',formations:'地层数据',bha_runs:'钻具组合',stabilizers:'稳定器',motors:'螺杆数据',bits:'钻头数据',drilling_time:'钻时数据',mud_performance:'日钻井液性能',drilling_logs:'钻井日志',borehole_diameters:'井径',drilling_reports:'钻井报表',drilling_activities:'作业记录',business_measurements:'钻井参数数据',trajectories:'轨迹版本'}
+export function sourceImportCategories(review={},fallback={}){
+  const metadata=review.metadata||fallback,tables=metadata.engineering_tables||{}
+  const datasets=sourceDatasets({...review,metadata}), options=[], trajectoryRows=datasets.filter(item=>Number.isInteger(item.extraction_id))
+  const sameTrajectory=(key)=>trajectoryRows.some(item=>item.row_count>0&&(key==='survey'&&item.kind==='ACTUAL'||key==='design_details'&&item.kind==='DESIGN'||
+    key==='design_nodes'&&item.kind==='DESIGN'&&item.locator&&item.locator===tables.locators?.design_nodes))
+  const add=(key,count)=>{if(count>0&&!sameTrajectory(key))options.push({key,label:categoryNames[key]||key,count})}
+  if(Array.isArray(review.import_categories)){
+    for(const item of review.import_categories)add(item.key,Number(item.count||0))
+  }else{
+    for(const [key,value] of Object.entries(tables)){
+      if(['locators','unit_metadata','source_metadata'].includes(key))continue
+      add(key,Array.isArray(value)?value.length:value&&typeof value==='object'&&Object.keys(value).length?1:0)
+    }
+    add('business_measurements',(metadata.business_measurements?.records||[]).length)
+  }
+  const trajectoryLabel=trajectoryRows.length===1?trajectoryRows[0].label:categoryNames.trajectories
+  if(trajectoryRows.length)options.push({key:'trajectories',label:trajectoryLabel,count:trajectoryRows.length===1?Number(trajectoryRows[0].row_count||0):null})
+  return options
+}
+
 export function historySurveys(row) {
   return (row.reviewItems || []).filter(entry=>entry.reference?.survey_source)
 }
