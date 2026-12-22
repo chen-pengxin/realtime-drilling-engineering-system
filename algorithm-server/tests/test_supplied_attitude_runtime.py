@@ -184,7 +184,8 @@ def test_scheduled_training_receives_the_design_used_for_prediction(runtime,payl
  runtime.infer(payload)
  payload['stations']=[s.to_dict() for s in compute_minimum_curvature([(i*30,10+i*.2,45+i*.1) for i in range(35)],(1000,2000,0))]
  runtime.infer(payload)
- design=calls[0][-1]
+ design,origin=calls[0][-2:]
+ assert origin['reason']=='NEW_SAMPLE_THRESHOLD'
  assert len(design['rows'])==40 and design['target_md']==900
 
 def test_training_uses_and_keeps_the_design_for_later_rounds(runtime,payload,fake_training):
