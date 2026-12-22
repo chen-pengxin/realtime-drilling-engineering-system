@@ -1,3 +1,0 @@
-macOS-26.3.1-arm64-arm-64bit-Mach-O
-arm64
-Local development host; not a designated i5 hardware certification.

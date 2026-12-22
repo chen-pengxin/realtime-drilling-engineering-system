@@ -53,7 +53,8 @@
 /.local-runtime/
 /.local-backups/
 
-# Local reports, assistant work files and acceptance run results
+# Local documentation, reports, assistant work files and acceptance run results
+/docs/
 /outputs/
 /.codex-work/
 /.codex/

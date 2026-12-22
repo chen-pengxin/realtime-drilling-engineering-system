@@ -12,7 +12,7 @@ from app.adapters.workbook_preview import workbook_view
 from app.adapters.welleng_reference import geomagnetic,service_config
 from app.domain.engineering_documents import describe_document
 
-ROOT=Path(__file__).resolve().parents[2]
+FIXTURES = Path(__file__).resolve().parent / 'fixtures' / 'publication_support'
 
 
 def test_statoil_all_nine_fields_are_restored_without_changing_notes(tmp_path):
@@ -26,7 +26,7 @@ def test_statoil_all_nine_fields_are_restored_without_changing_notes(tmp_path):
 
 
 def test_real_geographic_pdf_313_points_survive_restoration(tmp_path):
-    path=ROOT/'docs/evidence/phase1/input/19a_actual_pdf.pdf'
+    path=FIXTURES / '19a_actual_pdf.pdf'
     if not path.exists():pytest.skip('真实Volve原件未随测试环境提供')
     before=path.read_bytes();extraction=inspect_document(path)['trajectories'][0]
     rows=deepcopy(extraction['rows']);rows[5]['inclination']+=.01
@@ -43,7 +43,7 @@ def test_real_geographic_pdf_313_points_survive_restoration(tmp_path):
 
 @pytest.mark.parametrize('name',['19a_actual_pdf.pdf','f1a_actual_pdf.pdf'])
 def test_compass_pdf_gateway_offset_hint_keeps_absolute_and_site_coordinates(tmp_path,name):
-    path=ROOT/'docs/evidence/phase1/input'/name
+    path=FIXTURES / name
     if not path.exists():pytest.skip('真实Volve原件未随测试环境提供')
     extraction=inspect_document(path)['trajectories'][0]
     rows=deepcopy(extraction['rows'])
@@ -129,7 +129,7 @@ def test_completion_card_never_substitutes_a_design_depth_for_missing_actual():
 
 def test_real_engineering_xlsx_metafile_is_present_in_original_workbook_preview():
     import shutil
-    path=ROOT/'docs/evidence/phase1/input/f1c_engineering_xlsx.xlsx'
+    path=FIXTURES / 'f1c_engineering_xlsx.xlsx'
     if not path.exists() or not (shutil.which('soffice') or shutil.which('libreoffice')):pytest.skip('真实工程原件或Office绘图转换器未安装')
     for sheet in ('table','..'):
         table=workbook_view(path.read_bytes(),path.name,{'sheet':sheet})
