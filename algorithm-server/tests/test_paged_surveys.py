@@ -117,7 +117,7 @@ def test_separate_methods_stay_separate_when_depth_is_continuous(tmp_path):
 def test_full_snapshot_flag_is_explicit_and_needs_a_wellhead():
     from pathlib import Path
     from json import loads
-    folder = Path(__file__).resolve().parents[2]/'outputs/f51-np-20261216'
+    folder = Path(__file__).resolve().parent / 'fixtures' / 'f51_snapshot'
     table, = inspect_document(folder/'实钻轨迹.xlsx')['trajectories']
     assert table['reference']['complete_simulation']
     assert table['reference']['coordinates_are_offsets'] is False
