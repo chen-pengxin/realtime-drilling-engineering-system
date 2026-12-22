@@ -12,6 +12,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import zipfile
+import subprocess
+import tempfile
 
 from app.shared.runtime_configuration import get as runtime_value
 
@@ -40,7 +42,8 @@ def _prefix(rows):
 
 def _sources(payload):
     config = payload.get('config') or {}
-    suffixes = {'.csv'} if payload['type'] == 'CSV' else {'.xls', '.xlsx'}
+    suffixes = ({'.csv'} if payload['type'] == 'CSV' else
+                {'.xls', '.xlsx'} if payload['type'] == 'EXCEL' else {'.mdb'})
     mode = config.get('fileSourceMode')
     if mode == 'DIRECTORY':
         setting = os.getenv('DRILLING_FILE_SOURCE_ROOT') or os.getenv('TRAIN_DATA_ROOT')

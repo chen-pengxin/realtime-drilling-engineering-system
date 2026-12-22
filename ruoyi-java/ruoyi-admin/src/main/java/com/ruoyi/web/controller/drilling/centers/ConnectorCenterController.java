@@ -86,6 +86,7 @@ public class ConnectorCenterController {
           "WITSML_2_0",
           "CSV",
           "EXCEL",
+          "ACCESS_MDB",
           "SQLITE",
           "SQL_SERVER");
 
@@ -343,7 +344,7 @@ public class ConnectorCenterController {
     }
     if (type.equals("SERIAL") && !validSerialEndpoint(endpoint))
       throw new IllegalArgumentException("串口应为/dev/...、COM端口或指向/dev/设备的有效符号链接");
-    if (Set.of("CSV", "EXCEL").contains(type)) validateFileSource(type, endpoint, c);
+    if (Set.of("CSV", "EXCEL", "ACCESS_MDB").contains(type)) validateFileSource(type, endpoint, c);
     String ref = !credential.isEmpty() ? credential
         : !credentialReference.isEmpty() ? credentialReference
         : Objects.toString(previous.get("credential_ref"), null);
@@ -399,7 +400,7 @@ public class ConnectorCenterController {
   }
 
   static boolean legacyFileConnector(Map<String,Object> row) {
-    return Set.of("CSV", "EXCEL").contains(row.get("connector_type"))
+    return Set.of("CSV", "EXCEL", "ACCESS_MDB").contains(row.get("connector_type"))
         && !Set.of("DIRECTORY", "HTTP").contains(Objects.toString(object(row.get("config_json")).get("fileSourceMode"), ""));
   }
 
@@ -420,7 +421,7 @@ public class ConnectorCenterController {
         if(!Set.of("http","https").contains(Objects.toString(uri.getScheme(),"")) || uri.getHost()==null || uri.getUserInfo()!=null || uri.getFragment()!=null)
           throw new IllegalArgumentException("文件地址必须是HTTP(S)地址且不能包含账号密码或片段");
         String path=Objects.toString(uri.getPath(),"").toLowerCase(Locale.ROOT),name=path.substring(path.lastIndexOf('/')+1);
-        if(name.contains(".") && !("CSV".equals(type)?name.endsWith(".csv"):name.endsWith(".xls")||name.endsWith(".xlsx")))
+        if(name.contains(".") && (!("CSV".equals(type)?name.endsWith(".csv"):"EXCEL".equals(type)?name.endsWith(".xls")||name.endsWith(".xlsx"):name.endsWith(".mdb"))))
           throw new IllegalArgumentException("文件地址后缀与连接器类型不一致");
       }
     }

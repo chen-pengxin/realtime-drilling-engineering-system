@@ -18,6 +18,8 @@ import re
 import socket
 import sqlite3
 import time
+import subprocess
+import tempfile
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
@@ -61,6 +63,33 @@ def _snapshot_page(rows, cursor, limit):
 def _records(content: bytes, suffix: str, config=None) -> list[dict]:
     if len(content) > (runtime_value('connector.maxMessageMiB')*1024*1024):
         raise ValueError("source exceeds 8 MB per poll")
+    if suffix.lower() == "mdb":
+        config = config or {}
+        table = str(config.get('table') or 'Path')
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,63}', table):
+            raise ValueError('Access数据表名无效')
+        with tempfile.NamedTemporaryFile(suffix='.mdb') as source:
+            source.write(content); source.flush()
+            def export(name):
+                try:
+                    result = subprocess.run(['mdb-export', source.name, name], check=True,
+                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                            timeout=10)
+                except FileNotFoundError as exc:
+                    raise ValueError('服务器未安装MDB解析工具') from exc
+                except subprocess.CalledProcessError as exc:
+                    return b''
+                return result.stdout
+            raw = export(table)
+            # OrtRTD installations may keep the current station in Well while
+            # Path is an empty historical table. Treat that single station as
+            # a valid baseline instead of silently returning no data.
+            if not raw or len(raw.splitlines()) <= 1:
+                raw = export('Well')
+            if not raw:
+                return []
+            text = raw.decode('utf-8-sig', errors='replace')
+            return list(csv.DictReader(io.StringIO(text)))
     if suffix.lower() in {"xlsx", "xls"}:
         # A workbook often starts with its cover. Locate the actual survey
         # header instead of treating the first sheet as the data table.
@@ -188,7 +217,7 @@ def read_connector(payload: dict) -> dict:
     if kind in {"WITS_TCP", "SERIAL"} and payload.get("sessionKey"):
         from .connector_stream import read_stream
         return read_stream(payload)
-    if kind in {"CSV", "EXCEL"}:
+    if kind in {"CSV", "EXCEL", "ACCESS_MDB"}:
         if config.get('fileSourceMode') in {'DIRECTORY', 'HTTP'}:
             from .connector_files import read_file_sources
             return read_file_sources(payload, limit)
