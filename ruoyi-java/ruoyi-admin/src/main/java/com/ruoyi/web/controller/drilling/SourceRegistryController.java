@@ -959,7 +959,7 @@ public class SourceRegistryController {
     Long source=fid;
     // Parsing only proposes identities.  The engineer's explicit review
     // confirmation is the write gate that creates missing directory nodes.
-    saveInspectedContent(source,parsed);
+    saveInspectedContent(source,parsed,sourceMetadata);
     var timings=new LinkedHashMap<String,Object>(obj(parsed.get("timings")));
     timings.put("gateway_parse_roundtrip_ms",parsingMs);timings.put("original_and_parse_database_ms",(System.nanoTime()-storageStarted)/1_000_000.0);
     timings.put("upload_service_ms",(System.nanoTime()-importStarted)/1_000_000.0);
@@ -987,20 +987,22 @@ public class SourceRegistryController {
         metadata.put("document_role",role);if(!kind.isBlank())metadata.put("trajectory_kind",kind);
         FileRecordStore.source(db,source.get("file_id"),wellGroupId,path,key,parsed.get("format"),parsed.get("status"),JSON.toJSONString(metadata),JSON.toJSONString(parsed.get("diagnostics")));
         source=db.queryForMap("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE well_group_id=? AND source_key=?",wellGroupId,key);
-            saveInspectedContent(id(source.get("source_id")),parsed);
+            saveInspectedContent(id(source.get("source_id")),parsed,metadata);
         refreshed=true;refreshTimings.put("original_and_parse_database_ms",(System.nanoTime()-storedAt)/1_000_000.0);
       }
     }
     var timings=new LinkedHashMap<String,Object>();boolean hasContent=sourceContents.exists(id(source.get("source_id")));boolean cached=hasContent&&!refreshed;
     for(String key:List.of("decode_and_structure_ms","trajectory_extract_ms","business_clean_and_identity_ms","parse_total_ms","gateway_parse_roundtrip_ms","original_and_parse_database_ms"))timings.put(key,0.0);
-    if(!hasContent){long parsing=System.nanoTime();var parsed=engine.inspect(name,file.getBytes());long storage=System.nanoTime();saveInspectedContent(id(source.get("source_id")),parsed);timings.putAll(obj(parsed.get("timings")));timings.put("gateway_parse_roundtrip_ms",(storage-parsing)/1_000_000.0);timings.put("original_and_parse_database_ms",(System.nanoTime()-storage)/1_000_000.0);}
+    if(!hasContent){long parsing=System.nanoTime();var parsed=engine.inspect(name,file.getBytes());long storage=System.nanoTime();saveInspectedContent(id(source.get("source_id")),parsed,obj(source.get("metadata_json")));timings.putAll(obj(parsed.get("timings")));timings.put("gateway_parse_roundtrip_ms",(storage-parsing)/1_000_000.0);timings.put("original_and_parse_database_ms",(System.nanoTime()-storage)/1_000_000.0);}
     timings.putAll(refreshTimings);timings.put("parser_refreshed",refreshed);
     timings.put("cache_reused",cached);timings.put("deduplication_and_lookup_ms",(System.nanoTime()-started)/1_000_000.0);
     var result=finishSourceUpload(wellGroupId,source,target,role,kind);timings.put("upload_service_ms",(System.nanoTime()-started)/1_000_000.0);result.put("timings",timings);result.put("cached_import_timings",obj(obj(source.get("metadata_json")).get("import_timings")));return result;
   }
 
-  private void saveInspectedContent(Long sourceId,Map<String,Object> parsed){
-    sourceContents.save(sourceId,null,parsed);
+  private void saveInspectedContent(Long sourceId,Map<String,Object> parsed,Map<String,Object> sourceMetadata){
+    var normalizedInput=new LinkedHashMap<String,Object>(parsed);
+    normalizedInput.put("metadata",sourceMetadata);
+    sourceContents.save(sourceId,null,normalizedInput);
     if(parsed.get("trajectories") instanceof List<?> tables)for(Object value:tables){
       var table=obj(value);
       sourceContents.candidate(sourceId,table);

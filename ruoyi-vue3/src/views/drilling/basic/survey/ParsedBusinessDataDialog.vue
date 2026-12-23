@@ -16,7 +16,7 @@
             <el-table v-else :data="cache[item.key]?.rows || []" border max-height="420" class="dataset-table">
               <el-table-column label="序号" width="70"><template #default="scope">{{ ((cache[item.key]?.pageNum || 1)-1)*(cache[item.key]?.pageSize || 20)+scope.$index+1 }}</template></el-table-column>
               <el-table-column v-for="column in cache[item.key]?.columns || []" :key="column.key" :prop="column.key" :label="column.label" min-width="155" show-overflow-tooltip><template #default="scope">{{ format(scope.row[column.key],column.key,column.unit,scope.row) }}</template></el-table-column>
-              <el-table-column v-if="cache[item.key]?.editable" label="操作" width="150" fixed="right"><template #default="scope"><el-button link type="primary" @click="editRow(item.key,scope.row)">修改</el-button><el-button link type="danger" @click="deleteRow(item.key,scope.row)">删除</el-button></template></el-table-column>
+              <el-table-column v-if="cache[item.key]?.editable" label="操作" width="150" fixed="right"><template #default="scope"><el-button link type="primary" @click="editRow(item.key,scope.row)">修改</el-button><el-button link type="danger" :disabled="scope.row._is_wellhead" @click="deleteRow(item.key,scope.row)">删除</el-button></template></el-table-column>
             </el-table>
             <el-pagination v-if="cache[item.key]" v-model:current-page="cache[item.key].pageNum" v-model:page-size="cache[item.key].pageSize" :page-sizes="[20,50,100]" layout="total, sizes, prev, pager, next, jumper" :total="item.total" @current-change="load(item.key)" @size-change="sizeChanged(item.key)" />
           </div>
