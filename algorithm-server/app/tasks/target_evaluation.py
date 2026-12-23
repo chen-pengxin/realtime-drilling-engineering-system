@@ -104,13 +104,7 @@ def _vertical_hit_probability(mean_vertical, variance_vertical, half_height):
     return float(norm.sf(low) - norm.sf(high) if low > 0 else norm.cdf(high) - norm.cdf(low))
 
 
-def evaluate_target(payload):
-    stations = payload.get('stations') or []
-    target = payload.get('target') or {}
-    if len(stations) < 2:
-        raise ValueError('至少需要两个包含空间坐标的设计轨迹测点')
-    if any(any(row.get(k) is None for k in ('md','north','east','tvd')) for row in stations):
-        raise ValueError('设计轨迹测点缺少测深或N/E/TVD坐标')
+def _normalized_target(target):
     geometry = target.get('geometry') if isinstance(target.get('geometry'), dict) else {}
     shape = geometry.get('shape', target.get('shape'))
     if isinstance(shape, dict):
@@ -128,7 +122,17 @@ def evaluate_target(payload):
         kind = 'SPHERE'
     if kind not in {'CIRCLE', 'SPHERE', 'RECTANGLE', 'BOX'}:
         raise ValueError('靶区类型仅支持圆形靶窗、球形靶体、矩形靶窗或盒体靶')
-    target = {**target, **geometry, 'target_type': kind}
+    return {**target, **geometry, 'target_type': kind}
+
+
+def evaluate_target(payload):
+    stations = payload.get('stations') or []
+    if len(stations) < 2:
+        raise ValueError('至少需要两个包含空间坐标的设计轨迹测点')
+    if any(any(row.get(k) is None for k in ('md','north','east','tvd')) for row in stations):
+        raise ValueError('设计轨迹测点缺少测深或N/E/TVD坐标')
+    target = _normalized_target(payload.get('target') or {})
+    kind = target['target_type']
     evaluation_basis = {
         'CIRCLE': 'TARGET_PLANE_CENTER_DISTANCE',
         'SPHERE': 'TARGET_PLANE_CENTER_DISTANCE',
@@ -157,7 +161,7 @@ def evaluate_target(payload):
                                    target.get('width_m', target.get('width', 0))) or 0)
         vertical = float(target.get('vertical_tolerance_m',
                                     target.get('height_m', target.get('height', 0))) or 0)
-        if lateral <= 0 or vertical <= 0:
+        if not (math.isfinite(lateral) and math.isfinite(vertical) and lateral > 0 and vertical > 0):
             raise ValueError('矩形靶需要正值的横向和上下允许偏差')
         # In the paper's target frame, x is the high-side in-plane offset and
         # y is the lateral in-plane offset.  Both are evaluated at z=0.
@@ -184,10 +188,14 @@ def evaluate_target(payload):
             raise ValueError('盒体靶需要正值的纵向、横向和垂向半尺寸')
         lateral_offset = float(local[1])
         vertical_offset = float(local[2])
+        vertical = float(ext[2])
         result.update(status='EVALUATED', target_half_extents_m=ext.tolist(),
                       target_lateral_offset_m=lateral_offset,
                       target_vertical_offset_m=vertical_offset,
-                      entered=bool(abs(lateral_offset) <= ext[1] and abs(vertical_offset) <= ext[2]))
+                      entered=bool(abs(lateral_offset) <= ext[1] and abs(vertical_offset) <= vertical))
+    # The two geometries define different entry planes and offset axes. Only
+    # the one-dimensional high-side uncertainty calculation is shared.
+    if kind in ('RECTANGLE', 'BOX'):
         result['probability_status'] = 'UNCERTAINTY_UNAVAILABLE'
         covariance = payload.get('entry_covariance_nev_m2')
         profile = payload.get('uncertainty') or {}
@@ -195,7 +203,7 @@ def evaluate_target(payload):
             try:
                 covariance = _entry_covariance(payload, stations, entry, profile['settings'])
             except (ValueError, TypeError, KeyError, ArithmeticError):
-                logging.getLogger(__name__).exception('靶盒入靶点轨迹不确定性传播未完成')
+                logging.getLogger(__name__).exception('入靶点轨迹不确定性传播未完成')
         if covariance is not None:
             cov = np.asarray(covariance, dtype=float)
             if cov.shape != (3,3) or not np.isfinite(cov).all():
@@ -203,14 +211,12 @@ def evaluate_target(payload):
             inc, azi = map(math.radians, (entry['inclination'], entry['azimuth']))
             high_side = np.array([math.cos(inc)*math.cos(azi), math.cos(inc)*math.sin(azi), -math.sin(inc)])
             variance = float(high_side @ cov @ high_side)
-            result['target_box_probability'] = _vertical_hit_probability(float(local[2]), variance, float(ext[2]))
+            result['target_box_probability'] = _vertical_hit_probability(vertical_offset, variance, vertical)
             result['probability_sigma_high_side_m'] = math.sqrt(max(0.0, variance))
             result['probability_status'] = 'CALCULATED'
             result['entry_covariance_nev_m2'] = cov.tolist()
             if profile.get('model_version'):
                 result['uncertainty_model_version'] = profile['model_version']
-    else:
-        raise ValueError('仅支持圆形靶窗、球形靶体、矩形靶窗和盒体靶')
     return result
 
 
@@ -248,7 +254,7 @@ def evaluate_planned_target(result, target, history, error_model, reference_prof
             limit = max(limit, float(audit.get('extension_m') or 0.0) + 1e-8)
     try:
         payload = {'stations': stations, 'target': target, 'terminal_extension_limit_m': limit}
-        if target.get('kind') == 'BOX':
+        if error_model is not None and _normalized_target(target)['target_type'] in ('RECTANGLE', 'BOX'):
             model = error_model.for_survey(reference_profile)
             payload.update(uncertainty={'settings': model.resolved(), 'model_version': model.model_version},
                            history_stations=[vars(r) for r in history or []],
