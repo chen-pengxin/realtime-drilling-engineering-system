@@ -129,14 +129,33 @@
               <el-button text size="small" @click.stop="resetObjectiveWeights">恢复默认权重</el-button>
             </div>
             <div v-show="!collapsed.objective" id="objective-fields" class="objective-settings">
-              <div class="objective-formula">
-                <div>J = w₁Σ‖r−r₀‖² + w₂‖rₑ−r₀,ₑ‖² + w₃Σ(α−α₀)² + w₄Σ‖t−t₀‖² + w₅‖tₑ−t₀,ₑ‖²</div>
-                <div>　 + w₆Σ<sub>滑动单根</sub>(Lᵢ/L单根) + w₇·0.02Σ<sub>相邻滑动单根</sub>wrap(Δtf)²</div>
-                <div>r：位置，α：井斜角，t：轨迹切向量；下标 0：设计轨道，e：规划终点。</div>
+              <div class="objective-overview" role="math" aria-label="总目标函数 J 等于七项加权代价之和">
+                <span class="objective-total-symbol">J</span><span>=</span>
+                <span v-for="(field, index) in objectiveWeightFields" :key="field.key" class="objective-sum-term">
+                  <span>J<sub>{{ field.index }}</sub></span><span v-if="index < objectiveWeightFields.length - 1" class="objective-plus">+</span>
+                </span>
               </div>
-              <el-form-item v-for="field in objectiveWeightFields" :key="field.key" :label="field.label" :for="`next-control-${field.key}`">
-                <el-input-number :id="`next-control-${field.key}`" v-model="objectiveWeights[field.key]" :min="0" :max="1000" :step="0.1" :precision="3" controls-position="right" />
-              </el-form-item>
+              <p class="objective-overview-caption">总目标值由以下七项代价相加得到；每项均由对应权重乘以该项计算值。</p>
+              <div class="objective-weight-list">
+                <section v-for="field in objectiveWeightFields" :key="field.key" class="objective-weight-card">
+                  <el-form-item :label="field.label" :for="`next-control-${field.key}`">
+                    <el-input-number :id="`next-control-${field.key}`" v-model="objectiveWeights[field.key]" :min="0" :max="1000" :step="0.1" :precision="3" controls-position="right" />
+                  </el-form-item>
+                  <div class="objective-term-formula" role="math" :aria-label="`${field.label}对应的计算公式`">
+                    <span class="objective-term-name">J<sub>{{ field.index }}</sub></span><span>=</span>
+                    <span class="objective-weight-symbol">w<sub>{{ field.index }}</sub></span><span>×</span>
+                    <span v-if="field.key === 'path_position'">Σ<sub>k=1</sub><sup>N</sup> ‖r<sub>k</sub> − r<sub>ref</sub>(m<sub>k</sub>)‖<sup>2</sup></span>
+                    <span v-else-if="field.key === 'terminal_position'">‖r<sub>N</sub> − r<sub>ref</sub>(m<sub>N</sub>)‖<sup>2</sup></span>
+                    <span v-else-if="field.key === 'path_inclination'">Σ<sub>k=1</sub><sup>N</sup> (α<sub>k</sub> − α<sub>ref</sub>(m<sub>k</sub>))<sup>2</sup></span>
+                    <span v-else-if="field.key === 'path_direction'">Σ<sub>k=1</sub><sup>N</sup> ‖t<sub>k</sub> − t<sub>ref</sub>(m<sub>k</sub>)‖<sup>2</sup></span>
+                    <span v-else-if="field.key === 'terminal_direction'">‖t<sub>N</sub> − t<sub>ref</sub>(m<sub>N</sub>)‖<sup>2</sup></span>
+                    <span v-else-if="field.key === 'sliding'">Σ<sub>i∈滑动单根</sub> L<sub>i</sub> / L<sub>单根</sub></span>
+                    <span v-else>0.02 × Σ<sub>(i−1,i)∈连续滑动单根</sub> wrap(Δtf<sub>i</sub>)<sup>2</sup></span>
+                  </div>
+                  <p v-if="field.key === 'toolface_smoothness'" class="objective-term-note">Δtf<sub>i</sub> = wrap(tf<sub>i</sub> − tf<sub>i−1</sub>)；wrap 将角度差折算到 [−π, π]。</p>
+                </section>
+              </div>
+              <p class="objective-legend"><strong>符号：</strong>r 为位置向量；α 为井斜角；t 为由井斜角和方位角确定的单位切向量；ref 表示设计轨道在相同测深处的插值值；m<sub>k</sub> 为第 k 个计算点的测深；N 为规划段内的计算点数。角度按弧度参与代价计算，L<sub>i</sub> 为第 i 个滑动单根长度。</p>
             </div>
           </section>
 
@@ -233,13 +252,13 @@ const defaultObjectiveWeights = {
   terminal_direction: 12.5, sliding: 0.2, toolface_smoothness: 1,
 }
 const objectiveWeightFields = [
-  { key: 'path_position', label: '路径位置偏差' },
-  { key: 'terminal_position', label: '终点位置偏差' },
-  { key: 'path_inclination', label: '路径井斜偏差' },
-  { key: 'path_direction', label: '路径方向偏差' },
-  { key: 'terminal_direction', label: '终点方向偏差' },
-  { key: 'sliding', label: '滑动钻进代价' },
-  { key: 'toolface_smoothness', label: '工具面变化代价' },
+  { key: 'path_position', index: 1, label: '路径位置偏差权重' },
+  { key: 'terminal_position', index: 2, label: '终点位置偏差权重' },
+  { key: 'path_inclination', index: 3, label: '路径井斜偏差权重' },
+  { key: 'path_direction', index: 4, label: '路径方向偏差权重' },
+  { key: 'terminal_direction', index: 5, label: '终点方向偏差权重' },
+  { key: 'sliding', index: 6, label: '滑动钻进代价权重' },
+  { key: 'toolface_smoothness', index: 7, label: '工具面变化代价权重' },
 ]
 const form = reactive({ max_dogleg_deg_per_30m: null, rotary_dogleg_deg_per_30m: null, max_continuous_slide_m: null })
 const limits = reactive({})
@@ -285,7 +304,7 @@ const inputIssue = computed(() => {
   if (!inRange(form.rotary_dogleg_deg_per_30m, -10, 10)) return '请填写复合钻进造斜率（−10～10 °/30 m）'
   for (const field of engineeringLimitFields) if (!inRange(limits[field.key], field.min, field.max)) return `请填写有效的${field.label}`
   if (!inRange(limits.minimum_sf, 0.01) || !inRange(limits.minimum_distance_m, 0.1)) return '请填写有效的场景 SF 下限和最小中心距'
-  for (const field of objectiveWeightFields) if (!inRange(objectiveWeights[field.key], 0, 1000)) return `请填写有效的${field.label}权重`
+  for (const field of objectiveWeightFields) if (!inRange(objectiveWeights[field.key], 0, 1000)) return `请填写有效的${field.label}`
   if (limits.min_build > limits.max_build) return '造斜率下限不得高于上限'
   if (slideLimitEnabled.value && !inRange(form.max_continuous_slide_m, 0.1, 500)) return '请填写连续滑动进尺上限（0.1～500 m）'
   return ''
@@ -494,7 +513,20 @@ onBeforeUnmount(() => { read?.abort(); clearRun(); window.removeEventListener('d
 .table-actions :deep(.el-button + .el-button) { margin-left: 0; }
 .collision-results { margin-top: 12px; }
 .objective-results { margin-top: 12px; }
-.objective-formula { padding: 10px 12px; margin-bottom: 12px; overflow-wrap: anywhere; border-radius: 4px; background: var(--el-fill-color-light); color: var(--el-text-color-primary); line-height: 1.7; font-family: var(--el-font-family); }
+.objective-overview { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; padding: 12px; border: 1px solid var(--el-border-color-lighter); border-radius: 6px; background: var(--el-fill-color-light); color: var(--el-text-color-primary); font-family: Georgia, "Times New Roman", serif; font-size: 19px; line-height: 1.6; }
+.objective-total-symbol { font-size: 24px; font-style: italic; font-weight: 600; }
+.objective-sum-term { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.objective-plus { color: var(--el-text-color-secondary); }
+.objective-overview-caption { margin: 8px 0 12px; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.6; }
+.objective-weight-list { display: grid; gap: 10px; }
+.objective-weight-card { padding: 10px 12px; border: 1px solid var(--el-border-color-lighter); border-radius: 6px; background: var(--el-bg-color); }
+.objective-weight-card :deep(.el-form-item) { margin-bottom: 8px; }
+.objective-weight-card :deep(.el-form-item__label) { font-weight: 600; }
+.objective-term-formula { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; padding: 9px 10px; border-radius: 4px; background: var(--el-fill-color-light); color: var(--el-text-color-primary); font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
+.objective-term-name, .objective-weight-symbol { font-style: italic; }
+.objective-weight-symbol { color: var(--el-color-primary); font-weight: 700; }
+.objective-term-note, .objective-legend { margin: 7px 0 0; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.65; }
+.objective-legend { padding: 10px 12px; border-left: 3px solid var(--el-border-color); }
 .unit { margin-left: 8px; color: var(--el-text-color-secondary); white-space: nowrap; }
 .solve-button { width: 100%; margin-top: 12px; }
 .control-table { padding: 12px; display: grid; gap: 12px; }
