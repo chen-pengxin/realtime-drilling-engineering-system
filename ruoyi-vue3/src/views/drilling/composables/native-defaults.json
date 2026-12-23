@@ -69,10 +69,17 @@
     "maxDoglegDegPer30m": 6.0,
     "minBuildRateDegPer30m": -6.0,
     "maxBuildRateDegPer30m": 6.0,
-    "inclinationToleranceDeg": 0.5,
-    "azimuthToleranceDeg": 0.5,
     "minimumSf": 1.5,
-    "minimumCenterDistanceM": 5.0
+    "minimumCenterDistanceM": 5.0,
+    "objectiveWeights": {
+      "pathPosition": 1.0,
+      "terminalPosition": 2.5,
+      "pathInclination": 5.0,
+      "pathDirection": 7.5,
+      "terminalDirection": 12.5,
+      "sliding": 0.2,
+      "toolfaceSmoothness": 1.0
+    }
   },
   "planning": {
     "solver": "ALL",

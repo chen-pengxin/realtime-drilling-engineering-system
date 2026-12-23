@@ -50,6 +50,7 @@ class SteeringModeInput(BaseModel):
     )
     weight_inclination: float = Field(default=5.0, ge=0, le=1000.0)
     weight_sliding: float = Field(default=0.2, ge=0, le=100.0)
+    objective_weights: dict[str, float] = Field(default_factory=dict)
     composite_display_toolface_deg: float = Field(default=270.0, ge=0, lt=360.0)
 
     @model_validator(mode="after")

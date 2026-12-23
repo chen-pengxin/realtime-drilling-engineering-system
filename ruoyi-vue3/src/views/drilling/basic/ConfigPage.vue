@@ -59,8 +59,6 @@
               <el-form-item label="狗腿度上限（°/30 m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.maxDoglegDegPer30m" :min="0.01" :max="30" :step="0.1" :precision="2"/></el-form-item>
               <el-form-item label="造斜率下限（°/30 m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.minBuildRateDegPer30m" :min="-30" :max="30" :step="0.1" :precision="2"/></el-form-item>
               <el-form-item label="造斜率上限（°/30 m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.maxBuildRateDegPer30m" :min="-30" :max="30" :step="0.1" :precision="2"/></el-form-item>
-              <el-form-item label="终点井斜角容差（°）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.inclinationToleranceDeg" :min="0" :max="180" :step="0.1" :precision="2"/></el-form-item>
-              <el-form-item label="终点方位角容差（°）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.azimuthToleranceDeg" :min="0" :max="180" :step="0.1" :precision="2"/></el-form-item>
               <el-form-item label="最小允许分离系数"><el-input-number v-model="configForm.algorithmDefaults.nextControl.minimumSf" :min="0.001" :max="100" :step="0.1" :precision="3"/></el-form-item>
               <el-form-item label="最小允许中心距（m）"><el-input-number v-model="configForm.algorithmDefaults.nextControl.minimumCenterDistanceM" :min="0.001" :max="1000" :step="0.1" :precision="3"/></el-form-item>
             </div></div></details>

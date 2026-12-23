@@ -68,28 +68,75 @@
 
           <section class="form-section">
             <div class="section-heading">
-              <button id="limits-heading" class="section-toggle" type="button" :aria-expanded="!collapsed.limits" aria-controls="limits-fields" @click="toggleSection('limits')">
-                <span class="section-chevron" :class="{ 'is-collapsed': collapsed.limits }" aria-hidden="true"></span><span>求解约束</span>
+              <button id="obstacles-heading" class="section-toggle" type="button" :aria-expanded="!collapsed.obstacles" aria-controls="obstacles-fields" @click="toggleSection('obstacles')">
+                <span class="section-chevron" :class="{ 'is-collapsed': collapsed.obstacles }" aria-hidden="true"></span><span>防碰约束</span>
               </button>
             </div>
-            <div v-show="!collapsed.limits" id="limits-fields">
-            <el-form-item v-for="field in limitFields" :key="field.key" :label="field.label" :for="`next-control-${field.key}`">
-              <el-input-number :id="`next-control-${field.key}`" v-model="limits[field.key]" :min="field.min" :max="field.max"
-                :step="0.1" :precision="3" controls-position="right" />
-              <span v-if="field.unit" class="unit">{{ field.unit }}</span>
-            </el-form-item>
-            <el-form-item v-if="neighborOptions.length" label="防碰邻井" for="next-control-neighbors">
-              <el-select id="next-control-neighbors" v-model="neighborIds" class="full-width" multiple filterable collapse-tags collapse-tags-tooltip>
-                <el-option v-for="item in neighborOptions" :key="item.id" :label="item.label" :value="item.id" :disabled="item.required || !item.usable" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="连续滑动进尺上限" for="next-control-slide-limit-enabled">
-              <el-switch id="next-control-slide-limit-enabled" v-model="slideLimitEnabled" active-text="启用" inactive-text="不限" />
-            </el-form-item>
-            <el-form-item v-if="slideLimitEnabled" label="最大连续滑动进尺" for="next-control-slide-limit">
-              <el-input-number id="next-control-slide-limit" v-model="form.max_continuous_slide_m" :min="0.1" :max="500" :step="1" :precision="2" controls-position="right" />
-              <span class="unit">m</span>
-            </el-form-item>
+            <div v-show="!collapsed.obstacles" id="obstacles-fields">
+              <el-form-item label="扫描方法">
+                <el-select v-model="scanMethod" class="full-width">
+                  <el-option label="三项扫描" value="all" />
+                  <el-option label="最近距离扫描" value="closest" />
+                  <el-option label="法面扫描" value="normal_plane" />
+                  <el-option label="水平面扫描" value="horizontal_plane" />
+                </el-select>
+              </el-form-item>
+              <StandardGeometrySettings :model-value="standardOptions" section="obstacles" />
+              <el-form-item label="防碰约束"><el-tag type="success">分离系数 + 中心距联合约束</el-tag></el-form-item>
+              <div class="two-fields">
+                <el-form-item label="场景 SF 下限">
+                  <el-input-number v-model="limits.minimum_sf" :min="0.01" :step="0.1" :precision="3" controls-position="right" />
+                </el-form-item>
+                <el-form-item label="场景最小中心距">
+                  <el-input-number v-model="limits.minimum_distance_m" :min="0.1" :step="0.1" :precision="3" controls-position="right" />
+                  <span class="unit">m</span>
+                </el-form-item>
+              </div>
+              <el-form-item label="参与规划的邻井" for="next-control-neighbors">
+                <el-select id="next-control-neighbors" v-model="neighborIds" class="full-width" :disabled="!neighborOptions.length" placeholder="当前井组暂无可用邻井" multiple filterable collapse-tags collapse-tags-tooltip>
+                  <el-option v-for="item in neighborOptions" :key="item.id" :label="item.label" :value="item.id" :disabled="item.required || !item.usable" />
+                </el-select>
+              </el-form-item>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <button id="engineering-heading" class="section-toggle" type="button" :aria-expanded="!collapsed.engineering" aria-controls="engineering-fields" @click="toggleSection('engineering')">
+                <span class="section-chevron" :class="{ 'is-collapsed': collapsed.engineering }" aria-hidden="true"></span><span>工程约束</span>
+              </button>
+            </div>
+            <div v-show="!collapsed.engineering" id="engineering-fields">
+              <el-form-item v-for="field in engineeringLimitFields" :key="field.key" :label="field.label" :for="`next-control-${field.key}`">
+                <el-input-number :id="`next-control-${field.key}`" v-model="limits[field.key]" :min="field.min" :max="field.max" :step="0.1" :precision="3" controls-position="right" />
+                <span v-if="field.unit" class="unit">{{ field.unit }}</span>
+              </el-form-item>
+              <el-form-item label="连续滑动进尺上限" for="next-control-slide-limit-enabled">
+                <el-switch id="next-control-slide-limit-enabled" v-model="slideLimitEnabled" active-text="启用" inactive-text="不限" />
+              </el-form-item>
+              <el-form-item v-if="slideLimitEnabled" label="最大连续滑动进尺" for="next-control-slide-limit">
+                <el-input-number id="next-control-slide-limit" v-model="form.max_continuous_slide_m" :min="0.1" :max="500" :step="1" :precision="2" controls-position="right" />
+                <span class="unit">m</span>
+              </el-form-item>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <button id="objective-heading" class="section-toggle" type="button" :aria-expanded="!collapsed.objective" aria-controls="objective-fields" @click="toggleSection('objective')">
+                <span class="section-chevron" :class="{ 'is-collapsed': collapsed.objective }" aria-hidden="true"></span><span>优化目标</span>
+              </button>
+              <el-button text size="small" @click.stop="resetObjectiveWeights">恢复默认权重</el-button>
+            </div>
+            <div v-show="!collapsed.objective" id="objective-fields" class="objective-settings">
+              <div class="objective-formula">
+                <div>J = w₁Σ‖r−r₀‖² + w₂‖rₑ−r₀,ₑ‖² + w₃Σ(α−α₀)² + w₄Σ‖t−t₀‖² + w₅‖tₑ−t₀,ₑ‖²</div>
+                <div>　 + w₆Σ<sub>滑动单根</sub>(Lᵢ/L单根) + w₇·0.02Σ<sub>相邻滑动单根</sub>wrap(Δtf)²</div>
+                <div>r：位置，α：井斜角，t：轨迹切向量；下标 0：设计轨道，e：规划终点。</div>
+              </div>
+              <el-form-item v-for="field in objectiveWeightFields" :key="field.key" :label="field.label" :for="`next-control-${field.key}`">
+                <el-input-number :id="`next-control-${field.key}`" v-model="objectiveWeights[field.key]" :min="0" :max="1000" :step="0.1" :precision="3" controls-position="right" />
+              </el-form-item>
             </div>
           </section>
 
@@ -168,24 +215,37 @@ import { isDrillingTarget } from '@/utils/drillingTarget'
 import { liveRequestMessage } from '@/utils/liveDrillingSelection'
 import { trajectoryColors } from '@/utils/trajectoryColors'
 import { useDrillingContext } from '../../composables/useDrillingContext'
+import StandardGeometrySettings from '../../layout/StandardGeometrySettings.vue'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
 import TaskHistoryDialog from '../../layout/TaskHistoryDialog.vue'
 import { useTaskHistory } from '../../composables/useTaskHistory'
 
-const collapsed = reactive({ interval: false, steering: false, limits: false })
+const collapsed = reactive({ interval: false, steering: false, obstacles: false, engineering: false, objective: false })
 function toggleSection(key) { collapsed[key] = !collapsed[key] }
-const limitFields = [
+const engineeringLimitFields = [
   { key: 'max_dls', label: '狗腿度上限', min: 0.01, max: 30, unit: '°/30 m' },
   { key: 'min_build', label: '造斜率下限', min: -30, max: 30, unit: '°/30 m' },
   { key: 'max_build', label: '造斜率上限', min: -30, max: 30, unit: '°/30 m' },
-  { key: 'inc_tolerance', label: '终点井斜角容差', min: 0, max: 180, unit: '°' },
-  { key: 'azi_tolerance', label: '终点方位角容差', min: 0, max: 180, unit: '°' },
-  { key: 'minimum_sf', label: '最小允许分离系数', min: 0.001 },
-  { key: 'minimum_distance_m', label: '最小允许中心距', min: 0.001, unit: 'm' },
+]
+const defaultObjectiveWeights = {
+  path_position: 1, terminal_position: 2.5, path_inclination: 5, path_direction: 7.5,
+  terminal_direction: 12.5, sliding: 0.2, toolface_smoothness: 1,
+}
+const objectiveWeightFields = [
+  { key: 'path_position', label: '路径位置偏差' },
+  { key: 'terminal_position', label: '终点位置偏差' },
+  { key: 'path_inclination', label: '路径井斜偏差' },
+  { key: 'path_direction', label: '路径方向偏差' },
+  { key: 'terminal_direction', label: '终点方向偏差' },
+  { key: 'sliding', label: '滑动钻进代价' },
+  { key: 'toolface_smoothness', label: '工具面变化代价' },
 ]
 const form = reactive({ max_dogleg_deg_per_30m: null, rotary_dogleg_deg_per_30m: null, max_continuous_slide_m: null })
 const limits = reactive({})
+const objectiveWeights = reactive({ ...defaultObjectiveWeights })
+const standardOptions = reactive({ collision_scene_method: 'PREDICTED_INTERVAL_RISK', obstacle_cylinders: [] })
+const scanMethod = ref('all')
 const lengthMode = ref('stands'), standCount = ref(1), meterLength = ref(27), slideLimitEnabled = ref(false)
 const { wellGroupId, selectedWellboreId } = useDrillingContext()
 const historyState = useTaskHistory(wellGroupId, selectedWellboreId, 'NEXT_CONTROL', taskHistory)
@@ -223,7 +283,9 @@ const inputIssue = computed(() => {
   if (!inRange(forecastLengthM.value, 0.01, 180)) return '规划进尺须在 0.01～180 m 之间'
   if (!inRange(form.max_dogleg_deg_per_30m, 0.01, 30)) return '请填写滑动钻进造斜率（0.01～30 °/30 m）'
   if (!inRange(form.rotary_dogleg_deg_per_30m, -10, 10)) return '请填写复合钻进造斜率（−10～10 °/30 m）'
-  for (const field of limitFields) if (!inRange(limits[field.key], field.min, field.max)) return `请填写有效的${field.label}`
+  for (const field of engineeringLimitFields) if (!inRange(limits[field.key], field.min, field.max)) return `请填写有效的${field.label}`
+  if (!inRange(limits.minimum_sf, 0.01) || !inRange(limits.minimum_distance_m, 0.1)) return '请填写有效的场景 SF 下限和最小中心距'
+  for (const field of objectiveWeightFields) if (!inRange(objectiveWeights[field.key], 0, 1000)) return `请填写有效的${field.label}权重`
   if (limits.min_build > limits.max_build) return '造斜率下限不得高于上限'
   if (slideLimitEnabled.value && !inRange(form.max_continuous_slide_m, 0.1, 500)) return '请填写连续滑动进尺上限（0.1～500 m）'
   return ''
@@ -278,10 +340,17 @@ function resetDefaults(preserveResult = false) {
     rotary_dogleg_deg_per_30m: defaults.rotary_dogleg_deg_per_30m ?? null,
     max_continuous_slide_m: defaults.max_continuous_slide_m })
   Object.assign(limits, defaults.engineering_limits)
+  Object.assign(objectiveWeights, defaults.objective_weights || defaults.objective_weight_defaults || defaultObjectiveWeights)
+  scanMethod.value = defaults.scan_method || 'all'
+  standardOptions.collision_scene_method = defaults.collision_scene_method || 'PREDICTED_INTERVAL_RISK'
   lengthMode.value = defaults.default_length_mode?.toLowerCase() === 'meters' ? 'meters' : 'stands'; standCount.value = Math.max(1, Number(defaults.default_stand_count) || 1); meterLength.value = Number(defaults.default_forecast_length_m) || standCount.value * standLengthM.value
   slideLimitEnabled.value = form.max_continuous_slide_m > 0
   neighborIds.value = neighborOptions.value.filter(item => item.required).map(item => item.id)
   if (!preserveResult) clearRun()
+}
+function resetObjectiveWeights() {
+  Object.assign(objectiveWeights, settings.value?.objective_weight_defaults || defaultObjectiveWeights)
+  clearRun()
 }
 async function refresh() {
   read?.abort()
@@ -330,6 +399,8 @@ const planningInputs = computed(() => ({
   ...(lengthMode.value === 'stands' ? { stand_count: standCount.value } : { forecast_length_m: meterLength.value }),
   max_dogleg_deg_per_30m: form.max_dogleg_deg_per_30m, rotary_dogleg_deg_per_30m: form.rotary_dogleg_deg_per_30m,
   max_continuous_slide_m: slideLimitEnabled.value ? form.max_continuous_slide_m : 0, engineering_limits: { ...limits },
+  scan_method: scanMethod.value, collision_scene_method: standardOptions.collision_scene_method,
+  objective_weights: { ...objectiveWeights },
   wellbore_id: Number(selectedWellboreId.value),
   actual_survey_version_id: actual.value?.survey_version_id, design_survey_version_id: design.value?.survey_version_id,
   neighbor_version_ids: [...neighborIds.value],
@@ -423,6 +494,7 @@ onBeforeUnmount(() => { read?.abort(); clearRun(); window.removeEventListener('d
 .table-actions :deep(.el-button + .el-button) { margin-left: 0; }
 .collision-results { margin-top: 12px; }
 .objective-results { margin-top: 12px; }
+.objective-formula { padding: 10px 12px; margin-bottom: 12px; overflow-wrap: anywhere; border-radius: 4px; background: var(--el-fill-color-light); color: var(--el-text-color-primary); line-height: 1.7; font-family: var(--el-font-family); }
 .unit { margin-left: 8px; color: var(--el-text-color-secondary); white-space: nowrap; }
 .solve-button { width: 100%; margin-top: 12px; }
 .control-table { padding: 12px; display: grid; gap: 12px; }

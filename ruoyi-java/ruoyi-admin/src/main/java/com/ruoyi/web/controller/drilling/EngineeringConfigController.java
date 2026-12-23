@@ -286,7 +286,14 @@ public class EngineeringConfigController
             if (number(nextControl,"minBuildRateDegPer30m",-6) > number(nextControl,"maxBuildRateDegPer30m",6)) throw new IllegalArgumentException("下步规划造斜率下限不得高于上限");
             double slideCap = number(nextControl,"maxContinuousSlideM",18); if (!Double.isFinite(slideCap) || slideCap < 0 || slideCap > 500) throw new IllegalArgumentException("连续滑动进尺上限须在0～500 m之间");
             positive(nextControl,"minimumSf",1.5); positive(nextControl,"minimumCenterDistanceM",5);
-            for(String key:List.of("inclinationToleranceDeg","azimuthToleranceDeg")){double parameterValue=number(nextControl,key,.5);if(!Double.isFinite(parameterValue)||parameterValue<0||parameterValue>180)throw new IllegalArgumentException("下步规划终点角度容差须在0～180°之间");}
+            Map<?, ?> objectiveWeights = nestedMap(nextControl.get("objectiveWeights"), "nextControl.objectiveWeights");
+            if (objectiveWeights != null) {
+                for (String key : List.of("pathPosition", "terminalPosition", "pathInclination", "pathDirection", "terminalDirection", "sliding", "toolfaceSmoothness")) {
+                    double weight = number(objectiveWeights, key, Double.NaN);
+                    if (!Double.isFinite(weight) || weight < 0 || weight > 1000)
+                        throw new IllegalArgumentException("下步规划目标权重须在0～1000之间");
+                }
+            }
             if(!List.of("STANDS","METERS").contains(String.valueOf(defaultIfNull(nextControl.get("defaultLengthMode"),"STANDS"))))throw new IllegalArgumentException("下步规划进尺单位无效");
         }
         QuantityUnitPolicy.validate(SourceRegistryController.obj(defaults.get("quantityUnits")));

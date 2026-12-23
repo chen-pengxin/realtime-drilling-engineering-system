@@ -3,7 +3,7 @@ import math
 import time
 from dataclasses import fields
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -25,8 +25,6 @@ class EngineeringLimits(BaseModel):
     max_dls: float = Field(gt=0, le=30)
     min_build: float = Field(ge=-30, le=30)
     max_build: float = Field(ge=-30, le=30)
-    inc_tolerance: float = Field(ge=0, le=180)
-    azi_tolerance: float = Field(ge=0, le=180)
     minimum_sf: float = Field(gt=0)
     minimum_distance_m: float = Field(gt=0)
     max_offset: float | None = Field(default=None, gt=0, le=100)
@@ -56,6 +54,8 @@ class NextControlInput(SteeringModeInput):
     error_model: dict = Field(default_factory=dict)
     screening: dict = Field(default_factory=dict)
     scan_step: float = Field(default=1, gt=0, le=30)
+    scan_method: Literal["all", "closest", "normal_plane", "horizontal_plane"] | None = None
+    collision_scene_method: Literal["PREDICTED_INTERVAL_RISK", "SYT_5435_9_3_4"] | None = None
 
 
 def _survey_rows(survey):
@@ -120,6 +120,40 @@ def _collision_summary(scan, versions, limits):
     return dict(status='PASSED' if passed else 'FAILED', minimum_sf=minimum.get('sf'),
                 sf_status=minimum['sf_status'], min_distance=distance, neighbor_count=len(versions))
 
+def _standard_obstacle_audit(start, planned, neighbors, radius):
+    """沿起算点到规划终点的水平投影，判定邻井轨迹是否进入绕障区。"""
+    if not neighbors:
+        return dict(method="SYT_5435_9_3_4", status="NO_NEIGHBORS", requires_avoidance=False, obstacle_count=0)
+    if not planned:
+        return dict(method="SYT_5435_9_3_4", status="NO_PLANNED_INTERVAL", requires_avoidance=False, obstacle_count=0)
+    dn = float(planned[-1]["north"]) - float(start["north"])
+    de = float(planned[-1]["east"]) - float(start["east"])
+    span = math.hypot(dn, de)
+    if span <= 1e-9:
+        return dict(method="SYT_5435_9_3_4", status="ZERO_HORIZONTAL_DISPLACEMENT",
+                    requires_avoidance=False, obstacle_count=0)
+    c, s = dn / span, de / span
+    count = 0
+    for neighbor in neighbors:
+        stations = _survey_rows(neighbor)
+        for a, b in zip(stations, stations[1:]):
+            x0 = (a["north"] - start["north"]) * c + (a["east"] - start["east"]) * s
+            y0 = -(a["north"] - start["north"]) * s + (a["east"] - start["east"]) * c
+            x1 = (b["north"] - start["north"]) * c + (b["east"] - start["east"]) * s
+            y1 = -(b["north"] - start["north"]) * s + (b["east"] - start["east"]) * c
+            eligible = max(x0, x1) > 0 and min(x0, x1) < span
+            lo, hi = 0.0, 1.0
+            if eligible and abs(x1 - x0) > 1e-12:
+                clipped = sorted((-x0 / (x1 - x0), (span - x0) / (x1 - x0)))
+                lo, hi = max(lo, clipped[0]), min(hi, clipped[1])
+                eligible = lo <= hi
+            t = min(hi, max(lo, -y0 / (y1 - y0))) if eligible and abs(y1 - y0) > 1e-12 else lo
+            if eligible and abs(y0 + t * (y1 - y0)) < radius:
+                count += 1
+    return dict(method="SYT_5435_9_3_4", status="COMPLETED", requires_avoidance=count > 0,
+                obstacle_count=count, projected_length_m=span)
+
+
 def _solve(payload):
     deadline = time.monotonic() + 45
     scan_result = None
@@ -147,7 +181,10 @@ def _solve(payload):
                 versions = {n[1] for n in neighbors}
                 if len(versions) != len(neighbors):
                     raise ValueError('邻井轨迹版本重复')
-                policy = ErrorModelConfig(**payload.error_model)
+                error_model = dict(payload.error_model)
+                if payload.scan_method is not None:
+                    error_model["distance_method"] = payload.scan_method
+                policy = ErrorModelConfig(**error_model)
 
                 def audit(planned):
                     nonlocal scan_result
@@ -169,8 +206,7 @@ def _solve(payload):
                     scan_result = _collision_summary(scan, versions, config)
                     return scan_result['status'] == 'PASSED'
 
-            limits = SteeringLimits(config.max_dls, config.min_build, config.max_build, 0,
-                                    config.inc_tolerance, config.azi_tolerance, config.max_offset,
+            limits = SteeringLimits(config.max_dls, config.min_build, config.max_build, config.max_offset,
                                     accept_candidate=audit, checkpoint=checkpoint)
         cfg = SteeringMpcConfig(**{f.name: getattr(payload, f.name) for f in fields(SteeringMpcConfig)})
         result = predict_steering_mode(current, rows, cfg, limits=limits)
@@ -178,6 +214,18 @@ def _solve(payload):
         if config is not None:
             result['collision_check'] = scan_result or dict(status='NO_NEIGHBORS', neighbor_count=0)
             result['engineering_limits'] = config.model_dump()
+        scene_method = payload.collision_scene_method or 'PREDICTED_INTERVAL_RISK'
+        scene_audit = None
+        if scene_method == 'SYT_5435_9_3_4':
+            scene_audit = _standard_obstacle_audit(current, result.get('simulated_trajectory', []),
+                                                   payload.neighbors, config.minimum_distance_m if config else 5.0)
+        result['collision_settings'] = dict(
+            scan_method=payload.scan_method or payload.error_model.get('distance_method', 'all'),
+            collision_scene_method=scene_method,
+            constraint='SEPARATION_FACTOR_AND_CENTER_DISTANCE',
+        )
+        if scene_audit is not None:
+            result['collision_settings']['scene_audit'] = scene_audit
         result['exports'] = dict(singles=single_instructions_to_csv(result['single_instructions']),
                                  intervals=slide_sheet_to_csv(result['slide_sheet'], include_details=True))
         return result
@@ -203,6 +251,9 @@ class SampleRun(BaseModel):
     rotary_dogleg_deg_per_30m: float | None = Field(default=None, ge=0, le=10)
     rotary_toolface_deg: float | None = Field(default=None, ge=0, lt=360)
     max_continuous_slide_m: float | None = Field(default=None, ge=0, le=500)
+    scan_method: Literal["all", "closest", "normal_plane", "horizontal_plane"] | None = None
+    collision_scene_method: Literal["PREDICTED_INTERVAL_RISK", "SYT_5435_9_3_4"] | None = None
+    objective_weights: dict[str, float] = Field(default_factory=dict)
     with_neighbor: bool = False
 
 @router.post('/internal/trajectory-plan/next-control/sample')

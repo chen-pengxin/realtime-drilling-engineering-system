@@ -94,6 +94,33 @@ def test_objective_matches_equation():
     assert sum(float(value[0]) for value in components.values()) == pytest.approx(actual, abs=1e-10)
 
 
+def test_objective_weights_are_independently_configurable():
+    cfg = SteeringMpcConfig(objective_weights={
+        "path_position": 2.0, "terminal_position": 3.0, "path_inclination": 4.0,
+        "path_direction": 5.0, "terminal_direction": 6.0, "sliding": 7.0,
+        "toolface_smoothness": 8.0,
+    })
+    design = [dict(md=0, inclination=30, azimuth=90), dict(md=30, inclination=30, azimuth=90)]
+    ref = mpc._ReferenceInterpolator(mpc.compute_minimum_curvature(design))
+    args = (np.array([0.5, 0.0, 0.0]), np.deg2rad(31.0), np.deg2rad(91.0), 0.,
+            [9., 9.], (1, 1), np.array([[30., 40.]]), ref)
+    weighted = mpc._evaluate_stand_candidates(*args, cfg, return_components=True)
+    default_cfg = SteeringMpcConfig()
+    default = mpc._evaluate_stand_candidates(*args, default_cfg, return_components=True)
+    assert weighted["path_position"][0] == pytest.approx(default["path_position"][0] * 2)
+    assert weighted["terminal_position"][0] == pytest.approx(default["terminal_position"][0] * 1.2)
+    assert weighted["path_inclination"][0] == pytest.approx(default["path_inclination"][0] * 0.8)
+    assert weighted["path_direction"][0] == pytest.approx(default["path_direction"][0] * (5 / 7.5))
+    assert weighted["terminal_direction"][0] == pytest.approx(default["terminal_direction"][0] * (6 / 12.5))
+    assert weighted["sliding"][0] == pytest.approx(14.0)
+    assert weighted["toolface_smoothness"][0] == pytest.approx(default["toolface_smoothness"][0] * 8)
+    assert weighted["toolface_smoothness"][0] > 0
+    with pytest.raises(ValueError):
+        SteeringMpcConfig(objective_weights={"unknown": 1})
+    with pytest.raises(ValueError):
+        SteeringMpcConfig(objective_weights={"sliding": float("nan")})
+
+
 @pytest.mark.parametrize("args", [
     {"single_length_m": 0}, {"singles_per_stand": 5}, {"forecast_length_m": -1},
     {"weight_sliding": float("nan")}, {"algorithm": "unknown"}, {"max_continuous_slide_m": -1},

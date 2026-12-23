@@ -19,21 +19,21 @@ class NextControlService {
     static final String WORKER_PATH = "/internal/trajectory-plan/next-control";
     private static final Duration TIMEOUT = Duration.ofSeconds(55);
 
-    record Limits(Double max_dls, Double min_build, Double max_build, Double inc_tolerance,
-                  Double azi_tolerance, Double minimum_sf, Double minimum_distance_m) {
+    record Limits(Double max_dls, Double min_build, Double max_build,
+                  Double minimum_sf, Double minimum_distance_m) {
         Map<String,Object> payload() {
             return Map.of("max_dls", max_dls, "min_build", min_build, "max_build", max_build,
-                "inc_tolerance", inc_tolerance, "azi_tolerance", azi_tolerance,
                 "minimum_sf", minimum_sf, "minimum_distance_m", minimum_distance_m);
         }
     }
     record Request(Long well_group_id, Long wellbore_id, Long actual_survey_version_id,
                    Long design_survey_version_id, Integer stand_count, Double forecast_length_m,
                    Double max_dogleg_deg_per_30m, Double rotary_dogleg_deg_per_30m,
-                   Double max_continuous_slide_m, Limits engineering_limits, List<Long> neighbor_version_ids) {}
+                   Double max_continuous_slide_m, Limits engineering_limits, List<Long> neighbor_version_ids,
+                   String scan_method, String collision_scene_method, Map<String, Double> objective_weights) {}
     record Sample(Long well_group_id, Boolean with_neighbor, Integer stand_count, Double forecast_length_m,
                   Double max_dogleg_deg_per_30m, Double rotary_dogleg_deg_per_30m,
-                  Double max_continuous_slide_m, Limits engineering_limits) {}
+                  Double max_continuous_slide_m, Limits engineering_limits, Map<String, Double> objective_weights) {}
 
     private final JdbcTemplate db;
     private final TrajectoryInputSupport inputs;
@@ -59,7 +59,6 @@ class NextControlService {
         var assessment = SourceRegistryController.obj(prediction.get("trajectoryAssessment"));
         var steering = SourceRegistryController.obj(defaults.get("nextControl"));
         var nativeOptions = SourceRegistryController.obj(planning.get("nativeOptions"));
-        var target = SourceRegistryController.obj(planning.get("targetConstraints"));
         double dls = number(steering, "maxDoglegDegPer30m", number(planning, "maxDoglegDegPer30m", 6));
         var out = new LinkedHashMap<String,Object>();
         out.put("default_length_mode", steering.getOrDefault("defaultLengthMode", "STANDS"));
@@ -70,9 +69,14 @@ class NextControlService {
         out.put("max_dogleg_deg_per_30m", number(steering, "slideBuildRateDegPer30m", 6));
         out.put("rotary_dogleg_deg_per_30m", steering.get("rotaryBuildRateDegPer30m"));
         out.put("max_continuous_slide_m", number(steering, "maxContinuousSlideM", 18));
+        out.put("scan_method", String.valueOf(SourceRegistryController.obj(defaults.get("errorModel"))
+            .getOrDefault("distanceMethod", "all")));
+        out.put("collision_scene_method", String.valueOf(nativeOptions.getOrDefault("collision_scene_method", "PREDICTED_INTERVAL_RISK")));
+        var objectiveDefaults = objectiveWeights(steering);
+        out.put("objective_weights", objectiveDefaults);
+        out.put("objective_weight_defaults", objectiveDefaults);
         out.put("engineering_limits", new Limits(dls, number(steering, "minBuildRateDegPer30m", -dls),
-            number(steering, "maxBuildRateDegPer30m", dls), number(steering, "inclinationToleranceDeg", number(target, "inclinationToleranceDeg", .5)),
-            number(steering, "azimuthToleranceDeg", number(target, "azimuthToleranceDeg", .5)), number(steering, "minimumSf", number(planning, "minimumSf", 1.5)),
+            number(steering, "maxBuildRateDegPer30m", dls), number(steering, "minimumSf", number(planning, "minimumSf", 1.5)),
             number(steering, "minimumCenterDistanceM", number(nativeOptions, "centerline_min_distance_m", 5))).payload());
         return out;
     }
@@ -85,7 +89,10 @@ class NextControlService {
         double singles = bounded(number(settings, "singles_per_stand", 3), 1, 4, "立根规格");
         if (singles != Math.rint(singles)) throw new IllegalArgumentException("立根规格无效");
         var payload = controls(request.stand_count(), request.forecast_length_m(), single * singles,
-            request.max_dogleg_deg_per_30m(), request.rotary_dogleg_deg_per_30m(), request.max_continuous_slide_m(), request.engineering_limits());
+            request.max_dogleg_deg_per_30m(), request.rotary_dogleg_deg_per_30m(), request.max_continuous_slide_m(),
+            request.engineering_limits(), request.objective_weights());
+        if (request.scan_method() != null) payload.put("scan_method", request.scan_method());
+        if (request.collision_scene_method() != null) payload.put("collision_scene_method", request.collision_scene_method());
         Long actualId = request.actual_survey_version_id(), designId = request.design_survey_version_id();
         var actual = inputs.version(request.well_group_id(), actualId);
         var design = inputs.version(request.well_group_id(), designId);
@@ -131,7 +138,8 @@ class NextControlService {
 
     Map<String,Object> sample(Sample request) {
         var payload = controls(request.stand_count(), request.forecast_length_m(), 27,
-            request.max_dogleg_deg_per_30m(), request.rotary_dogleg_deg_per_30m(), request.max_continuous_slide_m(), request.engineering_limits());
+            request.max_dogleg_deg_per_30m(), request.rotary_dogleg_deg_per_30m(), request.max_continuous_slide_m(),
+            request.engineering_limits(), request.objective_weights());
         payload.put("with_neighbor", Boolean.TRUE.equals(request.with_neighbor()));
         var result = engine.json(WORKER_PATH + "/sample", payload, TIMEOUT);
         if (taskRuns != null) {
@@ -168,7 +176,8 @@ class NextControlService {
     }
 
     private static Map<String,Object> controls(Integer stands, Double meters, double standLength, Double slide,
-                                                Double rotary, Double maxSlide, Limits limits) {
+                                                Double rotary, Double maxSlide, Limits limits,
+                                                Map<String, Double> objectiveWeights) {
         if ((stands == null) == (meters == null) || (stands != null && stands < 1))
             throw new IllegalArgumentException("请选择立根数或米数并填写规划进尺");
         if (limits == null) throw new IllegalArgumentException("请填写求解约束");
@@ -183,9 +192,23 @@ class NextControlService {
         double maxBuild = bounded(limits.max_build(), -30, 30, "造斜率上限");
         if (minBuild > maxBuild) throw new IllegalArgumentException("造斜率下限不得高于上限");
         out.put("engineering_limits", new Limits(bounded(limits.max_dls(), .01, 30, "狗腿度上限"), minBuild, maxBuild,
-            bounded(limits.inc_tolerance(), 0, 180, "终点井斜角容差"), bounded(limits.azi_tolerance(), 0, 180, "终点方位角容差"),
             positive(limits.minimum_sf(), "最小分离系数"), positive(limits.minimum_distance_m(), "最小中心距")).payload());
+        if (objectiveWeights != null) out.put("objective_weights", objectiveWeights);
         return out;
+    }
+
+    private static Map<String, Double> objectiveWeights(Map<String,Object> steering) {
+        var defaults = new LinkedHashMap<String, Double>();
+        Object raw = steering.get("objectiveWeights");
+        var configured = raw instanceof Map<?, ?> map ? SourceRegistryController.obj(map) : Map.<String,Object>of();
+        defaults.put("path_position", number(configured, "pathPosition", 1.0));
+        defaults.put("terminal_position", number(configured, "terminalPosition", 2.5));
+        defaults.put("path_inclination", number(configured, "pathInclination", 5.0));
+        defaults.put("path_direction", number(configured, "pathDirection", 7.5));
+        defaults.put("terminal_direction", number(configured, "terminalDirection", 12.5));
+        defaults.put("sliding", number(configured, "sliding", 0.2));
+        defaults.put("toolface_smoothness", number(configured, "toolfaceSmoothness", 1.0));
+        return defaults;
     }
 
     private static double number(Map<String,Object> settings, String key, double fallback) {
