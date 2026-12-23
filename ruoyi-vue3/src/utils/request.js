@@ -1,6 +1,6 @@
 import axios from 'axios'
-import { ElNotification, ElMessage, ElLoading } from 'element-plus'
-import { getToken } from '@/utils/auth'
+import { ElNotification , ElMessageBox, ElMessage, ElLoading } from 'element-plus'
+import { getToken, removeToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { tansParams, blobValidate } from '@/utils/ruoyi'
 import cache from '@/plugins/cache'
@@ -103,15 +103,17 @@ service.interceptors.response.use(async res => {
       return res.data
     }
     if (code === 401) {
-      if (location.pathname === '/login') isRelogin.show = false
-      const user = useUserStore()
-      user.clearLocalState()
-      const current = `${location.pathname}${location.search}${location.hash}`
-      if (location.pathname !== '/login' && !isRelogin.show) {
+      if (!isRelogin.show) {
         isRelogin.show = true
-        ElMessage.error('登录状态已失效，请重新登录')
-        location.replace(`/login?redirect=${encodeURIComponent(current)}`)
-      }
+        ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', { confirmButtonText: '重新登录', cancelButtonText: '取消', type: 'warning' }).then(() => {
+          isRelogin.show = false
+          useUserStore().logOut().then(() => {
+            location.href = '/index'
+          })
+      }).catch(() => {
+        isRelogin.show = false
+      })
+    }
       return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
     } else if (code === 500) {
       if (!res.config.silentError) ElMessage({ message: msg, type: 'error' })
@@ -141,13 +143,12 @@ service.interceptors.response.use(async res => {
       return Promise.reject(new Error(payload.msg))
     }
     if (error.response?.status === 401) {
-      const user = useUserStore()
-      user.clearLocalState()
-      const current = `${location.pathname}${location.search}${location.hash}`
+      removeToken()
+      useUserStore().roles = []
       if (!isRelogin.show && location.pathname !== '/login') {
         isRelogin.show = true
         ElMessage.error(payload?.msg || '登录已失效，请重新登录')
-        location.replace(`/login?redirect=${encodeURIComponent(current)}`)
+        location.assign('/login')
       }
       return Promise.reject(new Error(payload?.msg || '登录状态已失效'))
     }
