@@ -12,7 +12,6 @@ import hashlib
 import json
 import os
 import shutil
-import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -62,9 +61,25 @@ def read_stations(path: Path) -> list[dict[str, float]]:
     return rows
 
 
-def uncertainty_from_defaults(defaults: dict[str, Any]) -> dict[str, Any]:
-    settings = defaults.get('errorModel', {}).get('settings', {})
-    return {'settings': settings, 'model_version': 'iscwsa_rev0', 'parameter_source': 'ENGINEERING_DEFAULT'}
+def verify_baseline(cur, imported: dict[str, Any]) -> None:
+    """Check current heads before committing an import or a replay cleanup."""
+    for block in imported['blocks']:
+        group = block['well_group_id']
+        subject = block['positive_wellbore_id']
+        versions = q(cur, """
+            SELECT h.wellbore_id, h.survey_version_id, COUNT(s.station_id) AS n
+            FROM drilling_trajectory_head h
+            JOIN drilling_trajectory_version v USING (wellbore_id, trajectory_kind, survey_version_id)
+            JOIN drilling_well w ON w.well_id = v.well_id
+            JOIN drilling_trajectory_station s ON s.survey_version_id = v.survey_version_id
+            WHERE w.well_group_id = %s AND h.trajectory_kind = 'ACTUAL'
+              AND v.is_current = '1' AND v.quality_status = 'READY'
+            GROUP BY h.wellbore_id, h.survey_version_id
+        """, (group,))
+        if ({v['survey_version_id'] for v in versions} != set(block['trajectory_versions'])
+                or len(versions) != block['well_count']
+                or [v['n'] for v in versions if v['wellbore_id'] == subject] != [5]):
+            raise RuntimeError(f"井组 {group} 当前实钻版本或正钻井基线不完整")
 
 
 def main() -> None:
@@ -95,7 +110,6 @@ def main() -> None:
         with db.cursor() as cur:
             defaults_row = one(cur, 'SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1')
             defaults = json.loads(defaults_row['algorithm_defaults_json']) if defaults_row else {}
-            uncertainty = uncertainty_from_defaults(defaults)
             config_version = int(one(cur, 'SELECT config_version FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1')['config_version']) if defaults_row else 0
             now = datetime.now(timezone.utc).replace(tzinfo=None)
             for block_info in manifest['blocks']:
@@ -109,7 +123,7 @@ def main() -> None:
                 group_code = f'{code}-G01'
                 group_id = insert(cur, 'drilling_well_group',
                                   ['block_id', 'well_group_code', 'well_group_name', 'description', 'status', 'create_by', 'coordinate_system', 'construction_status', 'enabled'],
-                                  [block_id, group_code, block_info['well_group'], 'NP1-3#ISLAND 单井组测试范围', '0', ADMIN, 'LOCAL_ENU', 'DRILLING', '1'])
+                                  [block_id, group_code, block_info['well_group'], 'NP1-3#ISLAND 实钻井组', '0', ADMIN, 'LOCAL_ENU', 'DRILLING', '1'])
                 cur.execute('INSERT INTO drilling_well_group_member(well_group_id,user_id,role_code,create_by) VALUES(%s,1,%s,%s)', (group_id, 'OWNER', ADMIN))
                 cur.execute('INSERT INTO drilling_well_group_organization(well_group_id,owner_user_id,update_by) VALUES(%s,1,%s)', (group_id, ADMIN))
                 well_rows: list[dict[str, Any]] = []
@@ -151,13 +165,15 @@ def main() -> None:
                                       bore_id, f'{item["well"]}_实钻测斜_1', 'ACTIVE', 'xlsx', 'PARSED', ADMIN, now])
                     cur.execute('INSERT INTO drilling_file_purpose(file_id,purpose_code) VALUES(%s,%s)', (file_id, 'TRAJECTORY_DATA'))
                     stations = read_stations(source_path)
+                    # No instrument budget is supplied by the source. Use the system's
+                    # engineering defaults without inventing a confirmed version override.
                     ref = {'well': item['well'], 'block': block_info['name'], 'well_group': block_info['well_group'], 'wellbore': item['wellbore'],
                            'origin_md': 0.0, 'origin_north': item['wellhead_n'], 'origin_east': item['wellhead_e'], 'origin_tvd': 0.0,
                            'wellhead_north': item['wellhead_n'], 'wellhead_east': item['wellhead_e'], 'coordinate_system': 'LOCAL_ENU',
                            'local_frame_id': f'{block_info["name"]} 网格北 N/E 绝对坐标', 'north_reference': 'GRID_NORTH',
                            'depth_datum': 'WELLHEAD', 'length_unit': 'm', 'angle_unit': 'deg', 'trajectory_kind': 'ACTUAL',
                            'reference_status': 'READY', 'evaluation_eligibility': 'ELIGIBLE', 'coordinates_are_offsets': False,
-                           'source_phase': '', 'document_role': 'TRAJECTORY_DATA', 'uncertainty': uncertainty,
+                           'source_phase': '', 'document_role': 'TRAJECTORY_DATA',
                            'source_business_identity': {'dataset': 'NP1-3#ISLAND', 'source_file': item['source'], 'phase': 'ACTUAL'}}
                     trajectory_hash = hashlib.sha256(js(stations).encode()).hexdigest()
                     version_id = insert(cur, 'drilling_trajectory_version',
@@ -176,11 +192,8 @@ def main() -> None:
                                 (file_id, js(parse_payload), now + timedelta(days=365)))
                     well_rows.append({'well_id': well_id, 'wellbore_id': bore_id, 'version_id': version_id, 'file_id': file_id, 'item': item, 'csv': str((data / item['csv']).resolve())})
                 subject = next(row for row in well_rows if row['item']['positive_well'])
-                for neighbor in well_rows:
-                    if neighbor['wellbore_id'] == subject['wellbore_id']:
-                        continue
-                    cur.execute('INSERT INTO drilling_neighbor_selection(reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id,well_group_id) VALUES(%s,%s,1,%s,NULL,%s)',
-                                (subject['wellbore_id'], neighbor['wellbore_id'], 'CURRENT_ACTUAL', group_id))
+                # Group membership supplies the candidates. An explicit selection row
+                # is a manual override and would prevent automatic rescreening.
                 connector_folder = CONNECTOR_ROOT / block_info['code']
                 connector_folder.mkdir(parents=True, exist_ok=True)
                 connector_csv = connector_folder / f'{subject["item"]["well"]}.csv'
@@ -200,7 +213,8 @@ def main() -> None:
                                   'positive_well_id': subject['well_id'], 'positive_wellbore_id': subject['wellbore_id'],
                                   'trajectory_versions': [r['version_id'] for r in well_rows], 'file_ids': [r['file_id'] for r in well_rows]}
                 imported['blocks'].append(block_manifest)
-            db.commit()
+                verify_baseline(cur, imported)
+        db.commit()
     except Exception:
         db.rollback()
         raise
