@@ -152,6 +152,7 @@
                     <span v-else-if="field.key === 'sliding'">Σ<sub>i∈滑动单根</sub> L<sub>i</sub> / L<sub>单根</sub></span>
                     <span v-else>0.02 × Σ<sub>(i−1,i)∈连续滑动单根</sub> wrap(Δtf<sub>i</sub>)<sup>2</sup></span>
                   </div>
+                  <p class="objective-term-meaning">计算意义：{{ field.meaning }}</p>
                   <p v-if="field.key === 'toolface_smoothness'" class="objective-term-note">Δtf<sub>i</sub> = wrap(tf<sub>i</sub> − tf<sub>i−1</sub>)；wrap 将角度差折算到 [−π, π]。</p>
                 </section>
               </div>
@@ -252,13 +253,13 @@ const defaultObjectiveWeights = {
   terminal_direction: 12.5, sliding: 0.2, toolface_smoothness: 1,
 }
 const objectiveWeightFields = [
-  { key: 'path_position', index: 1, label: '路径位置偏差权重' },
-  { key: 'terminal_position', index: 2, label: '终点位置偏差权重' },
-  { key: 'path_inclination', index: 3, label: '路径井斜偏差权重' },
-  { key: 'path_direction', index: 4, label: '路径方向偏差权重' },
-  { key: 'terminal_direction', index: 5, label: '终点方向偏差权重' },
-  { key: 'sliding', index: 6, label: '滑动钻进代价权重' },
-  { key: 'toolface_smoothness', index: 7, label: '工具面变化代价权重' },
+  { key: 'path_position', index: 1, label: '路径位置偏差权重', meaning: '计算规划轨迹各计算点与设计轨道在相同测深处的位置差异，控制沿程位置贴合程度。' },
+  { key: 'terminal_position', index: 2, label: '终点位置偏差权重', meaning: '计算规划终点与设计轨道对应终点的位置差异，控制规划窗口出口的位置。' },
+  { key: 'path_inclination', index: 3, label: '路径井斜偏差权重', meaning: '计算各计算点井斜角与设计轨道对应井斜角的差异，控制沿程井斜变化。' },
+  { key: 'path_direction', index: 4, label: '路径方向偏差权重', meaning: '计算各计算点单位切向量与设计轨道对应切向量的差异，控制轨迹的空间方向。' },
+  { key: 'terminal_direction', index: 5, label: '终点方向偏差权重', meaning: '计算规划终点切向量与设计轨道对应终点切向量的差异，保证规划段末端方向衔接。' },
+  { key: 'sliding', index: 6, label: '滑动钻进代价权重', meaning: '统计规划段内滑动钻进单根的长度占比，滑动进尺越多，该项代价越大。' },
+  { key: 'toolface_smoothness', index: 7, label: '工具面变化代价权重', meaning: '计算连续滑动单根之间的工具面变化，抑制工具面突变，使滑动控制更平滑。' },
 ]
 const form = reactive({ max_dogleg_deg_per_30m: null, rotary_dogleg_deg_per_30m: null, max_continuous_slide_m: null })
 const limits = reactive({})
@@ -525,7 +526,7 @@ onBeforeUnmount(() => { read?.abort(); clearRun(); window.removeEventListener('d
 .objective-term-formula { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; padding: 9px 10px; border-radius: 4px; background: var(--el-fill-color-light); color: var(--el-text-color-primary); font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
 .objective-term-name, .objective-weight-symbol { font-style: italic; }
 .objective-weight-symbol { color: var(--el-color-primary); font-weight: 700; }
-.objective-term-note, .objective-legend { margin: 7px 0 0; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.65; }
+.objective-term-meaning, .objective-term-note, .objective-legend { margin: 7px 0 0; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.65; }
 .objective-legend { padding: 10px 12px; border-left: 3px solid var(--el-border-color); }
 .unit { margin-left: 8px; color: var(--el-text-color-secondary); white-space: nowrap; }
 .solve-button { width: 100%; margin-top: 12px; }
