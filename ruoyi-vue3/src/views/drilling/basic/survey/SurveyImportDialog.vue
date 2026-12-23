@@ -18,6 +18,17 @@
         <el-col :sm="12" :xs="24"><el-form-item label="复测起点测深" required><el-input-number v-model="form.replaceFromMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
         <el-col :sm="12" :xs="24"><el-form-item label="复测终点测深" required><el-input-number v-model="form.replaceToMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
       </el-row>
+      <template v-if="props.kind==='ACTUAL' && form.importMode==='FULL'">
+        <el-alert class="mb16" title="井口基准测点不计入来源测斜测点数量。" type="info" :closable="false" />
+        <el-row :gutter="20" class="mb16">
+          <el-col :sm="8" :xs="24"><el-form-item label="井口测深（m）" required><el-input-number v-model="wellhead.md" :min="0" :precision="6" :controls="false" /></el-form-item></el-col>
+          <el-col :sm="8" :xs="24"><el-form-item label="井口井斜角（°）" required><el-input-number v-model="wellhead.inclination" :min="0" :max="180" :precision="6" :controls="false" /></el-form-item></el-col>
+          <el-col :sm="8" :xs="24"><el-form-item label="井口方位角（°）" required><el-input-number v-model="wellhead.azimuth" :min="0" :max="360" :precision="6" :controls="false" /></el-form-item></el-col>
+          <el-col :sm="8" :xs="24"><el-form-item label="井口垂深（m）" required><el-input-number v-model="wellhead.tvd" :precision="6" :controls="false" /></el-form-item></el-col>
+          <el-col :sm="8" :xs="24"><el-form-item label="井口北坐标（m）" required><el-input-number v-model="wellhead.north" :precision="6" :controls="false" /></el-form-item></el-col>
+          <el-col :sm="8" :xs="24"><el-form-item label="井口东坐标（m）" required><el-input-number v-model="wellhead.east" :precision="6" :controls="false" /></el-form-item></el-col>
+        </el-row>
+      </template>
       <el-collapse v-model="referencePanels"><el-collapse-item title="清洗规则" name="cleaning"><el-row :gutter="20"><el-col :sm="12" :xs="24"><el-form-item label="重复测深容差"><QuantityInput quantity="length" canonical-unit="m" v-model="policy.duplicate_tolerance" :min="0.000001" :max="1" :precision="6" :step="0.000001" /></el-form-item></el-col><el-col :sm="12" :xs="24"><el-form-item label="狗腿异常阈值"><el-input-number v-model="policy.max_dls_deg_per_30m" :min="0.1" :max="180" /><span>°/30m</span></el-form-item></el-col><el-col :span="24"><el-form-item label="异常点处置"><el-checkbox v-model="policy.remove_anomalies">从本次新版本剔除狗腿异常点（原始资料保留）</el-checkbox></el-form-item></el-col></el-row><el-alert title="相同测点去重；同测深的冲突测量必须复核。剔除只作用于本次导入数据，已存父版本的测量不会被清洗规则改写。" type="info" :closable="false"/></el-collapse-item><el-collapse-item title="来源方位、单位与坐标基准" name="reference">
         <el-row :gutter="20">
           <el-col :sm="12" :xs="24"><el-form-item label="来源指北方向"><el-select v-model="reference.north_reference"><el-option label="网格北" value="GRID_NORTH" /><el-option label="真北" value="TRUE_NORTH" /><el-option label="磁北" value="MAGNETIC_NORTH" /></el-select></el-form-item></el-col>
@@ -29,7 +40,7 @@
           <el-col :sm="12" :xs="24"><el-form-item label="投影 CRS"><el-input v-model="reference.crs" placeholder="填写完整投影 CRS / EPSG 代码" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="深度基准"><el-input v-model="reference.depth_datum" placeholder="例如 KB / MSL" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="基准高程"><QuantityInput quantity="depth_datum_elevation_m" canonical-unit="m" v-model="reference.depth_datum_elevation_m" :precision="4" :controls="false" :disabled="form.importMode!=='FULL'" /></el-form-item></el-col>
-          <template v-if="form.importMode==='FULL'"><el-col v-for="[key,label] in originFields" :key="key" :sm="8" :xs="24"><el-form-item :label="label"><el-input-number v-model="reference[key]" :precision="6" :controls="false" /></el-form-item></el-col></template>
+          <template v-if="form.importMode==='FULL' && props.kind==='DESIGN'"><el-col v-for="[key,label] in originFields" :key="key" :sm="8" :xs="24"><el-form-item :label="label"><el-input-number v-model="reference[key]" :precision="6" :controls="false" /></el-form-item></el-col></template>
         </el-row>
         <div class="form-tip">测斜数据按井深、井斜角和方位角归算。未注明基准及投影的新版本按项目默认北京54共享投影框架处理；已明确标注的其他坐标基准、投影 CRS 或局部框架保持原样。跨基准转换须提供源、目标投影 CRS 和可用转换参数。增量和复测沿用父版本坐标基准。</div>
       </el-collapse-item><el-collapse-item title="测斜工具与本版本误差参数" name="instrument">
@@ -131,6 +142,7 @@ const form = reactive({
   note: '',
   activate: true
 })
+const wellhead=reactive({md:0,inclination:0,azimuth:0,tvd:0,north:0,east:0})
 const reference = reactive({survey_tool:{},uncertainty:{settings:{}}}),
   originFields = [
     ['origin_north', '首点 N'],
@@ -160,7 +172,10 @@ const geometry = () => ({
   replaceFromMd: form.replaceFromMd,
   replaceToMd: form.replaceToMd,
   policy:{...policy},
-  reference: {...Object.fromEntries(Object.entries(reference).filter(([, v]) => v !== null && v !== undefined && v !== '')),uncertainty:{...reference.uncertainty,confirmed:metadataConfirmed.value}}
+  reference: {...Object.fromEntries(Object.entries(reference).filter(([, v]) => v !== null && v !== undefined && v !== '')),
+    ...(props.kind==='ACTUAL'&&form.importMode==='FULL'?{origin_north:wellhead.north/(reference.length_unit==='ft'?0.3048:1),origin_east:wellhead.east/(reference.length_unit==='ft'?0.3048:1),origin_tvd:wellhead.tvd/(reference.length_unit==='ft'?0.3048:1)}:{}),
+    uncertainty:{...reference.uncertainty,confirmed:metadataConfirmed.value}},
+  ...(props.kind==='ACTUAL'&&form.importMode==='FULL'?{wellheadStation:{...wellhead}}:{})
 })
 const key = () => {const payload=geometry();delete payload.reference.uncertainty.confirmed;return JSON.stringify([extractionId.value, payload])}
 
@@ -200,6 +215,14 @@ function resetReference() {
       else delete reference[k]
     }
   const scale = reference.length_unit === 'ft' ? 0.3048 : 1;
+  const angularScale=reference.angle_unit==='rad'?180/Math.PI:1
+  const first=table?.payload.rows?.[0]||{}
+  const configured=source.wellhead_station||inherited?.wellhead_station
+  const nextWellhead=configured?{...configured}:Number(first.md)===0?{
+    md:0,inclination:Number(first.inclination||0)*angularScale,azimuth:Number(first.azimuth||0)*angularScale,
+    north:Number(reference.origin_north||0)*scale,east:Number(reference.origin_east||0)*scale,tvd:Number(reference.origin_tvd||0)*scale
+  }:{md:0,inclination:0,azimuth:0,north:0,east:0,tvd:0}
+  for(const field of Object.keys(wellhead))wellhead[field]=Number(nextWellhead[field]??0)
   const md = (table?.payload.rows || []).map(r => Number(r.md) * scale).filter(Number.isFinite);
   if (md.length) {
     form.replaceFromMd = Number(md.reduce((a, b) => Math.min(a, b), Infinity).toFixed(6));
@@ -255,7 +278,7 @@ watch(extractionId, () => {
     resetReference();detectImportMode()
   }
 })
-watch(() => [form.replaceFromMd, form.replaceToMd, JSON.stringify(reference)], () => { metadataConfirmed.value=false;invalidate() })
+watch(() => [form.replaceFromMd, form.replaceToMd, JSON.stringify(reference),JSON.stringify(wellhead)], () => { metadataConfirmed.value=false;invalidate() })
 watch(policy,invalidate,{deep:true})
 async function loadSource(source){
   invalidate();tables.value=[];extractionId.value=null;sourceName.value=fileDisplayName(source);busy.value=true

@@ -2,8 +2,8 @@
   <ResizableDialog v-model="open" title="轨迹可视化" width="min(1580px,calc(100vw - 32px))" append-to-body destroy-on-close>
     <div class="visual-toolbar"><span>{{ engineeringPath }}</span><div class="visual-actions"><el-button icon="Setting" @click="openSettings">可视化设置</el-button><el-button icon="DataAnalysis" :disabled="!primary?.survey_version_id" @click="uncertaintyOpen=true">误差椭球</el-button></div></div>
     <el-tabs v-model="visualView" @tab-change="resize">
-      <el-tab-pane label="3D" name="3d"><div class="visual-layout" v-loading="loading"><div class="visual-chart"><div class="three-canvas"><TrajectoryPlot ref="threePlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="3d" :grid="grid" /></div></div><InterpolationTable :rows="interpolationRows" :trajectory="primary" /></div></el-tab-pane>
-      <el-tab-pane label="平面" name="plane"><div class="visual-layout" v-loading="loading"><div class="visual-chart"><div class="plane-canvases"><section><h4>垂直剖面</h4><TrajectoryPlot ref="verticalPlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="vertical" :azimuth="azimuth" :grid="grid" /></section><section><h4>水平投影</h4><TrajectoryPlot ref="horizontalPlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="horizontal" :azimuth="azimuth" :grid="grid" /></section></div></div><InterpolationTable :rows="interpolationRows" :trajectory="primary" /></div></el-tab-pane>
+      <el-tab-pane label="3D" name="3d"><div class="visual-layout" v-loading="loading"><div class="visual-chart"><div class="three-canvas"><TrajectoryPlot ref="threePlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="3d" :grid="grid" /></div></div><InterpolationTable :rows="interpolationRows" :trajectory="primary" :well-group-id="contextWellGroupId" :loading="loading" @generate="generateInterpolation" /></div></el-tab-pane>
+      <el-tab-pane label="平面" name="plane"><div class="visual-layout" v-loading="loading"><div class="visual-chart"><div class="plane-canvases"><section><h4>垂直剖面</h4><TrajectoryPlot ref="verticalPlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="vertical" :azimuth="azimuth" :grid="grid" /></section><section><h4>水平投影</h4><TrajectoryPlot ref="horizontalPlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="horizontal" :azimuth="azimuth" :grid="grid" /></section></div></div><InterpolationTable :rows="interpolationRows" :trajectory="primary" :well-group-id="contextWellGroupId" :loading="loading" @generate="generateInterpolation" /></div></el-tab-pane>
     </el-tabs>
     <template #footer><el-button @click="open=false">关闭</el-button></template>
   </ResizableDialog>
@@ -22,7 +22,7 @@
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {computed,nextTick,ref} from 'vue'
 import {ElMessage} from 'element-plus'
-import {trajectoryVersion,boreNeighbors,boreVersions} from '@/api/drillingRegistry'
+import {trajectoryVersion,trajectoryInterpolation,boreNeighbors,boreVersions} from '@/api/drillingRegistry'
 import {listTargets,listTrajectoryTargetPoints} from '@/api/engineeringLibrary'
 import {bindTrajectoryTargets} from '@/utils/trajectoryTargets'
 import {trajectoryIdentity,wellboreTree,wellboreName} from '@/utils/wellboreHierarchy'
@@ -36,7 +36,7 @@ const props=defineProps({wellGroupId:Number,node:Object,tableRole:String,enginee
 const emit=defineEmits(['saved'])
 const open=ref(false),settingsOpen=ref(false),uncertaintyOpen=ref(false),loading=ref(false),visualView=ref('3d'),grid=ref(true),legend=ref(true),markers=ref(true),showTargets=ref(true),showStartPoint=ref(false),azimuth=ref(0),kind=ref('ACTUAL'),contextWellGroupId=ref(null),contextNode=ref(null),contextVersions=ref([]),primary=ref(null),detail=ref(null),importDialog=ref(),threePlot=ref(),verticalPlot=ref(),horizontalPlot=ref(),available=ref([]),selectedVersionIds=ref([]),plotTrajectories=ref([]),hidden=ref([])
 const sameKind=computed(()=>contextVersions.value.filter(v=>v.trajectory_kind===kind.value))
-const interpolationRows=computed(()=>detail.value?.plot_stations||detail.value?.stations||[])
+const interpolationRows=ref([])
 const bore=computed(()=>({...contextNode.value,...primary.value,wellbore_id:primary.value?.wellbore_id||contextNode.value?.wellbore_id,wellbore_name:wellboreName({...contextNode.value,...primary.value,wellbore_name:primary.value?.wellbore_name||contextNode.value?.wellbore_name||contextNode.value?.node_name,wellbore_code:primary.value?.wellbore_code||contextNode.value?.wellbore_code||contextNode.value?.node_code}),engineering_path:props.engineeringPath}))
 const selectionTree=computed(()=>{
  const tree=wellboreTree(available.value)
@@ -51,7 +51,8 @@ async function targetPointsFor(v){
  const rows=v.trajectory_kind==='DESIGN'?await listTargets(contextWellGroupId.value,boreId):await listTrajectoryTargetPoints(contextWellGroupId.value,boreId,v.survey_version_id)
  return bindTrajectoryTargets(v.trajectory_kind,rows||[])
 }
-async function show(row){capture();ticket++;availableLoaded=false;cache.clear();primary.value={...row};detail.value=null;kind.value=row.trajectory_kind;selectedVersionIds.value=[String(row.survey_version_id)];available.value=contextVersions.value.map(identity);plotTrajectories.value=[];hidden.value=[];markers.value=true;showTargets.value=true;showStartPoint.value=false;uncertaintyOpen.value=false;settingsOpen.value=false;visualView.value='3d';open.value=true;await loadSelectedTrajectories();azimuth.value=Number(detail.value?.reference?.vertical_section_azimuth||0)}
+async function show(row){capture();ticket++;availableLoaded=false;cache.clear();primary.value={...row};detail.value=null;interpolationRows.value=[];kind.value=row.trajectory_kind;selectedVersionIds.value=[String(row.survey_version_id)];available.value=contextVersions.value.map(identity);plotTrajectories.value=[];hidden.value=[];markers.value=true;showTargets.value=true;showStartPoint.value=false;uncertaintyOpen.value=false;settingsOpen.value=false;visualView.value='3d';open.value=true;await loadSelectedTrajectories();azimuth.value=Number(detail.value?.reference?.vertical_section_azimuth||0)}
+async function generateInterpolation({axis,start,step}){if(!primary.value?.survey_version_id)return;loading.value=true;try{const result=await trajectoryInterpolation(contextWellGroupId.value,primary.value.survey_version_id,{axis,start,step});interpolationRows.value=result.stations||[];ElMessage.success(`已生成 ${interpolationRows.value.length} 个最小曲率插值点`)}catch(e){ElMessage.error(e.response?.data?.msg||e.message||'插值表生成失败')}finally{loading.value=false}}
 async function openSettings(){settingsOpen.value=true;if(availableLoaded)return;loading.value=true;const current=ticket;try{
  const neighbors=await boreNeighbors(contextWellGroupId.value,bore.value.wellbore_id)
  const groups=await Promise.all((neighbors||[]).filter(n=>n.included!==false&&Number(n.included??1)!==0&&n.usable!==false).map(async n=>{
@@ -70,7 +71,7 @@ async function loadSelectedTrajectories(){const current=++ticket;loading.value=t
   const neighbor=Number(v.wellbore_id)!==Number(primary.value.wellbore_id),type=v.trajectory_kind,targetPoints=await targetPointsFor(v)
   return {...trajectoryIdentity(v),id:`${neighbor?'neighbor':'reference'}-${id}`,kind:neighbor?'NEIGHBOR':type,trajectory_kind:type,label:`${v.well_name||v.well_code||''} / ${wellboreName(v)} · ${type==='DESIGN'?'设计':'实钻'} v${v.version_no}`,reference:d.reference,points:d.plot_stations||d.stations||[],targetPoints,key_mds:d.reference?.design_nodes?.map(p=>p.md)||[]}
  }))
- if(current===ticket)plotTrajectories.value=rows.filter(Boolean)
+ if(current===ticket){plotTrajectories.value=rows.filter(Boolean);interpolationRows.value=detail.value?.plot_stations||detail.value?.stations||[]}
  }catch(e){ElMessage.error(e.message||'轨迹加载失败')}finally{if(current===ticket)loading.value=false}}
 async function resize(){await nextTick();threePlot.value?.resize();verticalPlot.value?.resize();horizontalPlot.value?.resize()}
 async function startImport(value,mode='AUTO',row=null){capture();primary.value=row||contextVersions.value.filter(v=>v.trajectory_kind===value).sort((a,b)=>Number(b.is_current)-Number(a.is_current)||Number(b.version_no)-Number(a.version_no))[0]||null;kind.value=value;await nextTick();if(!bore.value.wellbore_id)return ElMessage.warning('请选择井眼');importDialog.value.show(mode,row)}

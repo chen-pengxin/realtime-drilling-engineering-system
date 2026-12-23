@@ -6,6 +6,7 @@ export const boreVersions=(p,b,kind,options={})=>registry(p,`/wellbores/${b}/ver
 export const boreTrajectoryUncertainty=(p,b)=>registry(p,`/wellbores/${b}/trajectory-uncertainty`)
 export const saveBoreTrajectoryUncertainty=(p,b,data)=>registry(p,`/wellbores/${b}/trajectory-uncertainty`,'put',data)
 export const trajectoryVersion=(p,v,viewReferenceId,options={})=>registry(p,`/versions/${v}`,'get',undefined,{viewReferenceId,viewStep:10,alignStations:options.alignStations||undefined},options)
+export const trajectoryInterpolation=(p,v,params)=>registry(p,`/versions/${v}/interpolation`,'get',undefined,params)
 export const boreNeighbors=(p,b,options={})=>registry(p,`/wellbores/${b}/neighbors`,'get',undefined,undefined,options)
 export const activateTrajectoryVersion=(p,v,expectedCurrentVersionId)=>registry(p,`/versions/${v}/activate`,'put',{expectedCurrentVersionId})
 export const saveTrajectoryStations=(p,v,stations,note='',options={})=>registry(p,`/versions/${v}/stations`,'post',{stations,note,...options})

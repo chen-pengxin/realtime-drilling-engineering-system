@@ -275,23 +275,75 @@ def sample_survey(payload: dict):
     from wellpath.geometry.minimum_curvature import interpolate_minimum_curvature
     try:
         step=float(payload.pop('step',10));key_mds=payload.pop('key_mds',[])
+        start_md=payload.pop('start_md',None);start_tvd=payload.pop('start_tvd',None)
+        wellhead=payload.pop('wellhead_station',None)
+        if wellhead and payload.get('canonical_coordinates'):
+            source_stations=payload.get('stations') or []
+            if source_stations and float(wellhead.get('md',0))<float(source_stations[0]['md'])-1e-8:
+                seed={key:float(wellhead[key]) for key in ('md','inclination','azimuth','north','east','tvd')}
+                payload['stations']=[{'md':seed['md'],'inclination':seed['inclination'],'azimuth':seed['azimuth']},
+                                     *[{'md':float(row['md']),'inclination':float(row['inclination']),'azimuth':float(row['azimuth'])} for row in source_stations]]
+                payload.update(canonical_coordinates=False,origin_north=seed['north'],origin_east=seed['east'],origin_tvd=seed['tvd'])
+                wellhead_md=round(seed['md'],6)
+            else:wellhead_md=None
+        else:wellhead_md=None
         survey=SurveyInput.model_validate(payload)
         rows=_stations(survey)
-        if not math.isfinite(step) or step<1 or step>100:raise ValueError('绘图采样间距必须为1～100 m')
+        if not math.isfinite(step) or step<0.001 or step>100:raise ValueError('插值间距必须为0.001～100 m')
         if rows and (rows[-1].md-rows[0].md)/step>100000:raise ValueError('绘图采样点过多，请增加采样间距')
         measured={round(s.md,6) for s in rows}
+        if wellhead_md is not None:measured.discard(wellhead_md)
         if len(rows)<2:
             sampled=[s.to_dict() for s in rows]
         else:
             # View sampling is independent of the immutable measurement table.
             # Dense 1 m input must not defeat a requested 10 m plot interval.
-            keys=[float(md) for md in key_mds if rows[0].md<=float(md)<=rows[-1].md and math.isfinite(float(md))]
-            md=np.unique(np.r_[rows[0].md,np.arange(rows[0].md,rows[-1].md,step),rows[-1].md,keys])
+            if start_md is not None and start_tvd is not None:raise ValueError('插值起点只能选择 MD 或 TVD')
+            if start_tvd is not None:
+                start_tvd=float(start_tvd)
+                if not math.isfinite(start_tvd) or not rows[0].tvd-1e-8<=start_tvd<=rows[-1].tvd+1e-8:
+                    raise ValueError('起始 TVD 必须位于轨迹垂深范围内')
+                if any(b.tvd<=a.tvd for a,b in zip(rows,rows[1:])):
+                    raise ValueError('TVD 起点采样要求测点垂深严格递增')
+                md_values=np.asarray([s.md for s in rows],dtype=float)
+                tvd_values=np.asarray([s.tvd for s in rows],dtype=float)
+                def md_at_tvd(target):
+                    index=int(np.searchsorted(tvd_values,target,side='right')-1)
+                    index=max(0,min(index,len(rows)-2))
+                    lo,hi=float(rows[index].md),float(rows[index+1].md)
+                    check_md=np.linspace(lo,hi,17)
+                    check,_,_=interpolate_minimum_curvature(md_values,
+                        [s.inclination for s in rows],[s.azimuth for s in rows],
+                        [[s.north,s.east,s.tvd] for s in rows],check_md)
+                    if np.any(np.diff(check[:,2])<=-1e-9):
+                        raise ValueError('该井段内 TVD 非单调，不能唯一确定插值起点 MD')
+                    # Invert the actual minimum-curvature arc, rather than a
+                    # straight interpolation between the endpoint TVDs.
+                    for _ in range(48):
+                        mid=(lo+hi)/2
+                        position,_,_=interpolate_minimum_curvature(md_values,
+                            [s.inclination for s in rows],[s.azimuth for s in rows],
+                            [[s.north,s.east,s.tvd] for s in rows],[mid])
+                        if position[0,2]<target:lo=mid
+                        else:hi=mid
+                    return (lo+hi)/2
+                start=md_at_tvd(start_tvd)
+            else:
+                start=rows[0].md if start_md is None else float(start_md)
+                if not math.isfinite(start) or start<rows[0].md-1e-8 or start>rows[-1].md+1e-8:
+                    raise ValueError('起始 MD 必须位于轨迹测深范围内')
+            count=int(math.floor(max(0.,rows[-1].md-start)/step+1e-10))
+            if count>100000:raise ValueError('插值点过多，请增大步长')
+            md=np.asarray([start+i*step for i in range(count+1)]+[rows[-1].md])
+            keys=[float(value) for value in key_mds if rows[0].md<=float(value)<=rows[-1].md and math.isfinite(float(value))]
+            md=np.unique(np.r_[md,keys])
             p,inc,azi=interpolate_minimum_curvature([s.md for s in rows],[s.inclination for s in rows],
                 [s.azimuth for s in rows],[[s.north,s.east,s.tvd] for s in rows],md)
             sampled=[{'md':float(m),'inclination':float(i),'azimuth':float(a),'north':float(v[0]),'east':float(v[1]),'tvd':float(v[2])} for m,i,a,v in zip(md,inc,azi,p)]
-        return {'stations':[{**s,'measured':round(s['md'],6) in measured} for s in sampled],
-                'measured_count':len(rows),'geometry_method':'minimum-curvature'}
+        return {'stations':[{**s,'measured':round(s['md'],6) in measured,
+                             'wellhead_station':wellhead_md is not None and round(s['md'],6)==wellhead_md} for s in sampled],
+                'measured_count':len(rows),'geometry_method':'minimum-curvature',
+                'start_md':float(sampled[0]['md']) if sampled else None,'step_md':step}
     except (ValueError,TypeError) as exc:raise HTTPException(422,str(exc)) from exc
 
 

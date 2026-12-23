@@ -548,6 +548,33 @@ public class SourceRegistryController {
     return r;
   }
 
+  @GetMapping("/versions/{versionId}/interpolation")
+  @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> interpolation(@PathVariable Long wellGroupId,@PathVariable Long versionId,
+      @RequestParam String axis,@RequestParam Double start,@RequestParam Double step) {
+    if(!Set.of("MD","TVD").contains(axis))throw new IllegalArgumentException("插值起点类型只能为 MD 或 TVD");
+    if(start==null||!Double.isFinite(start)||step==null||!Double.isFinite(step)||step<0.001||step>100)
+      throw new IllegalArgumentException("起始值必须为有限数，插值间距必须为0.001～100 m");
+    var detail=version(wellGroupId,versionId);
+    @SuppressWarnings("unchecked")
+    var stations=(List<Map<String,Object>>)detail.get("stations");
+    if(stations==null||stations.size()<2)throw new IllegalArgumentException("至少需要两个有效测点才能生成插值表");
+    var request=new LinkedHashMap<String,Object>();
+    request.put("stations",stations);request.put("canonical_coordinates",true);
+    request.put("origin_north",stations.get(0).get("north"));
+    request.put("origin_east",stations.get(0).get("east"));
+    request.put("origin_tvd",stations.get(0).get("tvd"));
+    var reference=obj(detail.get("reference"));
+    if(((Number)stations.get(0).get("md")).doubleValue()>0){
+      var wellhead=obj(reference.get("wellhead_station"));
+      if(wellhead.isEmpty())wellhead.putAll(Map.of("md",0d,"inclination",0d,"azimuth",0d,"north",0d,"east",0d,"tvd",0d));
+      request.put("wellhead_station",wellhead);
+    }
+    request.put("step",step);
+    if("MD".equals(axis))request.put("start_md",start);else request.put("start_tvd",start);
+    return engine.json("/survey/sample",request);
+  }
+
   private static Double numberOrNull(Object value){try{return value==null?null:Double.valueOf(value.toString());}catch(Exception e){return null;}}
 
   // Internal callers need the immutable data, without view resampling.
@@ -1877,6 +1904,9 @@ public class SourceRegistryController {
     reference.putAll(obj(body.get("reference")));
     payload.put("reference", reference);
     payload.put("kind", kind);
+    if ("ACTUAL".equals(kind) && "FULL".equals(mode) && body.get("wellheadStation") instanceof Map<?,?> wellhead) {
+      payload.put("wellhead_station", obj(wellhead));
+    }
     payload.put("policy", obj(body.get("policy")));
     payload.put("revision_type", mode);
     payload.put("replace_from_md", body.get("replaceFromMd"));

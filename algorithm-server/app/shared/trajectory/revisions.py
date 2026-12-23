@@ -110,6 +110,41 @@ def preview_revision(payload):
                   "north_reference": "GRID_NORTH", "length_unit": "m", "angle_unit": "deg"}
     if payload.get('extracted_reference') is not None:
         normalized['extracted_reference'] = deepcopy(payload['extracted_reference'])
+    seed = None
+    if revision == "FULL":
+        wellhead = payload.get("wellhead_station")
+        inferred_grid_wellhead = wellhead is None and clean[0]["md"] == 0
+        if wellhead is None:
+            if clean[0]["md"] == 0:
+                scale = 0.3048 if reference.get("length_unit") == "ft" else 1.0
+                wellhead = {"md": 0.0, "inclination": clean[0]["inclination"],
+                            "azimuth": clean[0]["azimuth"],
+                            "north": float(reference.get("origin_north", 0)) * scale,
+                            "east": float(reference.get("origin_east", 0)) * scale,
+                            "tvd": float(reference.get("origin_tvd", 0)) * scale}
+            else:
+                wellhead = {"md": 0.0, "inclination": 0.0, "azimuth": 0.0,
+                            "north": 0.0, "east": 0.0, "tvd": 0.0}
+        try:
+            seed = {key: float(wellhead[key]) for key in
+                    ("md", "inclination", "azimuth", "north", "east", "tvd")}
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("实钻井口信息必须包含 MD、井斜角、方位角、垂深、北坐标和东坐标") from exc
+        if (not all(math.isfinite(value) for value in seed.values()) or seed["md"] < 0
+                or not 0 <= seed["inclination"] <= 180 or not 0 <= seed["azimuth"] <= 360):
+            raise ValueError("实钻井口信息必须为有限值，MD≥0、井斜角0～180°、方位角0～360°")
+        if not inferred_grid_wellhead:
+            seed["azimuth"] = grid_azimuth(seed["azimuth"], reference.get("north_reference", "GRID_NORTH"),
+                                           float(reference.get("magnetic_declination", 0)),
+                                           float(reference.get("meridian_convergence", 0)))
+        if seed["md"] > clean[0]["md"] + 1e-8:
+            raise ValueError("井口 MD 必须不大于来源测斜表的首个 MD")
+        if abs(seed["md"] - clean[0]["md"]) <= 1e-8:
+            if (abs(seed["inclination"] - clean[0]["inclination"]) > 1e-5 or
+                    abs((seed["azimuth"] - clean[0]["azimuth"] + 180) % 360 - 180) > 1e-5):
+                raise ValueError("井口 MD 与来源测点相同，但井斜角或方位角不一致")
+        normalized["wellhead_station"] = deepcopy(seed)
+        normalized.update(origin_north=seed["north"], origin_east=seed["east"], origin_tvd=seed["tvd"])
     replacement = None
     if existing:
         # Validate, but never clean or discard points of the immutable parent.
@@ -160,7 +195,7 @@ def preview_revision(payload):
                 raise ValueError("增量导入仅用于新增井段；历史测点修订请选择复测修订")
             clean, merge_issues = clean_rows([*existing, *clean], {"duplicate_tolerance": 1e-7}, check_anomalies=False)
             issues += merge_issues
-    else:
+    elif seed is None:
         scale = 0.3048 if reference.get("length_unit") == "ft" else 1.0
         for key in ("origin_north", "origin_east", "origin_tvd"):
             normalized[key] = float(reference.get(key, 0)) * scale
@@ -204,7 +239,7 @@ def preview_revision(payload):
                                "origin_east": anchor["east"], "origin_tvd": anchor["tvd"]}
             stations.extend(reduce_trajectory(suffix, local_reference)[1:])
     else:
-        stations = reduce_trajectory(clean, normalized)
+        stations = reduce_trajectory([seed, *clean], normalized)[1:] if seed and seed["md"] < clean[0]["md"] else reduce_trajectory(clean, normalized)
     if len(stations) < 2:
         raise ValueError("至少需要两个有效测斜点")
     stored = [s.to_dict() for s in stations]

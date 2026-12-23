@@ -191,6 +191,36 @@ def test_three_interior_resurveys_preserve_later_historical_measurements():
     assert result['change_summary']['removed'] == 0
 
 
+def test_full_actual_import_adds_zero_wellhead_anchor_without_storing_it_as_measurement():
+    result = preview_revision({
+        "kind": "ACTUAL", "revision_type": "FULL",
+        "rows": [{"md": 30, "inclination": 0, "azimuth": 0},
+                 {"md": 60, "inclination": 0, "azimuth": 0}],
+        "reference": {"north_reference": "GRID_NORTH", "length_unit": "m"},
+    })
+    assert not result["has_error"]
+    assert [row["md"] for row in result["stations"]] == [30, 60]
+    assert result["stations"][0]["tvd"] == pytest.approx(30)
+    assert result["normalized_reference"]["wellhead_station"] == {
+        "md": 0, "inclination": 0, "azimuth": 0, "north": 0, "east": 0, "tvd": 0,
+    }
+
+
+def test_full_actual_import_uses_explicit_wellhead_position():
+    result = preview_revision({
+        "kind": "ACTUAL", "revision_type": "FULL",
+        "rows": [{"md": 30, "inclination": 0, "azimuth": 0},
+                 {"md": 60, "inclination": 0, "azimuth": 0}],
+        "wellhead_station": {"md": 0, "inclination": 0, "azimuth": 0,
+                              "north": 100, "east": 200, "tvd": 10},
+        "reference": {"north_reference": "GRID_NORTH", "length_unit": "m"},
+    })
+    assert not result["has_error"]
+    assert result["stations"][0]["north"] == pytest.approx(100)
+    assert result["stations"][0]["east"] == pytest.approx(200)
+    assert result["stations"][0]["tvd"] == pytest.approx(40)
+
+
 def test_full_import_normalizes_units_and_grid_once():
     result = preview_revision({"rows": [{"md": 0, "inclination": 0, "azimuth": 20},
         {"md": 100, "inclination": 10, "azimuth": 20}],
