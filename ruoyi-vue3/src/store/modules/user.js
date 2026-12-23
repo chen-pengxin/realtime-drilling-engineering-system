@@ -71,28 +71,32 @@ const useUserStore = defineStore(
           })
         })
       },
+      clearLocalState() {
+        this.token = ''
+        this.id = ''
+        this.name = ''
+        this.nickName = ''
+        this.avatar = ''
+        this.roles = []
+        this.permissions = []
+        this.accountTier = ''
+        this.mustChangePassword = false
+        this.allowedModules = []
+        this.demoOnly = false
+        this.validFrom = null
+        this.validUntil = null
+        removeToken()
+      },
       // 退出系统
       logOut() {
         return new Promise((resolve, reject) => {
           logout().then(() => {
-            this.token = ''
-            this.roles = []
-            this.permissions = []
-            this.accountTier = ''
-            this.mustChangePassword = false
-            this.allowedModules = []
-            this.demoOnly = false
-            removeToken()
+            this.clearLocalState()
             resolve()
           }).catch(error => {
-            this.token = ''
-            this.roles = []
-            this.permissions = []
-            this.accountTier = ''
-            this.mustChangePassword = false
-            this.allowedModules = []
-            this.demoOnly = false
-            removeToken()
+            // The server session may already be gone. Local state must still be
+            // cleared so a stale marker cannot send the user to /401 forever.
+            this.clearLocalState()
             reject(error)
           })
         })

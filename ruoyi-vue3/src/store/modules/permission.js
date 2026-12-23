@@ -67,7 +67,12 @@ const usePermissionStore = defineStore(
         const config = user.demoOnly || user.mustChangePassword ? [] : (await navigation()).data
         this.disabledPaths = config.filter(n=>n.effectiveStatus==='1').map(n=>n.routePath)
         const visible = user.demoOnly ? [{ path: '/demo', component: Layout, alwaysShow: true, meta: { title: '钻井工程', icon: 'chart' }, children: user.allowedModules.map(key => ({ path: key, meta: { title: moduleLabels[key], icon: 'monitor' } })) }] : visibleRoutes(constantRoutes)
-        const menu = config.length ? configuredNavigation(visible.concat(asyncRoutes), config) : visible.concat(asyncRoutes)
+        const configured = config.length ? configuredNavigation(visible.concat(asyncRoutes), config) : visible.concat(asyncRoutes)
+        // A stale or partially initialized navigation table must not remove a
+        // registered business page from the sidebar. If the account can use the
+        // realtime module, keep its local route visible under 钻井工程 even
+        // when the server response omitted menu 7001.
+        const menu = ensureRealtimeNavigation(configured, visible, user)
         this.setSidebarRouters(uniqueRoutes(menu))
         this.defaultRoutes = uniqueRoutes(menu)
         this.setTopbarRoutes(menu)
@@ -146,6 +151,23 @@ export const loadView = (view) => {
 }
 
 export default usePermissionStore
+
+
+function ensureRealtimeNavigation(routes, visible, user) {
+  if (user.demoOnly || (!user.allowedModules.includes('realtime') && user.accountTier !== 'ADMIN')) return routes
+  const localRoot = visible.find(route => route.path === '/drilling')
+  const localRealtime = localRoot?.children?.find(route => route.path === 'realtime' || route.path === '/drilling/realtime')
+  if (!localRoot || !localRealtime) return routes
+  const result = routes.map(route => ({ ...route, children: route.children ? [...route.children] : route.children }))
+  const root = result.find(route => route.path === '/drilling')
+  if (!root) return [...result, { ...localRoot, children: [localRealtime] }]
+  const hasRealtime = (root.children || []).some(route => {
+    const path = route.path?.startsWith('/') ? route.path : `${root.path}/${route.path}`
+    return path === '/drilling/realtime'
+  })
+  if (!hasRealtime) root.children = [localRealtime, ...(root.children || [])]
+  return result
+}
 
 function visibleRoutes(routes, parent = '') {
   const user = useUserStore()
