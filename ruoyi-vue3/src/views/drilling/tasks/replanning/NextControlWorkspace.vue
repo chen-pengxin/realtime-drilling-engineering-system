@@ -92,10 +92,8 @@
                   <span class="unit">m</span>
                 </el-form-item>
               </div>
-              <el-form-item label="参与规划的邻井" for="next-control-neighbors">
-                <el-select id="next-control-neighbors" v-model="neighborIds" class="full-width" :disabled="!neighborOptions.length" placeholder="当前井组暂无可用邻井" multiple filterable collapse-tags collapse-tags-tooltip>
-                  <el-option v-for="item in neighborOptions" :key="item.id" :label="item.label" :value="item.id" :disabled="item.required || !item.usable" />
-                </el-select>
+              <el-form-item label="参与规划的邻井">
+                <NeighborSelector :well-group-id="wellGroupId" :saving="neighborSaving" v-model="neighbors" @change="onNeighborChange" @save="saveNeighbors" @linked="reloadNeighbors" />
               </el-form-item>
             </div>
           </section>
@@ -228,7 +226,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { boreNeighbors, downloadBlob, listWellbores, taskHistory, taskHistoryDetail, trajectoryVersion } from '@/api/drillingRegistry'
+import { boreNeighbors, downloadBlob, listWellbores, registry, taskHistory, taskHistoryDetail, trajectoryVersion } from '@/api/drillingRegistry'
 import request from '@/utils/request'
 import { calculateNextControl, exportDrillingReport, exportSurvey, getNextControlSettings } from '@/api/drilling'
 import { isDrillingTarget } from '@/utils/drillingTarget'
@@ -240,6 +238,8 @@ import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
 import TaskHistoryDialog from '../../layout/TaskHistoryDialog.vue'
 import { useTaskHistory } from '../../composables/useTaskHistory'
+import NeighborSelector from '../../layout/NeighborSelector.vue'
+import { hasIncompatibleNeighborSelection, neighborChanges } from '@/utils/neighborSelection'
 
 const collapsed = reactive({ interval: false, steering: false, obstacles: false, engineering: false, objective: false })
 function toggleSection(key) { collapsed[key] = !collapsed[key] }
@@ -269,9 +269,9 @@ const scanMethod = ref('all')
 const lengthMode = ref('stands'), standCount = ref(1), meterLength = ref(27), slideLimitEnabled = ref(false)
 const { wellGroupId, selectedWellboreId } = useDrillingContext()
 const historyState = useTaskHistory(wellGroupId, selectedWellboreId, 'NEXT_CONTROL', taskHistory)
-const workspace = ref(), loading = ref(false), busy = ref(false), error = ref(''), tableMode = ref('singles')
+const workspace = ref(), loading = ref(false), busy = ref(false), neighborSaving = ref(false), error = ref(''), tableMode = ref('singles')
 const settings = shallowRef(), evaluation = shallowRef(), bore = shallowRef(), actual = shallowRef(), design = shallowRef()
-const neighbors = shallowRef([]), neighborIds = ref([]), response = shallowRef()
+const neighbors = ref([]), response = shallowRef()
 const result = computed(() => response.value?.status === 'SUCCEEDED' && response.value?.summary?.constraints_satisfied ? response.value : undefined)
 const collision = computed(() => response.value?.collision_check)
 const collisionLabel = computed(() => ({ PASSED: '通过', FAILED: '未通过', NO_NEIGHBORS: '无邻井' })[collision.value?.status] || '—')
@@ -279,11 +279,9 @@ const sfText = computed(() => ({ UNBOUNDED: '∞', ELLIPSOIDS_OVERLAP: '误差�
 const tableRows = computed(() => (tableMode.value === 'singles' ? result.value?.single_instructions : result.value?.slide_sheet) || [])
 const standLengthM = computed(() => (settings.value?.single_length_m || 9) * (settings.value?.singles_per_stand || 3))
 const forecastLengthM = computed(() => lengthMode.value === 'stands' ? standCount.value * standLengthM.value : meterLength.value)
-const mandatoryNeighbor = item => item.included || item.requested_included || (item.auto_candidate && !item.relationship_confirmed)
-const neighborOptions = computed(() => neighbors.value.filter(item => item.survey_version_id != null).map(item => ({
-  id: Number(item.survey_version_id), label: [item.well_name, item.wellbore_name].filter(Boolean).join(' / '),
-  usable: item.usable, required: mandatoryNeighbor(item),
-})))
+const neighborIds = computed(() => neighbors.value
+  .filter(item => item.survey_version_id != null && item.included && item.usable && !item.selection_dirty)
+  .map(item => Number(item.survey_version_id)))
 const predictionStatus = computed(() => evaluation.value?.prediction?.input_is_current ? '当前版本已有结果' : '无当前版本结果')
 const evaluationStatus = computed(() => ({ CURRENT: '当前版本已完成', NO_NEIGHBORS: '无邻井', RUNNING: '计算中', QUEUED: '排队中' })[evaluation.value?.evaluation_state] || '待评价')
 const wellLabel = computed(() => [bore.value?.well_name, bore.value?.wellbore_name].filter(Boolean).join(' / '))
@@ -298,7 +296,10 @@ const inputIssue = computed(() => {
   if (!bore.value) return '请选择正钻井眼'
   if (!isDrillingTarget(bore.value)) return '仅正钻井眼可生成下步规划'
   if (actual.value?.quality_status !== 'READY' || design.value?.quality_status !== 'READY') return '须具备有效实钻测斜及已发布的设计轨迹'
-  if (neighbors.value.some(item => mandatoryNeighbor(item) && !item.usable)) return '已选邻井无可用轨迹'
+  if (neighborSaving.value) return '邻井关系正在保存'
+  if (neighbors.value.some(item => item.selection_dirty)) return '请先保存邻井关系'
+  if (hasIncompatibleNeighborSelection(neighbors.value)) return '已选邻井坐标基准不一致，请调整邻井关系'
+  if (neighbors.value.some(item => (item.included || item.requested_included) && !item.usable)) return '已选邻井无可用轨迹'
   if (lengthMode.value === 'stands' && (!Number.isInteger(standCount.value) || standCount.value < 1)) return '请填写规划立根数'
   if (!inRange(forecastLengthM.value, 0.01, 180)) return '规划进尺须在 0.01～180 m 之间'
   if (!inRange(form.max_dogleg_deg_per_30m, 0.01, 30)) return '请填写滑动钻进造斜率（0.01～30 °/30 m）'
@@ -365,7 +366,6 @@ function resetDefaults(preserveResult = false) {
   standardOptions.collision_scene_method = defaults.collision_scene_method || 'PREDICTED_INTERVAL_RISK'
   lengthMode.value = defaults.default_length_mode?.toLowerCase() === 'meters' ? 'meters' : 'stands'; standCount.value = Math.max(1, Number(defaults.default_stand_count) || 1); meterLength.value = Number(defaults.default_forecast_length_m) || standCount.value * standLengthM.value
   slideLimitEnabled.value = form.max_continuous_slide_m > 0
-  neighborIds.value = neighborOptions.value.filter(item => item.required).map(item => item.id)
   if (!preserveResult) clearRun()
 }
 function resetObjectiveWeights() {
@@ -388,7 +388,7 @@ async function refresh() {
     resetDefaults(true)
     if (!id) {
       bore.value = actual.value = design.value = evaluation.value = undefined
-      neighbors.value = []; neighborIds.value = []; response.value = undefined
+      neighbors.value = []; response.value = undefined
       return
     }
     const selected = rows.find(row => Number(row.wellbore_id) === Number(id))
@@ -396,7 +396,7 @@ async function refresh() {
     if (!isDrillingTarget(selected) || !selected.actual_version_id || !selected.design_version_id) {
       bore.value = selected
       actual.value = design.value = evaluation.value = undefined
-      neighbors.value = []; neighborIds.value = []; response.value = undefined
+      neighbors.value = []; response.value = undefined
       return
     }
     const [a, d, latest, candidates] = await Promise.all([
@@ -406,14 +406,53 @@ async function refresh() {
       boreNeighbors(group, id, options),
     ])
     if (controller.signal.aborted) return
-    bore.value = selected; actual.value = a; design.value = d; evaluation.value = latest; neighbors.value = candidates
-    neighborIds.value = neighborOptions.value.filter(item => item.required).map(item => item.id)
+    bore.value = selected; actual.value = a; design.value = d; evaluation.value = latest; neighbors.value = candidates.map(row => ({ ...row, selection_dirty: false }))
     const restored = await restoreLatestResult(group, id, a.survey_version_id, d.survey_version_id, controller.signal)
     if (!restored && !controller.signal.aborted) response.value = undefined
   } catch (e) {
     if (!controller.signal.aborted) error.value = liveRequestMessage(e, '下步规划数据读取失败')
   } finally { if (!controller.signal.aborted) loading.value = false }
 }
+function onNeighborChange() {
+  clearRun()
+}
+
+async function reloadNeighbors() {
+  const group = wellGroupId.value
+  const id = selectedWellboreId.value
+  if (!group || !id) return
+  try {
+    const rows = await boreNeighbors(group, id, { silentError: true })
+    if (Number(selectedWellboreId.value) !== Number(id) || Number(wellGroupId.value) !== Number(group)) return
+    neighbors.value = rows.map(row => ({ ...row, selection_dirty: false }))
+    clearRun()
+  } catch (e) {
+    error.value = liveRequestMessage(e, '邻井关系读取失败')
+  }
+}
+
+async function saveNeighbors() {
+  if (neighborSaving.value) return
+  const changes = neighborChanges(neighbors.value)
+  if (!changes.length) return
+  const group = wellGroupId.value
+  const id = selectedWellboreId.value
+  if (!group || !id) return
+  neighborSaving.value = true
+  let persisted = false
+  try {
+    await registry(group, `/wellbores/${id}/neighbors`, 'put', changes, undefined, { silentError: true, headers: { repeatSubmit: false } })
+    persisted = true
+    await reloadNeighbors()
+    window.dispatchEvent(new CustomEvent('drilling-neighbors-changed', { detail: { wellGroupId: group, wellboreId: id } }))
+    ElMessage.success('邻井关系已保存')
+  } catch (e) {
+    ElMessage.error(persisted ? `邻井关系已写入，回读失败：${liveRequestMessage(e)}` : liveRequestMessage(e, '保存失败'))
+  } finally {
+    neighborSaving.value = false
+  }
+}
+
 const planningInputs = computed(() => ({
   well_group_id: Number(wellGroupId.value),
   ...(lengthMode.value === 'stands' ? { stand_count: standCount.value } : { forecast_length_m: meterLength.value }),
