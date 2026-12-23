@@ -822,58 +822,88 @@ def _generic_txt_content(title: str, payload: dict[str, Any]) -> str:
 
 
 def _planning_txt_content(title: str, payload: dict[str, Any]) -> str:
-    lines = [title, "=" * max(12, min(72, len(title) * 2)), "", "规划结果摘要", "-" * 48]
-    lines.append(f"方案名称\t{_safe_value(payload.get('design_name') or title)}")
-    bore = payload.get('wellbore') if isinstance(payload.get('wellbore'), dict) else {}
-    well_name = bore.get('well_name') or bore.get('well_code')
-    bore_name = bore.get('wellbore_name') or bore.get('wellbore_code')
-    if well_name is not None:lines.append(f"井号\t{_safe_value(well_name)}")
-    if bore_name is not None:lines.append(f"井眼\t{_safe_value(bore_name)}")
-    excluded = {'design_name', 'report_scope', 'report_sections', 'well_group_id'}
-    for key, value in payload.items():
-        if key in excluded or isinstance(value, (dict, list, tuple)) or value is None:
-            continue
-        label = FIELD_LABELS.get(key)
-        if label:
-            lines.append(f"{label}\t{_safe_value(value).replace(chr(9), ' ').replace(chr(10), ' ')}")
+    lines = [title, "=" * max(12, min(72, len(title) * 2))]
     instructions = [row for row in payload.get('planning_details') or [] if isinstance(row, dict)]
-    profile = [row for row in payload.get('planning_profile') or [] if isinstance(row, dict)]
+    profile = [row for row in payload.get('planning_profile') or payload.get('design_nodes') or [] if isinstance(row, dict)]
     trajectory = [row for row in payload.get('trajectory') or [] if isinstance(row, dict)]
+
+    # Next-control exports contain one instruction row per steering step. Keep
+    # that dedicated table while using the same concise TXT layout as planning
+    # reports, without the former metadata summary block.
     if instructions and any(row.get('end_md') is not None for row in instructions):
-        rows = instructions
         columns = ['step', 'end_md', 'end_inclination', 'end_azimuth', 'end_tvd', 'end_north', 'end_east', 'drilling_mode', 'toolface_deg', 'sliding_ratio', 'composite_ratio']
         aliases = {'end_md': 'md', 'end_inclination': 'inclination', 'end_azimuth': 'azimuth', 'end_tvd': 'tvd', 'end_north': 'north', 'end_east': 'east'}
         header_labels = {'end_md': '单根终点测深（m）'}
-        title_line = '单根导向控制表'
-    elif profile:
-        rows = profile
-        columns = ['remark', 'md', 'inclination', 'azimuth', 'tvd', 'north', 'east', 'apparent_horizontal_length', 'dogleg_deg_per_30m', 'dogleg', 'toolface_deg', 'toolface', 'sliding_ratio', 'composite_ratio']
-        aliases = {}
-        header_labels = {}
-        title_line = '设计轨迹测点表'
-    elif instructions:
-        rows = instructions
-        columns = ['step', 'md', 'inclination', 'azimuth', 'tvd', 'north', 'east', 'drilling_mode', 'toolface_deg', 'sliding_ratio', 'composite_ratio']
-        aliases = {}
-        header_labels = {}
-        title_line = '轨迹设计明细表'
-    else:
-        rows = trajectory
-        columns = ['remark', 'md', 'inclination', 'azimuth', 'tvd', 'north', 'east', 'apparent_horizontal_length', 'dogleg_deg_per_30m', 'dogleg', 'toolface_deg', 'toolface', 'sliding_ratio', 'composite_ratio']
-        aliases = {}
-        header_labels = {}
-        title_line = '轨迹测点表'
-    columns = [key for key in columns if any(row.get(key) is not None for row in rows)]
-    lines.extend(("", title_line, "-" * 48))
-    if not rows or not columns:
-        lines.append("暂无规划轨迹数据")
-    else:
+        lines.extend(("", "单根导向控制表", "-" * 48))
         lines.append("\t".join(header_labels.get(key, _field_label(aliases.get(key, key), 'trajectory')) for key in columns))
-        for row in rows:
+        for row in instructions:
             lines.append("\t".join(
                 _safe_value(row.get(key)).replace("\t", " ").replace("\r", " ").replace("\n", " ")
                 for key in columns
             ))
+        return "\ufeff" + "\r\n".join(lines).rstrip() + "\r\n"
+
+    details = instructions or trajectory
+    if not profile and details:
+        segments = [row for row in payload.get('segments') or [] if isinstance(row, dict)]
+        depths = set()
+        for segment in segments:
+            for key in ('start_md', 'end_md'):
+                value = segment.get(key)
+                try:
+                    if value is not None and math.isfinite(float(value)):
+                        depths.add(float(value))
+                except (TypeError, ValueError):
+                    pass
+        for row in (details[0], details[-1]):
+            try:
+                if row.get('md') is not None and math.isfinite(float(row['md'])):
+                    depths.add(float(row['md']))
+            except (TypeError, ValueError):
+                pass
+        def is_profile_node(row: dict[str, Any]) -> bool:
+            try:
+                md = float(row.get('md'))
+                return math.isfinite(md) and any(abs(md - depth) < 1e-4 for depth in depths)
+            except (TypeError, ValueError):
+                return False
+        profile = [row for row in details if is_profile_node(row)]
+
+    columns = [
+        ('remark', '站点'), ('md', '测深（m）'), ('inclination', '井斜（°）'),
+        ('azimuth', '网格方位（°）'), ('tvd', '垂深（m）'), ('north', '北坐标（m）'),
+        ('east', '东坐标（m）'), ('apparent_horizontal_length', '视平移（m）'),
+        ('dogleg', '狗腿度（°/30m）'), ('toolface', '工具面角（°）'),
+        ('sliding_ratio', '滑动比例'), ('composite_ratio', '复合比例'),
+    ]
+
+    def append_design_table(heading: str, rows: list[dict[str, Any]], detailed: bool) -> None:
+        lines.extend(("", heading, "-" * 48))
+        lines.append("\t".join(label for _, label in columns))
+        for index, row in enumerate(rows, 1):
+            values = []
+            for key, _ in columns:
+                if key == 'remark':
+                    value = row.get('remark') or row.get('source_label')
+                    formatted = _safe_value(value) if value else (f'{index:03d}' if detailed else '')
+                else:
+                    value = row.get(key, row.get('dogleg_deg_per_30m') if key == 'dogleg' else None)
+                    try:
+                        numeric = float(value)
+                        valid = math.isfinite(numeric)
+                    except (TypeError, ValueError):
+                        valid = False
+                    if not valid:
+                        formatted = '—'
+                    elif key in {'sliding_ratio', 'composite_ratio'}:
+                        formatted = f'{numeric:.1%}'
+                    else:
+                        formatted = f'{numeric:.2f}'
+                values.append(formatted.replace("\t", " ").replace("\r", " ").replace("\n", " "))
+            lines.append("\t".join(values))
+
+    append_design_table('1.1 井剖面设计表', profile, False)
+    append_design_table('1.2 井轨道设计明细表', details, True)
     return "\ufeff" + "\r\n".join(lines).rstrip() + "\r\n"
 
 

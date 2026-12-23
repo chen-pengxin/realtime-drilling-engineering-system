@@ -40,7 +40,7 @@ def test_circle_audit_labels_distinguish_entry_and_finite_endpoint():
     assert FIELD_LABELS['entry']=='入靶点'
 
 
-def test_replanning_txt_uses_design_nodes_instead_of_dense_solver_trajectory():
+def test_replanning_txt_exports_word_design_tables_without_summary_or_dense_solver_trajectory():
     payload={
         'report_scope':'TRAJECTORY_PLANNING_REPORT',
         'design_name':'模拟再规划方案',
@@ -58,15 +58,16 @@ def test_replanning_txt_uses_design_nodes_instead_of_dense_solver_trajectory():
     try:
         raw=path.read_bytes()
         text=raw.decode('utf-8-sig')
-        assert '规划结果摘要' in text
-        assert '设计轨迹测点表' in text
-        assert '测深（m）' in text
-        assert '井斜角（°）' in text
-        assert '靶点' in text
-        assert '100	30	90	90	60	20' in text
-        assert '全轨迹明细' not in text
+        assert '规划结果摘要' not in text
+        assert '1.1 井剖面设计表' in text
+        assert '1.2 井轨道设计明细表' in text
+        assert '站点\t测深（m）\t井斜（°）\t网格方位（°）' in text
+        assert text.count('站点\t测深（m）') == 2
+        assert '靶点\t100.00\t30.00\t90.00\t90.00\t60.00\t20.00' in text
+        assert '全轨迹明细' in text
+        assert '16999.00' not in text
         assert len(text.splitlines()) < 15
-        assert '求解器	SLSQP_ECI' in text
+        assert '求解器\tSLSQP_ECI' not in text
         assert b'\x89PNG' not in raw and b'data:image' not in raw
     finally:
         path.unlink(missing_ok=True)
@@ -83,9 +84,10 @@ def test_next_control_txt_uses_single_instruction_rows_not_substep_trajectory():
     path=export_report('下步规划方案',payload,'txt')
     try:
         text=path.read_text(encoding='utf-8-sig')
+        assert '规划结果摘要' not in text
         assert '单根导向控制表' in text
         assert '单根终点测深（m）' in text
-        assert '井号	模拟井' in text and '井眼	主井眼' in text
+        assert '井号	模拟井' not in text and '井眼	主井眼' not in text
         assert '滑动' in text
         assert len(text.splitlines()) < 15
     finally:
@@ -102,7 +104,8 @@ def test_replanning_bundle_includes_txt_export(tmp_path):
         with ZipFile(path) as archive:
             assert 'drilling-report.txt' in archive.namelist()
             text=archive.read('drilling-report.txt').decode('utf-8-sig')
-            assert '轨迹测点表' in text
+            assert '1.1 井剖面设计表' in text
+            assert '1.2 井轨道设计明细表' in text
             assert '测深（m）' in text
     finally:
         path.unlink(missing_ok=True)
