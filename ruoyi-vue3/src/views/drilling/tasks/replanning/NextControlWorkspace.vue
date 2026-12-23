@@ -81,7 +81,6 @@
                   <el-option label="水平面扫描" value="horizontal_plane" />
                 </el-select>
               </el-form-item>
-              <StandardGeometrySettings :model-value="standardOptions" section="obstacles" />
               <el-form-item label="防碰约束"><el-tag type="success">分离系数 + 中心距联合约束</el-tag></el-form-item>
               <div class="two-fields">
                 <el-form-item label="场景 SF 下限">
@@ -233,7 +232,6 @@ import { isDrillingTarget } from '@/utils/drillingTarget'
 import { liveRequestMessage } from '@/utils/liveDrillingSelection'
 import { trajectoryColors } from '@/utils/trajectoryColors'
 import { useDrillingContext } from '../../composables/useDrillingContext'
-import StandardGeometrySettings from '../../layout/StandardGeometrySettings.vue'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
 import TaskHistoryDialog from '../../layout/TaskHistoryDialog.vue'
@@ -264,7 +262,6 @@ const objectiveWeightFields = [
 const form = reactive({ max_dogleg_deg_per_30m: null, rotary_dogleg_deg_per_30m: null, max_continuous_slide_m: null })
 const limits = reactive({})
 const objectiveWeights = reactive({ ...defaultObjectiveWeights })
-const standardOptions = reactive({ collision_scene_method: 'PREDICTED_INTERVAL_RISK', obstacle_cylinders: [] })
 const scanMethod = ref('all')
 const lengthMode = ref('stands'), standCount = ref(1), meterLength = ref(27), slideLimitEnabled = ref(false)
 const { wellGroupId, selectedWellboreId } = useDrillingContext()
@@ -363,7 +360,6 @@ function resetDefaults(preserveResult = false) {
   Object.assign(limits, defaults.engineering_limits)
   Object.assign(objectiveWeights, defaults.objective_weights || defaults.objective_weight_defaults || defaultObjectiveWeights)
   scanMethod.value = defaults.scan_method || 'all'
-  standardOptions.collision_scene_method = defaults.collision_scene_method || 'PREDICTED_INTERVAL_RISK'
   lengthMode.value = defaults.default_length_mode?.toLowerCase() === 'meters' ? 'meters' : 'stands'; standCount.value = Math.max(1, Number(defaults.default_stand_count) || 1); meterLength.value = Number(defaults.default_forecast_length_m) || standCount.value * standLengthM.value
   slideLimitEnabled.value = form.max_continuous_slide_m > 0
   if (!preserveResult) clearRun()
@@ -458,7 +454,7 @@ const planningInputs = computed(() => ({
   ...(lengthMode.value === 'stands' ? { stand_count: standCount.value } : { forecast_length_m: meterLength.value }),
   max_dogleg_deg_per_30m: form.max_dogleg_deg_per_30m, rotary_dogleg_deg_per_30m: form.rotary_dogleg_deg_per_30m,
   max_continuous_slide_m: slideLimitEnabled.value ? form.max_continuous_slide_m : 0, engineering_limits: { ...limits },
-  scan_method: scanMethod.value, collision_scene_method: standardOptions.collision_scene_method,
+  scan_method: scanMethod.value,
   objective_weights: { ...objectiveWeights },
   wellbore_id: Number(selectedWellboreId.value),
   actual_survey_version_id: actual.value?.survey_version_id, design_survey_version_id: design.value?.survey_version_id,
