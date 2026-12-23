@@ -6,7 +6,7 @@
 
 当前实测业务版本 → Java BuiltinAttitudeService → Python /api/algorithm/prediction/attitude/infer → 原模型 Online.predict → 系统最小曲率坐标计算 → 现有 prediction_task 和预测展示。后台 AutomationCoordinator 使用同一适配器；已配置的自定义模型保留原入口。
 
-输入采用系统字段 md、inclination、azimuth、north、east、tvd，分别为测深(m)、井斜(°)、网格方位(°)、北坐标(m)、东坐标(m)、垂深(m)。Java实际读取当前实测版本与当前设计版本。Python还接受钻井参数、日报、钻具组合和地层的可选结构，但本轮没有宣称Java已将这些可选资料自动读取并传入；缺少可选资料时使用原包的缺失特征处理。
+输入采用系统字段 md、inclination、azimuth、north、east、tvd，分别为测深(m)、井斜(°)、网格方位(°)、北坐标(m)、东坐标(m)、垂深(m)。Java实际读取当前实测版本与当前设计版本。在线预测由 Java 从正式业务表和 `drilling_mwd_measurement` 读取实钻工程数据，再传入 Python：MWD/钻井参数、日报、实钻 BHA 组合及组件、地层界面和倾角。设计阶段 BHA 不进入在线模型；钻进模式按钻压与转速识别，钻压大于 0 且转速小于 5 r/min 为滑动，大于 5 r/min 为复合，等于 5 r/min 或缺少成对参数时保持未知。
 
 传感器距钻头默认10m，可选3–30m；已知测点必须满足“测点测深+传感器偏距≤当前钻头测深”。未显式传钻头测深时用最新测点测深加传感器偏距。输出钻头处0m、前方9m、前方28m及配置步长的姿态；位置使用系统最小曲率法。0m指钻头位置，不是最新测斜传感器位置。当前权重使用CPU，拒绝CUDA设备要求。
 

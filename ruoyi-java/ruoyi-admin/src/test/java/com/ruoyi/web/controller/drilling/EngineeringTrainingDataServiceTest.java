@@ -39,7 +39,7 @@ class EngineeringTrainingDataServiceTest {
       assertEquals(0,n(rows.get(0),"north"));assertEquals(0,n(rows.get(0),"east"));assertEquals(0,n(rows.get(0),"horizontal_displacement"));
       assertNull(rows.get(0).get("toolface_deg"));
       assertTrue(rows.stream().allMatch(r->Boolean.TRUE.equals(r.get("training_eligible"))));assertNull(rows.get(0).get("mud_density"));assertNull(rows.get(0).get("drilling_mode"));
-      assertEquals(8,db.sourceReads,"只读取八张正式业务表，不查询来源文件JSON");
+      assertEquals(9,db.sourceReads,"只读取正式业务表，不查询来源文件JSON");
     });
   }
 
@@ -71,6 +71,15 @@ class EngineeringTrainingDataServiceTest {
     });
   }
 
+  @Test void drillingModeUsesActualWobAndRpmThresholds() {
+    assertEquals("SLIDING",EngineeringTrainingDataService.mode(Map.of("wob",20,"rpm",0)));
+    assertEquals("SLIDING",EngineeringTrainingDataService.mode(Map.of("weight_on_bit",20,"drilling_speed",4)));
+    assertEquals("COMPOSITE",EngineeringTrainingDataService.mode(Map.of("wob",20,"rpm",5.1)));
+    assertEquals("",EngineeringTrainingDataService.mode(Map.of("wob",20,"rpm",5)));
+    assertEquals("",EngineeringTrainingDataService.mode(Map.of("wob",0,"rpm",2)));
+    assertEquals("",EngineeringTrainingDataService.mode(Map.of("wob",20)));
+  }
+
   @Test void contradictorySourcesAndMixedWorkModesAreExcluded() throws Exception {
     withScope(()->{
       var db=new Fixture();db.current=completeEquipment();
@@ -78,7 +87,7 @@ class EngineeringTrainingDataServiceTest {
       var data=db.service().generate(1L,7L);assertEquals(0,data.get("valid_total"));
       assertEquals("CONFLICT",rows(data).get(5).get("cleaning_status"));
       assertEquals("",EngineeringTrainingDataService.mode(Map.of("work_summary","滑动钻进后复合钻进","drilling_mode","SLIDING")));
-      assertEquals("COMPOSITE",EngineeringTrainingDataService.mode(Map.of("work_summary","钻井","rpm",50)));
+      assertEquals("COMPOSITE",EngineeringTrainingDataService.mode(Map.of("work_summary","钻井","wob",50,"rpm",50)));
       assertEquals("",EngineeringTrainingDataService.mode(Map.of("work_summary","起下钻","rpm",50)));
     });
   }

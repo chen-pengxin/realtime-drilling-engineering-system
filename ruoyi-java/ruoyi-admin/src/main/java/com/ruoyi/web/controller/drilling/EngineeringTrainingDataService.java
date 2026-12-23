@@ -80,7 +80,7 @@ public class EngineeringTrainingDataService {
   private Map<String,List<Map<String,Object>>> equipment(Long wellId,Long boreId,Map<String,Object> reference){
     var merged=EngineeringEquipmentMerge.merge(EngineeringEquipmentMerge.sources(db,wellId,boreId),reference);
     var result=new LinkedHashMap<String,List<Map<String,Object>>>();
-    for(String key:GROUPS)result.put(key,((List<?>)merged.getOrDefault(key,List.of())).stream().map(EngineeringTrainingDataService::obj).filter(r->!"DESIGN".equals(r.get("data_role"))).toList());
+    for(String key:GROUPS)result.put(key,((List<?>)merged.getOrDefault(key,List.of())).stream().map(EngineeringTrainingDataService::obj).filter(r->{String role=text(r.get("data_role")).toUpperCase(Locale.ROOT);return role.isBlank()||"ACTUAL".equals(role);}).toList());
     return result;
   }
   private static double priority(Map<String,Object> row){Double id=value(row,"_source_id");return id==null?0:id;}
@@ -116,11 +116,11 @@ public class EngineeringTrainingDataService {
   }
   static String mode(Map<String,Object> row){
     if(row==null)return "";
-    String work=text(row.get("work_summary"));boolean sliding=work.matches("(?s).*(滑动|滑钻|定向钻进).*"),composite=work.matches("(?s).*(复合|转盘|旋转).*"),drilling=work.contains("钻井")||work.contains("钻进");
-    String direct=text(row.get("drilling_mode")).toUpperCase(Locale.ROOT);
-    if(sliding&&composite||sliding&&direct.equals("COMPOSITE")||composite&&direct.equals("SLIDING"))return "";
-    if(Set.of("SLIDING","COMPOSITE").contains(direct))return direct;
-    if(sliding)return "SLIDING";if(composite||drilling&&value(row,"rpm")!=null&&value(row,"rpm")>0)return "COMPOSITE";return "";
+    Double wob=value(row,"wob","weight_on_bit"),rpm=value(row,"rpm","drilling_speed");
+    // Mode is derived only from actual drilling parameters. Exactly 5 r/min,
+    // zero WOB, and incomplete pairs remain unknown.
+    if(wob==null||rpm==null||wob<=0||rpm<0)return "";
+    if(rpm<5)return "SLIDING";if(rpm>5)return "COMPOSITE";return "";
   }
   static Double toolface(Map<String,Object> previous,Map<String,Object> current){
     if(previous==null)return null;
