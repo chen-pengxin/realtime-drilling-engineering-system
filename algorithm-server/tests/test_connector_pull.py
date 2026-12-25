@@ -69,6 +69,71 @@ def test_tcp_reads_actual_socket_json_lines():
     assert data['records'] == [{'md': 100, 'inc': 5, 'azi': 90}]
 
 
+def test_wits_level0_tcp_decodes_directional_and_mwd_channels():
+    frame = (b'&&\n0705 261225\n0706 134031\n0708 12000\n0709 11000\n'
+             b'0713 12\n0714 79\n0715 80\n0716 121\n0717 131\n'
+             b'0718 100\n0719 200\n0810 11980\n0811 10980\n'
+             b'0824 55\n0827 56\n0828 54\n0830 11\n0831 20\n0832 21\n'
+             b'0833 52\n0834 53\n0835 75\n0841 30\n0842 2\n0999 7.5\n!!\n')
+    with socket.socket() as server:
+        server.bind(('127.0.0.1', 0)); server.listen()
+        address = server.getsockname()
+        def feed():
+            connection, _ = server.accept()
+            with connection:
+                connection.sendall(frame)
+        worker = threading.Thread(target=feed); worker.start()
+        data = read_connector({'type': 'WITS_TCP', 'endpoint': f'tcp://127.0.0.1:{address[1]}'})
+        worker.join(timeout=2)
+    assert len(data['records']) == 1
+    row = data['records'][0]
+    assert row['md'] == 12000 and row['inclination'] == 12 and row['azimuth_raw'] == 79 and row['azimuth'] == 80
+    assert row['bit_depth'] == 11980 and row['bit_tvd'] == 10980
+    assert row['gamma'] == 55 and row['gamma_up'] == 56 and row['gamma_down'] == 54
+    assert row['resistivity_1'] == 20 and row['resistivity_2'] == 21
+    assert row['temperature'] == 75 and row['standoff_toolface'] == 30 and row['standoff'] == 2
+    assert row['timestamp'] == '2026-12-25T13:40:31Z'
+    assert row['_wits_raw']['0999'] == '7.5'
+    assert row['_units']['temperature'] == 'degC' and row['_units']['bit_depth'] == 'm'
+
+
+def test_serial_wits_level0_decodes_ascii_item_codes(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from app.adapters import serial_device
+
+    class Port:
+        def __init__(self, device, baudrate, timeout):
+            self.blocks = [b'&&\n', b'0705 261225\n0706 134031\n0708 120\n0709 110\n'
+                           b'0713 12\n0714 79\n0715 80\n0824 55\n0835 75\n!!\n']
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read_until(self, separator, size): return self.blocks.pop(0) if self.blocks else b''
+
+    monkeypatch.setitem(sys.modules, 'serial', SimpleNamespace(Serial=Port))
+    monkeypatch.setattr(serial_device, 'valid_device', lambda device: True)
+    data = read_connector({'type': 'SERIAL', 'endpoint': '/dev/test',
+                           'config': {'wireFormat': 'WITS0', 'witsItems': {'md':'0708',
+                               'inclination':'0713', 'azimuth':'0715'}}})
+    assert len(data['records']) == 1
+    row = data['records'][0]
+    assert row['md'] == 120 and row['azimuth_raw'] == 79 and row['azimuth'] == 80
+    assert row['gamma'] == 55 and row['temperature'] == 75
+    assert row['timestamp'] == '2026-12-25T13:40:31Z'
+
+
+def test_wits_level0_converts_configured_length_and_angle_units():
+    from app.adapters.wits_ascii import decode
+    rows, partial = decode(b'&&\n0708 100\n0709 120\n0713 1\n0715 1.5\n0824 45\n0835 25\n!!\n',
+                          {'lengthUnit': 'ft', 'angleUnit': 'rad'})
+    assert partial == ''
+    assert rows[0]['md'] == pytest.approx(30.48)
+    assert rows[0]['tvd'] == pytest.approx(36.576)
+    assert rows[0]['inclination'] == pytest.approx(57.295779513)
+    assert rows[0]['azimuth'] == pytest.approx(85.94366927)
+    assert rows[0]['gamma'] == 45 and rows[0]['temperature'] == 25
+
+
 @pytest.mark.parametrize('version', ['WITSML_1_4_1', 'WITSML_2_0'])
 def test_witsml_namespace_reader(monkeypatch, version):
     import app.adapters.connector_pull as module

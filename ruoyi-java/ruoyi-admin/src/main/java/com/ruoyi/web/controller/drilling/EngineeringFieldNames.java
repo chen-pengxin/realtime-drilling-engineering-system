@@ -48,6 +48,29 @@ final class EngineeringFieldNames {
     for(String key:List.of("timestamp","observed_at","well_id","source","device_source","_units","units"))values.remove(key);
     return values;
   }
+  /** Flatten extension channels carried in a realtime event's raw source record. */
+  static Map<String,Object> realtimeAdditionalMeasurements(Map<String,Object> input){
+    var values=new LinkedHashMap<String,Object>();
+    if(input!=null&&input.get("raw") instanceof Map<?,?> raw)
+      values.putAll(additionalMeasurements(stringMap(raw)));
+    var direct=additionalMeasurements(input);
+    direct.remove("raw");
+    values.putAll(direct);
+    return values;
+  }
+  /** Keep source unit declarations beside the canonical values in MWD storage. */
+  static Map<String,Object> realtimeMeasurementUnits(Map<String,Object> input){
+    var units=new LinkedHashMap<String,Object>();
+    if(input!=null&&input.get("raw") instanceof Map<?,?> raw)
+      collectUnits(stringMap(raw),units);
+    collectUnits(input,units);
+    return units;
+  }
+  private static void collectUnits(Map<String,Object> input,Map<String,Object> units){
+    if(input==null)return;
+    for(String key:List.of("_units","units"))
+      if(input.get(key) instanceof Map<?,?> declared)units.putAll(stringMap(declared));
+  }
   /** Legacy log viscosity is funnel time; live sensor viscosity remains dynamic viscosity. */
   static Map<String,Object> normalizeEngineering(String group,Map<String,Object> input) {
     var result=normalize(input);

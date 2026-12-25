@@ -31,7 +31,7 @@ export function connectorGuidance(type, protocol = 'XML_HTTP', fileSourceMode = 
   }
   if (type === 'SERIAL') return {
     mode: '串口持续收流', endpointLabel: '串口设备路径', placeholder: '/dev/ttyUSB0 或 COM3',
-    address: '填写算法服务所在机器的串口设备，或指向 /dev/ 设备的有效符号链接。当前采用 WITS Level 1 LIS 二进制记录；串口固定为 8 数据位、无校验、1 停止位、无流控。',
+    address: '填写算法服务所在机器的串口设备，或指向 /dev/ 设备的有效符号链接。支持 WITS Level 0 ASCII 和 WITS Level 1 LIS 二进制记录；串口固定为 8 数据位、无校验、1 停止位、无流控。',
   }
   const etp = protocol === 'ETP12', soap = protocol === 'SOAP'
   return {

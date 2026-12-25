@@ -80,6 +80,21 @@ public class ConnectorCenterController {
   @Value("${drilling.connector.credential-key:${DRILLING_CONNECTOR_CREDENTIAL_KEY:}}")
   private String credentialKey;
 
+  private static final Map<String, String> DEFAULT_WITS_ITEMS = Map.ofEntries(
+      Map.entry("date", "0705"), Map.entry("time", "0706"), Map.entry("md", "0708"),
+      Map.entry("tvd", "0709"), Map.entry("inclination", "0713"), Map.entry("azimuth_raw", "0714"),
+      Map.entry("azimuth", "0715"), Map.entry("mtf", "0716"), Map.entry("gtf", "0717"),
+      Map.entry("north", "0718"), Map.entry("east", "0719"),
+      Map.entry("magnetic_field_strength", "0723"), Map.entry("magnetic_dip", "0724"),
+      Map.entry("total_gravity", "0727"), Map.entry("bit_depth", "0810"), Map.entry("bit_tvd", "0811"),
+      Map.entry("gamma", "0824"), Map.entry("gamma_up", "0827"),
+      Map.entry("gamma_down", "0828"), Map.entry("near_bit_inclination", "0830"),
+      Map.entry("resistivity_1", "0831"), Map.entry("resistivity_2", "0832"),
+      Map.entry("gamma_left", "0833"), Map.entry("gamma_right", "0834"),
+      Map.entry("temperature", "0835"), Map.entry("standoff_toolface", "0841"),
+      Map.entry("standoff", "0842"));
+  private static final Set<String> REQUIRED_WITS_ITEMS = Set.of("md", "inclination", "azimuth");
+
   private static final Set<String> TYPES =
       Set.of(
           "WITS_TCP",
@@ -203,6 +218,20 @@ public class ConnectorCenterController {
     return Map.of("rows",rows.subList(0,Math.min(20,rows.size())),"hasMore",rows.size()>20);
   }
 
+  @GetMapping("/{id}/measurements")
+  @RequiresPermissions("drilling:connectors:list")
+  public List<Map<String,Object>> measurements(@RequestParam Long wellGroupId,@PathVariable Long id,
+      @RequestParam(defaultValue="100") int limit){
+    s.row(SOURCE,wellGroupId,id.toString(),false);
+    int size=Math.max(1,Math.min(limit,500));
+    return s.jdbc.queryForList("""
+      SELECT measurement_id,md,observed_at,source_name,values_json,units_json,locator,source_row
+        FROM drilling_mwd_measurement
+       WHERE well_group_id=? AND source_name LIKE CONCAT('CONNECTOR:',?,':%')
+       ORDER BY measurement_id DESC LIMIT ?
+      """,wellGroupId,id,size);
+  }
+
   @PostMapping
   @RequiresPermissions("drilling:connectors:save")
   @Transactional
@@ -296,8 +325,8 @@ public class ConnectorCenterController {
     String wireFormat = Objects.toString(c.getOrDefault("wireFormat", "WITS0"));
     if ("WITS_TCP".equals(type) && !"WITS0".equals(wireFormat))
       throw new IllegalArgumentException("WITS Level 0（TCP）必须使用ASCII记录");
-    if ("SERIAL".equals(type) && !"WITS1".equals(wireFormat))
-      throw new IllegalArgumentException("WITS Level 1（串口）必须使用LIS二进制记录");
+    if ("SERIAL".equals(type) && !Set.of("WITS0", "WITS1").contains(wireFormat))
+      throw new IllegalArgumentException("串口报文格式应为 WITS Level 0 ASCII 或 WITS Level 1 LIS");
     if (!Set.of("m", "ft").contains(Objects.toString(c.getOrDefault("lengthUnit", "m")))
         || !Set.of("deg", "rad").contains(Objects.toString(c.getOrDefault("angleUnit", "deg"))))
       throw new IllegalArgumentException("接入单位无效");
@@ -306,11 +335,7 @@ public class ConnectorCenterController {
     if("SERIAL".equals(type)&&"WITS1".equals(c.get("wireFormat"))&&!"deg".equals(c.getOrDefault("angleUnit","deg")))
       throw new IllegalArgumentException("LIS标准测斜记录的角度单位必须为度");
     if (c.containsKey("witsItems")) {
-      var items = object(c.get("witsItems"));
-      if (!items.keySet().equals(Set.of("md", "inclination", "azimuth"))
-          || items.values().stream().anyMatch(value -> !Objects.toString(value, "").matches("[0-9]{4}"))
-          || new HashSet<>(items.values()).size() != 3)
-        throw new IllegalArgumentException("WITS测深、井斜角、方位角项码必须是不同的四位数字");
+      validateWitsItems(object(c.get("witsItems")));
     }
     if (Set.of("WITS_TCP", "SERIAL").contains(type) && !c.containsKey("witsItems"))
       c.put("witsItems", Map.of("md", "0708", "inclination", "0713", "azimuth", "0715"));
@@ -426,6 +451,26 @@ public class ConnectorCenterController {
         id.toString(),
         Map.of("type", type, "credentialConfigured", ref != null));
     return Map.of("code", 200, "id", id);
+  }
+
+  static void validateWitsItems(Map<String,Object> items) {
+    if (items == null || !items.keySet().containsAll(REQUIRED_WITS_ITEMS))
+      throw new IllegalArgumentException("WITS测深、井斜角、方位角项码必须配置");
+    var effective = new LinkedHashMap<String,String>(DEFAULT_WITS_ITEMS);
+    for (var entry : items.entrySet()) {
+      String field = Objects.toString(entry.getKey(), "");
+      if (!field.matches("[A-Za-z][A-Za-z0-9_]{0,63}"))
+        throw new IllegalArgumentException("WITS字段名无效：" + field);
+      String code = Objects.toString(entry.getValue(), "");
+      if (!code.matches("[0-9]{4}"))
+        throw new IllegalArgumentException("WITS项码必须是四位数字：" + field);
+      effective.put(field, code);
+    }
+    var requiredCodes = REQUIRED_WITS_ITEMS.stream().map(effective::get).toList();
+    if (new HashSet<>(requiredCodes).size() != requiredCodes.size())
+      throw new IllegalArgumentException("WITS测深、井斜角、方位角项码必须是不同的四位数字");
+    if (new HashSet<>(effective.values()).size() != effective.size())
+      throw new IllegalArgumentException("WITS项码不能重复");
   }
 
   static boolean validBackfillConfig(Map<String,Object> config) {

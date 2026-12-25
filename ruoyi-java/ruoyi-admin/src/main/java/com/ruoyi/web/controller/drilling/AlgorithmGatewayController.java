@@ -1348,7 +1348,7 @@ public class AlgorithmGatewayController
                 double md = eventNumber(event, "md", "measured_depth", "measuredDepth");
                 double inclination = eventNumber(event, "inclination", "inc");
                 double azimuth = eventNumber(event, "azimuth", "azi");
-                for(String field:List.of("north","east","northing","easting","offset_north","offset_east","offset_n","offset_e","tvd","dogleg","dls","curvature","dogleg_angle","build_rate","turn_rate","horizontal_length","total_displacement","closure_distance","closure_azimuth","toolface","toolface_deg","rpm","wob","rop","flow_rate","flow","standpipe_pressure","pressure","temperature","gamma","resistivity","gravity_x","gravity_y","gravity_z","magnetic_x","magnetic_y","magnetic_z","total_gravity","total_magnetic","shock","vibration","torque","mud_density","viscosity","plastic_viscosity","apparent_viscosity"))
+                for(String field:List.of("north","east","northing","easting","offset_north","offset_east","offset_n","offset_e","tvd","bit_depth","bit_tvd","dogleg","dls","curvature","dogleg_angle","build_rate","turn_rate","horizontal_length","total_displacement","closure_distance","closure_azimuth","toolface","toolface_deg","azimuth_raw","mtf","gtf","rpm","wob","rop","flow_rate","flow","standpipe_pressure","pressure","temperature","gamma","gamma_up","gamma_down","gamma_left","gamma_right","resistivity","resistivity_1","resistivity_2","gravity_x","gravity_y","gravity_z","magnetic_x","magnetic_y","magnetic_z","magnetic_field_strength","magnetic_dip","total_gravity","total_magnetic","near_bit_inclination","standoff_toolface","standoff","shock","vibration","torque","mud_density","viscosity","plastic_viscosity","apparent_viscosity"))
                     if(event.get(field)!=null)eventNumber(event,field);
                 if (md < 0 || inclination < 0 || inclination > 180 || azimuth < 0 || azimuth >= 360)
                     throw new IllegalArgumentException("非法测点：测深="+md+" m（应≥0），井斜角="+inclination+"°（应为0～180），方位角="+azimuth+"°（应为0～360且不含360）");
@@ -1556,10 +1556,10 @@ public class AlgorithmGatewayController
         // Retain cleaned drilling channels as formal MWD records with their real stream source.
         var measurementRows=new ArrayList<Object[]>();
         for(var event:additions){
-            var values=EngineeringFieldNames.additionalMeasurements(event);
+            var values=EngineeringFieldNames.realtimeAdditionalMeasurements(event);
             if(values.isEmpty())continue;
             values.put("md",event.get("md"));if(event.get("timestamp")!=null)values.put("timestamp",event.get("timestamp"));
-            measurementRows.add(new Object[]{wellGroupId,publishedBore,versionId,source,source,0,NativeEngineSupport.hash(SurveyVersionMetadata.canonical(event)),event.get("md"),event.get("timestamp"),JSON.toJSONString(values),JSON.toJSONString(event.getOrDefault("_units",Map.of()))});
+            measurementRows.add(new Object[]{wellGroupId,publishedBore,versionId,source,source,0,NativeEngineSupport.hash(SurveyVersionMetadata.canonical(event)),event.get("md"),event.get("timestamp"),JSON.toJSONString(values),JSON.toJSONString(EngineeringFieldNames.realtimeMeasurementUnits(event))});
         }
         DrillingRowInsert.insert(jdbc,"INSERT INTO drilling_mwd_measurement(well_group_id,wellbore_id,survey_version_id,source_name,locator,source_row,record_sha256,md,observed_at,values_json,units_json) VALUES",measurementRows," ON DUPLICATE KEY UPDATE measurement_id=measurement_id");
         for (Map<String, Object> event : additions)

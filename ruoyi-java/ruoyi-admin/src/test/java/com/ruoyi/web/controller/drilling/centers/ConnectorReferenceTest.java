@@ -6,6 +6,15 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.*;
 
 class ConnectorReferenceTest {
+  @Test void witsItemCodesAcceptConfiguredMwdChannelsAndRejectAliases() {
+    var items=new LinkedHashMap<String,Object>();
+    items.put("md","0708");items.put("inclination","0713");items.put("azimuth","0715");
+    items.put("bit_depth","0810");items.put("bit_tvd","0811");items.put("gamma","0824");items.put("temperature","0835");
+    assertDoesNotThrow(()->ConnectorCenterController.validateWitsItems(items));
+    items.put("temperature","0715");
+    assertThrows(IllegalArgumentException.class,()->ConnectorCenterController.validateWitsItems(items));
+  }
+
   @Test void invalidOffsetsRemainAvailableForQuarantineWithoutBlockingFollowingRows(){
     for(Object north:List.of("bad",Double.NaN,Double.POSITIVE_INFINITY)){
       var invalid=Map.<String,Object>of("md",101.,"inclination",3.,"azimuth",30.,"north",north,"coordinates_are_offsets",true);

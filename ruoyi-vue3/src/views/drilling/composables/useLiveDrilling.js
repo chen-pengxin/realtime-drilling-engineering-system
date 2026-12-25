@@ -19,7 +19,7 @@ import {evaluationTrajectoryKind,isDrillingTarget} from '@/utils/drillingTarget'
 
 // One live snapshot is shared by the dashboard, ingest page and layout monitor.
 // Results from an earlier field/request may never overwrite the current one.
-const bores=ref([]),boreId=ref(null),detail=shallowRef(null),designDetail=shallowRef(null),designTargets=ref([]),neighborDetails=shallowRef([]),network=shallowRef(null),prediction=shallowRef(null),futureRisk=ref(null),loading=ref(false),error=ref(''),refreshedAt=ref(null),refreshLatencyMs=ref(null)
+const bores=ref([]),boreId=ref(null),detail=shallowRef(null),mwd=shallowRef(null),designDetail=shallowRef(null),designTargets=ref([]),neighborDetails=shallowRef([]),network=shallowRef(null),prediction=shallowRef(null),futureRisk=ref(null),loading=ref(false),error=ref(''),refreshedAt=ref(null),refreshLatencyMs=ref(null)
 const configuration=ref(null)
 const neighborNotice=ref('')
 let sequence=0,pending,lastScanKey='',selectedWellGroup=null
@@ -35,7 +35,7 @@ async function cachedTrajectory(field,version,reference,options,force=false,read
  return trajectoryCache.get(key)
 }
 const bore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value)))
-const latest=computed(()=>detail.value?.stations?.at(-1)||null)
+const latest=computed(()=>{const station=detail.value?.stations?.at(-1)||{};const values=mwd.value?.values&&typeof mwd.value.values==='object'?mwd.value.values:{};const raw=values.raw&&typeof values.raw==='object'?values.raw:{};return {...raw,...values,...station,md:station.md??values.md??raw.md}})
 const trajectories=computed(()=>[
   ...(detail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'actual',kind:'ACTUAL',reference:detail.value.reference,focusPoint:latest.value,label:`${bore.value?.well_code||'正钻井'} / ${wellboreName(bore.value)}`,points:detail.value.plot_stations||detail.value.stations,color:trajectoryColors.ACTUAL}]:[]),
   ...(designDetail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:detail.value?'design':'planned-design',kind:'DESIGN',reference:designDetail.value.reference,focusPoint:designDetail.value.stations.at(-1),targetPoints:designTargets.value,label:detail.value?'原始设计方案':'待钻设计轨迹',versionLabel:`v${designDetail.value.version_no}`,points:designDetail.value.plot_stations||designDetail.value.stations,color:trajectoryColors.DESIGN}]:[]),
@@ -46,7 +46,7 @@ const trajectories=computed(()=>[
   ...neighborDetails.value.map(v=>({...trajectoryIdentity(v),id:`neighbor-${v.survey_version_id}`,kind:'NEIGHBOR',survey_version_id:v.survey_version_id,trajectory_kind:v.trajectory_kind||'ACTUAL',label:`${v.well_code||v.well_id} / ${v.wellbore_name||v.wellbore_id}`,versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
 ])
 
-export function clearLiveDrilling(){trajectoryCache.clear();sequence++;pending=null;lastScanKey='';loading.value=false;bores.value=[];boreId.value=null;useDrillingContext().liveWellboreId.value=null;detail.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;configuration.value=null;error.value='';neighborNotice.value='';refreshedAt.value=null;refreshLatencyMs.value=null}
+export function clearLiveDrilling(){trajectoryCache.clear();sequence++;pending=null;lastScanKey='';loading.value=false;bores.value=[];boreId.value=null;useDrillingContext().liveWellboreId.value=null;detail.value=null;designDetail.value=null;mwd.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;configuration.value=null;error.value='';neighborNotice.value='';refreshedAt.value=null;refreshLatencyMs.value=null}
 
 export async function selectLiveBore(id){
   const p=useDrillingContext().wellGroupId.value
@@ -74,7 +74,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       if(JSON.stringify(bores.value)!==JSON.stringify(ownedRows))bores.value=ownedRows
       const chosen=selectedWellbore(ownedRows,wellboreId||ctx.selectedWellboreId.value,p)
       if(Number(chosen?.wellbore_id)!==Number(boreId.value)){
-        detail.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;neighborNotice.value='';lastScanKey=''
+        detail.value=null;mwd.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;neighborNotice.value='';lastScanKey=''
       }
       boreId.value=chosen?.wellbore_id
       if(chosen)localStorage.setItem(`drilling.liveBoreId.${p}`,String(chosen.wellbore_id))
@@ -83,13 +83,16 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       const kind=evaluationTrajectoryKind(chosen),referenceId=kind==='DESIGN'?chosen?.design_version_id:chosen?.actual_version_id
       if(!referenceId){detail.value=null;network.value=null;error.value='当前井眼没有可用的实钻或设计轨迹版本';return}
       const settled=promise=>promise.then(value=>({value}),error=>({error}))
+      const mwdRequest=settled(request({url:`/api/drilling/well-groups/${p}/mwd/latest`,params:{wellboreId:chosen.wellbore_id},silentError:true}))
       const linksRequest=settled(retryDrillingRead(()=>boreNeighbors(p,chosen.wellbore_id,silent),valid))
       const confirmationRequest=settled(registry(p,'/engine-confirmation','get',undefined,undefined,silent))
       const designVersionsRequest=kind==='ACTUAL'?settled(boreVersions(p,chosen.wellbore_id,'DESIGN',silent)):{value:[]}
       const designTargetsRequest=settled(listTargets(p,chosen.wellbore_id))
       const previousDetail=kind==='DESIGN'?designDetail.value:detail.value
       const reference=await cachedTrajectory(p,referenceId,undefined,silent)
+      const mwdResult=await mwdRequest
       if(!valid())return
+      mwd.value=mwdResult.error?null:mwdResult.value||null
       const changedVersion=Number(previousDetail?.survey_version_id)!==Number(reference.survey_version_id)
       const revisionSummary=reference.revision_summary||{}
       // Realtime connectors publish the affected MD window with the new
@@ -181,4 +184,4 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
   return operation
 }
 
-export function useLiveDrilling(){return {bores,boreId,bore,detail,designDetail,designTargets,neighborDetails,latest,network,prediction,futureRisk,configuration,trajectories,loading,error,neighborNotice,refreshedAt,refreshLatencyMs,refresh:refreshLiveDrilling,selectBore:selectLiveBore}}
+export function useLiveDrilling(){return {bores,boreId,bore,detail,mwd,designDetail,designTargets,neighborDetails,latest,network,prediction,futureRisk,configuration,trajectories,loading,error,neighborNotice,refreshedAt,refreshLatencyMs,refresh:refreshLiveDrilling,selectBore:selectLiveBore}}
