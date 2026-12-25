@@ -1,4 +1,11 @@
 export function connectorGuidance(type, protocol = 'XML_HTTP', fileSourceMode = 'DIRECTORY') {
+  if (type === 'ACCESS_MDB') return {
+    mode: fileSourceMode === 'HTTP' ? 'HTTP 文件增量轮询' : '目录文件增量轮询',
+    endpointLabel: '服务器采集目录', placeholder: '/服务端授权目录/OrtRTD',
+    address: '读取 Access MDB 的源表，一个连接器对应一个井眼。',
+    credentialLabel: '认证请求头', credentialPlaceholder: 'Bearer 访问令牌，或 Basic 编码凭据',
+    credentialHelp: '用于此连接器所有 HTTP 文件地址。无认证要求可留空。',
+  }
   if (['CSV', 'EXCEL'].includes(type)) return {
     mode: fileSourceMode === 'HTTP' ? 'HTTP 文件增量轮询' : '目录文件增量轮询',
     endpointLabel: '服务器采集目录', placeholder: '/服务端授权目录/现场测斜',

@@ -84,7 +84,7 @@ def _sources(payload):
         suffix = Path(parsed.path).suffix.lower()
         if suffix and suffix not in suffixes:
             raise ValueError('文件地址后缀与连接器类型不一致；无后缀Excel接口按xlsx读取')
-        sources.append((str(url), suffix[1:] or ('csv' if payload['type'] == 'CSV' else 'xlsx'),
+        sources.append((str(url), suffix[1:] or {'CSV': 'csv', 'EXCEL': 'xlsx', 'ACCESS_MDB': 'mdb'}[payload['type']],
                         Path(parsed.path).name or '轨迹接口'))
     return sources
 
@@ -199,6 +199,9 @@ def read_file_sources(payload, limit):
     from .connector_pull import _mapped_records
     config = payload.get('config') or {}
     sources = _sources(payload)
+    if payload['type'] == 'ACCESS_MDB':
+        from .ort_mdb import read_sources
+        return read_sources(payload, limit, sources, _fetch)
     cursor = payload.get('cursor') or {}
     old = cursor.get('file_sources') or {}
     keys = {_hash(source[0]) for source in sources}

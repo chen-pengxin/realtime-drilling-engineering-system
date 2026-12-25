@@ -176,9 +176,12 @@ def _xml_measure(node: ET.Element | None, angle: bool = False):
 
 
 def _mapped_records(content, suffix, config):
+    return _map_rows(_records(content,suffix,config),config)
+
+
+def _map_rows(records, config):
     from .connector_sql import units
     from .survey_io import _resolve_columns
-    records=_records(content,suffix,config)
     if not records:return []
     # A malformed JSON line is already an isolated record. Resolve the
     # column mapping from the first usable row so it cannot discard the rest
@@ -225,6 +228,18 @@ def read_connector(payload: dict) -> dict:
             files = payload["files"]
             if not isinstance(files, list) or not 1 <= len(files) <= 50:
                 raise ValueError("每个连接器最多配置 50 个文件")
+            if kind == "ACCESS_MDB":
+                from .ort_mdb import read_sources
+                by_id = {}
+                for file in files:
+                    file_id = str(file["fileId"])
+                    if file_id in by_id or str(file.get("suffix", "mdb")).lower() != "mdb":
+                        raise ValueError("MDB 文件必须不重复且后缀为 .mdb")
+                    by_id[file_id] = file
+                sources = [(key, 'mdb', str(file.get('originalName') or f'{key}.mdb')) for key, file in by_id.items()]
+                def fetch(source, state, payload):
+                    return base64.b64decode(by_id[source[0]]["contentBase64"], validate=True), {}
+                return read_sources(payload, limit, sources, fetch)
             offsets = dict((payload.get("cursor") or {}).get("files") or {})
             rows = []
             identifiers = set()

@@ -1,6 +1,7 @@
 package com.ruoyi.web.controller.drilling.centers;
 
 import com.ruoyi.web.controller.drilling.FileSql;
+import com.ruoyi.web.controller.drilling.OrtMdbIngest;
 import static com.ruoyi.web.controller.drilling.centers.BusinessCenterSupport.*;
 
 import com.alibaba.fastjson.JSON;
@@ -53,6 +54,7 @@ public class ConnectorCenterController {
   @org.springframework.beans.factory.annotation.Autowired
   private org.apache.shiro.mgt.SecurityManager securityManager;
   @org.springframework.beans.factory.annotation.Autowired private ConnectorRunLease leases;
+  @org.springframework.beans.factory.annotation.Autowired private OrtMdbIngest mdb;
   private final Set<Long> running = ConcurrentHashMap.newKeySet();
   private final Set<Long> scheduled = ConcurrentHashMap.newKeySet();
   private final java.util.concurrent.ThreadPoolExecutor workers = new java.util.concurrent.ThreadPoolExecutor(
@@ -177,6 +179,30 @@ public class ConnectorCenterController {
         Map.of("created_at","q.created_at","record_id","q.run_id"));
   }
 
+  @GetMapping("/{id}/mdb-tables")
+  @RequiresPermissions("drilling:connectors:list")
+  public List<Map<String,Object>> mdbTables(@RequestParam Long wellGroupId,@PathVariable Long id){
+    s.row(SOURCE,wellGroupId,id.toString(),false);
+    return s.jdbc.queryForList("""
+      SELECT table_id,file_name,table_name,columns_json,source_row_count,read_row_count,observed_at
+      FROM drilling_connector_mdb_table WHERE connector_id=? ORDER BY file_name,file_key,table_name
+      """,id);
+  }
+
+  @GetMapping("/{id}/mdb-tables/{tableId}/rows")
+  @RequiresPermissions("drilling:connectors:list")
+  public Map<String,Object> mdbRows(@RequestParam Long wellGroupId,@PathVariable Long id,@PathVariable Long tableId,
+      @RequestParam(defaultValue="0") long after){
+    s.row(SOURCE,wellGroupId,id.toString(),false);
+    if(after<0)throw new IllegalArgumentException("MDB 源记录游标无效");
+    var rows=s.jdbc.queryForList("""
+      SELECT r.raw_id,r.source_row,r.values_json,r.projection_status,r.observed_at
+      FROM drilling_connector_mdb_row r JOIN drilling_connector_mdb_table t ON t.table_id=r.table_id
+      WHERE t.connector_id=? AND t.table_id=? AND r.raw_id>? ORDER BY r.raw_id LIMIT 21
+      """,id,tableId,after);
+    return Map.of("rows",rows.subList(0,Math.min(20,rows.size())),"hasMore",rows.size()>20);
+  }
+
   @PostMapping
   @RequiresPermissions("drilling:connectors:save")
   @Transactional
@@ -240,7 +266,7 @@ public class ConnectorCenterController {
             "fileIds",
             "timestampColumn",
             "backfillOnReconnect",
-            "fileSourceMode", "fileUrls", "filePattern", "sheetName", "csvEncoding");
+            "fileSourceMode", "fileUrls", "filePattern", "sheetName", "csvEncoding", "mdbRateUnit");
     if (!allowed.containsAll(c.keySet())) throw new IllegalArgumentException("配置包含不支持的字段或明文凭据");
     Long wellbore=com.ruoyi.framework.security.DrillingDataScope.number(c.get("wellboreId"));
     if(wellbore==null) {
@@ -345,6 +371,14 @@ public class ConnectorCenterController {
     if (type.equals("SERIAL") && !validSerialEndpoint(endpoint))
       throw new IllegalArgumentException("串口应为/dev/...、COM端口或指向/dev/设备的有效符号链接");
     if (Set.of("CSV", "EXCEL", "ACCESS_MDB").contains(type)) validateFileSource(type, endpoint, c);
+    if("ACCESS_MDB".equals(type)){
+      if(!Set.of("", "m/h", "ft/h", "m/min", "min/m", "s/m").contains(Objects.toString(c.get("mdbRateUnit"),"")))
+        throw new IllegalArgumentException("MDB 钻速或钻时源单位无效");
+      String surveyTable=Objects.toString(c.get("table"),"");
+      if(!surveyTable.isBlank()&&!surveyTable.matches("[A-Za-z_][A-Za-z0-9_]{0,63}"))
+        throw new IllegalArgumentException("MDB 测斜数据表名无效");
+    }
+
     String ref = !credential.isEmpty() ? credential
         : !credentialReference.isEmpty() ? credentialReference
         : Objects.toString(previous.get("credential_ref"), null);
@@ -653,7 +687,11 @@ public class ConnectorCenterController {
       Map<String, Object> nextCursor;
       String transport;
       long transportStarted=System.nanoTime();timings.put("connector_prepare_ms",(transportStarted-started)/1_000_000.0);
-      if (cursor.get("pendingRecords") instanceof List<?> pending) {
+      boolean mdbSource="ACCESS_MDB".equals(c.get("connector_type"));
+      List<?> pending=cursor.get("pendingRecords") instanceof List<?> items?items:null;
+      Map<String,Integer> mdbStats=Map.of();
+      long mdbArrivedAt=0;
+      if (pending!=null&&!mdbSource) {
         records = pending.stream().map(BusinessCenterSupport::object).toList();
         nextCursor = object(cursor.get("nextCursor"));
         transport=Objects.toString(cursor.get("nextTransport"),"CONNECTED");
@@ -665,7 +703,10 @@ public class ConnectorCenterController {
           request.put("sessionKey", wellGroupId + ":" + id);
           request.put("endpoint", c.get("endpoint_uri"));
           request.put("config", config);
-          request.put("cursor", cursor);
+          // MDB original tables can keep advancing while a survey batch waits
+          // for a valid baseline. The pending survey records remain durable.
+          request.put("cursor", pending==null?cursor:object(cursor.get("nextCursor")));
+          if(pending!=null)request.put("mdbArchiveOnly",true);
           request.put("includeArrivalMetadata", true);
           if (cursor.get("backfill") instanceof Map<?, ?> backfill) request.put("backfill", object(backfill));
           request.put("credential", credential);
@@ -681,7 +722,7 @@ public class ConnectorCenterController {
               Path root = Path.of(RuoYiConfig.getProfile(), "drilling-files", wellGroupId.toString()).toAbsolutePath().normalize();
               Path path = Path.of(RuoYiConfig.getProfile()).resolve(file.get("object_key").toString()).toAbsolutePath().normalize();
               if (!path.startsWith(root)) throw new IllegalArgumentException("数据文件路径无效");
-              sourceData.add(Map.of("fileId", fileId, "contentBase64", Base64.getEncoder().encodeToString(Files.readAllBytes(path)), "suffix", file.get("original_name").toString().replaceAll("^.*\\.", "")));
+              sourceData.add(Map.of("fileId", fileId, "originalName", file.get("original_name"), "contentBase64", Base64.getEncoder().encodeToString(Files.readAllBytes(path)), "suffix", file.get("original_name").toString().replaceAll("^.*\\.", "")));
             }
             request.put("files", sourceData);
           }
@@ -699,9 +740,13 @@ public class ConnectorCenterController {
                 "connector worker returned HTTP " + response.statusCode());
           answer = object(response.body());
         }
-        records =
-            ((List<?>) answer.getOrDefault("records", List.of()))
-                .stream().map(BusinessCenterSupport::object).toList();
+        if(mdbSource&&answer.get("mdb_pages") instanceof List<?> pages&&!pages.isEmpty()){
+          mdbStats=mdb.receive(wellGroupId,id,Long.parseLong(config.get("wellboreId").toString()),lease,config,pages);
+          if(answer.get("mdb_received_at_ms") instanceof Number n)mdbArrivedAt=n.longValue();
+          timings.put("mdb",mdbStats);
+        }
+        records = (pending!=null?pending:(List<?>)answer.getOrDefault("records",List.of()))
+            .stream().map(BusinessCenterSupport::object).toList();
         nextCursor = object(answer.get("cursor"));
         transport=Objects.toString(answer.get("transport"),"CONNECTED");
         reconnectCount = Math.max(integer(nextCursor.get("reconnectCount"), 0, 0, 1_000_000),
@@ -802,12 +847,14 @@ public class ConnectorCenterController {
       timings.put("cursor_commit_ms",(System.nanoTime()-cursorStarted)/1_000_000.0);
       timings.put("connector_processing_ms",(System.nanoTime()-started)/1_000_000.0);
       timings.put("connector_total_ms",(System.nanoTime()-started)/1_000_000.0);
+      int mdbRawCount=mdbStats.getOrDefault("raw_rows",0);
+      if(mdbArrivedAt>0)for(int i=0;i<mdbRawCount;i++)recordLatencies.add(persistedAndCalculatedAt-(double)mdbArrivedAt);
       if(!recordLatencies.isEmpty()){
         timings.put("record_latency_p50_ms",percentile(recordLatencies,0.50));
         timings.put("record_latency_p95_ms",percentile(recordLatencies,0.95));
       }
       timings.put("latency_sample_count",recordLatencies.size());
-      int receivedCount=records.size();
+      int receivedCount=records.size()+mdbRawCount;
       int sentCount=receivedCount;
       int invalidCount=listSize(result.get("invalid"))
           + metricCount(result.get("gateway_invalid_count"));
@@ -817,7 +864,7 @@ public class ConnectorCenterController {
       int missingCount=missingSequenceCount(result.get("missing"));
       int acknowledgedCount=Math.min(receivedCount,
           listSize(result.get("accepted"))+listSize(result.get("flushed"))
-              +invalidCount+lateCount+duplicateCount);
+              +invalidCount+lateCount+duplicateCount+mdbRawCount);
       int expectedCount=receivedCount+missingCount;
       Double completeness=expectedCount==0?null:(double)acknowledgedCount/expectedCount;
       Double parseSuccess=receivedCount==0?null:(double)parsedCount/receivedCount;
@@ -882,7 +929,7 @@ public class ConnectorCenterController {
       metrics.put("serviceUptimeMs",ManagementFactory.getRuntimeMXBean().getUptime());
       // Individual rejected records are logged by the gateway with their actual
       // category and quarantine result. Poll metrics stay in the connector run.
-      return Map.of("id", id, "outcome", outcome, "count", records.size(),"timings",timings,
+      return Map.of("id", id, "outcome", outcome, "count", receivedCount,"timings",timings,
           "metrics",metrics);
     } catch (Exception e) {
       if (e instanceof InterruptedException) Thread.currentThread().interrupt();
@@ -925,13 +972,15 @@ public class ConnectorCenterController {
           message,
           JSON.toJSONString(cursor),
           id);}catch(ConnectorRunLease.Lost lost){return Map.of("id",id,"outcome","BUSY");}
+      timings.put("direction","RECEIVE");
+      timings.put("connector_failed_ms",(System.nanoTime()-started)/1_000_000.0);
       s.jdbc.update(
           "INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,message,timings_json,retention_until,create_by)"
               + " VALUES(?,?,'FAILED',?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
           id,
           wellGroupId,
           message,
-          JSON.toJSONString(Map.of("direction","RECEIVE","connector_failed_ms",(System.nanoTime()-started)/1_000_000.0)),
+          JSON.toJSONString(timings),
           actor);
       events.alert(
           wellGroupId,

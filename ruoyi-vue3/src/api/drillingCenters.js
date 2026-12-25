@@ -15,3 +15,6 @@ export function saveBlob(blob, name) {
 }
 
 export const connectorRuns = (wellGroupId,id,params={}) => request({url:`${base}/connectors/${id}/runs`,params:{wellGroupId,...params}})
+
+export const connectorMdbTables = (wellGroupId,id) => request({url:`${base}/connectors/${id}/mdb-tables`,params:{wellGroupId}})
+export const connectorMdbRows = (wellGroupId,id,table,after=0) => request({url:`${base}/connectors/${id}/mdb-tables/${table}/rows`,params:{wellGroupId,after}})

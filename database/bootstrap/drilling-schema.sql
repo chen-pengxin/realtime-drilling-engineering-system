@@ -1570,4 +1570,33 @@ INSERT INTO sys_menu(`menu_id`,`menu_name`,`parent_id`,`order_num`,`url`,`target
 
 INSERT INTO sys_menu(`menu_id`,`menu_name`,`parent_id`,`order_num`,`url`,`target`,`menu_type`,`visible`,`is_refresh`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES(7902,'首页',0,0,'/index','','C','0','1','','dashboard','system','2026-11-23 01:24:21','',NULL,'');
 
+CREATE TABLE IF NOT EXISTS drilling_connector_mdb_table (
+    table_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    connector_id BIGINT NOT NULL,
+    wellbore_id BIGINT NOT NULL,
+    file_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    file_name VARCHAR(512) NOT NULL,
+    table_name VARCHAR(64) COLLATE utf8mb4_bin NOT NULL,
+    columns_json JSON NOT NULL,
+    source_row_count INT NOT NULL,
+    read_row_count INT NOT NULL,
+    observed_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    UNIQUE KEY uk_mdb_source_table (connector_id, wellbore_id, file_key, table_name),
+    CONSTRAINT fk_mdb_catalog_connector FOREIGN KEY (connector_id) REFERENCES drilling_realtime_connector(connector_id) ON DELETE CASCADE,
+    CONSTRAINT fk_mdb_catalog_bore FOREIGN KEY (wellbore_id) REFERENCES drilling_wellbore(wellbore_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS drilling_connector_mdb_row (
+    raw_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    table_id BIGINT NOT NULL,
+    source_row INT NOT NULL,
+    row_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    values_json JSON NOT NULL,
+    projection_status VARCHAR(32) NOT NULL,
+    observed_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    UNIQUE KEY uk_mdb_row_revision (table_id, source_row, row_hash),
+    KEY idx_mdb_raw_page (table_id, raw_id),
+    CONSTRAINT fk_mdb_raw_table FOREIGN KEY (table_id) REFERENCES drilling_connector_mdb_table(table_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO sys_role_menu(role_id,menu_id) SELECT 1,menu_id FROM sys_menu;
