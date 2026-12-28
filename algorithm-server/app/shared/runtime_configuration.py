@@ -5,7 +5,7 @@ import math
 import os
 import threading
 
-SCHEMA = json.loads(Path(__file__).with_name('runtime_parameters.json').read_text())
+SCHEMA = json.loads(Path(__file__).with_name('runtime_parameters.json').read_text(encoding='utf-8'))
 SPECS = {item['key']: item for item in SCHEMA}
 _lock = threading.RLock()
 _mirror = Path(__file__).resolve().parents[2] / 'data' / 'runtime-configuration.json'
@@ -54,7 +54,7 @@ def _bootstrap():
             raw.lower() not in {'0', 'false', 'no'} if spec['type'] == 'boolean' else
             int(raw) if spec['type'] == 'integer' else float(raw))
     if _mirror.is_file():
-        saved = json.loads(_mirror.read_text())
+        saved = json.loads(_mirror.read_text(encoding='utf-8'))
         values = validate({**values, **{k: v for k, v in saved['values'].items() if k in SPECS}})
         _revision = int(saved['revision'])
         _source = '数据库配置启动镜像'
@@ -108,7 +108,10 @@ def apply(revision, raw):
             raise RuntimeError('计算任务尚未结束，运行配置将在空闲后自动应用')
         _mirror.parent.mkdir(parents=True, exist_ok=True)
         temporary = _mirror.with_suffix('.tmp')
-        temporary.write_text(json.dumps(dict(revision=revision, values=values), ensure_ascii=False))
+        temporary.write_text(
+            json.dumps(dict(revision=revision, values=values), ensure_ascii=False),
+            encoding='utf-8',
+        )
         temporary.replace(_mirror)
         if changed & {'planning.workers', 'planning.raceWorkers', 'planning.numericThreads'}:
             from app.tasks.replanning.execution import configure_planning_workers
