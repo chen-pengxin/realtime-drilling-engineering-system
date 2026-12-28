@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [int]$AlgorithmPort = 8000,
     [int]$JavaPort = 8080,
