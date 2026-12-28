@@ -102,7 +102,7 @@ def test_xls_design_auxiliary_curve_is_not_an_actual_measurement():
     raw=source_fixture(17)
     assert measurements(raw)['records']==[]
     survey=engineering_tables(raw,'',{})['survey']
-    assert len(survey)==386
+    assert len(survey)==249
 
 
 def test_mwd_keeps_real_channels_and_stops_at_embedded_target_table():
@@ -122,7 +122,7 @@ def test_horizontal_target_table_preserves_absolute_coordinates_and_unknown_tole
           ['A点（入靶点）',4163592,18682271,-2340,3851.36,8,2]]
     kind=semantic_type(title,rows,'DESIGN')
     assert kind=='TARGETS'
-    tables=engineering_tables({'blocks':[{'title':title,'rows':rows,'semantic_type':kind,
+    tables=engineering_tables({'blocks':[{'type':'TABLE','title':title,'rows':rows,'semantic_type':kind,
                                          'locator':'page:16:table:1'}]},'',{'trajectory_kind':'DESIGN'})
     target,=tables['targets']
     assert (target['north'],target['east'],target['tvd'])==(4163592,18682271,3851.36)

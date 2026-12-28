@@ -29,7 +29,7 @@
     <el-table-column label="入靶精度（%）" width="125">
       <template #default="{ row }">{{ metric(row.circle_accuracy_percent) }}</template>
     </el-table-column>
-    <el-table-column label="盒体靶中靶概率（%）" width="155">
+    <el-table-column label="上下方向中靶概率（%）" width="175">
       <template #default="{ row }">{{ metric(row.target_box_probability == null ? null : row.target_box_probability * 100) }}</template>
     </el-table-column>
     <el-table-column label="前向延伸（m）" width="135">

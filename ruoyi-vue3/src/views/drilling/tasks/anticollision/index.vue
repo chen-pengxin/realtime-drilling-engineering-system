@@ -147,13 +147,16 @@ async function collisionReportPayload(daily){
   trajectory=hasRange?trajectory.filter(p=>observed.size?observed.has(Number(p.md)):Number(p.md)>=from&&Number(p.md)<=to):[]
  }
  const {methods}=collisionResultMethods(base,undefined,pairs)
+ if(base.task_id==null)throw Error('防碰任务编号缺失，无法读取扫描表数据')
+ const scanTable=await request({url:`/api/drilling/well-groups/${field}/automation/collision-rows`,params:{taskId:base.task_id,page:1,limit:100,all:true,daily,fromMd:range.from_md??undefined,toMd:range.to_md??undefined}})
+ if(!Array.isArray(scanTable.rows)||scanTable.rows.length!==Number(scanTable.total))throw Error('防碰扫描表数据读取不完整')
  const payload={...base,...methods,...range,report_content_version:1,results:pairs,report_scope:daily?'ANTI_COLLISION_DAILY_REPORT':'ANTI_COLLISION_NETWORK_REPORT',reference_version:version,wellbore,neighbors,reference,trajectory,thresholds,report_trajectories:tracks}
  exportNeighbors.value=neighbors;exportTrajectories.value=tracks;exportThresholds.value=thresholds;exportNetwork.value=payload
  await nextTick()
- Object.assign(payload,await exportRenderer.value.reportSnapshot())
- // Keep the scan values required by the office tables; covariance and pair geometry stay in the stored evaluation.
- payload.results=pairs.map(pair=>({neighbor_well_id:pair.neighbor_well_id,neighbor_survey_version_id:pair.neighbor_survey_version_id,neighbor_wellbore_id:pair.neighbor_wellbore_id,neighbor_name:pair.neighbor_name,profile:pair.profile.map(p=>({md:p.md,neighbor_md:p.neighbor_md,center_distance:p.center_distance,sf:p.sf??p.operating_sf,risk_level:p.risk_level,distance_method:p.distance_method}))}))
- delete payload.pairs;delete payload.collision_evaluation;delete payload.profile;delete payload.evaluation_profile
+ Object.assign(payload,await exportRenderer.value.reportSnapshot(scanTable.rows))
+ // The browser snapshot already contains the exact table rows. Keep only pair identities here.
+ payload.results=pairs.map(pair=>({neighbor_well_id:pair.neighbor_well_id,neighbor_survey_version_id:pair.neighbor_survey_version_id,neighbor_wellbore_id:pair.neighbor_wellbore_id,neighbor_name:pair.neighbor_name,profile:[]}))
+ delete payload.pairs;delete payload.collision_evaluation;delete payload.profile;delete payload.evaluation_profile;delete payload.trajectory;delete payload.report_trajectories
  return {field,payload}
 }
 async function handleExport({format}={}){

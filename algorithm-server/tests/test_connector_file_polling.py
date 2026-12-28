@@ -107,7 +107,9 @@ def test_new_file_discovery_filter_and_removed_file_cursor_cleanup(directory):
     assert not third['records'] and len(third['cursor']['file_sources'])==1
 
 
-def test_round_robin_checks_all_sources_and_preserves_unchecked_failures(directory):
+def test_round_robin_checks_all_sources_and_preserves_unchecked_failures(directory, monkeypatch):
+    from app.shared import runtime_configuration
+    monkeypatch.setitem(runtime_configuration._values, 'connector.filesPerPoll', 4)
     for i in range(5):(directory/f'{i}.csv').write_bytes(csv_bytes([100+i]))
     (directory/'0.csv').write_bytes(b'bad header\nbad row')
     payload=local_payload(directory);first=read_connector(payload)

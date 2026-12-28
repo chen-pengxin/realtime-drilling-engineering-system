@@ -1,15 +1,13 @@
 """整单根离散立根滚动优化。每根采用单一模式，逐立根更新姿态和连续滑动进尺。"""
 from __future__ import annotations
 
-from dataclasses import replace
-from .limits import NoFeasibleSteering, SteeringLimits
-
 import csv
 import io
 import itertools
 import math
 import time
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from .limits import NoFeasibleSteering, SteeringLimits
 from numbers import Real
 from typing import Any, Literal
 
@@ -34,6 +32,7 @@ class SteeringMpcConfig:
     max_continuous_slide_m: float = 27.0
     weight_inclination: float = 5.0
     weight_sliding: float = 0.2
+    objective_weights: dict[str, float] = field(default_factory=dict)
     composite_display_toolface_deg: float = 270.0
     algorithm: Literal["discrete_single"] = "discrete_single"
 
@@ -65,6 +64,27 @@ class SteeringMpcConfig:
             raise ValueError("滑动造斜率和指定的规划进尺必须大于 0")
         if max(self.rotary_toolface_deg, self.composite_display_toolface_deg) >= 360:
             raise ValueError("工具面方位必须在 [0, 360) 度范围内")
+        default_weights = {
+            "path_position": 1.0,
+            "terminal_position": 2.5,
+            "path_inclination": float(self.weight_inclination),
+            "path_direction": 1.5 * float(self.weight_inclination),
+            "terminal_direction": 2.5 * float(self.weight_inclination),
+            "sliding": float(self.weight_sliding),
+            "toolface_smoothness": 1.0,
+        }
+        supplied = self.objective_weights or {}
+        if not isinstance(supplied, dict):
+            raise ValueError("objective_weights 必须是对象")
+        unknown = set(supplied) - set(default_weights)
+        if unknown:
+            raise ValueError(f"objective_weights 包含未知目标: {', '.join(sorted(unknown))}")
+        normalized = dict(default_weights)
+        for name, value in supplied.items():
+            if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value) or value < 0 or value > 1000:
+                raise ValueError(f"objective_weights.{name} 必须是 0 到 1000 之间的有限数")
+            normalized[name] = float(value)
+        object.__setattr__(self, "objective_weights", normalized)
 
 
 def tangent_highside_right(
@@ -397,23 +417,21 @@ def _evaluate_stand_candidates(
     slide_units = sum(
         (dl / max(cfg.single_length_m, 1e-6)) for b, dl in zip(b_seq, single_lengths) if b == 1
     )
-    slide_cost = cfg.weight_sliding * slide_units
-
     smooth_cost = np.zeros(pop_size, dtype=float)
     for j in range(n_singles - 1):
         if b_seq[j] == 1 and b_seq[j + 1] == 1:
             d_tf = np.angle(np.exp(1j * (tf_rad_batch[:, j + 1] - tf_rad_batch[:, j])))
             smooth_cost += 0.02 * (d_tf ** 2)
 
-    w_inc = float(cfg.weight_inclination)
+    weights = cfg.objective_weights
     components = {
-        "path_position": obj_d,
-        "terminal_position": 2.5 * end_pos_err,
-        "path_inclination": w_inc * obj_alpha,
-        "path_direction": w_inc * 1.5 * obj_dir,
-        "terminal_direction": w_inc * 2.5 * end_dir_err,
-        "sliding": np.full(pop_size, slide_cost, dtype=float),
-        "toolface_smoothness": smooth_cost,
+        "path_position": weights["path_position"] * obj_d,
+        "terminal_position": weights["terminal_position"] * end_pos_err,
+        "path_inclination": weights["path_inclination"] * obj_alpha,
+        "path_direction": weights["path_direction"] * obj_dir,
+        "terminal_direction": weights["terminal_direction"] * end_dir_err,
+        "sliding": np.full(pop_size, weights["sliding"] * slide_units, dtype=float),
+        "toolface_smoothness": weights["toolface_smoothness"] * smooth_cost,
     }
     objective = sum(components.values())
     if return_components:
@@ -711,6 +729,7 @@ def _build_parameters_dict(cfg: SteeringMpcConfig) -> dict[str, Any]:
         "max_continuous_slide_m": cfg.max_continuous_slide_m,
         "weight_inclination": cfg.weight_inclination,
         "weight_sliding": cfg.weight_sliding,
+        "objective_weights": dict(cfg.objective_weights),
         "composite_display_toolface_deg": cfg.composite_display_toolface_deg,
     }
 
@@ -1031,7 +1050,7 @@ def predict_steering_mode(
 
     out = _run_discrete_rollout(
         cur_pos, cur_inc_rad, cur_azi_rad, start_md, single_lengths, ref, cfg,
-        replace(limits, end_md=planned_end_md) if limits is not None else None,
+        limits,
     )
     stand_count = out["summary"]["stand_count"]
     out["reference_segment"] = reference_segment

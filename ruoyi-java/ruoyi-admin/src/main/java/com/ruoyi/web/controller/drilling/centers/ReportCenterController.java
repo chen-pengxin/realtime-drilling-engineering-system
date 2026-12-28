@@ -113,8 +113,10 @@ public class ReportCenterController {
         type = BusinessCenterSupport.text(b, "type", 32, true),
         format = BusinessCenterSupport.text(b, "format", 16, true),
         key = BusinessCenterSupport.text(b, "sourceKey", 128, false);
-    if (!Set.of("pdf", "docx", "xlsx", "bundle").contains(format))
+    if (!Set.of("pdf", "docx", "xlsx", "bundle", "txt").contains(format))
       throw new IllegalArgumentException("报告格式无效");
+    if (format.equals("txt") && !type.equals("REPLANNING"))
+      throw new IllegalArgumentException("TXT 格式仅适用于轨迹再规划报告");
     Map<String, Object> snapshot = new LinkedHashMap<>();
     snapshot.put("well_group_id", wellGroupId);
     if (type.equals("WELL_GROUP")) {
@@ -192,7 +194,7 @@ public class ReportCenterController {
       }
       var request =
           com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(base + "/report/export"))
-              .timeout(Duration.ofSeconds(120))
+              .timeout(Duration.ofMinutes(10))
               .header("Content-Type", "application/json")
               .POST(
                   HttpRequest.BodyPublishers.ofString(
@@ -362,6 +364,7 @@ public class ReportCenterController {
       case "pdf" -> "application/pdf";
       case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
       case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      case "txt" -> "text/plain; charset=UTF-8";
       default -> "application/zip";
     };
   }

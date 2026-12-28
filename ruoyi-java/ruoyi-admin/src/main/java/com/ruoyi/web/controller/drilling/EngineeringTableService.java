@@ -173,8 +173,9 @@ public class EngineeringTableService {
   public void importActualTargets(Long wellGroup,Long bore,Long version,Map<String,Object> metadata){
     var rows=obj(metadata.get("engineering_tables")).get("target_points");if(!(rows instanceof List<?> points))return;
     for(Object item:points){var p=obj(item);if(p.get("target_no")==null||p.get("md")==null)continue;
-      var metrics=new LinkedHashMap<String,Object>();for(String k:List.of("closure_distance","closure_azimuth","target_azimuth","offset","longitudinal_offset","lateral_offset","vertical_offset","longitudinal_direction","lateral_direction","vertical_direction"))if(p.get(k)!=null)metrics.put(k,p.get(k));
-      db.update("INSERT IGNORE INTO drilling_trajectory_target_point(well_group_id,wellbore_id,survey_version_id,target_no,md,north,east,tvd,inclination,azimuth,remark,metrics_json,status,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE',?)",wellGroup,bore,version,p.get("target_no"),p.get("md"),p.get("north"),p.get("east"),p.get("tvd"),p.get("inclination"),p.get("azimuth"),p.get("remark"),JSON.toJSONString(metrics),ShiroUtils.getLoginName());
+      var metrics=new LinkedHashMap<String,Object>();for(String k:List.of("closure_distance","closure_azimuth","target_azimuth","offset","longitudinal_offset","lateral_offset","vertical_offset","longitudinal_direction","lateral_direction","vertical_direction","status"))if(p.get(k)!=null)metrics.put(k,p.get(k));
+      String remark=Objects.toString(p.get("remark"),"");if(remark.isBlank())remark=Objects.toString(p.get("status"),"");
+      db.update("INSERT IGNORE INTO drilling_trajectory_target_point(well_group_id,wellbore_id,survey_version_id,target_no,md,north,east,tvd,inclination,azimuth,remark,metrics_json,status,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE',?)",wellGroup,bore,version,p.get("target_no"),p.get("md"),p.get("north"),p.get("east"),p.get("tvd"),p.get("inclination"),p.get("azimuth"),remark,JSON.toJSONString(metrics),ShiroUtils.getLoginName());
     }
   }
 

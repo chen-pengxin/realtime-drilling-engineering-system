@@ -13,11 +13,15 @@ import os
 import subprocess
 import sys
 import time
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
 from collections import deque
 from pathlib import Path
+from threading import Lock
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, WebSocket, WebSocketDisconnect, Form, Query, Request
 from fastapi.responses import StreamingResponse, FileResponse, Response
+from starlette.background import BackgroundTask
 
 from .adapters.realtime import RealtimeIngestService
 from .adapters.survey_io import (inspect_survey_rows, merge_incremental_survey, parse_file, parse_witsml,
@@ -26,8 +30,8 @@ from .tasks.anticollision.evaluation import CollisionThresholds, ErrorModelConfi
 from .shared.trajectory.min_curvature import compute_minimum_curvature
 from .tasks.replanning.trajectory_planning import PlanningConstraints, SteeringState, Target, plan_trajectory
 from .domain.inference import run_inference
+from .domain.report_worker import initialize_report_worker, render_report
 from .tasks.prediction.prediction import manager as prediction_manager
-from .domain.reports import export_report
 from .domain.training import manager as training_manager, resource_status
 from .schemas import (CollisionInput, CollisionNetworkInput, IncrementalSurveyInput, InferenceInput, PlanningInput,
                       PredictionStartInput, ReportInput, SurveyExportInput, SurveyInput,
@@ -43,6 +47,9 @@ _service_started_monotonic = time.monotonic()
 _memory_samples = deque(maxlen=2_000)
 _memory_sampler_task = None
 _scan_cache_maintenance_task = None
+_report_executor = None
+_report_executor_lock = Lock()
+_report_export_slots = asyncio.Semaphore(1)
 
 
 def _process_rss() -> tuple[int | None, str]:
@@ -118,7 +125,7 @@ def warm_replanning_workers():
 
 @app.on_event("shutdown")
 def close_replanning_workers():
-    global _memory_sampler_task, _scan_cache_maintenance_task
+    global _memory_sampler_task, _scan_cache_maintenance_task, _report_executor
     if _memory_sampler_task is not None:
         _memory_sampler_task.cancel()
         _memory_sampler_task = None
@@ -132,6 +139,10 @@ def close_replanning_workers():
     close_planning_workers()
     from .adapters.source_inspection import close_inspection_workers
     close_inspection_workers()
+    with _report_executor_lock:
+        executor, _report_executor = _report_executor, None
+    if executor is not None:
+        executor.shutdown(wait=False, cancel_futures=True)
 def _stations(value: SurveyInput):
     if value.canonical_coordinates:
         from .shared.trajectory.min_curvature import canonical_stations
@@ -264,23 +275,75 @@ def sample_survey(payload: dict):
     from wellpath.geometry.minimum_curvature import interpolate_minimum_curvature
     try:
         step=float(payload.pop('step',10));key_mds=payload.pop('key_mds',[])
+        start_md=payload.pop('start_md',None);start_tvd=payload.pop('start_tvd',None)
+        wellhead=payload.pop('wellhead_station',None)
+        if wellhead and payload.get('canonical_coordinates'):
+            source_stations=payload.get('stations') or []
+            if source_stations and float(wellhead.get('md',0))<float(source_stations[0]['md'])-1e-8:
+                seed={key:float(wellhead[key]) for key in ('md','inclination','azimuth','north','east','tvd')}
+                payload['stations']=[{'md':seed['md'],'inclination':seed['inclination'],'azimuth':seed['azimuth']},
+                                     *[{'md':float(row['md']),'inclination':float(row['inclination']),'azimuth':float(row['azimuth'])} for row in source_stations]]
+                payload.update(canonical_coordinates=False,origin_north=seed['north'],origin_east=seed['east'],origin_tvd=seed['tvd'])
+                wellhead_md=round(seed['md'],6)
+            else:wellhead_md=None
+        else:wellhead_md=None
         survey=SurveyInput.model_validate(payload)
         rows=_stations(survey)
-        if not math.isfinite(step) or step<1 or step>100:raise ValueError('绘图采样间距必须为1～100 m')
+        if not math.isfinite(step) or step<0.001 or step>100:raise ValueError('插值间距必须为0.001～100 m')
         if rows and (rows[-1].md-rows[0].md)/step>100000:raise ValueError('绘图采样点过多，请增加采样间距')
         measured={round(s.md,6) for s in rows}
+        if wellhead_md is not None:measured.discard(wellhead_md)
         if len(rows)<2:
             sampled=[s.to_dict() for s in rows]
         else:
             # View sampling is independent of the immutable measurement table.
             # Dense 1 m input must not defeat a requested 10 m plot interval.
-            keys=[float(md) for md in key_mds if rows[0].md<=float(md)<=rows[-1].md and math.isfinite(float(md))]
-            md=np.unique(np.r_[rows[0].md,np.arange(rows[0].md,rows[-1].md,step),rows[-1].md,keys])
+            if start_md is not None and start_tvd is not None:raise ValueError('插值起点只能选择 MD 或 TVD')
+            if start_tvd is not None:
+                start_tvd=float(start_tvd)
+                if not math.isfinite(start_tvd) or not rows[0].tvd-1e-8<=start_tvd<=rows[-1].tvd+1e-8:
+                    raise ValueError('起始 TVD 必须位于轨迹垂深范围内')
+                if any(b.tvd<=a.tvd for a,b in zip(rows,rows[1:])):
+                    raise ValueError('TVD 起点采样要求测点垂深严格递增')
+                md_values=np.asarray([s.md for s in rows],dtype=float)
+                tvd_values=np.asarray([s.tvd for s in rows],dtype=float)
+                def md_at_tvd(target):
+                    index=int(np.searchsorted(tvd_values,target,side='right')-1)
+                    index=max(0,min(index,len(rows)-2))
+                    lo,hi=float(rows[index].md),float(rows[index+1].md)
+                    check_md=np.linspace(lo,hi,17)
+                    check,_,_=interpolate_minimum_curvature(md_values,
+                        [s.inclination for s in rows],[s.azimuth for s in rows],
+                        [[s.north,s.east,s.tvd] for s in rows],check_md)
+                    if np.any(np.diff(check[:,2])<=-1e-9):
+                        raise ValueError('该井段内 TVD 非单调，不能唯一确定插值起点 MD')
+                    # Invert the actual minimum-curvature arc, rather than a
+                    # straight interpolation between the endpoint TVDs.
+                    for _ in range(48):
+                        mid=(lo+hi)/2
+                        position,_,_=interpolate_minimum_curvature(md_values,
+                            [s.inclination for s in rows],[s.azimuth for s in rows],
+                            [[s.north,s.east,s.tvd] for s in rows],[mid])
+                        if position[0,2]<target:lo=mid
+                        else:hi=mid
+                    return (lo+hi)/2
+                start=md_at_tvd(start_tvd)
+            else:
+                start=rows[0].md if start_md is None else float(start_md)
+                if not math.isfinite(start) or start<rows[0].md-1e-8 or start>rows[-1].md+1e-8:
+                    raise ValueError('起始 MD 必须位于轨迹测深范围内')
+            count=int(math.floor(max(0.,rows[-1].md-start)/step+1e-10))
+            if count>100000:raise ValueError('插值点过多，请增大步长')
+            md=np.asarray([start+i*step for i in range(count+1)]+[rows[-1].md])
+            keys=[float(value) for value in key_mds if rows[0].md<=float(value)<=rows[-1].md and math.isfinite(float(value))]
+            md=np.unique(np.r_[md,keys])
             p,inc,azi=interpolate_minimum_curvature([s.md for s in rows],[s.inclination for s in rows],
                 [s.azimuth for s in rows],[[s.north,s.east,s.tvd] for s in rows],md)
             sampled=[{'md':float(m),'inclination':float(i),'azimuth':float(a),'north':float(v[0]),'east':float(v[1]),'tvd':float(v[2])} for m,i,a,v in zip(md,inc,azi,p)]
-        return {'stations':[{**s,'measured':round(s['md'],6) in measured} for s in sampled],
-                'measured_count':len(rows),'geometry_method':'minimum-curvature'}
+        return {'stations':[{**s,'measured':round(s['md'],6) in measured,
+                             'wellhead_station':wellhead_md is not None and round(s['md'],6)==wellhead_md} for s in sampled],
+                'measured_count':len(rows),'geometry_method':'minimum-curvature',
+                'start_md':float(sampled[0]['md']) if sampled else None,'step_md':step}
     except (ValueError,TypeError) as exc:raise HTTPException(422,str(exc)) from exc
 
 
@@ -824,22 +887,44 @@ def cancel_prediction(task_id: str):
 
 
 @app.post("/api/algorithm/report/export")
-def report_export(payload: ReportInput):
+async def report_export(payload: ReportInput):
     file_format = payload.format.strip().lower()
     try:
         report_payload = dict(payload.payload)
         if payload.well_group_id is not None:
             report_payload.setdefault("well_group_id", payload.well_group_id)
-        path = export_report(payload.title, report_payload, file_format)
+        async with _report_export_slots:
+            global _report_executor
+            with _report_executor_lock:
+                if _report_executor is None:
+                    _report_executor = ProcessPoolExecutor(
+                        max_workers=1,
+                        mp_context=multiprocessing.get_context("spawn"),
+                        initializer=initialize_report_worker,
+                    )
+                executor = _report_executor
+            loop = asyncio.get_running_loop()
+            rendered = await loop.run_in_executor(
+                executor,
+                render_report,
+                payload.title,
+                report_payload,
+                file_format,
+            )
+        path = Path(rendered)
     except (ImportError, ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        logging.getLogger("uvicorn.error").exception("报表后台生成失败")
+        raise HTTPException(status_code=503, detail="报表生成失败，请稍后重试") from exc
     media_types = {"bundle": "application/zip", "all": "application/zip",
                    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                    "excel": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                   "pdf": "application/pdf", "json": "application/json"}
+                   "pdf": "application/pdf", "json": "application/json", "txt": "text/plain; charset=utf-8"}
     filename = "drilling-report.zip" if file_format in {"bundle", "all"} else f"drilling-report.{path.suffix[1:]}"
-    return FileResponse(path, media_type=media_types[file_format], filename=filename)
+    return FileResponse(path, media_type=media_types[file_format], filename=filename,
+                        background=BackgroundTask(path.unlink, missing_ok=True))
 
 @app.exception_handler(ValueError)
 async def input_value_error(request: Request, exc: ValueError):

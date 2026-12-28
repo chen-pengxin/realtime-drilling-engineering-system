@@ -1,6 +1,7 @@
 package com.ruoyi.web.controller.drilling.centers;
 
 import com.ruoyi.web.controller.drilling.FileSql;
+import com.ruoyi.web.controller.drilling.OrtMdbIngest;
 import static com.ruoyi.web.controller.drilling.centers.BusinessCenterSupport.*;
 
 import com.alibaba.fastjson.JSON;
@@ -53,6 +54,7 @@ public class ConnectorCenterController {
   @org.springframework.beans.factory.annotation.Autowired
   private org.apache.shiro.mgt.SecurityManager securityManager;
   @org.springframework.beans.factory.annotation.Autowired private ConnectorRunLease leases;
+  @org.springframework.beans.factory.annotation.Autowired private OrtMdbIngest mdb;
   private final Set<Long> running = ConcurrentHashMap.newKeySet();
   private final Set<Long> scheduled = ConcurrentHashMap.newKeySet();
   private final java.util.concurrent.ThreadPoolExecutor workers = new java.util.concurrent.ThreadPoolExecutor(
@@ -78,6 +80,21 @@ public class ConnectorCenterController {
   @Value("${drilling.connector.credential-key:${DRILLING_CONNECTOR_CREDENTIAL_KEY:}}")
   private String credentialKey;
 
+  private static final Map<String, String> DEFAULT_WITS_ITEMS = Map.ofEntries(
+      Map.entry("date", "0705"), Map.entry("time", "0706"), Map.entry("md", "0708"),
+      Map.entry("tvd", "0709"), Map.entry("inclination", "0713"), Map.entry("azimuth_raw", "0714"),
+      Map.entry("azimuth", "0715"), Map.entry("mtf", "0716"), Map.entry("gtf", "0717"),
+      Map.entry("north", "0718"), Map.entry("east", "0719"),
+      Map.entry("magnetic_field_strength", "0723"), Map.entry("magnetic_dip", "0724"),
+      Map.entry("total_gravity", "0727"), Map.entry("bit_depth", "0810"), Map.entry("bit_tvd", "0811"),
+      Map.entry("gamma", "0824"), Map.entry("gamma_up", "0827"),
+      Map.entry("gamma_down", "0828"), Map.entry("near_bit_inclination", "0830"),
+      Map.entry("resistivity_1", "0831"), Map.entry("resistivity_2", "0832"),
+      Map.entry("gamma_left", "0833"), Map.entry("gamma_right", "0834"),
+      Map.entry("temperature", "0835"), Map.entry("standoff_toolface", "0841"),
+      Map.entry("standoff", "0842"));
+  private static final Set<String> REQUIRED_WITS_ITEMS = Set.of("md", "inclination", "azimuth");
+
   private static final Set<String> TYPES =
       Set.of(
           "WITS_TCP",
@@ -86,6 +103,7 @@ public class ConnectorCenterController {
           "WITSML_2_0",
           "CSV",
           "EXCEL",
+          "ACCESS_MDB",
           "SQLITE",
           "SQL_SERVER");
 
@@ -176,6 +194,44 @@ public class ConnectorCenterController {
         Map.of("created_at","q.created_at","record_id","q.run_id"));
   }
 
+  @GetMapping("/{id}/mdb-tables")
+  @RequiresPermissions("drilling:connectors:list")
+  public List<Map<String,Object>> mdbTables(@RequestParam Long wellGroupId,@PathVariable Long id){
+    s.row(SOURCE,wellGroupId,id.toString(),false);
+    return s.jdbc.queryForList("""
+      SELECT table_id,file_name,table_name,columns_json,source_row_count,read_row_count,observed_at
+      FROM drilling_connector_mdb_table WHERE connector_id=? ORDER BY file_name,file_key,table_name
+      """,id);
+  }
+
+  @GetMapping("/{id}/mdb-tables/{tableId}/rows")
+  @RequiresPermissions("drilling:connectors:list")
+  public Map<String,Object> mdbRows(@RequestParam Long wellGroupId,@PathVariable Long id,@PathVariable Long tableId,
+      @RequestParam(defaultValue="0") long after){
+    s.row(SOURCE,wellGroupId,id.toString(),false);
+    if(after<0)throw new IllegalArgumentException("MDB 源记录游标无效");
+    var rows=s.jdbc.queryForList("""
+      SELECT r.raw_id,r.source_row,r.values_json,r.projection_status,r.observed_at
+      FROM drilling_connector_mdb_row r JOIN drilling_connector_mdb_table t ON t.table_id=r.table_id
+      WHERE t.connector_id=? AND t.table_id=? AND r.raw_id>? ORDER BY r.raw_id LIMIT 21
+      """,id,tableId,after);
+    return Map.of("rows",rows.subList(0,Math.min(20,rows.size())),"hasMore",rows.size()>20);
+  }
+
+  @GetMapping("/{id}/measurements")
+  @RequiresPermissions("drilling:connectors:list")
+  public List<Map<String,Object>> measurements(@RequestParam Long wellGroupId,@PathVariable Long id,
+      @RequestParam(defaultValue="100") int limit){
+    s.row(SOURCE,wellGroupId,id.toString(),false);
+    int size=Math.max(1,Math.min(limit,500));
+    return s.jdbc.queryForList("""
+      SELECT measurement_id,md,observed_at,source_name,values_json,units_json,locator,source_row
+        FROM drilling_mwd_measurement
+       WHERE well_group_id=? AND source_name LIKE CONCAT('CONNECTOR:',?,':%')
+       ORDER BY measurement_id DESC LIMIT ?
+      """,wellGroupId,id,size);
+  }
+
   @PostMapping
   @RequiresPermissions("drilling:connectors:save")
   @Transactional
@@ -239,7 +295,7 @@ public class ConnectorCenterController {
             "fileIds",
             "timestampColumn",
             "backfillOnReconnect",
-            "fileSourceMode", "fileUrls", "filePattern", "sheetName", "csvEncoding");
+            "fileSourceMode", "fileUrls", "filePattern", "sheetName", "csvEncoding", "mdbRateUnit");
     if (!allowed.containsAll(c.keySet())) throw new IllegalArgumentException("配置包含不支持的字段或明文凭据");
     Long wellbore=com.ruoyi.framework.security.DrillingDataScope.number(c.get("wellboreId"));
     if(wellbore==null) {
@@ -269,8 +325,8 @@ public class ConnectorCenterController {
     String wireFormat = Objects.toString(c.getOrDefault("wireFormat", "WITS0"));
     if ("WITS_TCP".equals(type) && !"WITS0".equals(wireFormat))
       throw new IllegalArgumentException("WITS Level 0（TCP）必须使用ASCII记录");
-    if ("SERIAL".equals(type) && !"WITS1".equals(wireFormat))
-      throw new IllegalArgumentException("WITS Level 1（串口）必须使用LIS二进制记录");
+    if ("SERIAL".equals(type) && !Set.of("WITS0", "WITS1").contains(wireFormat))
+      throw new IllegalArgumentException("串口报文格式应为 WITS Level 0 ASCII 或 WITS Level 1 LIS");
     if (!Set.of("m", "ft").contains(Objects.toString(c.getOrDefault("lengthUnit", "m")))
         || !Set.of("deg", "rad").contains(Objects.toString(c.getOrDefault("angleUnit", "deg"))))
       throw new IllegalArgumentException("接入单位无效");
@@ -279,11 +335,7 @@ public class ConnectorCenterController {
     if("SERIAL".equals(type)&&"WITS1".equals(c.get("wireFormat"))&&!"deg".equals(c.getOrDefault("angleUnit","deg")))
       throw new IllegalArgumentException("LIS标准测斜记录的角度单位必须为度");
     if (c.containsKey("witsItems")) {
-      var items = object(c.get("witsItems"));
-      if (!items.keySet().equals(Set.of("md", "inclination", "azimuth"))
-          || items.values().stream().anyMatch(value -> !Objects.toString(value, "").matches("[0-9]{4}"))
-          || new HashSet<>(items.values()).size() != 3)
-        throw new IllegalArgumentException("WITS测深、井斜角、方位角项码必须是不同的四位数字");
+      validateWitsItems(object(c.get("witsItems")));
     }
     if (Set.of("WITS_TCP", "SERIAL").contains(type) && !c.containsKey("witsItems"))
       c.put("witsItems", Map.of("md", "0708", "inclination", "0713", "azimuth", "0715"));
@@ -343,7 +395,15 @@ public class ConnectorCenterController {
     }
     if (type.equals("SERIAL") && !validSerialEndpoint(endpoint))
       throw new IllegalArgumentException("串口应为/dev/...、COM端口或指向/dev/设备的有效符号链接");
-    if (Set.of("CSV", "EXCEL").contains(type)) validateFileSource(type, endpoint, c);
+    if (Set.of("CSV", "EXCEL", "ACCESS_MDB").contains(type)) validateFileSource(type, endpoint, c);
+    if("ACCESS_MDB".equals(type)){
+      if(!Set.of("", "m/h", "ft/h", "m/min", "min/m", "s/m").contains(Objects.toString(c.get("mdbRateUnit"),"")))
+        throw new IllegalArgumentException("MDB 钻速或钻时源单位无效");
+      String surveyTable=Objects.toString(c.get("table"),"");
+      if(!surveyTable.isBlank()&&!surveyTable.matches("[A-Za-z_][A-Za-z0-9_]{0,63}"))
+        throw new IllegalArgumentException("MDB 测斜数据表名无效");
+    }
+
     String ref = !credential.isEmpty() ? credential
         : !credentialReference.isEmpty() ? credentialReference
         : Objects.toString(previous.get("credential_ref"), null);
@@ -393,13 +453,33 @@ public class ConnectorCenterController {
     return Map.of("code", 200, "id", id);
   }
 
+  static void validateWitsItems(Map<String,Object> items) {
+    if (items == null || !items.keySet().containsAll(REQUIRED_WITS_ITEMS))
+      throw new IllegalArgumentException("WITS测深、井斜角、方位角项码必须配置");
+    var effective = new LinkedHashMap<String,String>(DEFAULT_WITS_ITEMS);
+    for (var entry : items.entrySet()) {
+      String field = Objects.toString(entry.getKey(), "");
+      if (!field.matches("[A-Za-z][A-Za-z0-9_]{0,63}"))
+        throw new IllegalArgumentException("WITS字段名无效：" + field);
+      String code = Objects.toString(entry.getValue(), "");
+      if (!code.matches("[0-9]{4}"))
+        throw new IllegalArgumentException("WITS项码必须是四位数字：" + field);
+      effective.put(field, code);
+    }
+    var requiredCodes = REQUIRED_WITS_ITEMS.stream().map(effective::get).toList();
+    if (new HashSet<>(requiredCodes).size() != requiredCodes.size())
+      throw new IllegalArgumentException("WITS测深、井斜角、方位角项码必须是不同的四位数字");
+    if (new HashSet<>(effective.values()).size() != effective.size())
+      throw new IllegalArgumentException("WITS项码不能重复");
+  }
+
   static boolean validBackfillConfig(Map<String,Object> config) {
     return !Boolean.TRUE.equals(config.get("backfillOnReconnect"))
         || !Objects.toString(config.get("timestampColumn"),"").isBlank();
   }
 
   static boolean legacyFileConnector(Map<String,Object> row) {
-    return Set.of("CSV", "EXCEL").contains(row.get("connector_type"))
+    return Set.of("CSV", "EXCEL", "ACCESS_MDB").contains(row.get("connector_type"))
         && !Set.of("DIRECTORY", "HTTP").contains(Objects.toString(object(row.get("config_json")).get("fileSourceMode"), ""));
   }
 
@@ -420,7 +500,7 @@ public class ConnectorCenterController {
         if(!Set.of("http","https").contains(Objects.toString(uri.getScheme(),"")) || uri.getHost()==null || uri.getUserInfo()!=null || uri.getFragment()!=null)
           throw new IllegalArgumentException("文件地址必须是HTTP(S)地址且不能包含账号密码或片段");
         String path=Objects.toString(uri.getPath(),"").toLowerCase(Locale.ROOT),name=path.substring(path.lastIndexOf('/')+1);
-        if(name.contains(".") && !("CSV".equals(type)?name.endsWith(".csv"):name.endsWith(".xls")||name.endsWith(".xlsx")))
+        if(name.contains(".") && (!("CSV".equals(type)?name.endsWith(".csv"):"EXCEL".equals(type)?name.endsWith(".xls")||name.endsWith(".xlsx"):name.endsWith(".mdb"))))
           throw new IllegalArgumentException("文件地址后缀与连接器类型不一致");
       }
     }
@@ -652,7 +732,11 @@ public class ConnectorCenterController {
       Map<String, Object> nextCursor;
       String transport;
       long transportStarted=System.nanoTime();timings.put("connector_prepare_ms",(transportStarted-started)/1_000_000.0);
-      if (cursor.get("pendingRecords") instanceof List<?> pending) {
+      boolean mdbSource="ACCESS_MDB".equals(c.get("connector_type"));
+      List<?> pending=cursor.get("pendingRecords") instanceof List<?> items?items:null;
+      Map<String,Integer> mdbStats=Map.of();
+      long mdbArrivedAt=0;
+      if (pending!=null&&!mdbSource) {
         records = pending.stream().map(BusinessCenterSupport::object).toList();
         nextCursor = object(cursor.get("nextCursor"));
         transport=Objects.toString(cursor.get("nextTransport"),"CONNECTED");
@@ -664,7 +748,10 @@ public class ConnectorCenterController {
           request.put("sessionKey", wellGroupId + ":" + id);
           request.put("endpoint", c.get("endpoint_uri"));
           request.put("config", config);
-          request.put("cursor", cursor);
+          // MDB original tables can keep advancing while a survey batch waits
+          // for a valid baseline. The pending survey records remain durable.
+          request.put("cursor", pending==null?cursor:object(cursor.get("nextCursor")));
+          if(pending!=null)request.put("mdbArchiveOnly",true);
           request.put("includeArrivalMetadata", true);
           if (cursor.get("backfill") instanceof Map<?, ?> backfill) request.put("backfill", object(backfill));
           request.put("credential", credential);
@@ -680,7 +767,7 @@ public class ConnectorCenterController {
               Path root = Path.of(RuoYiConfig.getProfile(), "drilling-files", wellGroupId.toString()).toAbsolutePath().normalize();
               Path path = Path.of(RuoYiConfig.getProfile()).resolve(file.get("object_key").toString()).toAbsolutePath().normalize();
               if (!path.startsWith(root)) throw new IllegalArgumentException("数据文件路径无效");
-              sourceData.add(Map.of("fileId", fileId, "contentBase64", Base64.getEncoder().encodeToString(Files.readAllBytes(path)), "suffix", file.get("original_name").toString().replaceAll("^.*\\.", "")));
+              sourceData.add(Map.of("fileId", fileId, "originalName", file.get("original_name"), "contentBase64", Base64.getEncoder().encodeToString(Files.readAllBytes(path)), "suffix", file.get("original_name").toString().replaceAll("^.*\\.", "")));
             }
             request.put("files", sourceData);
           }
@@ -698,9 +785,13 @@ public class ConnectorCenterController {
                 "connector worker returned HTTP " + response.statusCode());
           answer = object(response.body());
         }
-        records =
-            ((List<?>) answer.getOrDefault("records", List.of()))
-                .stream().map(BusinessCenterSupport::object).toList();
+        if(mdbSource&&answer.get("mdb_pages") instanceof List<?> pages&&!pages.isEmpty()){
+          mdbStats=mdb.receive(wellGroupId,id,Long.parseLong(config.get("wellboreId").toString()),lease,config,pages);
+          if(answer.get("mdb_received_at_ms") instanceof Number n)mdbArrivedAt=n.longValue();
+          timings.put("mdb",mdbStats);
+        }
+        records = (pending!=null?pending:(List<?>)answer.getOrDefault("records",List.of()))
+            .stream().map(BusinessCenterSupport::object).toList();
         nextCursor = object(answer.get("cursor"));
         transport=Objects.toString(answer.get("transport"),"CONNECTED");
         reconnectCount = Math.max(integer(nextCursor.get("reconnectCount"), 0, 0, 1_000_000),
@@ -801,12 +892,14 @@ public class ConnectorCenterController {
       timings.put("cursor_commit_ms",(System.nanoTime()-cursorStarted)/1_000_000.0);
       timings.put("connector_processing_ms",(System.nanoTime()-started)/1_000_000.0);
       timings.put("connector_total_ms",(System.nanoTime()-started)/1_000_000.0);
+      int mdbRawCount=mdbStats.getOrDefault("raw_rows",0);
+      if(mdbArrivedAt>0)for(int i=0;i<mdbRawCount;i++)recordLatencies.add(persistedAndCalculatedAt-(double)mdbArrivedAt);
       if(!recordLatencies.isEmpty()){
         timings.put("record_latency_p50_ms",percentile(recordLatencies,0.50));
         timings.put("record_latency_p95_ms",percentile(recordLatencies,0.95));
       }
       timings.put("latency_sample_count",recordLatencies.size());
-      int receivedCount=records.size();
+      int receivedCount=records.size()+mdbRawCount;
       int sentCount=receivedCount;
       int invalidCount=listSize(result.get("invalid"))
           + metricCount(result.get("gateway_invalid_count"));
@@ -816,7 +909,7 @@ public class ConnectorCenterController {
       int missingCount=missingSequenceCount(result.get("missing"));
       int acknowledgedCount=Math.min(receivedCount,
           listSize(result.get("accepted"))+listSize(result.get("flushed"))
-              +invalidCount+lateCount+duplicateCount);
+              +invalidCount+lateCount+duplicateCount+mdbRawCount);
       int expectedCount=receivedCount+missingCount;
       Double completeness=expectedCount==0?null:(double)acknowledgedCount/expectedCount;
       Double parseSuccess=receivedCount==0?null:(double)parsedCount/receivedCount;
@@ -881,7 +974,7 @@ public class ConnectorCenterController {
       metrics.put("serviceUptimeMs",ManagementFactory.getRuntimeMXBean().getUptime());
       // Individual rejected records are logged by the gateway with their actual
       // category and quarantine result. Poll metrics stay in the connector run.
-      return Map.of("id", id, "outcome", outcome, "count", records.size(),"timings",timings,
+      return Map.of("id", id, "outcome", outcome, "count", receivedCount,"timings",timings,
           "metrics",metrics);
     } catch (Exception e) {
       if (e instanceof InterruptedException) Thread.currentThread().interrupt();
@@ -924,13 +1017,15 @@ public class ConnectorCenterController {
           message,
           JSON.toJSONString(cursor),
           id);}catch(ConnectorRunLease.Lost lost){return Map.of("id",id,"outcome","BUSY");}
+      timings.put("direction","RECEIVE");
+      timings.put("connector_failed_ms",(System.nanoTime()-started)/1_000_000.0);
       s.jdbc.update(
           "INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,message,timings_json,retention_until,create_by)"
               + " VALUES(?,?,'FAILED',?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
           id,
           wellGroupId,
           message,
-          JSON.toJSONString(Map.of("direction","RECEIVE","connector_failed_ms",(System.nanoTime()-started)/1_000_000.0)),
+          JSON.toJSONString(timings),
           actor);
       events.alert(
           wellGroupId,

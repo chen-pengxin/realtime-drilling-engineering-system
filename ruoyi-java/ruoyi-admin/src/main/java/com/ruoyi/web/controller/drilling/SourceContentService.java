@@ -36,9 +36,21 @@ public class SourceContentService {
   public Long save(Long sourceId, Long referenceId, Map<String,Object> inspected) {
     if(sourceId==null)throw new IllegalArgumentException("请选择文件");
     FileRecordStore.cache(db,sourceId);
-    db.update("UPDATE drilling_file_parse_cache SET parse_result_json=JSON_SET(parse_result_json,'$.document',CAST(? AS JSON),'$.trajectories',CAST(? AS JSON)),expires_at=DATE_ADD(NOW(),INTERVAL ? MINUTE) WHERE file_id=?",JSON.toJSONString(inspected.getOrDefault("document",Map.of())),JSON.toJSONString(inspected.getOrDefault("trajectories",List.of())),RuntimeParameters.integer("parsing.cacheMinutes"),sourceId);
+    var trajectories = normalizeTrajectories(inspected.getOrDefault("trajectories",List.of()), object(inspected.get("metadata")));
+    db.update("UPDATE drilling_file_parse_cache SET parse_result_json=JSON_SET(parse_result_json,'$.document',CAST(? AS JSON),'$.trajectories',CAST(? AS JSON)),expires_at=DATE_ADD(NOW(),INTERVAL ? MINUTE) WHERE file_id=?",JSON.toJSONString(inspected.getOrDefault("document",Map.of())),JSON.toJSONString(trajectories),RuntimeParameters.integer("parsing.cacheMinutes"),sourceId);
     return sourceId;
   }
+
+  private static List<Map<String,Object>> normalizeTrajectories(Object raw, Map<String,Object> sourceMetadata) {
+    var result = new ArrayList<Map<String,Object>>();
+    if (raw instanceof List<?> values) for (Object value : values) {
+      var payload = object(value);
+      WellheadStation.normalizeReference(payload, sourceMetadata);
+      result.add(payload);
+    }
+    return result;
+  }
+
 
   public void ensureFile(Long fileId){if(fileId==null)return;var rows=db.queryForList("SELECT source_id FROM "+FileSql.SOURCES+" drilling_file_source WHERE file_id=? ORDER BY source_id DESC LIMIT 1",fileId);if(!rows.isEmpty())ensure(((Number)rows.get(0).get("source_id")).longValue());}
   public void ensure(Long sourceId){

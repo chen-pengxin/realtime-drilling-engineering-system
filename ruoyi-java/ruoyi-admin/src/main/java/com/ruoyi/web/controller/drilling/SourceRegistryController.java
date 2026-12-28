@@ -548,6 +548,33 @@ public class SourceRegistryController {
     return r;
   }
 
+  @GetMapping("/versions/{versionId}/interpolation")
+  @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> interpolation(@PathVariable Long wellGroupId,@PathVariable Long versionId,
+      @RequestParam String axis,@RequestParam Double start,@RequestParam Double step) {
+    if(!Set.of("MD","TVD").contains(axis))throw new IllegalArgumentException("插值起点类型只能为 MD 或 TVD");
+    if(start==null||!Double.isFinite(start)||step==null||!Double.isFinite(step)||step<0.001||step>100)
+      throw new IllegalArgumentException("起始值必须为有限数，插值间距必须为0.001～100 m");
+    var detail=version(wellGroupId,versionId);
+    @SuppressWarnings("unchecked")
+    var stations=(List<Map<String,Object>>)detail.get("stations");
+    if(stations==null||stations.size()<2)throw new IllegalArgumentException("至少需要两个有效测点才能生成插值表");
+    var request=new LinkedHashMap<String,Object>();
+    request.put("stations",stations);request.put("canonical_coordinates",true);
+    request.put("origin_north",stations.get(0).get("north"));
+    request.put("origin_east",stations.get(0).get("east"));
+    request.put("origin_tvd",stations.get(0).get("tvd"));
+    var reference=obj(detail.get("reference"));
+    if(((Number)stations.get(0).get("md")).doubleValue()>0){
+      var wellhead=obj(reference.get("wellhead_station"));
+      if(wellhead.isEmpty())wellhead.putAll(Map.of("md",0d,"inclination",0d,"azimuth",0d,"north",0d,"east",0d,"tvd",0d));
+      request.put("wellhead_station",wellhead);
+    }
+    request.put("step",step);
+    if("MD".equals(axis))request.put("start_md",start);else request.put("start_tvd",start);
+    return engine.json("/survey/sample",request);
+  }
+
   private static Double numberOrNull(Object value){try{return value==null?null:Double.valueOf(value.toString());}catch(Exception e){return null;}}
 
   // Internal callers need the immutable data, without view resampling.
@@ -932,7 +959,7 @@ public class SourceRegistryController {
     Long source=fid;
     // Parsing only proposes identities.  The engineer's explicit review
     // confirmation is the write gate that creates missing directory nodes.
-    saveInspectedContent(source,parsed);
+    saveInspectedContent(source,parsed,sourceMetadata);
     var timings=new LinkedHashMap<String,Object>(obj(parsed.get("timings")));
     timings.put("gateway_parse_roundtrip_ms",parsingMs);timings.put("original_and_parse_database_ms",(System.nanoTime()-storageStarted)/1_000_000.0);
     timings.put("upload_service_ms",(System.nanoTime()-importStarted)/1_000_000.0);
@@ -960,20 +987,22 @@ public class SourceRegistryController {
         metadata.put("document_role",role);if(!kind.isBlank())metadata.put("trajectory_kind",kind);
         FileRecordStore.source(db,source.get("file_id"),wellGroupId,path,key,parsed.get("format"),parsed.get("status"),JSON.toJSONString(metadata),JSON.toJSONString(parsed.get("diagnostics")));
         source=db.queryForMap("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE well_group_id=? AND source_key=?",wellGroupId,key);
-            saveInspectedContent(id(source.get("source_id")),parsed);
+            saveInspectedContent(id(source.get("source_id")),parsed,metadata);
         refreshed=true;refreshTimings.put("original_and_parse_database_ms",(System.nanoTime()-storedAt)/1_000_000.0);
       }
     }
     var timings=new LinkedHashMap<String,Object>();boolean hasContent=sourceContents.exists(id(source.get("source_id")));boolean cached=hasContent&&!refreshed;
     for(String key:List.of("decode_and_structure_ms","trajectory_extract_ms","business_clean_and_identity_ms","parse_total_ms","gateway_parse_roundtrip_ms","original_and_parse_database_ms"))timings.put(key,0.0);
-    if(!hasContent){long parsing=System.nanoTime();var parsed=engine.inspect(name,file.getBytes());long storage=System.nanoTime();saveInspectedContent(id(source.get("source_id")),parsed);timings.putAll(obj(parsed.get("timings")));timings.put("gateway_parse_roundtrip_ms",(storage-parsing)/1_000_000.0);timings.put("original_and_parse_database_ms",(System.nanoTime()-storage)/1_000_000.0);}
+    if(!hasContent){long parsing=System.nanoTime();var parsed=engine.inspect(name,file.getBytes());long storage=System.nanoTime();saveInspectedContent(id(source.get("source_id")),parsed,obj(source.get("metadata_json")));timings.putAll(obj(parsed.get("timings")));timings.put("gateway_parse_roundtrip_ms",(storage-parsing)/1_000_000.0);timings.put("original_and_parse_database_ms",(System.nanoTime()-storage)/1_000_000.0);}
     timings.putAll(refreshTimings);timings.put("parser_refreshed",refreshed);
     timings.put("cache_reused",cached);timings.put("deduplication_and_lookup_ms",(System.nanoTime()-started)/1_000_000.0);
     var result=finishSourceUpload(wellGroupId,source,target,role,kind);timings.put("upload_service_ms",(System.nanoTime()-started)/1_000_000.0);result.put("timings",timings);result.put("cached_import_timings",obj(obj(source.get("metadata_json")).get("import_timings")));return result;
   }
 
-  private void saveInspectedContent(Long sourceId,Map<String,Object> parsed){
-    sourceContents.save(sourceId,null,parsed);
+  private void saveInspectedContent(Long sourceId,Map<String,Object> parsed,Map<String,Object> sourceMetadata){
+    var normalizedInput=new LinkedHashMap<String,Object>(parsed);
+    normalizedInput.put("metadata",sourceMetadata);
+    sourceContents.save(sourceId,null,normalizedInput);
     if(parsed.get("trajectories") instanceof List<?> tables)for(Object value:tables){
       var table=obj(value);
       sourceContents.candidate(sourceId,table);
@@ -1877,6 +1906,9 @@ public class SourceRegistryController {
     reference.putAll(obj(body.get("reference")));
     payload.put("reference", reference);
     payload.put("kind", kind);
+    if ("ACTUAL".equals(kind) && "FULL".equals(mode) && body.get("wellheadStation") instanceof Map<?,?> wellhead) {
+      payload.put("wellhead_station", obj(wellhead));
+    }
     payload.put("policy", obj(body.get("policy")));
     payload.put("revision_type", mode);
     payload.put("replace_from_md", body.get("replaceFromMd"));

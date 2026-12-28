@@ -4,7 +4,7 @@
 MYSQL_PASSWORD (or SPRING_DATASOURCE_DRUID_MASTER_PASSWORD) is supplied by the
 operator/environment. MySQL itself is managed by the local database service.
 """
-import argparse,getpass,hashlib,json,os,re,secrets,shutil,signal,socket,subprocess,sys,time,urllib.request
+import argparse,base64,getpass,hashlib,json,os,re,secrets,shutil,signal,socket,subprocess,sys,time,urllib.request
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -138,13 +138,34 @@ def stop():
     remaining={k:v for k,v in state.items() if same_process(v)}
     STATE.write_text(json.dumps(remaining,indent=2))
 
+def supervise(command,cwd,log_path):
+    """Keep one application process available and restart it after an exit."""
+    while True:
+        with Path(log_path).open('a') as log:
+            log.write(f'[{time.strftime("%Y-%m-%d %H:%M:%S")}] starting managed service\n')
+            log.flush()
+            try:
+                child=subprocess.Popen(command,cwd=cwd,env=os.environ.copy(),stdin=subprocess.DEVNULL,
+                                       stdout=log,stderr=subprocess.STDOUT)
+                code=child.wait()
+                log.write(f'[{time.strftime("%Y-%m-%d %H:%M:%S")}] service exited with code {code}; restarting in 2 seconds\n')
+            except OSError as exc:
+                log.write(f'[{time.strftime("%Y-%m-%d %H:%M:%S")}] service start failed: {exc}; retrying in 2 seconds\n')
+        time.sleep(2)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['start','stop','restart','status'])
+    parser.add_argument('action',choices=['start','stop','restart','status','worker'])
+    parser.add_argument('worker_config',nargs='?')
     parser.add_argument('--build',action='store_true',help='rebuild Java and Vue before starting')
     parser.add_argument('--split',action='store_true',help='run six independent calculation service roles')
     parser.add_argument('--seed-test-cases',action='store_true',help='explicitly import local demonstration cases after startup')
     args=parser.parse_args();RUNTIME.mkdir(exist_ok=True)
+    if args.action=='worker':
+        if not args.worker_config:raise SystemExit('worker config is required')
+        config=json.loads(base64.urlsafe_b64decode(args.worker_config.encode()).decode())
+        supervise(config['command'],config['cwd'],config['log'])
+        return
     if args.action=='status':
         state=records()
         for name in records() or ('algorithm','java','frontend'):
@@ -218,10 +239,14 @@ def main():
             # Vite/Node may install a readline handler when stdin is a TTY; if
             # that TTY disappears after this launcher returns, Node exits with
             # EIO and the frontend looks like it started only briefly.
-            with (RUNTIME/(name+'.log')).open('a') as log:p=subprocess.Popen(command,cwd=cwd,env=service_env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-            # npm's command line is 'npm run dev ...'; retain its actual command
-            # as the PID identity, while its whole process group handles Vite.
-            if name=='frontend':signature='npm run dev'
+            log_path=RUNTIME/(name+'.log')
+            config=base64.urlsafe_b64encode(json.dumps({'command':command,'cwd':str(cwd),'log':str(log_path)}).encode()).decode()
+            worker_signature='local_services.py worker'
+            with log_path.open('a') as log:
+                p=subprocess.Popen([sys.executable,str(Path(__file__).resolve()),'worker',config],cwd=cwd,
+                                   env=service_env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,
+                                   start_new_session=True)
+            signature=worker_signature
             state[name]={'pid':p.pid,'signature':signature,'startedAt':process_start(p.pid),'url':f'http://127.0.0.1:{ports[name]}','log':str(RUNTIME/(name+'.log'))};STATE.write_text(json.dumps(state,indent=2))
             deadline=time.monotonic()+90
             while True:

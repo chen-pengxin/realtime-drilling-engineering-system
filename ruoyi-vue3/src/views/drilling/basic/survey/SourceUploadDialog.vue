@@ -51,8 +51,8 @@
         <el-form-item label="文件版次" required><el-input-number v-model="editForm.editionNo" :min="1" :precision="0" :disabled="editForm.fileUnchanged" @change="editForm.metadataEdited=true" /></el-form-item>
         <el-form-item label="确认后文件状态" required><el-select v-model="editForm.fileState"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <el-form-item label="文件修订原因" class="wide-field"><el-input v-model="editForm.revisionReason" type="textarea" :rows="3" maxlength="1000" show-word-limit /></el-form-item>
-      <el-form-item v-if="multipleDatasets(editForm)" label="导入轨迹与测量数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select><span class="field-hint">默认全选；取消选择的数据仅保留在解析结果中，不写入工程业务表。</span></el-form-item>
-      <el-form-item v-if="importCategoryOptions(editForm).length" label="导入数据类别" class="wide-field"><el-select v-model="editForm.importCategories" multiple filterable><el-option v-for="item in importCategoryOptions(editForm)" :key="item.key" :value="item.key" :label="`${item.label} · ${item.count} 条`" /></el-select><span class="field-hint">默认全选。原始文件始终保留，取消的类别不写入工程业务表。</span></el-form-item>
+      <el-form-item v-if="multipleDatasets(editForm)" label="选择轨迹与钻井参数表" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select><span class="field-hint">默认全选；取消选择的数据仅保留在解析结果中，不写入工程业务表。</span></el-form-item>
+      <el-form-item v-if="importCategoryOptions(editForm).length" label="导入数据类别" class="wide-field"><el-select v-model="editForm.importCategories" multiple filterable><el-option v-for="item in importCategoryOptions(editForm)" :key="item.key" :value="item.key" :label="item.count==null?item.label:`${item.label} · ${item.count} 条`" /></el-select><span class="field-hint">默认全选。原始文件始终保留，取消的类别不写入工程业务表。</span></el-form-item>
       <el-form-item v-if="historySurveys(editForm).length>1" label="当前实钻测斜版本" class="wide-field">
         <el-select v-model="editForm.currentSurveyId" @change="editForm.surveySelectionEdited=true">
           <el-option v-for="entry in historySurveys(editForm)" :key="entry.selected_extraction_id" :value="entry.selected_extraction_id" :label="entry.label" />
@@ -103,7 +103,7 @@ import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
 import { libraryDocument, proposeLibraryFile, discardStagedDocument } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
-import {historySurveys,currentSurvey,sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
+import {historySurveys,currentSurvey,sourceConfirmation, initialSourceState, sourceDatasets,sourceImportCategories,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
 import { mergeImportFiles, importSelectionTree, selectedImportFiles } from '@/utils/importFileSelection'
 import { isUnconfirmedSource, stagedSourceRow } from '@/utils/stagedSources'
@@ -325,25 +325,7 @@ function boreOptions(entry){
   const ids=new Set(wells.map(node=>Number(node.well_id)))
   return [...new Set(props.nodes.filter(node=>node.node_type==='WELLBORE'&&ids.has(Number(node.well_id))).map(node=>node.wellbore_name||node.node_name).filter(Boolean))]
 }
-const categoryNames={basic:'基础信息',targets:'靶区数据',design_nodes:'设计轨道节点',design_details:'设计轨道测点',survey:'实钻轨迹测点',target_points:'实钻入靶记录',formations:'地层数据',bha_runs:'钻具组合',stabilizers:'稳定器',motors:'螺杆数据',bits:'钻头数据',drilling_time:'钻时数据',mud_performance:'钻井液性能',drilling_logs:'钻井日志',borehole_diameters:'井径',drilling_reports:'钻井报表',drilling_activities:'作业记录',business_measurements:'钻井参数数据',trajectories:'轨迹数据'}
-function importCategoryOptions(row){
-  const review=row?.reviewData||{},metadata=review.metadata||row?.source?.parsed_metadata||{},tables=metadata.engineering_tables||{}
-  const datasets=datasetOptions(row), options=[], trajectoryRows=datasets.filter(item=>Number.isInteger(item.extraction_id))
-  const sameTrajectory=(key)=>trajectoryRows.some(item=>item.row_count>0&&(key==='survey'&&item.kind==='ACTUAL'||key==='design_details'&&item.kind==='DESIGN'))
-  const add=(key,count)=>{if(count>0&&!sameTrajectory(key))options.push({key,label:categoryNames[key]||key,count})}
-  if(Array.isArray(review.import_categories)){
-    for(const item of review.import_categories)add(item.key,Number(item.count||0))
-  }else{
-    for(const [key,value] of Object.entries(tables)){
-      if(['locators','unit_metadata','source_metadata'].includes(key))continue
-      add(key,Array.isArray(value)?value.length:value&&typeof value==='object'&&Object.keys(value).length?1:0)
-    }
-    add('business_measurements',(metadata.business_measurements?.records||[]).length)
-  }
-  const trajectoryLabel=trajectoryRows.length===1?trajectoryRows[0].label:categoryNames.trajectories
-  if(trajectoryRows.length)options.push({key:'trajectories',label:trajectoryLabel,count:trajectoryRows.reduce((sum,item)=>sum+Number(item.row_count||0),0)})
-  return options
-}
+function importCategoryOptions(row){return sourceImportCategories(row?.reviewData||{},row?.source?.parsed_metadata||{})}
 function multipleDatasets(row){return datasetOptions(row).length>1}
 function selectExtractions(row){
   const previous=new Map((row.reviewItems||[]).filter(entry=>entry.selected_extraction_id).map(entry=>[entry.selected_extraction_id,entry]))

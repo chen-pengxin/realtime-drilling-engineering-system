@@ -23,3 +23,12 @@ test('legacy single-target endpoint remains supported and all-passed targets do 
  assert.equal(nearestUpcomingTarget({md:400,north:400,east:0,tvd:400},design,[target(1,100)]),null)
  assert.equal(nearestUpcomingTarget(null,design,[]),null)
 })
+
+test('historical circular and rectangular evaluations have shape-neutral hit-probability labeling', async()=>{
+ const fs=await import('node:fs')
+ const table=fs.readFileSync(new URL('../src/views/drilling/tasks/replanning/ReplanningTargetEvaluations.vue',import.meta.url),'utf8')
+ assert.match(table,/label="上下方向中靶概率（%）"/)
+ assert.doesNotMatch(table,/label="盒体靶中靶概率（%）"/)
+ assert.match(table,/row\.target_box_probability == null/)
+ assert.match(table,/row\.target_box_probability \* 100/)
+})

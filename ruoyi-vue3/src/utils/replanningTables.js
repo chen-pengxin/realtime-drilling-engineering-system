@@ -10,6 +10,8 @@ export function planningSegmentAt(segments,row){
     ||segments.find(s=>finite(s.start_md)&&finite(s.end_md)&&Number(row.md)>=Number(s.start_md)-1e-4&&Number(row.md)<=Number(s.end_md)+1e-4)
 }
 
+export function planningDrillingFields(segments,row){const s=planningSegmentAt(segments,row)||{};return {toolface:row.toolface??row.toolface_deg??s.start_toolface_deg??s.toolface_deg??s.toolface,sliding_ratio:row.sliding_ratio??s.sliding_ratio,composite_ratio:row.composite_ratio??s.composite_ratio}}
+
 function endStation(segment,start,end){
   if(!arc(segment))return '稳斜完'
   const first=Number(start.inclination),last=Number(end.inclination)
@@ -54,5 +56,5 @@ export function replanningDesignTables(result,options={}){
     return {...row,sequence:index+1,remark,dogleg:original.dogleg_deg_per_30m??row.dogleg,
       apparent_horizontal_length:original.apparent_horizontal_length??projected}
   })
-  return {details,profile:details.filter(row=>nodes.has(Number(row.md))).map((row,index)=>({...row,sequence:index+1}))}
+  return {details,profile:details.filter(row=>nodes.has(Number(row.md))).map((row,index)=>({...row,...planningDrillingFields(segments,row),sequence:index+1}))}
 }

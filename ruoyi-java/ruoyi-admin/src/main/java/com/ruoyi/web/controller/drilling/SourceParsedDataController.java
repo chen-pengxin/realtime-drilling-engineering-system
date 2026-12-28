@@ -87,7 +87,10 @@ public class SourceParsedDataController {
         if(payload.get("locator")!=null&&"DESIGN".equals(payload.get("kind"))&&Objects.equals(SourceRegistryController.obj(tables.get("locators")).get("design_nodes"),payload.get("locator")))title="设计轨道节点数据";
         var reference=new LinkedHashMap<String,Object>(metadata);reference.putAll(SourceRegistryController.obj(payload.get("reference")));
         title=SourceImportPolicy.surveyLabel(reference,title);
-        add(groups,titles,key,title,rows.stream().map(SourceRegistryController::obj).map(row->EngineeringUnits.sourceRow(row,reference)).toList());
+        var displayPayload=new LinkedHashMap<String,Object>(payload);
+        displayPayload.put("reference",reference);
+        var displayRows="ACTUAL".equals(payload.get("kind"))?WellheadStation.displayRows(displayPayload,metadata):rows.stream().map(SourceRegistryController::obj).toList();
+        add(groups,titles,key,title,displayRows.stream().map(row->EngineeringUnits.sourceRow(row,reference)).toList());
       }
     }
     var measurements=SourceRegistryController.obj(metadata.get("business_measurements"));
@@ -151,7 +154,9 @@ public class SourceParsedDataController {
       for(String extra:List.of("_units","_source_units","_source_coordinates"))if(normalized.get(extra)!=null)row.put(extra,normalized.get(extra));
       // Keep the index from the parser's original list. Display rows may be
       // filtered and sorted by MD, but edits must always address that source row.
-      row.put("_source_index",index++);
+      Object sourceIndex=value.get("_source_index"),wellhead=value.get("_is_wellhead");
+      row.put("_source_index",sourceIndex instanceof Number?((Number)sourceIndex).intValue():index++);
+      if(Boolean.TRUE.equals(wellhead))row.put("_is_wellhead",true);
       if(row.get("components") instanceof List<?> componentValues){var componentRows=new ArrayList<Map<String,Object>>();int componentIndex=0;for(Object component:componentValues){var componentRow=new LinkedHashMap<>(SourceRegistryController.obj(component));componentRow.put("_source_index",componentIndex++);componentRows.add(componentRow);}row.put("components",componentRows);}
       if(row.size()>1)rows.add(row);
     }
@@ -192,7 +197,7 @@ public class SourceParsedDataController {
   private Map<String,Object> mutateParsedRow(Long wellGroupId,Long sourceId,String dataset,int rowIndex,
       Map<String,Object> changes,boolean delete){
     DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
-    if(rowIndex<0||dataset==null||dataset.length()>180||dataset.contains(".."))throw new IllegalArgumentException("解析记录位置无效");
+    if(rowIndex<(-1)||dataset==null||dataset.length()>180||dataset.contains("..")||rowIndex==-1&&!dataset.startsWith("trajectory:"))throw new IllegalArgumentException("解析记录位置无效");
     var source=db.queryForList("SELECT s.source_id FROM "+FileSql.SOURCES+" s WHERE "+FileSql.inGroup("s")+" AND s.source_id=? AND s.status<>'CONFIRMED'",wellGroupId,sourceId);
     if(source.isEmpty())throw new IllegalArgumentException("仅允许修改未确认文件中的解析数据");
     var cache=db.queryForList("SELECT parse_result_json FROM drilling_file_parse_cache WHERE file_id=? AND expires_at>NOW() FOR UPDATE",sourceId);
@@ -227,8 +232,19 @@ public class SourceParsedDataController {
       Object raw=parsed.get("trajectories");if(!(raw instanceof List<?> trajectories)||ordinal>=trajectories.size())return false;
       parent=new LinkedHashMap<>(SourceRegistryController.obj(trajectories.get((int)ordinal)));childKey="rows";
       Object values=parent.get(childKey);if(!(values instanceof List<?> list))return false;
+      Map<String,Object> sourceMetadata=SourceRegistryController.obj(parsed.get("metadata"));
+      boolean supplementWellhead=WellheadStation.shouldSupplement(parent,sourceMetadata);
+      if(rowIndex==-1){
+        if(delete||!supplementWellhead)return false;
+        WellheadStation.applyChanges(parent,changes,sourceMetadata);
+        var updatedReference=SourceRegistryController.obj(parent.get("reference"));
+        parent.put("reference",updatedReference);
+        var updatedHead=new ArrayList<Object>();updatedHead.addAll(trajectories);updatedHead.set((int)ordinal,parent);parsed.put("trajectories",updatedHead);return true;
+      }
       rows=mutableRows(list);index=rowIndex;if(index>=rows.size())return false;
-      if(delete)rows.remove(index);else if(!updateFields(rows.get(index),changes,dataset))return false;
+      if(delete){if(supplementWellhead&&WellheadStation.isWellhead(rows.get(index)))return false;rows.remove(index);}
+      else if(!updateFields(rows.get(index),changes,dataset))return false;
+      if(!delete&&supplementWellhead&&WellheadStation.isWellhead(rows.get(index)))WellheadStation.syncFromRow(parent,rows.get(index),sourceMetadata);
       parent.put(childKey,rows);var updated=new ArrayList<Object>();updated.addAll(trajectories);updated.set((int)ordinal,parent);parsed.put("trajectories",updated);return true;
     }
     if("mwd".equals(dataset)){

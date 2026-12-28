@@ -13,9 +13,6 @@ class SteeringLimits:
     max_dls: float
     min_build: float
     max_build: float
-    end_md: float
-    inc_tolerance: float
-    azi_tolerance: float
     max_offset: float | None = None
     accept_candidate: Callable | None = None
     checkpoint: Callable = lambda: None
@@ -33,8 +30,4 @@ class SteeringLimits:
         v += np.maximum(0, self.min_build - build) + np.maximum(0, build - self.max_build)
         if self.max_offset is not None:
             v += np.maximum(0, np.linalg.norm(pos - ref_pos, axis=-1) - self.max_offset)
-        end = np.abs(md - self.end_md) <= 1e-6
-        v += end * np.maximum(0, np.abs(np.degrees(inc - ref_inc)) - self.inc_tolerance)
-        azi_diff = (np.degrees(azi - ref_azi) + 180) % 360 - 180
-        v += end * np.maximum(0, np.abs(azi_diff) - self.azi_tolerance)
         return v

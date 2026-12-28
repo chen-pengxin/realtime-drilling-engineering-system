@@ -209,17 +209,27 @@ public class AutomationController {
     return network;
   }
 
+  public Map<String,Object> scanRows(Long wellGroupId,Long taskId,int page,int limit){
+    return scanRows(wellGroupId,taskId,page,limit,false,false,null,null);
+  }
+
   @GetMapping("/collision-rows") @RequiresPermissions("drilling:well:list")
   public Map<String,Object> scanRows(@PathVariable Long wellGroupId,@RequestParam Long taskId,
-      @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int limit){
+      @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int limit,
+      @RequestParam(defaultValue="false") boolean all,@RequestParam(defaultValue="false") boolean daily,
+      @RequestParam(required=false) Double fromMd,@RequestParam(required=false) Double toMd){
     DrillingDataScope.current().requireAccess(wellGroupId);
-    if(page<1||limit<1||limit>100)throw new IllegalArgumentException("防碰明细分页参数无效");
+    if(page<1||limit<1||limit>100||all&&page!=1||daily&&((fromMd==null)!=(toMd==null)))throw new IllegalArgumentException("防碰明细分页参数无效");
     var task=db.queryForList("SELECT threshold_json FROM anti_collision_task WHERE well_group_id=? AND task_id=?",wellGroupId,taskId);
     if(task.isEmpty())throw new IllegalArgumentException("所选防碰任务不存在于当前工程");
     var thresholds=AutomationInputs.obj(task.get(0).get("threshold_json"));
     long start=(long)(page-1)*limit,total=0;var selected=new ArrayList<Map<String,Object>>();
     for(var raw:db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.well_group_id=? AND t.task_id=? ORDER BY r.result_id",wellGroupId,taskId)){
       var pair=CollisionProfileBlocks.expand(db,AutomationInputs.obj(raw.get("result_json")));var profile=AutomationInputs.rows(pair.get("profile"));
+      if(daily){
+        if(fromMd==null||toMd==null)profile=List.of();
+        else profile=profile.stream().filter(r->{double md=AlarmEvaluationRange.number(r.get("md"),Double.NaN);return Double.isFinite(md)&&md>=fromMd&&md<=toMd;}).toList();
+      }
       var points=new LinkedHashMap<String,Map<String,Object>>();
       var center=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("center_distance"),Double.POSITIVE_INFINITY)<=AlarmEvaluationRange.number(thresholds.get("redDistance"),5)).toList();
       var sf=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("sf"),Double.POSITIVE_INFINITY)<=AlarmEvaluationRange.number(thresholds.get("yellowSf"),2.5)).toList();
@@ -228,10 +238,14 @@ public class AutomationController {
       if(sf.isEmpty())profile.stream().filter(r->r.get("sf") instanceof Number).min(Comparator.comparingDouble(r->AlarmEvaluationRange.number(r.get("sf"),Double.POSITIVE_INFINITY))).ifPresent(candidates::add);
       for(var row:candidates)points.putIfAbsent(row.get("md")+"|"+row.get("neighbor_md")+"|"+row.get("distance_method"),row);
       for(var row:points.values()){
-        if(total>=start&&selected.size()<limit){var item=new LinkedHashMap<>(row);item.put("neighbor_well_id",pair.get("neighbor_well_id"));item.put("neighbor_survey_version_id",pair.get("neighbor_survey_version_id"));selected.add(item);}total++;
+        if(all||total>=start&&selected.size()<limit){
+          if(all&&selected.size()>=200_000)throw new IllegalArgumentException("防碰扫描表导出记录超过 200000 条");
+          var item=new LinkedHashMap<>(row);item.put("neighbor_well_id",pair.get("neighbor_well_id"));item.put("neighbor_survey_version_id",pair.get("neighbor_survey_version_id"));selected.add(item);
+        }
+        total++;
       }
     }
-    return Map.of("rows",selected,"total",total,"page",page,"limit",limit);
+    return Map.of("rows",selected,"total",total,"page",page,"limit",all?selected.size():limit);
   }
 
   @GetMapping(value="/events",produces="text/event-stream") @RequiresPermissions("drilling:well:list")

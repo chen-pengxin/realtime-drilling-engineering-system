@@ -1,6 +1,7 @@
 package com.ruoyi.web.controller.drilling;
 
 import java.util.*;
+import com.alibaba.fastjson.JSON;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,9 +9,19 @@ import static org.junit.jupiter.api.Assertions.*;
 class BuiltinAttitudeServiceTest {
   static class ReadOnlyDb extends JdbcTemplate {
     List<Map<String,Object>> bha=List.of();
+    List<Map<String,Object>> mwd=List.of();
     final List<Map<String,Object>> design=List.of(Map.of("md",0,"inclination",0,"azimuth",20,"north",100,"east",200,"tvd",0));
     @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
-      if(sql.contains("FROM drilling_bha_run"))return bha;
+      if(sql.contains("FROM drilling_mwd_measurement"))return mwd;
+      if(sql.startsWith("SELECT record_id,record_json FROM")){
+        if(sql.contains("drilling_bha_run")){
+          var rows=new ArrayList<Map<String,Object>>();long id=1;
+          for(var row:bha)rows.add(Map.of("record_id",id++,"record_json",row.get("record_json")));
+          return rows;
+        }
+        return List.of();
+      }
+      if(sql.contains("FROM drilling_file_data_source"))return List.of();
       assertTrue(sql.contains("trajectory_kind='DESIGN'"));
       assertArrayEquals(new Object[]{12L},args);
       return design;
@@ -47,6 +58,24 @@ class BuiltinAttitudeServiceTest {
     service.infer(12L,stations(),Map.of("sensorOffsetM",9,"sensorOffsetSource","MANUAL"),Map.of());
     assertEquals(9,engine.input.get("sensor_offset_m"));
   }
+  @Test void onlineInputUsesActualBhaMwdChannelsAndWobRpmModeDetection(){
+    var db=new ReadOnlyDb();
+    db.bha=List.of(
+      Map.of("record_json",JSON.toJSONString(Map.of("from_md",0,"to_md",100,"combination_no","DESIGN-1","data_role","DESIGN"))),
+      Map.of("record_json",JSON.toJSONString(Map.of("from_md",0,"to_md",100,"combination_no","ACTUAL-1","data_role","ACTUAL","sensor_offset_m",10,
+          "components",List.of(Map.of("name","PDC","outer_diameter_mm",215.9,"inner_diameter_mm",100,"length_m",1.2)))))
+    );
+    db.mwd=List.of(
+      Map.of("md",80,"values_json",Map.of("toolface_deg",45,"weight_on_bit",20,"rotary_speed",0,"flow_rate",30,"pump_pressure",10)),
+      Map.of("md",90,"values_json",Map.of("toolface_deg",50,"wob",20,"rpm",60,"flow_rate",31,"standpipe_pressure",11))
+    );
+    var engine=new CapturingEngine();new BuiltinAttitudeService(db,engine).infer(12L,stations(),Map.of(),Map.of());
+    var bha=(List<?>)engine.input.get("bha_runs");assertEquals(1,bha.size());assertEquals("ACTUAL-1",((Map<?,?>)bha.get(0)).get("bha_id"));
+    var parameters=(List<?>)engine.input.get("drilling_parameters");assertEquals(2,parameters.size());assertEquals(20.,((Number)((Map<?,?>)parameters.get(0)).get("wob")).doubleValue());
+    var segments=(List<?>)engine.input.get("segs");assertEquals("slide",((Map<?,?>)segments.get(0)).get("mode"));assertEquals("rotary",((Map<?,?>)segments.get(1)).get("mode"));
+    assertEquals("SYSTEM_DATABASE",engine.input.get("engineering_data_source"));
+  }
+
   @Test void automaticTrainingRequiresBothConfiguredSwitches(){
     var engine=new CapturingEngine();var service=new BuiltinAttitudeService(new ReadOnlyDb(),engine);
     service.infer(12L,stations(),Map.of("autoIncrementalTraining",true),Map.of("automation",Map.of("trainingEnabled",false)));

@@ -22,7 +22,7 @@ def test_same_well_multiple_bores_remain_distinct_in_reports():
     assert {pair['neighbor_survey_version_id'] for pair in pairs}==set(range(101,108))
 
 
-def test_excel_native_scatter_series_cover_every_scan_and_track_point():
+def test_excel_report_exports_scan_table_and_graph_images_without_curve_data_sheets():
     import base64,io
     from PIL import Image
 
@@ -31,31 +31,26 @@ def test_excel_native_scatter_series_cover_every_scan_and_track_point():
     methods=('closest','normal_plane','horizontal_plane')
     for pair in payload['results']:
         pair['profile']=[{**point,'distance_method':method} for point in pair['profile'] for method in methods]
-    payload['report_trajectories']=[{'label':'本井','points':payload['trajectory']}]
     png=io.BytesIO();Image.new('RGB',(8,8)).save(png,format='PNG')
     payload['report_images']={key:'data:image/png;base64,'+base64.b64encode(png.getvalue()).decode() for key in ('sf','horizontal')}
     path=export_report('模拟井散点图',payload,'xlsx')
     try:
         book=load_workbook(path)
         try:
-            sf=book['邻井防碰安全系数示意图']._charts[0].series
-            xy=book['防碰井网水平投影图']._charts[0].series
-            assert book['SF曲线数据'].max_row==19
-            assert len(sf)==6 and len(xy)==1
-            for index,series in enumerate(sf):
-                first=2+3*index
-                assert series.xVal.numRef.f.split('!')[-1]==f'$C${first}:$C${first+2}'
-                assert series.yVal.numRef.f.split('!')[-1]==f'$D${first}:$D${first+2}'
-                assert series.marker.symbol=='circle'
-            assert xy[0].xVal.numRef.f.split('!')[-1]=='$C$2:$C$3'
-            assert xy[0].yVal.numRef.f.split('!')[-1]=='$B$2:$B$3'
+            scan=book['井轨道防碰扫描数据']
+            assert scan.max_row==20
+            assert len(book['邻井防碰安全系数示意图']._images)==1
+            assert len(book['防碰井网水平投影图']._images)==1
+            assert 'SF曲线数据' not in book.sheetnames
+            assert '井网水平投影数据' not in book.sheetnames
+            assert not any(name.startswith('完整扫描数据') for name in book.sheetnames)
         finally:book.close()
     finally:path.unlink(missing_ok=True)
 
 
 @pytest.mark.parametrize('scope',['ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'])
 @pytest.mark.parametrize('fmt',['docx','xlsx','pdf'])
-def test_collision_report_formats_keep_center_distance_and_all_curves(scope,fmt):
+def test_collision_report_formats_keep_scan_table_and_graphs_without_full_scan_rows(scope,fmt):
     payload=report_payload(scope)
     path=export_report('模拟井防碰评价',payload,fmt)
     forbidden=('水平投影距','法面投影距','水平距','法面距','误差包络','净距','公式距离')
@@ -76,8 +71,9 @@ def test_collision_report_formats_keep_center_distance_and_all_curves(scope,fmt)
             assert '井眼基本信息' not in book.sheetnames
             assert len(book['邻井防碰安全系数示意图']._images)==1
             assert len(book['防碰井网水平投影图']._images)==1
-            assert book['SF曲线数据'].max_row==22
-            assert book['井网水平投影数据'].max_row>1
+            assert 'SF曲线数据' not in book.sheetnames
+            assert '井网水平投影数据' not in book.sheetnames
+            assert not any(name.startswith('完整扫描数据') for name in book.sheetnames)
         else:
             import fitz
             with fitz.open(path) as document:
@@ -102,6 +98,7 @@ def test_many_neighbor_chart_stays_within_word_page_and_uses_configured_threshol
     try:
         document=Document(path)
         assert len(document.inline_shapes)==2
+        assert len(document.tables)==1
         assert document.inline_shapes[0].height<=8*914400+1
         assert len(_anticollision_snapshot(payload)['collision_evaluation']['pairs'])==55
     finally:Path(path).unlink(missing_ok=True)
@@ -209,7 +206,7 @@ def test_report_column_units_follow_each_page_field():
     assert headers[3:6]==['本井测深（ft）','邻井测深（m）','两井间中心距离（cm）']
 
 @pytest.mark.parametrize('fmt',['xlsx','docx','pdf','bundle'])
-def test_complete_collision_delivery_keeps_all_curves_figures_and_exact_daily_stations(fmt):
+def test_collision_delivery_exports_only_selected_scan_rows_and_keeps_daily_scope_and_figures(fmt):
     import base64,io,json
     from PIL import Image
     from app.domain.reports import COLLISION_FIGURES
@@ -223,7 +220,7 @@ def test_complete_collision_delivery_keeps_all_curves_figures_and_exact_daily_st
         date='2026-12-15',daily_coverage='OBSERVED',point_count=2,from_md=10,to_md=20,
         trajectory=[{'md':10,'inclination':20,'azimuth':30,'tvd':9,'north':4,'east':5},{'md':20,'inclination':25,'azimuth':35,'tvd':18,'north':8,'east':9}],
         report_trajectories=[{'label':'模拟正钻井','points':[{'md':10,'north':4,'east':5},{'md':20,'north':8,'east':9}]}])
-    expected_profile=sum(len(pair['profile']) for pair in payload['results'])
+    expected_scan_rows=len(payload['report_scan_rows'])
     path=export_report('2026-12-15 防碰日报',payload,fmt)
     try:
         if fmt=='bundle':
@@ -239,23 +236,22 @@ def test_complete_collision_delivery_keeps_all_curves_figures_and_exact_daily_st
             doc=Document(path) if fmt=='docx' else None
             pdf=__import__('fitz').open(path) if fmt=='pdf' else None
         if book:
-            assert book['完整扫描数据'].max_row==expected_profile+1
-            assert [book['完整扫描数据'].cell(1,c).value for c in range(1,9)]==['序号','井号 / 井眼','扫描方法','本井测深（m）','邻井测深（m）','两井间中心距离（m）','分离系数','风险等级']
-            assert book['当日实钻测斜数据'].max_row==3
-            assert [book['当日实钻测斜数据'].cell(2,c).value for c in range(1,7)]==[10,20,30,9,4,5]
+            assert book['井轨道防碰扫描数据'].max_row==expected_scan_rows+2
+            assert not any(name.startswith('完整扫描数据') for name in book.sheetnames)
+            assert '当日实钻测斜数据' not in book.sheetnames
             assert len(book['邻井防碰安全系数示意图']._images)==len(book['安全圆柱防碰扫描图']._images)==len(book['防碰井网水平投影图']._images)==1
             assert '日报日期' in [row[0].value for row in book['评价与报表范围'].iter_rows(min_row=2)]
         if doc:
             assert len(doc.inline_shapes)==3
-            assert len(doc.tables)==4
-            assert len(doc.tables[2].rows)==expected_profile+1
-            assert len(doc.tables[3].rows)==3
-            assert [cell.text for cell in doc.tables[2].rows[0].cells]==['序号','井号 / 井眼','扫描方法','本井测深（m）','邻井测深（m）','两井间中心距离（m）','分离系数','风险等级']
+            assert len(doc.tables)==2
+            assert len(doc.tables[1].rows)==expected_scan_rows+1
+            assert [cell.text for cell in doc.tables[1].rows[0].cells]==['序号','井号 / 井眼','扫描方法','本井测深（m）','邻井测深（m）','两井间中心距离（m）','分离系数','风险等级']
             assert '2026-12-15' in doc.paragraphs[0].text
         if pdf:
             assert sum(len(page.get_images()) for page in pdf)==3
             text=''.join(page.get_text() for page in pdf)
-            assert all(title in text for title in ('井轨道防碰扫描数据','完整扫描数据','邻井防碰安全系数示意图','安全圆柱防碰扫描图','防碰井网水平投影图','当日实钻测斜数据'))
-            assert '2026-12-15' in text and '25' in text and '35' in text
+            assert all(title in text for title in ('井轨道防碰扫描数据','邻井防碰安全系数示意图','安全圆柱防碰扫描图','防碰井网水平投影图','日报日期'))
+            assert '完整扫描数据' not in text and '当日实钻测斜数据' not in text
+            assert '2026-12-15' in text
             pdf.close()
     finally:Path(path).unlink(missing_ok=True)

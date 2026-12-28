@@ -221,3 +221,93 @@ def test_planned_box_uses_selected_survey_error_model():
     assert [row['uncertainty_model_version'] for row in results] == ['iscwsa_rev0', 'wdw']
     assert all(row['entered'] and 0.0 < row['target_box_probability'] < 1.0 for row in results)
     assert results[0]['target_box_probability'] > results[1]['target_box_probability']
+
+
+def test_rectangle_uses_its_vertical_offset_and_the_same_probability_as_box():
+    common = dict(north=5.0, east=0.0, tvd=5.0, lateral_tolerance_m=1.0, vertical_tolerance_m=0.5)
+    covariance = [[0.04, 0., 0.], [0., 9., 0.], [0., 0., 0.25]]
+    for lateral, hit in [(1.0, True), (1.01, False)]:
+        rectangle, box = [evaluate_target({
+            'stations': horizontal_stations(east=lateral, tvd=5.5),
+            'target': dict(common, kind=kind), 'entry_covariance_nev_m2': covariance,
+        }) for kind in ('RECTANGLE', 'BOX')]
+        assert rectangle['target_type'] == 'RECTANGLE'
+        assert rectangle['evaluation_basis'] == 'TARGET_PLANE_COMPONENTS'
+        assert rectangle['entered'] is hit and box['entered'] is hit
+        assert rectangle['probability_status'] == 'CALCULATED'
+        assert rectangle['circle_accuracy_percent'] is None
+        assert math.isclose(rectangle['target_vertical_offset_m'], -0.5, abs_tol=1e-10)
+        assert math.isclose(rectangle['target_box_probability'], box['target_box_probability'])
+        assert math.isclose(rectangle['target_box_probability'], 0.47724986805, abs_tol=1e-9)
+
+
+def test_tilted_rectangle_uses_entry_high_side_and_retains_its_plane():
+    point = dict(north=1., east=0., tvd=5., kind='RECTANGLE', target_plane_inclination_deg=45.,
+                 target_plane_azimuth_deg=0., lateral_tolerance_m=1., vertical_tolerance_m=1.)
+    payload = {'stations': vertical_stations(), 'target': point}
+    missing = evaluate_target(payload)
+    assert missing['probability_status'] == 'UNCERTAINTY_UNAVAILABLE'
+    assert missing['target_box_probability'] is None and not missing['entered']
+    row = evaluate_target({**payload, 'entry_covariance_nev_m2': [[1.,0.,0.],[0.,2.,0.],[0.,0.,4.]]})
+    assert math.isclose(row['entry']['tvd'], 6.)
+    assert math.isclose(row['target_vertical_offset_m'], -math.sqrt(2.))
+    assert math.isclose(row['probability_sigma_high_side_m'], 1.)
+    assert math.isclose(row['target_box_probability'],
+                        (math.erf(1 + 1/math.sqrt(2)) - math.erf(1 - 1/math.sqrt(2))) / 2)
+
+
+def test_planned_rectangle_propagates_survey_uncertainty_without_replanning():
+    from types import SimpleNamespace
+    from app.tasks.target_evaluation import evaluate_planned_target
+    from app.tasks.anticollision.evaluation import ErrorModelConfig
+    from wellpath.anticollision.error_models.registry import load_model_settings
+
+    stations = [{**s, 'md': 100 + 5*s['md'], 'north': 60 + 5*s['north'], 'tvd': 50.}
+                for s in horizontal_stations()]
+    history = [SimpleNamespace(md=0., inclination=0., azimuth=0., north=0., east=0., tvd=0.)]
+    original = {'trajectory': stations, 'segments': [{'end_md': 150.}], 'status': 'TIMEOUT',
+                'feasible_solution': False}
+    target = {'kind': 'RECTANGLE', 'north': 110., 'east': 0., 'tvd': 50.,
+              'lateral_tolerance_m': 0.3, 'vertical_tolerance_m': 0.1}
+    profile = {'model_version': 'iscwsa_rev0', 'settings': load_model_settings('iscwsa_rev0')}
+    row, = evaluate_planned_target(original, target, history, ErrorModelConfig(), profile)
+    assert row['entered'] and row['probability_status'] == 'CALCULATED'
+    assert 0. < row['target_box_probability'] < 1.
+    assert row['uncertainty_model_version'] == profile['model_version']
+    assert not original['feasible_solution'] and original['status'] == 'TIMEOUT'
+    missing, = evaluate_planned_target(original, {**target, 'north': 110.001}, history, ErrorModelConfig(), profile)
+    assert missing['status'] == 'NO_ENTRY' and missing['target_box_probability'] is None
+
+
+def test_planned_rectangle_keeps_geometry_without_an_uncertainty_model():
+    from app.tasks.target_evaluation import evaluate_planned_target
+    plan = {'trajectory': horizontal_stations(east=1.1), 'status': 'SUCCESS'}
+    target = {'target_type': 'RECTANGLE', 'north': 5., 'east': 0., 'tvd': 5.,
+              'lateral_tolerance_m': 1., 'vertical_tolerance_m': 0.5}
+    row, = evaluate_planned_target(plan, target, [], None, None)
+    assert row['status'] == 'EVALUATED' and not row['entered']
+    assert row['probability_status'] == 'UNCERTAINTY_UNAVAILABLE'
+    assert row['target_box_probability'] is None
+
+
+def test_target_endpoint_rectangle_zero_variance_preserves_boundary_and_validates_covariance():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    endpoint = '/api/algorithm/target/evaluate'
+    payload = {
+        'target': {'north': 5., 'east': 0., 'tvd': 5.,
+                   'geometry': {'shape': {'type': 'RECTANGLE', 'lateral_tolerance_m': 1.,
+                                          'vertical_tolerance_m': 0.5}}},
+        'entry_covariance_nev_m2': [[0., 0., 0.], [0., 0., 0.], [0., 0., 0.]],
+    }
+    for tvd, hit in [(5.5, True), (5.51, False)]:
+        payload['stations'] = horizontal_stations(east=1., tvd=tvd)
+        response = client.post(endpoint, json=payload)
+        assert response.status_code == 200, response.text
+        row = response.json()
+        assert row['entered'] is hit and row['probability_status'] == 'CALCULATED'
+        assert row['target_box_probability'] == float(hit)
+    payload['entry_covariance_nev_m2'] = [[1., 0.], [0., 1.]]
+    assert client.post(endpoint, json=payload).status_code == 422

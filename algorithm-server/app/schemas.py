@@ -462,7 +462,7 @@ class ReportInput(BaseModel):
     # Java gateway requires it for field-scoped exports.
     well_group_id: int | None = Field(default=None, gt=0)
     title: str = Field(default="井眼轨迹评价与规划报告", max_length=200)
-    format: str = Field(default="bundle", pattern="^(bundle|all|xlsx|excel|docx|pdf|json)$")
+    format: str = Field(default="bundle", pattern="^(bundle|all|xlsx|excel|docx|pdf|json|txt)$")
     payload: dict[str, object] = Field(default_factory=dict)
 
 

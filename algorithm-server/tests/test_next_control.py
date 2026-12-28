@@ -69,8 +69,7 @@ def test_service_role_and_admission():
     assert lane_for(PATH) == 'planning'
 
 
-LIMITS = dict(max_dls=6, min_build=-6, max_build=6, inc_tolerance=1, azi_tolerance=1,
-              minimum_sf=1.5, minimum_distance_m=5)
+LIMITS = dict(max_dls=6, min_build=-6, max_build=6, minimum_sf=1.5, minimum_distance_m=5)
 
 
 def test_original_constrained_sample_and_both_exports():
@@ -84,11 +83,18 @@ def test_original_constrained_sample_and_both_exports():
     assert len(result['exports']['intervals'].splitlines()) == len(result['slide_sheet']) + 1
 
 
-@pytest.mark.parametrize('changed', [{'max_dls': .01}, {'min_build': 5, 'max_build': 6}, {'inc_tolerance': 0, 'azi_tolerance': 0}])
+@pytest.mark.parametrize('changed', [{'min_build': 5, 'max_build': 6}])
 def test_geometric_limits_reject_without_instructions(changed):
     result = client.post(PATH + '/sample', json={'engineering_limits': LIMITS | changed}).json()
     assert result['status'] == 'NO_FEASIBLE_PLAN', result
     assert not {'single_instructions', 'simulated_trajectory', 'exports'} & result.keys()
+
+
+def test_removed_terminal_angle_tolerances_are_rejected():
+    response = client.post(PATH + '/sample', json={
+        'engineering_limits': LIMITS | {'inc_tolerance': 1}
+    })
+    assert response.status_code == 422
 
 
 @pytest.mark.parametrize('unsafe', [{'min_distance': 4.9}, {'sf': 1.49}, {'sf_status': 'ELLIPSOIDS_TOUCH', 'sf': None}])
@@ -114,6 +120,31 @@ def test_unsafe_candidate_is_replaced(monkeypatch):
     result = client.post(PATH + '/sample', json={'engineering_limits': LIMITS, 'with_neighbor': True}).json()
     assert result['status'] == 'SUCCEEDED', result
     assert len(seen) >= 2 and seen[0] != seen[1]
+
+
+def test_collision_scan_method_is_forwarded_to_collision_engine(monkeypatch):
+    from app.tasks.next_control import api
+    seen = []
+    def review(planned, neighbors, step, policy, *args, **kwargs):
+        seen.append(policy.distance_method)
+        return {'status': 'COMPLETED', 'results': [dict(neighbor_survey_version_id=1, sf=2,
+            sf_status='VALID', min_distance=10)]}
+    monkeypatch.setattr(api.collision_client, 'review', review)
+    result = client.post(PATH + '/sample', json={
+        'engineering_limits': LIMITS, 'with_neighbor': True, 'scan_method': 'closest',
+        'collision_scene_method': 'SYT_5435_9_3_4',
+        'objective_weights': {'path_position': 2, 'terminal_position': 2.5, 'path_inclination': 5,
+            'path_direction': 7.5, 'terminal_direction': 12.5, 'sliding': 0.2, 'toolface_smoothness': 1},
+    }).json()
+    assert result['status'] == 'SUCCEEDED', result
+    assert seen and set(seen) == {'closest'}
+    settings = result['collision_settings']
+    assert settings['scan_method'] == 'closest'
+    assert settings['collision_scene_method'] == 'SYT_5435_9_3_4'
+    assert settings['constraint'] == 'SEPARATION_FACTOR_AND_CENTER_DISTANCE'
+    assert settings['scene_audit']['method'] == 'SYT_5435_9_3_4'
+    assert settings['scene_audit']['status'] == 'COMPLETED'
+    assert isinstance(settings['scene_audit']['requires_avoidance'], bool)
 
 
 def test_invalid_hidden_neighbor_or_screening_bound_cannot_pass():

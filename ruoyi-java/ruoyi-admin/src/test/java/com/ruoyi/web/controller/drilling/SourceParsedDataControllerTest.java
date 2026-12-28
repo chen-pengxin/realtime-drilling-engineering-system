@@ -91,6 +91,123 @@ class SourceParsedDataControllerTest {
     });
   }
 
+  @Test void actualTrajectoryAddsEditableWellheadAsFirstRowAndFillsMissingValues() throws Exception {
+    withScope(()->{
+      var sourceRows=List.of(Map.of("md",120,"inclination",12,"azimuth",70),Map.of("md",240,"inclination",18,"azimuth",75));
+      var payload=Map.of("kind","ACTUAL","rows",sourceRows,"reference",Map.of());
+      var jdbc=new JdbcTemplate(){@Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+        if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json","{}"));
+        if(sql.contains("SELECT extraction_id"))return List.of(Map.of("extraction_id",200001L,"payload_json",JSON.toJSONString(payload)));
+        if(sql.contains("SELECT s.section_order"))return List.of();throw new AssertionError(sql);
+      }};
+      var result=new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}}).view(1L,2L,"trajectory:200001",1,20);
+      var displayed=rows(result);
+      assertEquals(3,result.get("total"));
+      assertEquals(0,((Number)displayed.get(0).get("md")).doubleValue());
+      assertEquals("井口",displayed.get(0).get("remark"));
+      assertEquals(true,displayed.get(0).get("_is_wellhead"));
+      assertEquals(-1,displayed.get(0).get("_source_index"));
+      for(String field:WellheadStation.FIELDS)assertEquals(0,((Number)displayed.get(0).get(field)).doubleValue(),field);
+      assertEquals(0,((Number)displayed.get(1).get("_source_index")).intValue());
+      for(String field:WellheadStation.FIELDS)assertTrue(((List<?>)result.get("columns")).stream().map(SourceRegistryController::obj).anyMatch(c->field.equals(c.get("key"))),field);
+    });
+  }
+
+  @Test void parsingCacheSkipsWellheadNormalizationForExcludedMainBore() {
+    String[] savedTrajectories={null};
+    var jdbc=new JdbcTemplate(){
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){return List.of(Map.of("file_id",args[0]));}
+      @Override public int update(String sql,Object... args){
+        if(sql.contains("JSON_SET(parse_result_json")){savedTrajectories[0]=args[1].toString();return 1;}
+        return 1;
+      }
+    };
+    var payload=Map.of("kind","ACTUAL","rows",List.of(Map.of("md",120,"inclination",12,"azimuth",70)),"reference",Map.of());
+    var metadata=Map.of("import_scope_path","下步规划模拟区块 / 临时节点 / 下步规划参考算例 / 参考井组 / 下步规划参考井 / 主井眼");
+    new SourceContentService(new SourceRegistrySupport(jdbc)).save(2L,null,Map.of("metadata",metadata,"trajectories",List.of(payload)));
+    assertNotNull(savedTrajectories[0]);
+    var cached=SourceRegistryController.obj(JSON.parseArray(savedTrajectories[0]).get(0));
+    assertEquals(1,((List<?>)cached.get("rows")).size());
+    assertFalse(SourceRegistryController.obj(cached.get("reference")).containsKey("wellhead_station"));
+  }
+
+  @Test void excludedReferenceMainBoreDoesNotReceiveSyntheticWellhead() throws Exception {
+    withScope(()->{
+      var sourceRows=List.of(Map.of("md",120,"inclination",12,"azimuth",70));
+      var payload=Map.of("kind","ACTUAL","rows",sourceRows,"reference",Map.of());
+      String metadata=JSON.toJSONString(Map.of("import_scope_path","下步规划模拟区块 / 临时节点 / 下步规划参考算例 / 参考井组 / 下步规划参考井 / 主井眼"));
+      var jdbc=new JdbcTemplate(){@Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+        if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json",metadata));
+        if(sql.contains("SELECT extraction_id"))return List.of(Map.of("extraction_id",200001L,"payload_json",JSON.toJSONString(payload)));
+        if(sql.contains("SELECT s.section_order"))return List.of();throw new AssertionError(sql);
+      }};
+      var result=new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}}).view(1L,2L,"trajectory:200001",1,20);
+      assertEquals(1,result.get("total"));
+      assertEquals(120,((Number)rows(result).get(0).get("md")).doubleValue());
+      assertFalse(rows(result).get(0).containsKey("_is_wellhead"));
+    });
+  }
+
+  @Test void excludedScopeRejectsVirtualWellheadEditButLeavesRealZeroMdRowEditable() throws Exception {
+    var zeroMd=Map.of("md",0,"inclination",0,"azimuth",0,"tvd",0,"north",2,"east",3);
+    var trajectory=new LinkedHashMap<String,Object>(Map.of("kind","ACTUAL","rows",new ArrayList<>(List.of(zeroMd,Map.of("md",100,"inclination",10,"azimuth",20))),"reference",Map.of()));
+    var parsed=new LinkedHashMap<String,Object>();parsed.put("trajectories",new ArrayList<>(List.of(trajectory)));
+    parsed.put("metadata",Map.of("import_scope_path","下步规划模拟区块 / 临时节点 / 下步规划参考算例 / 参考井组 / 下步规划参考井 / 主井眼"));
+    var method=SourceParsedDataController.class.getDeclaredMethod("mutateDatasetRow",Long.class,Long.class,String.class,int.class,Map.class,boolean.class,Map.class,Map.class,Map.class);
+    method.setAccessible(true);
+    assertEquals(false,method.invoke(controller(),1L,2L,"trajectory:200001",-1,Map.of("north",45),false,parsed,new LinkedHashMap<>(),new LinkedHashMap<>()));
+    assertEquals(true,method.invoke(controller(),1L,2L,"trajectory:200001",0,Map.of("north",45),false,parsed,new LinkedHashMap<>(),new LinkedHashMap<>()));
+    var updated=SourceRegistryController.obj(((List<?>)parsed.get("trajectories")).get(0));
+    assertEquals(45,((Number)SourceRegistryController.obj(((List<?>)updated.get("rows")).get(0)).get("north")).doubleValue());
+  }
+
+  @Test void editingSyntheticWellheadUpdatesReferenceAndLeavesMeasuredRowsAlone() throws Exception {
+    var sourceRows=List.of(Map.of("md",120,"inclination",12,"azimuth",70));
+    var trajectory=new LinkedHashMap<String,Object>(Map.of("kind","ACTUAL","rows",sourceRows,"reference",Map.of()));
+    var parsed=new LinkedHashMap<String,Object>();parsed.put("trajectories",new ArrayList<>(List.of(trajectory)));
+    var controller=controller();
+    var method=SourceParsedDataController.class.getDeclaredMethod("mutateDatasetRow",Long.class,Long.class,String.class,int.class,Map.class,boolean.class,Map.class,Map.class,Map.class);
+    method.setAccessible(true);
+    assertEquals(true,method.invoke(controller,1L,2L,"trajectory:200001",-1,Map.of("north",45,"east",-12,"md",0),false,parsed,new LinkedHashMap<>(),new LinkedHashMap<>()));
+    var updated=SourceRegistryController.obj(((List<?>)parsed.get("trajectories")).get(0));
+    assertEquals(sourceRows,updated.get("rows"));
+    var wellhead=SourceRegistryController.obj(SourceRegistryController.obj(updated.get("reference")).get("wellhead_station"));
+    assertEquals(45,((Number)wellhead.get("north")).doubleValue());assertEquals(-12,((Number)wellhead.get("east")).doubleValue());
+    assertEquals(0,((Number)wellhead.get("md")).doubleValue());
+  }
+
+  @Test void emptyActualTrajectoryStillShowsZeroedWellhead() {
+    var payload=new LinkedHashMap<String,Object>();payload.put("kind","ACTUAL");payload.put("rows",List.of());payload.put("reference",Map.of());
+    var displayed=WellheadStation.displayRows(payload,Map.of());
+    assertEquals(1,displayed.size());assertTrue(WellheadStation.isWellhead(displayed.get(0)));
+    for(String field:WellheadStation.FIELDS)assertEquals(0,((Number)displayed.get(0).get(field)).doubleValue(),field);
+  }
+
+  @Test void existingMdZeroStationAwayFromFirstCanBeEditedButCannotBeDeleted() throws Exception {
+    var rows=new ArrayList<Map<String,Object>>(List.of(Map.of("md",30,"inclination",3,"azimuth",40),Map.of("md",0,"inclination",0,"azimuth",0,"tvd",0,"north",2,"east",3)));
+    var trajectory=new LinkedHashMap<String,Object>(Map.of("kind","ACTUAL","rows",rows,"reference",Map.of()));
+    var parsed=new LinkedHashMap<String,Object>();parsed.put("trajectories",new ArrayList<>(List.of(trajectory)));parsed.put("metadata",Map.of());
+    var method=SourceParsedDataController.class.getDeclaredMethod("mutateDatasetRow",Long.class,Long.class,String.class,int.class,Map.class,boolean.class,Map.class,Map.class,Map.class);
+    method.setAccessible(true);
+    assertEquals(true,method.invoke(controller(),1L,2L,"trajectory:200001",1,Map.of("north",45),false,parsed,new LinkedHashMap<>(),new LinkedHashMap<>()));
+    assertEquals(false,method.invoke(controller(),1L,2L,"trajectory:200001",1,Map.of(),true,parsed,new LinkedHashMap<>(),new LinkedHashMap<>()));
+    var updated=SourceRegistryController.obj(((List<?>)parsed.get("trajectories")).get(0));
+    assertEquals(2,((List<?>)updated.get("rows")).size());
+    assertEquals(45,((Number)SourceRegistryController.obj(((List<?>)updated.get("rows")).get(1)).get("north")).doubleValue());
+    assertEquals(45,((Number)SourceRegistryController.obj(SourceRegistryController.obj(updated.get("reference")).get("wellhead_station")).get("north")).doubleValue());
+  }
+
+  @Test void existingMdZeroStationIsMovedToFirstAndReusedWithoutDuplication() {
+    var payload=new LinkedHashMap<String,Object>();payload.put("kind","ACTUAL");
+    payload.put("rows",List.of(Map.of("md",30,"inclination",3,"azimuth",40),Map.of("md",0,"inclination",0,"azimuth",0,"tvd",0)));
+    payload.put("reference",Map.of("wellhead_station",Map.of("md",0,"inclination",0,"azimuth",0,"north",9,"east",8,"tvd",0)));
+    var displayed=WellheadStation.displayRows(payload,Map.of());
+    assertEquals(2,displayed.size());assertEquals(0,((Number)displayed.get(0).get("md")).doubleValue());
+    assertEquals(1,((Number)displayed.get(0).get("_source_index")).intValue());
+    assertEquals(9,((Number)displayed.get(0).get("north")).doubleValue());
+    assertEquals(30,((Number)displayed.get(1).get("md")).doubleValue());
+  }
+
   @Test void storageErrorsDoNotExposeSqlOrConnectionDetails() {
     var error = new org.springframework.jdbc.UncategorizedSQLException("read","SELECT payload_json FROM private_table",new java.sql.SQLException("Out of sort memory","HY001",1038));
     var response = controller().storageError(error);

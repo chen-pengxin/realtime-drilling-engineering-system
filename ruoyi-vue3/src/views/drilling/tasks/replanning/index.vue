@@ -10,7 +10,7 @@
       :well-label="boreLabel"
       :datum="datum"
       :reference-settings="referenceSettings"
-      :has-result="!!result" :inputs-loading="task.inputsLoading.value"
+      :has-result="workspace?.view==='table' ? !historyResultLoading && !!tableDisplayResult?.trajectory?.length : !!result" :inputs-loading="task.inputsLoading.value"
       :trajectories="planTrajectories"
       :target-points="task.targetPoints.value"
       :target-mds="task.targetPoints.value.map(p=>Number(p.md))"
@@ -74,7 +74,7 @@
       </template>
       <template #collision="viewSettings"><CollisionResults :selection="viewSettings.selection" @scan-select="viewSettings.selectScan($event)" @visibility-change="viewSettings.setHidden($event)" :network="displayResult?.collision_evaluation" :neighbors="neighbors" :trajectories="collisionDesignTrajectories" :hidden="viewSettings.hidden" :grid="viewSettings.grid" :legend="viewSettings.legend" :thresholds="configForm.algorithmDefaults.thresholds" /><el-alert v-if="collisionReviewError" :title="collisionReviewError" type="error" :closable="false"/><el-empty v-if="!displayResult?.collision_evaluation" :description="displayResult?'当前方案未选有效邻井，无防碰扫描结果':'生成方案后显示防碰扫描结果'" /></template>
       <template #table>
-        <div class="drilling-toolbar"><el-select v-model="selectedTablePlan" style="width:260px" placeholder="选择求解结果" @change="switchTablePlan"><el-option v-for="item in tablePlanOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select><el-button :disabled="historyResultLoading||!tableDisplayResult?.trajectory?.length" icon="Download" @click="exportTablePlan('csv')">导出 CSV</el-button><el-button :disabled="historyResultLoading||!tableDisplayResult?.trajectory?.length" icon="Download" @click="exportTablePlan('witsml')">导出 WITSML</el-button></div>
+        <div class="drilling-toolbar"><el-select v-model="selectedTablePlan" style="width:260px" placeholder="选择求解结果" @change="switchTablePlan"><el-option v-for="item in tablePlanOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select></div>
         <el-alert v-if="historyResultError&&selectedTablePlan!=='latest'" :title="historyResultError" type="error" :closable="false" />
         <ReplanningDesignTables v-loading="historyResultLoading" :result="tableDisplayResult" :reference="detail?.reference||{}" :target-mds="task.designTargets.value.map(p=>p.md)" />
       </template>
@@ -129,7 +129,7 @@ import {reviewSavedPlanCollision} from '@/api/drilling'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {trajectoryColors,riskLabels} from '@/utils/trajectoryColors'
 import {versionTableRows} from '@/utils/appendixTables'
-import {replanningDesignTables} from '@/utils/replanningTables'
+import {planningDrillingFields,replanningDesignTables} from '@/utils/replanningTables'
 const route=useRoute(),router=useRouter(),task=useTrajectoryTask('replanning'),{wellGroupId,currentWellGroupName,configForm,bores,boreId,bore,versions,versionId,detail,design,neighbors,selectedNeighbors,baseTrajectories,title,result,busy,save,rename,showHistory,historyOpen,history,label,saveNeighbors}=task
 const processingState=shallowRef(null),processingLoading=ref(false)
 const activeAlarmId=computed(()=>route.query.alarmId&&Number(route.query.wellboreId)===Number(boreId.value)?Number(route.query.alarmId):null)
@@ -306,7 +306,6 @@ async function loadHistoryResult(row,open=true){
 async function viewHistory(row){await loadHistoryResult(row,true)}
 function switchHistoryTable(){historyResultOpen.value=false;selectedTablePlan.value=historyResultKey.value;tableDisplayResult.value=historyResult.value;if(workspace.value)workspace.value.view='table'}
 async function switchTablePlan(key){if(key==='latest'){historyLoadSerial++;historyResultLoading.value=false;historyResultError.value='';historyResultKey.value='';tableDisplayResult.value=result.value;return}const row=history.value.find(item=>String(item.record_key)===String(key));if(row)await loadHistoryResult(row,false)}
-function exportTablePlan(format='csv'){const value=tableDisplayResult.value;if(!value?.trajectory?.length)return;exportSurvey({well_group_id:wellGroupId.value,stations:value.trajectory,format}).then(blob=>downloadBlob(blob,`trajectory-plan-${selectedTablePlan.value}.${format}`)).catch(e=>ElMessage.error(e.message||'导出失败'))}
 async function restoreHistory(row){await loadHistoryResult(row,true)}
 const solveError=ref(''),solveStarted=ref(0),elapsedSeconds=ref(0),clientSeconds=ref(null)
 const taskTimeout=computed(()=>Number(activePlanning.value?.realtimeBudgetSeconds||activePlanning.value?.taskTimeoutSeconds||30))
@@ -417,7 +416,7 @@ async function exportBundle(format='bundle',sections){
   if(['witsml','csv'].includes(format)){const b=await exportSurvey({well_group_id:wellGroupId.value,stations:report.trajectory||[],format});downloadBlob(b,`trajectory-plan.${format}`)}
   else{
    const tables=replanningDesignTables(report,{reference:detail.value?.reference||{},targetMds:task.designTargets.value.map(point=>point.md)})
-   const b=await exportDrillingReport({well_group_id:wellGroupId.value,title:title.value||'轨迹再规划方案',format,payload:{...report,report_scope:'TRAJECTORY_PLANNING_REPORT',planning_profile:tables.profile,planning_details:tables.details,reference:detail.value?.reference||{},report_sections:sections,input_versions:[versionId.value,...selectedNeighbors.value.map(n=>n.survey_version_id)]}})
+   const b=await exportDrillingReport({well_group_id:wellGroupId.value,title:title.value||'轨迹再规划方案',format,payload:{...report,report_scope:'TRAJECTORY_PLANNING_REPORT',planning_profile:tables.profile,planning_details:tables.details.map(row=>({...row,...planningDrillingFields(report.segments||[],row)})),reference:detail.value?.reference||{},report_sections:sections,input_versions:[versionId.value,...selectedNeighbors.value.map(n=>n.survey_version_id)]}})
    const name=(bore.value?.well_name||'井眼').replace(/[\/:*?"<>|]/g,'_')
    downloadBlob(b,`${name}_工程设计_再规划.${format==='bundle'?'zip':format}`);ElMessage.success('报告已生成并开始下载')
   }

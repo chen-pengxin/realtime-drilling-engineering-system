@@ -13,9 +13,9 @@
   <ResizableDialog v-model="visible" title="生成报告" width="600px" class="drilling-dialog" :close-on-click-modal="false">
     <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
       <el-form-item label="报告名称" prop="title"><el-input v-model="form.title" maxlength="128" /></el-form-item>
-      <el-form-item label="报告类型" prop="type"><el-select v-model="form.type" @change="form.sourceKey='';sourceRows=[];searchSources('')"><el-option v-for="x in options(['ENGINEERING','COLLISION','REPLANNING','SURVEY','PREDICTION','TRAINING'])" :key="x.value" :label="label(x.value)" :value="x.value" /></el-select></el-form-item>
+      <el-form-item label="报告类型" prop="type"><el-select v-model="form.type" @change="changeType"><el-option v-for="x in options(['ENGINEERING','COLLISION','REPLANNING','SURVEY','PREDICTION','TRAINING'])" :key="x.value" :label="label(x.value)" :value="x.value" /></el-select></el-form-item>
       <el-form-item v-if="form.type!=='ENGINEERING'" label="来源记录" prop="sourceKey"><el-select v-model="form.sourceKey" filterable remote reserve-keyword :remote-method="searchSources" :loading="sourceLoading" placeholder="输入任务名称或井名查询"><el-option v-for="x in sourceRows" :key="x.record_key" :value="x.record_key" :label="`${x.title} / ${x.record_key} / ${label(x.status)}`" /></el-select></el-form-item>
-      <el-form-item label="报告格式" prop="format"><el-select v-model="form.format"><el-option v-for="x in ['pdf','docx','xlsx','bundle']" :key="x" :value="x" :label="x==='bundle'?'Word / PDF / Excel 打包':x.toUpperCase()" /></el-select></el-form-item>
+      <el-form-item label="报告格式" prop="format"><el-select v-model="form.format"><el-option v-for="x in (form.type==='REPLANNING'?['pdf','docx','xlsx','bundle','txt']:['pdf','docx','xlsx','bundle'])" :key="x" :value="x" :label="x==='bundle'?'Word / PDF / Excel 打包':x==='txt'?'再规划结果 TXT':x.toUpperCase()" /></el-select></el-form-item>
     </el-form><template #footer><el-button :disabled="busy" @click="visible=false">取消</el-button><el-button type="primary" :loading="busy" @click="create">生成</el-button></template>
   </ResizableDialog>
   <ResizableDialog :model-value="!!detail" title="报告详情" width="760px" class="drilling-dialog" @close="detail=null"><RecordDetails v-if="detail" :value="detail" /></ResizableDialog>
@@ -32,6 +32,7 @@ const list=ref(),formRef=ref(),visible=ref(false),busy=ref(false),detail=ref(nul
 const required={required:true,message:'请填写或选择此项',trigger:'change'},rules={title:[required],type:[required],format:[required],sourceKey:[required]}
 function open(id){wellGroupId.value=id;form.value={title:'工程报告',type:'ENGINEERING',format:'pdf',sourceKey:''};sourceRows.value=[];visible.value=true}
 let sourceRevision=0
+function changeType(){form.value.sourceKey='';sourceRows.value=[];if(form.value.type!=='REPLANNING'&&form.value.format==='txt')form.value.format='pdf';searchSources('')}
 async function searchSources(keyword){if(form.value.type==='ENGINEERING')return;const revision=++sourceRevision;sourceLoading.value=true;try{const r=await reportSources(wellGroupId.value,{type:form.value.type,keyword,pageNum:1,pageSize:100});if(revision===sourceRevision)sourceRows.value=r.rows}finally{if(revision===sourceRevision)sourceLoading.value=false}}
 async function create(){if(!await formRef.value.validate().catch(()=>false))return;busy.value=true;try{await centerAction('reports',wellGroupId.value,'',form.value);visible.value=false;ElMessage.success('报告已生成');await list.value.load()}finally{busy.value=false}}
 async function show(row,id){detail.value=await centerGet('reports',id,row.record_key)}

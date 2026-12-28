@@ -1,6 +1,12 @@
 import importlib.util
+import base64
+import json
 import os
+import signal
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -93,6 +99,45 @@ class ConnectorCredentialKeyTest(unittest.TestCase):
                 local_services.connector_credential_key(
                     {"DRILLING_CONNECTOR_CREDENTIAL_KEY": "f" * 64}, runtime
                 )
+
+
+class ManagedServiceRestartTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == 'posix', 'managed process groups require POSIX')
+    def test_worker_restarts_a_service_after_it_exits(self):
+        with tempfile.TemporaryDirectory() as temp:
+            marker = Path(temp) / 'starts.txt'
+            log_path = Path(temp) / 'service.log'
+            command = [
+                sys.executable,
+                '-c',
+                "from pathlib import Path; import sys,time; p=Path(sys.argv[1]); "
+                "p.write_text(p.read_text()+'x' if p.exists() else 'x'); time.sleep(.1)",
+                str(marker),
+            ]
+            config = base64.urlsafe_b64encode(json.dumps({
+                'command': command,
+                'cwd': temp,
+                'log': str(log_path),
+            }).encode()).decode()
+            worker = subprocess.Popen(
+                [sys.executable, str(MODULE_PATH), 'worker', config],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            try:
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline:
+                    if marker.exists() and len(marker.read_text()) >= 2:
+                        break
+                    time.sleep(.1)
+                self.assertTrue(marker.exists())
+                self.assertGreaterEqual(len(marker.read_text()), 2)
+            finally:
+                if worker.poll() is None:
+                    os.killpg(worker.pid, signal.SIGTERM)
+                    worker.wait(timeout=5)
 
 
 if __name__ == "__main__":

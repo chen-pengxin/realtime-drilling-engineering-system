@@ -1,4 +1,5 @@
 """Retained IO, reports, realtime and public-contract regressions after engine replacement."""
+import asyncio
 import math
 import sys
 import zipfile
@@ -79,7 +80,7 @@ def test_prediction_not_configured_result_keeps_empty_future_fields():
 
 
 def test_planning_contract_requires_combined_collision_constraint():
-    target = {"north": 0, "east": 0, "tvd": 100}
+    target = {"north": 0, "east": 0, "tvd": 100, "kind": "CIRCLE", "radius_m": 5}
     payload = PlanningInput(
         start_md=0, start_north=0, start_east=0, start_tvd=0,
         start_inclination=0, start_azimuth=0, target=target, minimum_sf=1.8,
@@ -173,10 +174,11 @@ def test_anticollision_daily_report_exports_four_collision_sections_for_all_form
                 scan = workbook["井轨道防碰扫描数据"]
                 scan_text = " ".join(str(value) for row in scan.iter_rows(values_only=True) for value in row if value is not None)
                 assert "邻井甲" in scan_text and "邻井乙" in scan_text
-                assert len(workbook["邻井防碰安全系数示意图"]._charts) == 1
-                assert len(workbook["防碰井网水平投影图"]._charts) == 1
-                assert workbook["邻井防碰安全系数示意图"]._charts[0].series[1].marker.symbol == 'circle'
-                assert workbook["防碰井网水平投影图"]._charts[0].series[-1].marker.symbol == 'circle'
+                assert len(workbook["邻井防碰安全系数示意图"]._images) == 1
+                assert len(workbook["防碰井网水平投影图"]._images) == 1
+                assert "SF曲线数据" not in workbook.sheetnames
+                assert "井网水平投影数据" not in workbook.sheetnames
+                assert "当日实钻测斜数据" not in workbook.sheetnames
                 workbook.close()
             elif file_format == "pdf":
                 assert path.read_bytes().startswith(b"%PDF-")
@@ -313,10 +315,11 @@ def test_report_single_format_outputs_expected_container(file_format, signature)
         ("pdf", "application/pdf", "drilling-report.pdf"),
         ("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "drilling-report.xlsx"),
         ("json", "application/json", "drilling-report.json"),
+        ("txt", "text/plain; charset=utf-8", "drilling-report.txt"),
     ],
 )
 def test_report_export_route_sets_download_headers_and_returns_valid_content(file_format, media_type, filename):
-    response = report_export(ReportInput(title="API report", format=file_format, payload={"answer": 42}))
+    response = asyncio.run(report_export(ReportInput(title="API report", format=file_format, payload={"answer": 42})))
     path = Path(response.path)
     try:
         content = path.read_bytes()
@@ -334,8 +337,11 @@ def test_report_export_route_sets_download_headers_and_returns_valid_content(fil
                 assert archive.testzip() is None
         elif file_format == "pdf":
             assert content.startswith(b"%PDF-")
-        else:
+        elif file_format == "json":
             assert json.loads(content)["payload"]["answer"] == 42
+        else:
+            assert content.startswith(b"\xef\xbb\xbf")
+            assert "评价摘要" in content.decode("utf-8-sig")
     finally:
         path.unlink(missing_ok=True)
 

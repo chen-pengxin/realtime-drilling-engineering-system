@@ -58,7 +58,7 @@ final class EngineeringEquipmentData {
     if("MANUAL".equals(settings.get("sensorOffsetSource")))return result;
     if(rows!=null){
       Map<String,Object> active=null;
-      for(Object item:rows){var row=SourceRegistryController.obj(item);if(EngineeringEquipmentMerge.conflicted(row)||"DESIGN".equals(row.get("data_role"))||row.get("from_md")==null||row.get("to_md")==null)continue;double start=number(row.get("from_md"),"使用井段起点"),end=number(row.get("to_md"),"使用井段终点");if(!EngineeringEquipmentMerge.conflicted(row)&&currentMd>=start&&currentMd<=end&&(active==null||start>number(active.get("from_md"),"使用井段起点")))active=row;}
+      for(Object item:rows){var row=SourceRegistryController.obj(item);String role=Objects.toString(row.get("data_role"),"").trim().toUpperCase(Locale.ROOT);if(EngineeringEquipmentMerge.conflicted(row)||(!role.isBlank()&&!"ACTUAL".equals(role))||row.get("from_md")==null||row.get("to_md")==null)continue;double start=number(row.get("from_md"),"使用井段起点"),end=number(row.get("to_md"),"使用井段终点");if(!EngineeringEquipmentMerge.conflicted(row)&&currentMd>=start&&currentMd<=end&&(active==null||start>number(active.get("from_md"),"使用井段起点")))active=row;}
       if(active!=null&&active.get("sensor_offset_m")!=null){result.put("sensorOffsetM",number(active.get("sensor_offset_m"),"测斜传感器距钻头距离"));result.put("sensorOffsetBha",active.getOrDefault("combination_no",""));}
     }
     return result;
