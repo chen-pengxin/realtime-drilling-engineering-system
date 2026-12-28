@@ -27,8 +27,7 @@
 /参考readme/
 /项目要求.docx
 /ruoyi-java/sql/ry_20260319.sql
-/data/*
-!/data/.gitkeep
+/data/
 /algorithm-server/data/*
 !/algorithm-server/data/.gitkeep
 !/algorithm-server/data/replanning_demo/
@@ -61,7 +60,10 @@
 /.codex-stage-report-*/
 /.codex-template-slide-*.json
 /.codex-template-slide-*.png
-/test_root/test_data/results/runs/
+/test_root/
+/AGENTS.md
+/实时钻井系统设计内容.md
+/算法与系统设计与实现.md
 
 # Finder metadata, including inside tracked data directories
 .DS_Store

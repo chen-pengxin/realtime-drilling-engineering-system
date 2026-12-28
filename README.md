@@ -150,7 +150,7 @@ git diff --check
 
 集成脚本位于 `algorithm-server/tools/verification/`，必须显式指定隔离QA服务和账号；不要对正式库执行测试写入。本轮数据导入、接口、复测、UI、报警、原格式导出及自动增量链路结果见本地 `docs/十五项功能交付检查.md`。商业软件精度、缺失现场资料和生产模型不能用构建成功代替。
 
-完整功能设计：[实时钻井系统设计内容.md](实时钻井系统设计内容.md)。技术契约见本地 `docs/technical-implementation-plan.md`。
+完整功能设计和技术契约随本地项目资料提供。
 
 ### A/B/C 测试井
 
